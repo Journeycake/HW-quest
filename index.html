@@ -126,6 +126,7 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .vals label{font-size:14px;font-weight:600}
 .warn{background:var(--coral);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
 </style>
+<p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
 <main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
@@ -181,7 +182,16 @@ const add=(d,kind,label,pts,qid)=>d.events.push({id:uid(),at:Date.now(),kind,lab
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const chains={};
 function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(()=>toast('Could not save. Check your connection and try again.'))}
-function keepLocal(){try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){}schedSync()}
+const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
+  async get(k){const d=await this.open();if(!d)return undefined;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
+  async set(k,v){const d=await this.open();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
+const HEALTH={ls:true,idb:null,ios:typeof navigator.standalone==='boolean',app:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
+function saveAll(){let ok=true;try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){ok=false}HEALTH.ls=ok;idb.set('hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
+function storeWarn(){const el=$('#warn');if(!el)return;let m='';
+  if(HEALTH.ios&&!HEALTH.app)m="You're in Safari, not the installed app. Data saved here stays separate from the home-screen app. Close this and open Homework quest from its home-screen icon (or use Share, then Add to Home Screen).";
+  else if(!HEALTH.ls&&HEALTH.idb===false)m="This device is blocking storage, so nothing will be kept when the app closes. On iPhone or iPad: Settings > Apps > Safari, turn off Block All Cookies, and don't use Private Browsing.";
+  el.textContent=m;el.hidden=!m}
+function keepLocal(){saveAll();schedSync()}
 function saveDay(d){S.days[d.key]=d;render();if(db)write('days/'+d.key,()=>db.doc('days/'+d.key).set(d));else keepLocal()}
 function saveSettings(s){s={...s,updatedAt:Date.now()};S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
 function saveReward(r){S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
@@ -426,7 +436,7 @@ function merge(a,b){
     days[k]={key:k,quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
   return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone}}
 function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;
-  try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){}render()}
+  saveAll();render()}
 function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
   if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
   if(!navigator.onLine){el.textContent='Offline. Changes will sync when back online.';return}
@@ -445,14 +455,16 @@ async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navig
     if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
   catch(e){SYS.err=String(e.message||e).slice(0,80)}
   finally{SYS.busy=false;syncLine();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
-function saveSY(){try{if(SY)localStorage.setItem('hq1sync',JSON.stringify(SY));else localStorage.removeItem('hq1sync')}catch(e){}}
+function saveSY(){try{if(SY)localStorage.setItem('hq1sync',JSON.stringify(SY));else localStorage.removeItem('hq1sync')}catch(e){}idb.set('hq1sync',SY?JSON.stringify(SY):'')}
 function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
+function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari tab, not the installed app'):(HEALTH.app?'installed app':'browser tab');
+  const keep=HEALTH.ls||HEALTH.idb?'saving works':'storage blocked';return`<p class="muted" style="font-size:14px;margin:2px 0 6px">This device: ${where}, ${keep}.</p>`}
 function vSync(){
-  if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2><p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
+  if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}<p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
     <button class="go" data-a="syncNew">Start family sync on this device</button>
     <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><textarea id="joinIn" rows="2" placeholder="HWQ-…" autocomplete="off" spellcheck="false" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button>Join family</button></form></div>`;
   const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
-  return`<div class="card"><h2 style="font-size:24px">Family sync</h2>
+  return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}
     <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
     <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
     ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
@@ -471,13 +483,22 @@ async function syncAction(a){
 async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
   try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
   catch(e){toast('Could not join: '+String(e.message||e).slice(0,60))}}
-addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedSync(300)});
+addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedSync(300);else saveAll()});
 setInterval(()=>{if(document.visibilityState==='visible')sync();syncLine()},60000);
 
 /* ---------- boot ---------- */
 function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[]}}catch(e){}
-  render();syncLine();if(SY)schedSync(200)}
+  render();syncLine();storeWarn();recoverStore()}
+async function recoverStore(){
+  try{localStorage.setItem('hq1t','1');HEALTH.ls=localStorage.getItem('hq1t')==='1';localStorage.removeItem('hq1t')}catch(e){HEALTH.ls=false}
+  HEALTH.idb=await idb.set('hq1t','1');
+  const iS=await idb.get('hq1'),iSy=await idb.get('hq1sync');
+  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
+  else if(SY&&iSy===undefined)idb.set('hq1sync',JSON.stringify(SY));
+  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[]})}catch(e){}}
+  else saveAll();
+  storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
 const wait=setTimeout(useLocal,10000);
 render();
 try{navigator.storage?.persist?.()}catch(e){}
