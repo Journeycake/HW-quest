@@ -321,8 +321,14 @@ function render(){
   if(mode==='loading'){m.innerHTML='<p class="muted">Loading your quests…</p>';return}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   m.innerHTML=({quests:vQuests,shop:vShop,progress:vProgress,parent:vParent})[tab]();
+  for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
 }
-$('#main').addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
+/* unsaved entries survive every redraw until their form is submitted */
+const DR={};
+const keepDraft=e=>{const t=e.target;if(t&&t.id&&/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&t.id!=='pinIn')DR[t.id]=t.type==='checkbox'?t.checked:t.value};
+$('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener('change',keepDraft,true);
+function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
+$('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
@@ -368,17 +374,17 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
     const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),done:0,packed:false,init:$('#fInit').checked,sprints:[]};
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
-    pend=false;document.activeElement.blur?.();commit(d,'Quest added.')}
-  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;pend=false;document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
-  if(f.id==='joinF'){if(!parent)return;const v=$('#joinIn').value;pend=false;document.activeElement.blur?.();joinFamily(v);return}
+    pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
+  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;pend=false;clearDrafts(f);document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
+  if(f.id==='joinF'){if(!parent)return;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
-    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();pend=false;document.activeElement.blur?.();render();toast('Backup restored.')}
+    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
     const pin=$('#sPin').value.trim()||s.pin;
-    pend=false;document.activeElement.blur?.();
+    pend=false;clearDrafts(f);document.activeElement.blur?.();
     saveSettings({name:$('#sName').value.trim(),sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs});toast('Settings saved.')}
 });
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
