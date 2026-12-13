@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0f3b5c">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Homework quest</title>
-<meta name="claude:search" content="A gamified homework tracker for a student. Assignments from the planner become quests split into short timed work sprints that pay points, which build levels and streaks and can be traded in a reward shop a parent approves. It looks like a game dashboard with a deep blue header, gold coins and a sprint timer ring, plus a PIN-locked parent panel for settings, rewards and turned-in checks. Also called a token economy, reward chart or behavior points app.">
+<meta name="claude:search" content="A gamified homework tracker for a student, with optional end-to-end encrypted family sync between devices. Assignments from the planner become quests split into short timed work sprints that pay points, which build levels and streaks and can be traded in a reward shop a parent approves. It looks like a game dashboard with a deep blue header, gold coins and a sprint timer ring, plus a PIN-locked parent panel for settings, rewards and turned-in checks. Also called a token economy, reward chart or behavior points app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
 <style>
@@ -165,7 +165,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   vals:{record:2,init:1,sprint:3,quest:3,check:1,pack:2,turnin:3,streak:10},
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}]};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
-const S={settings:null,rewards:[],days:{}};
+const S={settings:null,rewards:[],days:{},gone:[]};
 let mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
 const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs}};
@@ -181,11 +181,11 @@ const add=(d,kind,label,pts,qid)=>d.events.push({id:uid(),at:Date.now(),kind,lab
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const chains={};
 function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(()=>toast('Could not save. Check your connection and try again.'))}
-function keepLocal(){try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){}}
+function keepLocal(){try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){}schedSync()}
 function saveDay(d){S.days[d.key]=d;render();if(db)write('days/'+d.key,()=>db.doc('days/'+d.key).set(d));else keepLocal()}
-function saveSettings(s){S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
+function saveSettings(s){s={...s,updatedAt:Date.now()};S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
 function saveReward(r){S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
-function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
+function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
 function chime(hi){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=hi?880:660;g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(e){}}
@@ -297,7 +297,8 @@ function vParent(){
     <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
     ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}
     <button class="go">Save settings</button></form></div>
-   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Everything is saved only on this device. Copy a backup code now and then, and paste it into a note or email to yourself.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
+   ${vSync()}
+   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
    <button class="ghost" data-a="lock">Lock parent panel</button>
   </div></div>`;
@@ -355,13 +356,14 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()
 /* ---------- actions ---------- */
 $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')return;const s=st(),f=e.target;
   if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
-    const d=dayOf(today()),q={id:uid(),subject:sub,task,chunks:Number($('#fCh').value),done:0,packed:false,init:$('#fInit').checked,sprints:[]};
+    const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),done:0,packed:false,init:$('#fInit').checked,sprints:[]};
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
     pend=false;document.activeElement.blur?.();commit(d,'Quest added.')}
   if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;pend=false;document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
+  if(f.id==='joinF'){if(!parent)return;const v=$('#joinIn').value;pend=false;document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
-    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;keepLocal();pend=false;document.activeElement.blur?.();render();toast('Backup restored.')}
+    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();pend=false;document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
@@ -372,14 +374,15 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
   if(a==='sprint'){try{actx=actx||new AudioContext();actx.resume()}catch(x){}startTimer('work',b.dataset.q,s.sprint)}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!')}
-  if(a==='delq'){const d=dayOf(today());d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
+  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
     if(totals().coins<r.cost)return toast('Not enough points.');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost);saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';render()}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;render()}else toast('Wrong PIN.')}
   if(a==='lock'){parent=false;render()}
   if(!parent)return;
-  if(a==='backup'){const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='backup'){const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a.startsWith('sync'))return syncAction(a);
   if(a==='starter')STARTER.forEach(([name,cost,tier])=>saveReward({id:uid(),name,cost,tier}));
   if(a==='delr')delReward(b.dataset.r);
   if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d)}
@@ -388,9 +391,93 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today());if(!c)return;const pts=Math.min(c.pts,totals().coins,s.costCap-costToday(d));if(pts<=0)return toast('No points to take, or the daily limit is reached.');add(d,'cost',c.label,-pts);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken.`)}
 });
 
+/* ---------- family sync (end-to-end encrypted) ---------- */
+const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
+let SY=null;try{SY=JSON.parse(localStorage.getItem('hq1sync')||'null')}catch(e){}
+const SYS={busy:false,again:false,last:0,err:'',timer:null,show:false};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function parseCode(code){const c=String(code||'').trim().replace(/\s+/g,'');if(!/^HWQ-[A-Za-z0-9_-]{60,70}$/.test(c))return null;let b;try{b=b64d(c.slice(4))}catch(e){return null}if(b.length!==48)return null;
+  const h=hex(b.slice(0,16));return{code:c,fid:`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`,raw:b.slice(16)}}
+async function keys(sy){const p=parseCode(sy.code);const k=await crypto.subtle.importKey('raw',p.raw,'AES-GCM',false,['encrypt','decrypt']);
+  const tb=new Uint8Array([...enc.encode('hwq-auth:'),...p.raw]);return{fid:p.fid,key:k,token:hex(await crypto.subtle.digest('SHA-256',tb))}}
+async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function open_(k,s){const b=b64d(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}
+async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
+async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:await open_(K.key,rows[0].blob),version:rows[0].version}}
+async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone});
+function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
+function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.sprints||[])]){const o=sp.get(s.at);sp.set(s.at,o?{...o,checked:!!(o.checked||s.checked),rate:o.rate||s.rate}:{...s})}
+  const sprints=[...sp.values()].sort((x,y)=>x.at-y.at);const chunks=Math.max(a.chunks||1,b.chunks||1);
+  return{...a,...b,chunks,done:Math.min(chunks,Math.max(a.done||0,b.done||0,sprints.length)),packed:!!(a.packed||b.packed),init:!!(a.init||b.init),
+    turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
+function merge(a,b){
+  const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
+  const sa=a.settings,sb=b.settings,settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);
+  const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id))rw.set(r.id,r);
+  const days={};for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
+    const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
+    for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
+    for(const e of [...(x.events||[]),...(y.events||[])])if(e&&!G.has(e.id))em.set(e.id,e);
+    days[k]={key:k,quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone}}
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;
+  try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){}render()}
+function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
+  if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
+  if(!navigator.onLine){el.textContent='Offline. Changes will sync when back online.';return}
+  if(SYS.err){el.textContent='Sync problem: '+SYS.err;return}
+  if(SYS.busy&&!SYS.last){el.textContent='Syncing…';return}
+  const m=SYS.last?Math.round((Date.now()-SYS.last)/60000):null;el.textContent=m===null?'Family sync on':m<1?'Family sync on. Synced just now.':`Family sync on. Synced ${m} min ago.`}
+function schedSync(ms){if(!SY)return;clearTimeout(SYS.timer);SYS.timer=setTimeout(sync,ms??1500)}
+async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navigator.onLine){syncLine();return}
+  SYS.busy=true;syncLine();
+  try{const K=await keys(SY);let ok=false;
+    for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw new Error('family data not found on the server')}
+      const mine=snap(),merged=r?merge(mine,r.data):merge(mine,mine);
+      if(r)adopt(r.data);
+      if(r&&stable(merged)===stable(merge(r.data,r.data))){ok=true;break}
+      const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
+    if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
+  catch(e){SYS.err=String(e.message||e).slice(0,80)}
+  finally{SYS.busy=false;syncLine();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
+function saveSY(){try{if(SY)localStorage.setItem('hq1sync',JSON.stringify(SY));else localStorage.removeItem('hq1sync')}catch(e){}}
+function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
+function vSync(){
+  if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2><p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
+    <button class="go" data-a="syncNew">Start family sync on this device</button>
+    <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><textarea id="joinIn" rows="2" placeholder="HWQ-…" autocomplete="off" spellcheck="false" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button>Join family</button></form></div>`;
+  const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
+  return`<div class="card"><h2 style="font-size:24px">Family sync</h2>
+    <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
+    <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
+    ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
+    <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
+    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div></div>`}
+async function syncAction(a){
+  if(a==='syncNew'){SY={code:newCode(),joined:false};saveSY();SYS.show=true;SYS.err='';await sync();if(SYS.err){toast('Could not reach the sync server: '+SYS.err)}else toast('Family sync is on. Copy the family code for the other devices.');render()}
+  if(a==='syncNow')await sync();
+  if(a==='syncShow'){SYS.show=!SYS.show;render()}
+  if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
+  if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap()},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  if(a==='syncLeave'){SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
+  if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
+    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
+}
+async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
+  try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
+  catch(e){toast('Could not join: '+String(e.message||e).slice(0,60))}}
+addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')schedSync(300)});
+setInterval(()=>{if(document.visibilityState==='visible')sync();syncLine()},60000);
+
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{}}}catch(e){}
-  $('#sync').textContent='Saved on this device. Back up from the Parent tab.';render()}
+function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[]}}catch(e){}
+  render();syncLine();if(SY)schedSync(200)}
 const wait=setTimeout(useLocal,10000);
 render();
 try{navigator.storage?.persist?.()}catch(e){}
