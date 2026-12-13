@@ -24,9 +24,26 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
-## Privacy
-All data stays on the device it was entered on. Nothing is sent to a server.
-Use Parent > Backup to copy a backup code.
+## Privacy and family sync
+By default all data stays on the device it was entered on.
+
+Optional family sync (Parent tab > Family sync) shares data between a family's devices:
+- Data is encrypted on the device (AES-GCM, 256-bit) before upload. The server stores only ciphertext.
+- The family code holds the encryption key. It never leaves the family's devices except in the backup code.
+- Anyone with the family code can read and change that family's data, so keep it private.
+- Parents can download all family data or delete it from the server at any time.
+
+### One-time server setup (Supabase)
+1. In the Supabase project, open SQL Editor > New query.
+2. Paste the contents of `supabase/setup.sql` and click Run.
+
+The app uses the project URL and publishable key in `index.html`. Both are meant to be public.
+Never put the secret (`sb_secret_...`) or service_role key in this repo.
+
+### Before other families use it
+- Move the Supabase project to a paid plan (free projects pause after a week of low activity).
+- Add a privacy policy, a data retention and deletion policy, and parental notice and consent.
+- Have a lawyer confirm what the children's privacy rule (COPPA) requires.
 
 ## License
 GPL-3.0. See LICENSE.
