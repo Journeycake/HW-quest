@@ -1,7 +1,7 @@
 // Measures how often the right guide is in the top 3: word search, meaning search, and both blended.
 // npm i --no-save onnxruntime-node; node tools/search-eval.js   (Q=tools/search-eval/held-out-queries.js for the held-out set)
 const path=require('path'),R=path.resolve(__dirname,'..');
-const fs=require('fs');require(R+'/math/engine.js');require(R+'/math/library.js');require(R+'/math/semantic.js');
+const fs=require('fs');require(R+'/math/engine.js');require(R+'/math/library.js');require(R+'/math/library2.js');require(R+'/math/semantic.js');
 const M=globalThis.HWQMath,ort=require('onnxruntime-node');const Q=require(process.env.Q||path.join(__dirname,'search-eval/tuning-queries.js'));
 (async()=>{const s=await ort.InferenceSession.create(R+'/math/ai/model.onnx');const emb=M.sem.makeEmbedder(ort,s,M.sem.makeTokenizer(fs.readFileSync(R+'/math/ai/vocab.txt','utf8')));
  const E=JSON.parse(fs.readFileSync(R+'/math/embeddings.json'));const vecs=M.sem.unpack(E.v,E.dims);

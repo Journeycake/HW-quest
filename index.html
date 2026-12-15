@@ -190,6 +190,7 @@ dialog::backdrop{background:#0008}
 <div id="toast" role="status"></div>
 <script src="math/engine.js"></script>
 <script src="math/library.js"></script>
+<script src="math/library2.js"></script>
 <script src="math/semantic.js"></script>
 
 <script>
@@ -480,7 +481,7 @@ function mBlend(r,sem){if(!sem)return r;const rec=r.filter(x=>x.why),rest=r.filt
   sem.filter(x=>x.sim>=SEMMIN).slice(0,10).forEach((x,i)=>{sc.set(x.id,(sc.get(x.id)||0)+1/(60+i));if(!rest.some(y=>y.c.id===x.id))why.set(x.id,'matches your question')});
   const out=[...rec];for(const [id] of [...sc].sort((a,b)=>b[1]-a[1])){if(out.some(x=>x.c.id===id))continue;const c=mCard(id);if(c)out.push({c,why:why.get(id)})}
   return out.slice(0,10)}
-const mSemOk=q=>MX.sem&&MS.smart&&MX.sem.state==='ready'&&/[a-z]{3,}/i.test(q);
+const mSemOk=q=>MX.sem&&MS.smart&&MX.sem.state==='ready'&&(q.match(/[a-z]{3,}/gi)||[]).some(w=>/[aeiouy]/i.test(w));
 function mResults(sem){
   if(MS.stuck)return mStuck();
   const q=MS.q.trim();

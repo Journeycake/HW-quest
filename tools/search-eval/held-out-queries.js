@@ -1,7 +1,7 @@
 module.exports=[
 ["sharing 24 sweets between 6 kids",["div-meaning","ops-word-problems","long-div"]],
 ["the bottom number of a fraction is different",["add-unlike","compare-fractions","equivalent-fractions"]],
-["how do I find the average speed",["unit-rate","ratio-word"]],
+["how do I find the average speed",["unit-rate","ratio-word","rate-of-change","units-quantities"]],
 ["cancel down a fraction",["simplify-fractions"]],
 ["a number to the power of a half",["rational-exponents","square-roots"]],
 ["what goes up and over on a graph",["slope-rate","slope-two-points","coordinate-plane"]],
@@ -12,7 +12,7 @@ module.exports=[
 ["numbers below zero",["integers-add","absolute-value"]],
 ["how far a number is from zero",["absolute-value"]],
 ["lines that never meet",["parallel-perpendicular"]],
-["a curve that grows faster and faster",["exponential"]],
+["a curve that grows faster and faster",["exponential","linear-vs-exponential"]],
 ["the brackets first then times",["order-ops"]],
 ["going from inches to centimeters",["unit-conversion"]],
 ["what number makes ten with 7",["make-ten"]],

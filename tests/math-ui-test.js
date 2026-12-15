@@ -20,9 +20,10 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await p.click('#tabs button[data-t=math]');await p.waitForTimeout(200);
   check(`[${tag}] Math help tab opens with search`,await p.isVisible('#mSearch'));
   const all=await p.$$eval('#mRes details.mStrand .mItem',e=>e.length);
-  check(`[${tag}] browse lists all 112 guides in 5 strands`,all===112&&(await p.$$('#mRes details.mStrand')).length===5,all);
+  const NC=await p.evaluate(()=>HWQMath.CARDS.length),NS=await p.evaluate(()=>Object.keys(HWQMath.STRANDS).length);
+  check(`[${tag}] browse lists all ${NC} guides in ${NS} strands`,all===NC&&(await p.$$('#mRes details.mStrand')).length===NS,all);
   await p.click('[data-m=band][data-b="0"]');const k2=await p.$$eval('#mRes details.mStrand .mItem',e=>e.length);
-  check(`[${tag}] K–2 filter narrows the list`,k2>5&&k2<40,k2);
+  check(`[${tag}] K–2 filter narrows the list`,k2>5&&k2<55,k2);
   await p.click('[data-m=band][data-b=""]');
   await p.fill('#mSearch','percent of');await p.waitForTimeout(100);
   check(`[${tag}] search "percent of" finds the guide`,(await items(p)).slice(0,3).includes('percent-of'),await items(p));
@@ -54,7 +55,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   // every guide renders without overflow or errors
   if(!dark){const bad=[];for(const id of await p.evaluate(()=>HWQMath.CARDS.map(c=>c.id))){await open(p,id);
      const o=await p.evaluate(()=>({w:document.documentElement.scrollWidth,iw:innerWidth,und:/undefined|NaN|\[object/.test(document.querySelector('#main').textContent)}));if(o.w>o.iw||o.und)bad.push(id)}
-    check('all 112 guides render on iPad with no overflow, "undefined" or "NaN"',!bad.length,bad)}
+    check('every guide renders on iPad with no overflow, "undefined" or "NaN"',!bad.length,bad)}
   await open(p,'proportion-missing');await p.waitForTimeout(100);await p.screenshot({path:`/tmp/hwq-math-guide-${tag}.png`,fullPage:true});
   await p.click('[data-m=home]');await p.screenshot({path:`/tmp/hwq-math-home-${tag}.png`});
   await p.reload();await p.waitForTimeout(600);await p.click('#tabs button[data-t=math]');
@@ -124,7 +125,8 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   const t1=Date.now();await ask('how do I find the area');const ms=await p.evaluate(async()=>{const a=performance.now();await HWQMath.sem.rank('how do I add fractions with different bottoms');return performance.now()-a});
   check('a smart search takes under half a second',ms<500,ms);
   check('nothing typed leaves the device (no outside requests)',!ext.length,ext);
-  await ask('how do I find the area of a triangle');check('an uncovered topic says so instead of pretending',/isn't in Math help yet/.test(await p.textContent('#mRes')));
+  check('area now finds the area guides',(await ask('how do I find the area of a triangle')).slice(0,3).includes('area-triangle'),await items(p));
+  await ask('how do I graph an ellipse');check('an uncovered topic says so instead of pretending',/isn't in Math help yet/.test(await p.textContent('#mRes')));
   await p.screenshot({path:'/tmp/hwq-math-smart.png'});
   await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');
   await p.waitForFunction(()=>HWQMath.sem.state==='ready'||HWQMath.sem.state==='error',null,{timeout:120000});

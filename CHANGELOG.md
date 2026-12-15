@@ -3,6 +3,8 @@
 ## 2026-12-15
 - New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
 - Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
+- Math help grows to 183 guides. New strands cover geometry and measurement (shapes, time, money, area, volume, angles, Pythagoras, transformations, trig ratios) and statistics and probability (mean and median, spread, box plots, samples, probability, scatter plots, two-way tables). There are new Algebra 2 guides (complex numbers, polynomial division, rational and radical equations, logs, inverse functions, series, radians) and an Algebra 2 grade filter.
+- Every K–8 and Algebra 1 Common Core standard was checked: 273 of 274 now have a guide (see math/COVERAGE.md).
 - Math help search: a math symbol bar (÷ × − ² √ and more) under the search box and each answer box, and an "I'm stuck" button that reaches the right guide in 2 or 3 taps without knowing the topic's name.
 - Optional smart search in Math help understands questions in the student's own words, like "how steep is the line". It is a small model that runs on the iPad itself, a one-time 38 MB download, and then works offline. Nothing typed is sent anywhere.
 - Search says plainly when a topic, such as area or probability, is not covered yet.

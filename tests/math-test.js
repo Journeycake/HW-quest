@@ -4,18 +4,18 @@
    2. an independent evaluation (plain JavaScript) of the problem's machine form agrees with it;
    3. a wrong answer is rejected. */
 const path=require('path');
-require(path.join(__dirname,'..','math','engine.js'));require(path.join(__dirname,'..','math','library.js'));
+require(path.join(__dirname,'..','math','engine.js'));require(path.join(__dirname,'..','math','library.js'));require(path.join(__dirname,'..','math','library2.js'));
 const M=globalThis.HWQMath;
 let pass=0,fail=0;const fails=[];
 function ok(name,cond,info){if(cond)pass++;else{fail++;if(fails.length<60)fails.push('FAIL '+name+(info!==undefined?'  -> '+JSON.stringify(info).slice(0,300):''))}}
 const SEEDS=+process.env.SEEDS||400;
 
 /* ---------- independent evaluator (JavaScript, not the app's parser) ---------- */
-function js(expr,vars){const src=expr.replace(/\^/g,'**').replace(/abs\(/g,'Math.abs(').replace(/sqrt\(/g,'Math.sqrt(');
+function js(expr,vars){const src=expr.replace(/\^/g,'**').replace(/(?<!\.)abs\(/g,'Math.abs(').replace(/(?<!\.)sqrt\(/g,'Math.sqrt(');
   return Function(...Object.keys(vars),'return ('+src+')')(...Object.values(vars))}
 const near=(a,b,t=1e-6)=>Math.abs(a-b)<=t*Math.max(1,Math.abs(b));
 function canon(a){switch(a.k){case'num':return a.ratio?`${Math.round(a.v*1e6)}:1000000`:String(a.v);
-  case'choice':return a.v;case'expr':return a.v;case'line':return 'y = '+a.v;case'pair':return `(${a.v[0]}, ${a.v[1]})`;case'set':return a.v.join(', ');
+  case'cplx':return `${a.v[0]} ${a.v[1]<0?'-':'+'} ${Math.abs(a.v[1])}i`;case'choice':return a.v;case'expr':return a.v;case'line':return 'y = '+a.v;case'pair':return `(${a.v[0]}, ${a.v[1]})`;case'set':return a.v.join(', ');
   case'rem':return a.r?`${a.q} R ${a.r}`:String(a.q);case'sci':{const e=Math.floor(Math.log10(Math.abs(a.v)));return `${+(a.v/10**e).toFixed(10)} × 10^${e}`}
   case'ineq':{const v=a.v;if(Number.isFinite(v.lo)&&Number.isFinite(v.hi))return `${v.lo} ${v.loInc?'<=':'<'} x ${v.hiInc?'<=':'<'} ${v.hi}`;return Number.isFinite(v.lo)?`x ${v.loInc?'>=':'>'} ${v.lo}`:`x ${v.hiInc?'<=':'<'} ${v.hi}`}}}
 /* a canonical answer in the form the check asks for (simplest fraction, mixed number, ratio …) */
@@ -28,6 +28,9 @@ function formatted(a){if(a.k!=='num')return canon(a);const v=a.v;
 const OPF={'<':(a,b)=>a<b,'>':(a,b)=>a>b,'≤':(a,b)=>a<=b,'≥':(a,b)=>a>=b};
 const inIv=(x,v)=>(x>v.lo||(v.loInc&&x===v.lo))&&(x<v.hi||(v.hiInc&&x===v.hi));
 function independent(p,card){const s=p.src||'',a=p.a;if(!s)return null;
+  if(s.startsWith('pair:')){const v=Function('return '+s.slice(5))();return near(v[0],a.v[0])&&near(v[1],a.v[1])}
+  if(s.startsWith('cplx:')){const v=Function('return '+s.slice(5))();return near(v[0],a.v[0])&&near(v[1],a.v[1])}
+  if(s.startsWith('choice:')){return String(Function('return '+s.slice(7))())===String(a.v)}
   if(s.startsWith('eq:')){const [L,R]=s.slice(3).split('=');return near(js(L,{x:a.v}),js(R,{x:a.v}),1e-9)}
   if(s.startsWith('set:')){const [L,R]=s.slice(4).split('=');return a.v.every(x=>near(js(L,{x}),js(R,{x}),1e-6))&&new Set(a.v.map(x=>x.toFixed(6))).size>=1}
   if(s.startsWith('sys:')){return s.slice(4).split(';').every(e=>{const [L,R]=e.split('=');const env={x:a.v[0],y:a.v[1]};return near(L.trim()==='y'?a.v[1]:js(L,env),js(R,env),1e-9)})}
@@ -38,13 +41,13 @@ function independent(p,card){const s=p.src||'',a=p.a;if(!s)return null;
   if(a.k==='rem'){const [x,d]=s.split('/').map(Number);return Math.floor(x/d)===a.q&&x%d===a.r}
   if(a.k==='sci')return near(js(s,{}),a.v,1e-9);
   return null}
-function wrong(a){switch(a.k){case'num':return String(a.v+1+(a.tol||0)*3);case'choice':return a.opts.find(o=>o!==a.v)||'zzz';case'expr':return a.v+'+1';case'line':return 'y = '+a.v+'+1';
+function wrong(a){switch(a.k){case'num':return String(a.v+1+(a.tol||0)*3);case'cplx':return `${a.v[0]+1} + ${a.v[1]}i`;case'choice':return a.opts.find(o=>o!==a.v)||'zzz';case'expr':return a.v+'+1';case'line':return 'y = '+a.v+'+1';
   case'pair':return `(${a.v[0]+1}, ${a.v[1]})`;case'set':return a.v.map(x=>x+1).join(', ');case'rem':return `${a.q+1} R ${a.r}`;case'sci':return `${a.v*10}`;case'ineq':{const v={...a.v};if(Number.isFinite(v.lo))v.lo+=1;else v.hi+=1;return canon({k:'ineq',v})}}}
 
 /* ---------- 1. card structure ---------- */
 const ids=new Set();
 for(const c of M.CARDS){ok(`unique id ${c.id}`,!ids.has(c.id));ids.add(c.id);
-  ok(`${c.id}: strand`,!!M.STRANDS[c.s]);ok(`${c.id}: grades`,Array.isArray(c.g)&&c.g[0]>=0&&c.g[1]<=9&&c.g[0]<=c.g[1],c.g);
+  ok(`${c.id}: strand`,!!M.STRANDS[c.s]);ok(`${c.id}: grades`,Array.isArray(c.g)&&c.g[0]>=0&&c.g[1]<=10&&c.g[0]<=c.g[1],c.g);
   ok(`${c.id}: title`,typeof c.t==='string'&&c.t.length>3);
   ok(`${c.id}: steps or methods`,(c.steps&&c.steps.length>=2)||(c.methods&&c.methods.length>=2&&c.methods.every(m=>m.steps.length>=2)));
   ok(`${c.id}: mistakes`,c.mistakes&&c.mistakes.length>=1);ok(`${c.id}: words`,c.words&&c.words.length>=1&&c.words.every(w=>w.length===2));
@@ -125,6 +128,8 @@ const S=[['cross multiply','proportion-missing'],['missing number','missing-numb
   ['difference of squares','factor-diff-squares|special-products'],['simple interest','simple-interest'],['compare fractions','compare-fractions'],['decimals','decimals-place|add-decimals|mult-decimals|div-decimals'],
   ['sequences','sequences'],['shift graph','transformations'],['teen numbers','teen-numbers'],['count','count-objects|count-on|skip-count']];
 for(const [q,want] of S){const r=M.search(q).slice(0,3).map(x=>x.c.id);ok(`search "${q}" finds ${want} in top 3`,want.split('|').some(w=>r.includes(w)),r)}
+{const A=require('../tools/standards-audit.js');ok('every standard code a guide cites is a real Common Core code',!A.unknown.length,A.unknown);
+ const gaps=A.res.filter(x=>x.st==='missing'||(x.st==='partly'&&!A.EXPLAIN[x.id]));ok('K–8 and Algebra 1 standards are all covered (see tools/standards-audit.js)',!gaps.length,gaps.map(x=>x.id))}
 ok('a story with a number is not read as algebra',!M.recognize('split the pizza equally between 4 friends').some(r=>/combine|equation|two-step/.test(r.id)),M.recognize('split the pizza equally between 4 friends'));
 {require('../math/semantic.js');const E=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'../math/embeddings.json'),'utf8'));
  ok('embeddings.json matches the guides (rebuild with tools/build-embeddings.js)',E.fp===M.sem.fingerprint(M.CARDS)&&new Set(E.owner).size===M.CARDS.length,[E.fp,M.sem.fingerprint(M.CARDS)]);

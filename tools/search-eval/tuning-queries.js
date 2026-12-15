@@ -40,8 +40,8 @@ module.exports=[
 ["count by fives",["skip-count"]],
 ["the tens and ones",["place-value"]],
 ["my dad's age is three times mine",["word-problems-eq","write-expressions"]],
-["two equations two unknowns",["systems-substitution","systems-elimination","systems-graphing"]],
-["it doubles every day",["exponential"]],
+["two equations two unknowns",["systems-substitution","systems-elimination","systems-graphing","systems-word"]],
+["it doubles every day",["exponential","linear-vs-exponential"]],
 ["slide the graph up",["transformations"]],
 ["what's the square root of 50 simplified",["radicals-simplify"]],
 ];

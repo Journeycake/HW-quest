@@ -43,6 +43,7 @@ function parseNum(raw){let s=norm(raw).replace(/^[a-z]\s*=\s*/i,'').replace(/^\$
   else if((m=s.match(/^(-?)(\d+) (\d+)\s*\/\s*(\d+)$/))){if(+m[4]===0)return null;v=(m[1]?-1:1)*(+m[2]+ +m[3]/+m[4])}
   else if((m=s.match(/^(-?\d*\.?\d+)\s*\/\s*(-?\d*\.?\d+)$/))){if(+m[2]===0)return null;v=+m[1]/+m[2]}
   else if(/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s))v=parseFloat(s);
+  if(v===null&&/[π√]|pi|sqrt/i.test(s)){try{const e=parseExpr(s.replace(/π|\bpi\b/gi,'(3.141592653589793)'));const r=evalAst(e,{});if(Number.isFinite(r))v=r}catch(e){}}
   if(v===null||!Number.isFinite(v))return null;return{v,pct}}
 const close=(a,b,tol)=>Math.abs(a-b)<=(tol??1e-9*Math.max(1,Math.abs(b)));
 
@@ -90,6 +91,12 @@ function sqrtArgs(n,out=[]){if(n[0]==='sqrt')out.push(n[1]);for(const x of n.sli
    kinds: num, choice, expr (form: factored|expanded|terms|mono|radical), pair, set, ineq, rem, sci, line */
 function parseVals(raw){const s=norm(raw).toLowerCase().replace(/\band\b|\bor\b|;/g,',').replace(/(^|,)\s*[a-z]\s*=\s*/g,'$1');
   return s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const p=parseNum(x);if(p)return p;try{const a=parseExpr(x);if(varsOf(a).size)return null;const v=evalAst(a,{});return Number.isFinite(v)?{v}:null}catch(e){return null}})}
+function parseCplx(raw){const s=norm(raw).toLowerCase().replace(/\s/g,'').replace(/^z=/,'');if(!s||/[^0-9.\/i+-]/.test(s))return null;
+  const terms=s.match(/[+-]?[^+-]+/g);if(!terms||terms.join('')!==s.replace(/^\+/,'')&&terms.join('')!==s)return null;let re=0,im=0;
+  for(const t of terms){if(/i$/.test(t)){const c=t.slice(0,-1);const v=c===''||c==='+'?1:c==='-'?-1:parseNum(c)?.v;if(v===undefined||!Number.isFinite(v))return null;im+=v}
+    else if(/^[+-]?i\d/.test(t)){const v=parseNum(t.replace('i',''))?.v;if(v===undefined)return null;im+=v}
+    else{const v=parseNum(t)?.v;if(v===undefined||!Number.isFinite(v))return null;re+=v}}
+  return[re,im]}
 function parsePair(raw){const s=norm(raw).toLowerCase();let m;const xs=s.match(/x\s*=\s*([^,;a-z]+)/),ys=s.match(/y\s*=\s*([^,;a-z]+)/);
   if(xs&&ys){const x=parseNum(xs[1]),y=parseNum(ys[1]);return x&&y?[x.v,y.v]:null}
   if((m=s.replace(/[()\s]/g,'').split(',')).length===2){const x=parseNum(m[0]),y=parseNum(m[1]);return x&&y?[x.v,y.v]:null}return null}
@@ -132,6 +139,8 @@ function check(spec,raw){const s=String(raw??'').trim();if(!s)return{ok:false,ms
     return{ok:true}}
   case'line':{let r=norm(s).toLowerCase().replace(/\s/g,'');if(!/^y=/.test(r))return{ok:false,msg:'Start with y = …'};r=r.slice(2);let got;try{got=parseExpr(r)}catch(e){return{ok:false,msg:'I could not read that. Try y = 2x + 3.'}}
     return equiv(got,parseExpr(spec.v))?{ok:true}:{ok:false,msg:'Not that line. Check the slope first, then the y-intercept.'}}
+  case'cplx':{const z=parseCplx(s);if(!z)return{ok:false,msg:'Write it as a + bi, like 3 − 2i.'};if(close(z[0],spec.v[0])&&close(z[1],spec.v[1]))return{ok:true};
+    if(close(z[0],spec.v[0]))return{ok:false,msg:'The real part is right. Check the i part (remember i² = −1).'};if(close(z[1],spec.v[1]))return{ok:false,msg:'The i part is right. Check the real part (remember i² = −1).'};return{ok:false,msg:'Not quite. Remember i² = −1.'}}
   case'pair':{const p=parsePair(s);if(!p)return{ok:false,msg:'Write it as (x, y), like (2, -1).'};if(close(p[0],spec.v[0])&&close(p[1],spec.v[1]))return{ok:true};
     if(close(p[0],spec.v[1])&&close(p[1],spec.v[0]))return{ok:false,msg:'Swapped: x comes first, then y.'};
     return{ok:false,msg:close(p[0],spec.v[0])||close(p[1],spec.v[1])?'One part is right. Check the other one.':'Not quite. Check by putting your numbers back into both equations.'}}
@@ -272,10 +281,10 @@ function search(q,opt={}){const cards=M.CARDS;if(!IDX||IDX.length!==cards.length
   return[...out.values()].sort((a,b)=>b.score-a.score||a.c.g[0]-b.c.g[0]).slice(0,opt.limit||12)}
 
 /* ---------- bands and grade labels ---------- */
-M.BANDS=[{id:0,n:'K–2',lo:0,hi:2},{id:1,n:'3–5',lo:3,hi:5},{id:2,n:'6–8',lo:6,hi:8},{id:3,n:'Algebra 1',lo:9,hi:9}];
+M.BANDS=[{id:0,n:'K–2',lo:0,hi:2},{id:1,n:'3–5',lo:3,hi:5},{id:2,n:'6–8',lo:6,hi:8},{id:3,n:'Algebra 1',lo:9,hi:9},{id:4,n:'Algebra 2',lo:10,hi:10}];
 function inBand(c,b){const B=M.BANDS[b];return B&&c.g[0]<=B.hi&&c.g[1]>=B.lo}
-const gname=g=>g===0?'K':g===9?'Algebra 1':String(g);
-function grades(c){return c.g[0]===c.g[1]?(c.g[0]===9?'Algebra 1':'Grade '+gname(c.g[0])):c.g[1]===9?`Grade ${gname(c.g[0])} to Algebra 1`:`Grades ${gname(c.g[0])}–${gname(c.g[1])}`}
+const gname=g=>g===0?'K':g===9?'Algebra 1':g===10?'Algebra 2':String(g);
+function grades(c){const [a,b]=c.g;if(a===b)return a>=9?gname(a):'Grade '+gname(a);if(a>=9)return `${gname(a)} to ${gname(b)}`;return b>=9?`Grade ${gname(a)} to ${gname(b)}`:`Grades ${gname(a)}–${gname(b)}`}
 
 /* problem for a card and seed; every generator returns {q, a (answer spec), steps} */
 function problem(card,seed){const R=rng(seed);return card.gen(R)}
