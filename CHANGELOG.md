@@ -9,6 +9,10 @@
 - Grammar: 1 ten, 1 dime, 1 sticker, 1 foot, an 8 m room, an octagon, "1st and 2nd places".
 - New tests check that stories never give negative or fractional counts, that money shows cents and that no story says "1 friends".
 
+## 2026-12-15 (hidden family code and PIN)
+- The parent PIN in Settings now shows dots instead of the numbers. A Show button next to it reveals it. It hides again when you save settings, leave the Parent tab or lock the parent panel.
+- When a device joins a family, the family code box now shows dots instead of the code, so nobody looking at the screen can read it. A Show button reveals it to check for mistakes, and it hides again after joining.
+
 ## 2026-12-15 (worked examples)
 - Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
 - "Show another example" adds a new one, up to 12 per guide.
