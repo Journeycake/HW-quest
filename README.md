@@ -10,6 +10,9 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 2. Tap Share, then Add to Home Screen, then Add.
 3. Always open it from the new icon. After the first launch it works offline.
 
+## More than one kid
+Parent > Kids adds a kid. With two or more, tap a name at the top of the screen to switch. Each kid has their own quests, points, level and streak, and each device remembers which kid uses it. Data from before kids were added belongs to the first kid. Tests: `node tests/kids-test.js`.
+
 ## How points are earned (defaults, editable in the Parent tab)
 | Step | Points |
 | --- | --- |
