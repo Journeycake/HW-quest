@@ -4,7 +4,7 @@
    2. an independent evaluation (plain JavaScript) of the problem's machine form agrees with it;
    3. a wrong answer is rejected. */
 const path=require('path');
-require(path.join(__dirname,'..','math','engine.js'));require(path.join(__dirname,'..','math','library.js'));require(path.join(__dirname,'..','math','library2.js'));
+require(path.join(__dirname,'..','math','engine.js'));require(path.join(__dirname,'..','math','library.js'));require(path.join(__dirname,'..','math','library2.js'));require(path.join(__dirname,'..','math','examples.js'));
 const M=globalThis.HWQMath;
 let pass=0,fail=0;const fails=[];
 function ok(name,cond,info){if(cond)pass++;else{fail++;if(fails.length<60)fails.push('FAIL '+name+(info!==undefined?'  -> '+JSON.stringify(info).slice(0,300):''))}}
@@ -76,6 +76,23 @@ for(const c of M.CARDS){let indep=0;
 const noIndep=M.CARDS.filter(c=>!c._indep).map(c=>c.id);
 console.log(`Cards with no machine-checkable form (checked by the app's checker only): ${noIndep.join(', ')||'none'}`);
 ok('at least 85% of cards have an independent check',noIndep.length<=M.CARDS.length*.15,noIndep);
+
+/* ---------- 2b. every extra problem form (math/examples.js), many seeds ---------- */
+for(const c of M.CARDS){const fs=M.forms(c);ok(`${c.id}: at least 3 problem forms or shapes`,fs.length>=3||new Set(M.examples(c,3).map(p=>p.q.replace(/−?\d+(\.\d+)?/g,'#'))).size>=3,fs.map(f=>f.f));
+  const ex=M.examples(c,3);ok(`${c.id}: 3 different worked examples`,ex.length===3&&new Set(ex.map(p=>p.q)).size===3,ex.map(p=>p.q));
+  const more=M.examples(c,1,3);ok(`${c.id}: "another example" gives a new one`,more.length===1&&!ex.some(p=>p.q===more[0].q),more.map(p=>p.q));
+  fs.forEach((fm,i)=>{if(fm.base)return;let made=0;
+    for(let s=1;s<=Math.min(SEEDS,150);s++){const p=M.formProblem(c,i,s*2654435761>>>0);if(!p)continue;made++;
+      const text=[p.q,...p.steps].join(' | ');
+      if(!(typeof p.q==='string'&&p.q.length&&Array.isArray(p.steps)&&p.steps.length>=2)){ok(`${c.id}/${fm.f} seed ${s}: shape`,false,p);continue}
+      if(bad.test(text)){ok(`${c.id}/${fm.f} seed ${s}: no NaN/undefined in text`,false,text);continue}
+      if(/(^|[ (,:])-\d/.test(p.q)&&!/\^/.test(p.q)){ok(`${c.id}/${fm.f} seed ${s}: uses − for negatives`,false,p.q);continue}
+      const r=M.check(p.a,formatted(p.a));if(!r.ok){ok(`${c.id}/${fm.f} seed ${s}: canonical answer accepted`,false,{q:p.q,a:p.a,sent:formatted(p.a),msg:r.msg});continue}
+      const w=M.check(p.a,wrong(p.a));if(w.ok){ok(`${c.id}/${fm.f} seed ${s}: wrong answer rejected`,false,{q:p.q,a:p.a});continue}
+      if(p.a.k==='choice'&&!p.a.opts.includes(p.a.v)){ok(`${c.id}/${fm.f}: choice in options`,false,p.a);continue}
+      const iv=independent(p,c);if(iv===false){ok(`${c.id}/${fm.f} seed ${s}: independent check`,false,{q:p.q,src:p.src,a:p.a});continue}
+      pass++}
+    ok(`${c.id}/${fm.f}: form makes problems`,made>=100,made)})}
 
 /* ---------- 3. answer checker edge cases ---------- */
 const C=(spec,s)=>M.check(spec,s).ok;

@@ -159,6 +159,8 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .mathv .card button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
 .mathv .card button.mTerm,.mathv button.mTerm{all:unset;display:inline;cursor:pointer;font-weight:800;color:inherit;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
 .mTerm:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
+.mExTabs{margin:0 0 8px}.mExTabs button{min-height:40px;padding:0 12px;font-size:15px}
+.mExForm{margin:0 0 4px}
 .mUse{margin:12px 0 0;background:var(--bg);border-left:5px solid var(--sea);border-radius:10px;padding:8px 12px;line-height:1.45}
 .mUse span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
 #tDlg{max-width:min(94vw,560px);width:94vw;max-height:88vh;overflow:auto}
@@ -206,6 +208,7 @@ dialog::backdrop{background:#0008}
 <script src="math/library2.js"></script>
 <script src="math/glossary.js"></script>
 <script src="math/uses.js"></script>
+<script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 
 <script>
@@ -263,7 +266,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word']];
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -480,7 +483,7 @@ function vFeatures(){
    Search runs on the device. Recents stay on this device only. Pins live in settings (parent only).
    A quest can carry q.guide (a card id) so the guide is one tap away in the quest and during its sprint. */
 const MX=window.HWQMath||null;
-const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
+const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,exI:0,exN:3,exList:null,exFor:null,tryN:0,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
 try{MS.smart=localStorage.getItem('hq1msmart')==='1'}catch(e){}
 try{const b=localStorage.getItem('hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
 const mCard=id=>MX&&MX.CARDS.find(c=>c.id===id);
@@ -544,10 +547,18 @@ function mHome(){
 function mSteps(c){const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const steps=m?m.steps:c.steps||[];
   return `${c.methods?`<div class="mBands" role="group" aria-label="Pick a method">${c.methods.map((x,i)=>`<button data-m="meth" data-i="${i}" aria-pressed="${i===MS.meth}">${esc(x.n)}</button>`).join('')}</div>`:''}
    <ol class="mOl">${(seen=>steps.map(s=>`<li>${mk(s,c,seen)}</li>`).join(''))(new Set)}</ol>`}
-function mExample(c){const p=MX.problem(c,7),n=Math.min(MS.ex,p.steps.length);
-  const seen=new Set;return `<p class="mQ">${esc(p.q)}</p><ol class="mOl">${p.steps.slice(0,n).map(s=>`<li>${mk(s,c,seen)}</li>`).join('')}</ol>
-   ${n<p.steps.length?`<div class="row"><button data-m="exNext">Show the next step</button><button class="ghost" data-m="exAll">Show all</button></div>`:''}`}
-function mNew(c){let s=MS.seed;for(let i=0;i<20;i++){s=(s*7919+13)%1000003||17;if(s!==7)break}MS.seed=s;MS.p=MX.problem(c,s);MS.shown=0;MS.msg=null}
+/* worked examples: at least 3 per guide, in different forms (math/examples.js), plus more on request */
+const EXMAX=12;
+function mExList(c){if(MS.exFor!==c.id||!MS.exList||MS.exList.length<MS.exN){MS.exList=MX.examples?MX.examples(c,MS.exN):[MX.problem(c,7)];MS.exFor=c.id}return MS.exList}
+function mExample(c){const L=mExList(c),i=Math.min(MS.exI,L.length-1),p=L[i],n=Math.min(MS.ex,p.steps.length),seen=new Set;
+  return `${L.length>1?`<div class="mBands mExTabs" role="group" aria-label="Pick an example">${L.map((x,j)=>`<button data-m="exPick" data-i="${j}" aria-pressed="${j===i}">Example ${j+1}</button>`).join('')}</div>`:''}
+   ${p.f?`<p class="mExForm"><span class="tag">${esc(p.f)}</span></p>`:''}
+   <p class="mQ">${mk(p.q,c,seen)}</p><ol class="mOl">${p.steps.slice(0,n).map(s=>`<li>${mk(s,c,seen)}</li>`).join('')}</ol>
+   <div class="row">${n<p.steps.length?`<button data-m="exNext">Show the next step</button><button class="ghost" data-m="exAll">Show all</button>`:''}
+   ${MX.examples&&L.length<EXMAX?`<button class="ghost" data-m="exMore">Show another example</button>`:''}</div>`}
+function mNew(c){let s=MS.seed;for(let i=0;i<20;i++){s=(s*7919+13)%1000003||17;if(s!==7)break}MS.seed=s;
+  /* practice takes turns through the guide's problem forms, starting with the usual one */
+  const L=MX.forms?MX.forms(c).length:1,fi=(MS.tryN||0)%L;MS.tryN=(MS.tryN||0)+1;MS.p=(fi&&MX.formProblem(c,fi,s))||MX.problem(c,s);MS.shown=0;MS.msg=null}
 function mFb(){const p=MS.p;if(!p)return'';
   return `${MS.shown?`<ol class="mOl">${p.steps.slice(0,MS.shown).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${MS.msg?`<p class="mMsg ${MS.msg.ok?'ok':''}" role="status">${esc(MS.msg.ok?'Correct! Nice work.':MS.msg.msg)}</p>`:'<p class="mMsg" role="status"></p>'}`}
 function mTry(c){if(!MS.p)mNew(c);const p=MS.p,a=p.a;
@@ -570,7 +581,7 @@ function mGuide(c){const d=dayOf(today()),qs=d.quests.filter(q=>q.done<q.chunks|
    ${c.mistakes?.length?`<div class="card"><h3 class="mH">Watch out for</h3><ul class="mOl">${(seen=>c.mistakes.map(x=>`<li>${mk(x,c,seen)}</li>`).join(''))(new Set)}</ul></div>`:''}
    ${c.words?.length?`<div class="card"><h3 class="mH">Words to know</h3><dl class="mDl">${c.words.map(([w,d])=>`<dt>${mk(w,null,new Set)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>${MX.GLOSS?'<p class="muted" style="font-size:14px;margin:8px 0 0">Tap a highlighted word anywhere in a guide to see what it means.</p>':''}</div>`:''}
   </div><div>
-   <div class="card"><h3 class="mH">Worked example</h3><div class="mEx">${mExample(c)}</div></div>
+   <div class="card"><h3 class="mH">Worked examples</h3><div class="mEx">${mExample(c)}</div></div>
    <div class="card"><h3 class="mH">Try one</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Practice only. Showing steps never costs points.</p><div class="mTry">${mTry(c)}</div></div>
   </div></div>`}
 function mBody(){if(!MX)return `<div class="card"><h2 style="font-size:26px">Math help</h2><p class="muted">The math guides did not load. Connect to the internet and reopen the app once, and they will be saved for offline use.</p></div>`;
@@ -578,7 +589,7 @@ function mBody(){if(!MX)return `<div class="card"><h2 style="font-size:26px">Mat
 function vMath(){return `<div class="mathv">${mBody()}</div>`}
 function mPaint(){if(MS.dlg){$('#mDlgIn').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Math guide</b><button data-m="dlgx" style="flex:none">Back to the timer</button></div>`+mBody();$('#mDlgIn').scrollTop=0;return}
   pend=false;document.activeElement?.blur?.();render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'})}
-function mOpen(id,from){const c=mCard(id);if(!c)return;MS.id=id;MS.meth=0;MS.ex=1;MS.p=null;MS.seed=Math.floor(Math.random()*90000)+100;mRemember(id);use('mathguide');bump('mguide',['mcard',id]);mPaint()}
+function mOpen(id,from){const c=mCard(id);if(!c)return;MS.id=id;MS.meth=0;MS.ex=1;MS.exI=0;MS.exN=3;MS.exList=null;MS.tryN=0;MS.p=null;MS.seed=Math.floor(Math.random()*90000)+100;mRemember(id);use('mathguide');bump('mguide',['mcard',id]);mPaint()}
 function mOpenDlg(id){MS.dlg=true;const d=$('#mDlg');if(id)mOpen(id);else{MS.id=null;mPaint()}if(!d.open)d.showModal();use('mathsprint')}
 function mCloseDlg(){const d=$('#mDlg');if(d.open)d.close();MS.dlg=false;MS.id=null}
 function mSay(c){try{speechSynthesis.cancel();const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const steps=m?m.steps:c.steps||[];
@@ -621,6 +632,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(!c)return;
   if(m==='meth'){MS.meth=Number(b.dataset.i)||0;r.querySelector('.mMeth').innerHTML=mSteps(c);return}
   if(m==='exNext'||m==='exAll'){MS.ex=m==='exAll'?99:MS.ex+1;r.querySelector('.mEx').innerHTML=mExample(c);return}
+  if(m==='exPick'){MS.exI=Number(b.dataset.i)||0;MS.ex=1;r.querySelector('.mEx').innerHTML=mExample(c);return}
+  if(m==='exMore'){MS.exN=Math.min(EXMAX,MS.exN+1);MS.exI=MS.exN-1;MS.ex=1;r.querySelector('.mEx').innerHTML=mExample(c);use('mathmore');return}
   if(m==='say')return mSay(c);
   if(m==='check')return mCheck(r.querySelector('.mAns')?.value);
   if(m==='pick')return mCheck(b.dataset.v);

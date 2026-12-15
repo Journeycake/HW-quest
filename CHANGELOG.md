@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 (worked examples)
+- Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
+- "Show another example" adds a new one, up to 12 per guide.
+- 91 guides gained new problem forms: 88 written for a single guide (like a ramp's slope, coin-and-dime systems, or a job offer that doubles) and 3 kinds of form for arithmetic guides (story, in words, missing number).
+- "Try one" practice now takes turns through the same forms, and every form's answers are checked by the tests.
+
 ## 2026-12-15 (math words)
 - Math words in the guides are highlighted. Tap one to see what it means, explained for the student's grade (K–2, 3–5, 6–8 or high school), with a "picture it" comparison and where it is used in real life. Buttons switch to a simpler or older explanation, and it can be read aloud. 146 words are covered.
 - Words that mean something else in everyday talk (like product, mean, volume, odd and range) also say how the math meaning differs.

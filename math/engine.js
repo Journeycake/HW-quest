@@ -126,7 +126,7 @@ function check(spec,raw){const s=String(raw??'').trim();if(!s)return{ok:false,ms
     if(close(-v,spec.v,spec.tol)&&spec.v!==0)return{ok:false,msg:'Check the sign (+ or −).'};
     if(spec.tol===undefined&&Math.abs(spec.v)>0&&Math.abs(v-spec.v)/Math.abs(spec.v)<0.02)return{ok:false,msg:'Very close. Check your rounding or the last step.'};
     return{ok:false,msg:'Not quite. Check each step again.'}}
-  case'choice':return norm(s).toLowerCase()===String(spec.v).toLowerCase()?{ok:true}:{ok:false,msg:'Not quite. Look at the steps again.'};
+  case'choice':return norm(s).toLowerCase()===norm(String(spec.v)).toLowerCase()?{ok:true}:{ok:false,msg:'Not quite. Look at the steps again.'};
   case'expr':{const want=parseExpr(spec.v);let got;try{got=parseExpr(s.replace(/^[a-z]\s*\(\s*x\s*\)\s*=|^[a-z]\s*=(?!=)/i,''))}catch(e){return{ok:false,msg:'I could not read that. Use x, numbers, + − * / ^ and brackets.'}}
     if(!equiv(got,want))return{ok:false,msg:'That is not equal to the starting expression. Check the signs and each term.'};
     const f=spec.form;
