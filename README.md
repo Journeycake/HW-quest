@@ -24,6 +24,12 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+## Sprint alarm
+- While a sprint or break is running, the app keeps the iPad screen on (needs iPadOS 18.4 or later and the home-screen app). On older iPads, set Settings > Display & Brightness > Auto-Lock to Never during homework.
+- When time is up, the timer screen flashes and the alarm repeats every 4 seconds for up to a minute, until someone taps.
+- Parent > Settings > Sprint alarm picks the sound: a bright chime for younger kids, a soft tone for older kids and teens, or flash only. A heads-up 1 minute before the end can be turned off there.
+- Limit: if someone presses the lock button, the app can't make a sound while it is locked. The flashing alarm screen shows as soon as the app is opened again. If the iPad is muted, only the flash shows.
+
 ## Privacy and family sync
 By default all data stays on the device it was entered on.
 

@@ -137,6 +137,10 @@ label.chk input{width:22px;min-height:22px;flex:none}
 #ov .t{font:800 clamp(48px,12vw,84px)/1 "Baloo 2",sans-serif}
 #ov .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 #ov p{color:#bfe0f7;max-width:34em;margin:6px auto}
+#ov .tw{font:800 24px "Baloo 2",sans-serif;color:#ffc93c;min-height:1em}
+#ov.ring{animation:ringbg 1s steps(2,jump-none) infinite}
+@keyframes ringbg{from{background:var(--sea)}to{background:#c2410c}}
+@media (prefers-reduced-motion: reduce){#ov.ring{animation:none;background:#c2410c}}
 #burst{position:fixed;inset:0;pointer-events:none;z-index:30}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,380px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0008}
@@ -164,12 +168,13 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const NAMES=['Rookie','Scout','Pathfinder','Ranger','Navigator','Captain','Champion','Legend'];
 const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   vals:{record:2,init:1,sprint:3,quest:3,check:1,pack:2,turnin:3,streak:10},
-  costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}]};
+  costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
+  alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
 const S={settings:null,rewards:[],days:{},gone:[]};
 let mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
-const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs}};
+const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}}};
 const dayOf=k=>S.days[k]?clone(S.days[k]):{key:k,quests:[],events:[]};
 const earned=d=>(d?.events||[]).filter(e=>e.pts>0).reduce((a,e)=>a+e.pts,0);
 const costToday=d=>(d?.events||[]).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
@@ -198,7 +203,26 @@ function saveReward(r){S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render(
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
-function chime(hi){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=hi?880:660;g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.5);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(e){}}
+function audio(){try{actx=actx||new AudioContext();if(actx.state!=='running')actx.resume().catch(()=>{});return actx}catch(e){return null}}
+function tone(f,at,len,type,vol){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.05)}
+function chime(hi){tone(hi?880:660,0,.5,'triangle',.18)}
+/* alarm sounds: bright = quick rising chime, soft = two low gentle notes */
+function alarmSound(kind){const snd=st().alarm.sound;if(snd==='none')return;
+  if(kind==='warn'){tone(snd==='soft'?523:784,0,.35,'sine',.12);return}
+  if(snd==='soft'){tone(523,0,.9,'sine',.22);tone(659,.45,1.1,'sine',.22)}
+  else{tone(659,0,.25,'triangle',.3);tone(880,.18,.25,'triangle',.3);tone(1175,.36,.5,'triangle',.3)}}
+const AL={iv:null,stop:0};
+function startAlarm(){stopAlarm();$('#ov').classList.add('ring');alarmSound('end');
+  if(st().alarm.repeat){AL.stop=Date.now()+60000;AL.iv=setInterval(()=>{if(Date.now()>AL.stop){stopAlarm(true);return}alarmSound('end')},4000)}}
+function stopAlarm(keepFlash){clearInterval(AL.iv);AL.iv=null;if(!keepFlash)$('#ov').classList.remove('ring')}
+/* keep the screen on during sprints and breaks (iPadOS 18.4+ in the installed app) */
+const WK={lock:null,want:false};
+async function wakeOn(){WK.want=true;if(!('wakeLock' in navigator))return false;if(WK.lock)return true;
+  try{WK.lock=await navigator.wakeLock.request('screen');WK.lock.addEventListener('release',()=>{WK.lock=null});if(!WK.want)wakeOff();return true}catch(e){return false}}
+function wakeOff(){WK.want=false;const l=WK.lock;WK.lock=null;try{l?.release()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WK.want&&!WK.lock)wakeOn().then(wakeNote)});
+function wakeNote(ok){const el=$('#wl');if(!el)return;el.textContent=ok?'The screen stays on until the timer ends.':'This iPad may lock before the timer ends. To stop that, set Settings > Display & Brightness > Auto-Lock to Never during homework.'}
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#burst'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc93c','#ff5a5f','#ffffff','#4fb3e8'];const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));let f=0;const step=()=>{x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}if(++f<70)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step()}
 
 function commit(d,msg){
@@ -306,6 +330,11 @@ function vParent(){
     <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div>
     <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
     ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}
+    <h3 style="font-size:18px;margin-top:6px">Sprint alarm</h3>
+    <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
+    <label class="chk"><input type="checkbox" id="aWarn" ${s.alarm.warn?'checked':''}> Heads-up 1 minute before the end</label>
+    <div class="row"><button type="button" data-a="testAlarm">Test the alarm</button></div>
     <button class="go">Save settings</button></form></div>
    ${vSync()}
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
@@ -335,19 +364,22 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let T=null;
 function ring(frac){const r=120,c=2*Math.PI*r;return `<svg id="ring" viewBox="0 0 280 280"><circle cx="140" cy="140" r="${r}" fill="none" stroke="#0a2a42" stroke-width="22"/><circle id="arc" cx="140" cy="140" r="${r}" fill="none" stroke="#ffc93c" stroke-width="22" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 140 140)"/></svg>`}
 function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on')}
-function closeOv(){clearInterval(T?.iv);T=null;$('#ov').classList.remove('on')}
+function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();$('#ov').classList.remove('on')}
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)}
 function startTimer(kind,qid,mins){
   clearInterval(T?.iv);const q=dayOf(today()).quests.find(x=>x.id===qid);
-  T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null};
+  stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>':'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div>`);
-  tick();T.iv=setInterval(tick,500);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>':'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
-  if(left<=0){clearInterval(T.iv);chime(false);if(T.kind==='work')askDone();else{closeOv();toast('Break over. Ready for the next sprint?')}}}
-function askDone(){ov(`<h2>Time!</h2><p>Did you finish this chunk?</p><div class="acts"><button class="go" id="td">Yes, finished</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tmore">5 more minutes</button></div>`)}
+  if(T.left===null&&!T.warned&&left>0&&left<=60000&&T.len>=180000&&st().alarm.warn){T.warned=true;alarmSound('warn');const w=$('#tw');if(w)w.textContent='1 minute left'}
+  if(left<=0){clearInterval(T.iv);if(T.kind==='work')askDone();else breakOver();startAlarm()}}
+function breakOver(){const q=dayOf(today()).quests.find(x=>x.id===T.qid),more=q&&q.done<q.chunks;T={kind:'over',qid:T.qid};
+  ov(`<h2>Break's over</h2><p>${more?`Ready for sprint ${q.done+1} of ${q.chunks}: ${esc(q.subject)}?`:'Time to pick your next quest.'}</p><div class="acts">${more?'<button class="go" id="tnext">Start the next sprint</button>':''}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`)}
+function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div class="acts"><button class="go" id="td">Yes, finished</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tmore">5 more minutes</button></div>`)}
 function askRate(){ov(`<h2>Nice work.</h2><p>How focused were you? Be honest: if a parent agrees, you get a bonus.</p><div class="acts"><button class="go" data-rate="3">Locked in</button><button class="go" data-rate="2">Mostly focused</button><button class="go" data-rate="1">Drifted a lot</button></div>`)}
 function pay(rate){
   const s=st(),d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid);if(!q){closeOv();return}
@@ -357,14 +389,16 @@ function pay(rate){
   commit(d);burst();chime(true);
   const qid=q.id;
   ov(`<h2>+${s.vals.sprint+(fin?s.vals.quest:0)} points!</h2><p>${fin?'Quest complete. Pack it in your bag for more points.':`${q.chunks-q.done} chunk${q.chunks-q.done>1?'s':''} left on this quest.`}</p><div class="acts"><button class="go" id="tbrk">Take a ${s.brk}-minute break</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`);
-  T={kind:'done',qid}
+  T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume'}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
   else if(b.id==='td'){clearInterval(T.iv);askRate()}
   else if(b.id==='tmore'){const qid=T.qid;startTimer('work',qid,5)}
   else if(b.dataset.rate)pay(Number(b.dataset.rate));
   else if(b.id==='tbrk')startTimer('break',T.qid,st().brk);
+  else if(b.id==='tnext')startTimer('work',T.qid,st().sprint);
   else if(b.id==='tskip'||b.id==='tx')closeOv();
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()});
@@ -385,10 +419,12 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
     const pin=$('#sPin').value.trim()||s.pin;
     pend=false;clearDrafts(f);document.activeElement.blur?.();
-    saveSettings({name:$('#sName').value.trim(),sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs});toast('Settings saved.')}
+    const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
+    saveSettings({name:$('#sName').value.trim(),sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs,alarm});toast('Settings saved.')}
 });
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
-  if(a==='sprint'){try{actx=actx||new AudioContext();actx.resume()}catch(x){}startTimer('work',b.dataset.q,s.sprint)}
+  if(a==='sprint'){audio();startTimer('work',b.dataset.q,s.sprint)}
+  if(a==='testAlarm'){audio();const sel=$('#aSnd')?.value,keep=S.settings;if(sel)S.settings={...(keep||{}),alarm:{...st().alarm,sound:sel}};alarmSound('end');S.settings=keep;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!')}
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
