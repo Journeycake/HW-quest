@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 (math words)
+- Math words in the guides are highlighted. Tap one to see what it means, explained for the student's grade (K–2, 3–5, 6–8 or high school), with a "picture it" comparison and where it is used in real life. Buttons switch to a simpler or older explanation, and it can be read aloud. 146 words are covered.
+- Words that mean something else in everyday talk (like product, mean, volume, odd and range) also say how the math meaning differs.
+- Every guide now starts with "Where you'll use this" and why it matters.
+- Searching a word, or "what does slope mean?", offers its meaning first.
+- The level comes from the grade filter in Math help if one is picked, otherwise from the guide's grades.
+
 ## 2026-12-15
 - New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
 - Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
