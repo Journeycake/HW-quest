@@ -157,6 +157,18 @@ label.chk input{width:22px;min-height:22px;flex:none}
 #mDlg .card{background:var(--soft)}
 .mathv .card button:not(.go){background:var(--bg);border:2px solid var(--line)}
 .mathv .card button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.mathv .card button.mTerm,.mathv button.mTerm{all:unset;display:inline;cursor:pointer;font-weight:800;color:inherit;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
+.mTerm:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
+.mUse{margin:12px 0 0;background:var(--bg);border-left:5px solid var(--sea);border-radius:10px;padding:8px 12px;line-height:1.45}
+.mUse span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+#tDlg{max-width:min(94vw,560px);width:94vw;max-height:88vh;overflow:auto}
+#tDlgIn h3{font-size:28px;margin:0}
+#tDlgIn h4{font-size:16px;margin:14px 0 2px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#tDlgIn p{margin:4px 0;line-height:1.5}
+.tDef{font-size:20px;font-weight:700}
+.tEv{background:var(--soft);border-left:5px solid var(--coral);border-radius:10px;padding:8px 12px;margin-top:12px!important}
+#tDlgIn .row button{background:var(--bg);border:2px solid var(--line)}
+#tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
 <main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
@@ -187,10 +199,13 @@ dialog::backdrop{background:#0008}
   <div class="row" style="margin-top:12px"><button type="button" id="pinNo" class="ghost">Cancel</button><button class="go" id="pinOk">OK</button></div>
 </form></dialog>
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
+<dialog id="tDlg" aria-label="What this math word means"><div id="tDlgIn" class="mathv"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="math/engine.js"></script>
 <script src="math/library.js"></script>
 <script src="math/library2.js"></script>
+<script src="math/glossary.js"></script>
+<script src="math/uses.js"></script>
 <script src="math/semantic.js"></script>
 
 <script>
@@ -248,7 +263,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search']];
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -476,6 +491,10 @@ const mRoot=()=>MS.dlg?$('#mDlgIn'):$('#main');
 const HINT={num:'Your answer',choice:'',expr:'Your answer, like 3(x + 2)',line:'y = …',pair:'(x, y)',set:'x = …, like 2, −5',ineq:'Like x > 3 or −2 < x ≤ 4',rem:'Like 12 R 3',sci:'Like 3.2 × 10^5'};
 function mItem(c,why){return `<button class="mItem" data-m="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><span>${esc(MX.grades(c))} · ${esc(MX.STRANDS[c.s].n)}${why?` · <em>${esc(why)}</em>`:''}</span></button>`}
 const SEMMIN=.45;
+/* tappable math words (math/glossary.js) and real-life uses (math/uses.js) */
+const mk=(s,c,seen)=>MX.markTerms?MX.markTerms(esc(s),c&&c.s,seen):esc(s);
+const gBand=g=>g<=2?0:g<=5?1:g<=8?2:3;
+const TS={w:null,lv:0};
 function mBlend(r,sem){if(!sem)return r;const rec=r.filter(x=>x.why),rest=r.filter(x=>!x.why),sc=new Map(),why=new Map();
   rest.slice(0,10).forEach((x,i)=>sc.set(x.c.id,1/(60+i)));
   sem.filter(x=>x.sim>=SEMMIN).slice(0,10).forEach((x,i)=>{sc.set(x.id,(sc.get(x.id)||0)+1/(60+i));if(!rest.some(y=>y.c.id===x.id))why.set(x.id,'matches your question')});
@@ -485,7 +504,9 @@ const mSemOk=q=>MX.sem&&MS.smart&&MX.sem.state==='ready'&&(q.match(/[a-z]{3,}/gi
 function mResults(sem){
   if(MS.stuck)return mStuck();
   const q=MS.q.trim();
-  if(q){const r=mBlend(MX.search(q,{band:MS.band,limit:10}),sem),gap=(MX.GAPS||[]).find(g=>g.re.test(q));
+  if(q){const r=mBlend(MX.search(q,{band:MS.band,limit:10}),sem),gap=(MX.GAPS||[]).find(g=>g.re.test(q)),tw=MX.findTerm&&MX.findTerm(q);
+    const wd=tw?`<div class="mList" style="margin-bottom:10px"><button class="mItem" data-m="term" data-w="${esc(tw.id)}"><b>What does “${esc(tw.n)}” mean?</b><span>A quick explanation for your grade, and where you'll use it</span></button></div>`:'';
+    if(wd&&!gap)return wd+(r.length?`<div class="mList">${r.map(x=>mItem(x.c,x.why)).join('')}</div>`:'');
     if(gap)return `<p class="mGap" role="status"><b>${esc(gap.n)}</b> ${r.length?"isn't in Math help yet, so these guides may not fit. Ask a teacher or parent, or check your textbook.":"isn't in Math help yet. Ask a teacher or parent, or check your textbook."}</p>${r.length?`<div class="mList">${r.map(x=>mItem(x.c,x.why)).join('')}</div>`:''}`;
     return r.length?`<p class="muted" style="margin:0 0 6px">${r.length} guide${r.length>1?'s':''} for “${esc(q)}”</p><div class="mList">${r.map(x=>mItem(x.c,x.why)).join('')}</div>`
       :`<p class="muted">No guide matches “${esc(q)}”. Try a simpler word, like fractions, slope or equation, or type the problem itself, like 3/4 + 1/6.</p>`}
@@ -522,9 +543,9 @@ function mHome(){
   <div id="mRes">${mResults()}</div>`}
 function mSteps(c){const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const steps=m?m.steps:c.steps||[];
   return `${c.methods?`<div class="mBands" role="group" aria-label="Pick a method">${c.methods.map((x,i)=>`<button data-m="meth" data-i="${i}" aria-pressed="${i===MS.meth}">${esc(x.n)}</button>`).join('')}</div>`:''}
-   <ol class="mOl">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`}
+   <ol class="mOl">${(seen=>steps.map(s=>`<li>${mk(s,c,seen)}</li>`).join(''))(new Set)}</ol>`}
 function mExample(c){const p=MX.problem(c,7),n=Math.min(MS.ex,p.steps.length);
-  return `<p class="mQ">${esc(p.q)}</p><ol class="mOl">${p.steps.slice(0,n).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  const seen=new Set;return `<p class="mQ">${esc(p.q)}</p><ol class="mOl">${p.steps.slice(0,n).map(s=>`<li>${mk(s,c,seen)}</li>`).join('')}</ol>
    ${n<p.steps.length?`<div class="row"><button data-m="exNext">Show the next step</button><button class="ghost" data-m="exAll">Show all</button></div>`:''}`}
 function mNew(c){let s=MS.seed;for(let i=0;i<20;i++){s=(s*7919+13)%1000003||17;if(s!==7)break}MS.seed=s;MS.p=MX.problem(c,s);MS.shown=0;MS.msg=null}
 function mFb(){const p=MS.p;if(!p)return'';
@@ -539,14 +560,15 @@ function mGuide(c){const d=dayOf(today()),qs=d.quests.filter(q=>q.done<q.chunks|
   return `<button class="ghost" data-m="home">← All math guides</button>
   <div class="card" style="margin-top:12px"><span class="tag">${esc(MX.STRANDS[c.s].n)}</span><h2 style="font-size:28px">${esc(c.t)}</h2><p class="muted" style="margin:4px 0 0">${esc(MX.grades(c))}</p>
    ${c.see?.length?`<p style="margin:10px 0 0"><b>You might see it as:</b> ${c.see.map(x=>`<span class="mChip">${esc(x)}</span>`).join(' ')}</p>`:''}
+   ${MX.USES&&MX.USES[c.id]?`<p class="mUse"><b>Where you'll use this:</b> ${esc(MX.USES[c.id][0])}<span>${esc(MX.USES[c.id][1])}</span></p>`:''}
    ${c.pre?.length?`<p style="margin:10px 0 0"><b>Before you start, know how to:</b> ${c.pre.map(id=>mCard(id)).filter(Boolean).map(p=>`<button class="mLink" data-m="open" data-id="${esc(p.id)}">${esc(p.t)}</button>`).join(' ')}</p>`:''}
    <div class="row" style="margin-top:10px">${'speechSynthesis' in window?'<button data-m="say">Read the steps aloud</button>':''}
     ${!MS.dlg&&qs.length?`<select class="mLinkQ" aria-label="Use with a quest"><option value="">Use with tonight's quest…</option>${qs.map(q=>`<option value="${esc(q.id)}" ${q.guide===c.id?'selected':''}>${esc(q.subject)}: ${esc(q.task)}</option>`).join('')}</select>`:''}
     ${parent&&!MS.dlg?`<button class="ghost" data-m="pin">${mPins().includes(c.id)?'Unpin':'Pin for the student'}</button>`:''}</div></div>
   <div class="grid2"><div>
    <div class="card"><h3 class="mH">How to do it</h3><div class="mMeth">${mSteps(c)}</div></div>
-   ${c.mistakes?.length?`<div class="card"><h3 class="mH">Watch out for</h3><ul class="mOl">${c.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-   ${c.words?.length?`<div class="card"><h3 class="mH">Words to know</h3><dl class="mDl">${c.words.map(([w,d])=>`<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></div>`:''}
+   ${c.mistakes?.length?`<div class="card"><h3 class="mH">Watch out for</h3><ul class="mOl">${(seen=>c.mistakes.map(x=>`<li>${mk(x,c,seen)}</li>`).join(''))(new Set)}</ul></div>`:''}
+   ${c.words?.length?`<div class="card"><h3 class="mH">Words to know</h3><dl class="mDl">${c.words.map(([w,d])=>`<dt>${mk(w,null,new Set)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>${MX.GLOSS?'<p class="muted" style="font-size:14px;margin:8px 0 0">Tap a highlighted word anywhere in a guide to see what it means.</p>':''}</div>`:''}
   </div><div>
    <div class="card"><h3 class="mH">Worked example</h3><div class="mEx">${mExample(c)}</div></div>
    <div class="card"><h3 class="mH">Try one</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Practice only. Showing steps never costs points.</p><div class="mTry">${mTry(c)}</div></div>
@@ -563,7 +585,26 @@ function mSay(c){try{speechSynthesis.cancel();const m=c.methods?c.methods[MS.met
   const u=new SpeechSynthesisUtterance([c.t+'.',...steps.map((s,i)=>`Step ${i+1}. ${s}`)].join(' ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
 function mCheck(v){const r=mRoot(),c=mCard(MS.id);if(!c||!MS.p)return;const res=MX.check(MS.p.a,v);MS.msg=res;if(res.ok&&!MS.p.ok){MS.p.ok=true;use('mathtry')}
   const f=r.querySelector('.mFb');if(f)f.innerHTML=mFb()}
+function tPaint(){const w=TS.w,lvs=MX.termLevels(w),i=lvs.indexOf(TS.lv),L=w.L[TS.lv],g=mCard(w.g);
+  $('#tDlgIn').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>${esc(w.n)}</h3><button data-m="tx" style="flex:none">Close</button></div>
+   <p class="muted" style="font-size:14px">Explained for ${esc(MX.levelName[TS.lv])}</p>
+   <p class="tDef">${esc(L[0])}</p>
+   <h4>Picture it</h4><p>${esc(L[1])}</p>
+   <h4>Where you'll use it</h4><p>${esc(L[2])}</p>
+   ${w.ev?`<p class="tEv"><b>Careful:</b> ${esc(w.ev)}</p>`:''}
+   <div class="row" style="margin-top:14px">${lvs.length>1?`<button data-m="tLv" data-d="-1" ${i<=0?'disabled':''}>Explain it simpler</button><button data-m="tLv" data-d="1" ${i>=lvs.length-1?'disabled':''}>Explain it for older students</button>`:''}
+   ${'speechSynthesis' in window?'<button data-m="tSay">Read it aloud</button>':''}
+   ${g&&g.id!==MS.id?`<button data-m="tGo">Open the guide: ${esc(g.t)}</button>`:''}</div>`}
+function tOpen(id){const w=MX.term&&MX.term(id);if(!w)return;const c=mCard(MS.id);
+  const want=MS.band!=null?MX.bandLevel(MS.band):c?gBand(c.g[0]):null;TS.w=w;TS.lv=MX.termLevel(w,want);tPaint();const d=$('#tDlg');if(!d.open)d.showModal();$('#tDlgIn').scrollTop=0;use('mathword')}
+function tClose(){const d=$('#tDlg');if(d.open)d.close();try{speechSynthesis.cancel()}catch(e){}}
+$('#tDlg').addEventListener('click',e=>{if(e.target.id==='tDlg')tClose()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!MX)return;const m=b.dataset.m,c=mCard(MS.id),r=mRoot();
+  if(m==='term')return tOpen(b.dataset.w);
+  if(m==='tx')return tClose();
+  if(m==='tLv'&&TS.w){const lvs=MX.termLevels(TS.w),i=lvs.indexOf(TS.lv)+Number(b.dataset.d);if(lvs[i]!=null){TS.lv=lvs[i];tPaint()}return}
+  if(m==='tSay'&&TS.w){try{speechSynthesis.cancel();const L=TS.w.L[TS.lv];const u=new SpeechSynthesisUtterance(`${TS.w.n}. ${L[0]} Picture it: ${L[1]} Where you'll use it: ${L[2]}`.replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(x){toast('Read aloud is not available here.')}return}
+  if(m==='tGo'&&TS.w){const id=TS.w.g;tClose();MS.stuck=null;MS.leaf=null;return mOpen(id)}
   if(m==='open'){MS.stuck=null;MS.leaf=null;return mOpen(b.dataset.id)}
   if(m==='ins'){const inp=b.closest('.mSym')?.previousElementSibling?.querySelector?.('input')||b.closest('.mTry,.card')?.querySelector('input.mAns,#mSearch');if(!inp)return;
     const v=b.dataset.v,s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;inp.setRangeText(v,s,e,'end');inp.focus({preventScroll:true});inp.dispatchEvent(new Event('input',{bubbles:true}));return}

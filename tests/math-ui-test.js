@@ -134,10 +134,44 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await p.click('[data-m=stuck]');await p.screenshot({path:'/tmp/hwq-math-stuck.png'});
   check('no console errors (smart search)',!p.errs.length,p.errs);await c.close()}
 
+ // ===== tappable math words and "where you'll use this"
+ for(const dark of [false,true]){const tag=dark?'dark':'light';const {c,p}=await dev({dark});
+  await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+  await open(p,'long-div');await p.waitForTimeout(150);
+  check(`[${tag}] guide shows where you'll use it`,/Where you'll use this:/.test(await p.textContent('#main .card')));
+  const marks=await p.$$eval('#main .mTerm',e=>e.map(x=>x.dataset.w));
+  check(`[${tag}] math words in the guide are highlighted`,marks.includes('divisor')&&marks.includes('remainder'),marks);
+  const steps=await p.$$eval('.mMeth .mTerm',e=>e.map(x=>x.dataset.w));
+  check(`[${tag}] each word is marked once per block`,steps.length===new Set(steps).size,steps);
+  await p.click('.mMeth .mTerm[data-w=divisor], #main .mTerm[data-w=divisor] >> nth=0');await p.waitForTimeout(150);
+  check(`[${tag}] tapping a word opens its meaning`,await p.isVisible('#tDlg')&&/Divisor/i.test(await p.textContent('#tDlgIn h3')),await p.textContent('#tDlgIn'));
+  check(`[${tag}] level follows the guide's grades (3–5 for long division)`,/grades 3–5/.test(await p.textContent('#tDlgIn')),await p.textContent('#tDlgIn'));
+  check(`[${tag}] popup has a picture-it line and a where-you'll-use-it line`,/Picture it/.test(await p.textContent('#tDlgIn'))&&/Where you'll use it/.test(await p.textContent('#tDlgIn')));
+  check(`[${tag}] simpler is off at the lowest level`,await p.$eval('[data-m=tLv][data-d="-1"]',e=>e.disabled));
+  await p.click('[data-m=tLv][data-d="1"]');check(`[${tag}] older-students button moves up a level`,/grades 6–8/.test(await p.textContent('#tDlgIn')));
+  if(!dark)await p.screenshot({path:'/tmp/hwq-math-word.png'});else await p.screenshot({path:'/tmp/hwq-math-word-dark.png'});
+  await p.click('[data-m=tx]');check(`[${tag}] Close shuts the popup`,!(await p.isVisible('#tDlg')));
+  await p.click('#main .mTerm[data-w=dividend] >> nth=0').catch(()=>{});await p.waitForTimeout(100);
+  if(await p.isVisible('#tDlg')){check(`[${tag}] everyday-meaning warning shows for words like dividend`,/Careful:/.test(await p.textContent('#tDlgIn')));await p.mouse.click(5,5);await p.waitForTimeout(100);
+   check(`[${tag}] tapping outside closes the popup`,!(await p.isVisible('#tDlg')))}
+  await p.click('[data-m=home]');await p.click('[data-m=band][data-b="0"]');await open(p,'even-odd');await p.waitForTimeout(100);
+  await p.click('#main .mTerm[data-w=even] >> nth=0');await p.waitForTimeout(100);
+  check(`[${tag}] grade picker K–2 gives the K–2 explanation`,/grades K–2/.test(await p.textContent('#tDlgIn'))&&/two equal groups/.test(await p.textContent('#tDlgIn')),await p.textContent('#tDlgIn'));
+  await p.click('[data-m=tx]');await p.click('[data-m=home]');await p.click('[data-m=band][data-b="4"]');
+  await p.fill('#mSearch','what does slope mean?');await p.waitForTimeout(100);
+  check(`[${tag}] searching a word offers its meaning first`,/What does “slope” mean\?/.test(await p.textContent('#mRes .mItem')));
+  await p.click('#mRes [data-m=term]');await p.waitForTimeout(100);
+  check(`[${tag}] Algebra 2 band gives the high school explanation`,/high school/.test(await p.textContent('#tDlgIn')));
+  await p.click('[data-m=tGo]');await p.waitForTimeout(150);
+  check(`[${tag}] popup can open the guide that teaches the word`,!(await p.isVisible('#tDlg'))&&/Slope from two points/.test(await p.textContent('#main h2')));
+  await p.click('[data-m=home]');await p.click('[data-m=band][data-b=""]');
+  await p.waitForTimeout(3500);const u=await feat(p);check(`[${tag}] usage counts math word taps`,u.f.mathword>=3,u.f);
+  check(`[${tag}] no console errors (math words)`,!p.errs.length,p.errs);await c.close()}
+
  // ===== offline: service worker caches the math files
  {const {c,p}=await dev({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(1200);
-  const cached=await p.evaluate(async()=>{const k=await caches.keys();const ch=await caches.open('hq-v6');return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))}});
-  check('service worker caches the math files (hq-v6)',cached.e&&cached.l&&cached.k.includes('hq-v6'),cached);
+  const cached=await p.evaluate(async()=>{const k=await caches.keys();const ch=await caches.open('hq-v7');return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))}});
+  check('service worker caches the math files (hq-v7)',cached.e&&cached.l&&cached.k.includes('hq-v7'),cached);
   await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');await p.fill('#mSearch','slope');await p.waitForTimeout(100);
   check('Math help works offline',(await items(p)).length>0);await c.close()}
 
