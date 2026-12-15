@@ -8,6 +8,10 @@ on:
     branches: [main]
     paths-ignore: ['preview/**']
   workflow_dispatch:
+  # Stacked PRs (based on another PR's branch) don't run this workflow on their
+  # own pushes, so check every 10 minutes as well. Only changed copies are committed.
+  schedule:
+    - cron: '*/10 * * * *'
 permissions:
   contents: write
   pull-requests: read
