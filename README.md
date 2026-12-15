@@ -39,6 +39,14 @@ Optional family sync (Parent tab > Family sync) shares data between a family's d
 - Anyone with the family code can read and change that family's data, so keep it private.
 - Parents can download all family data or delete it from the server at any time.
 
+### Usage stats
+Parent > How the app is used and Features used show how the app gets used: days and minutes in the app, times opened, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked and week by week.
+- Counts only. No assignment text, subjects, names, focus ratings or health information are recorded.
+- They live in the family's own data: on each device, and inside the encrypted blob when family sync is on. Nothing is sent to the app maker or to any analytics service, and no new data goes to the server.
+- Each device keeps its own counters, so syncing adds devices together without double counting.
+- Kept for 60 days. A parent can pause them or clear them on every family device (PIN required).
+- They are included in "Download all family data" and in backup codes.
+
 ### One-time server setup (Supabase)
 1. In the Supabase project, open SQL Editor > New query.
 2. Paste the contents of `supabase/setup.sql` and click Run.
