@@ -1,12 +1,18 @@
 # Changelog
 
+## 2026-12-15 (more than one kid, part 2)
+- Each kid has their own reward shop. The shop shows only the rewards meant for the kid selected at the top, and trades spend only that kid's points.
+- Parent > Rewards shows the selected kid's list. Each reward has a "For" picker: one kid only, or all kids. New rewards default to the selected kid; starter rewards go to the selected kid.
+- Rewards from before this update are for all kids until a parent changes them.
+- A reward changed on one device now wins over an older copy from another device when syncing.
+
 ## 2026-12-15 (more than one kid, part 1)
 - A family can track more than one kid. Parent > Kids adds, renames and removes kids (removing asks for the PIN, and hides that kid's data rather than erasing it).
 - With two or more kids, their names show at the top of the screen. Tap a name to switch. Each device remembers its own kid, so two kids can each use their own iPad.
 - Each kid has their own quests, points, level, streak, daily goal progress, progress page and today's log. Trades and point costs come out of the selected kid's points only. Self-checks, turn-ins and point costs in the Parent tab apply to the kid selected at the top.
 - Data from before this update belongs to the first kid, so nothing is lost.
 - Kids sync between family devices. The list is also stored inside settings, so a device still on the older app version can't drop it while syncing.
-- Still shared by all kids for now: the reward list, sprint length, daily goal and alarm sound (per-kid rewards come in part 2, per-kid settings in part 3).
+- Still shared by all kids for now: sprint length, daily goal and alarm sound (per-kid settings come in part 3).
 
 ## 2026-12-15 (math check)
 - Every worked example in Math help was checked by reworking it a different way: the arithmetic in every step, the wording, and whether each story fits its numbers. All final answers and steps were already correct. These were fixed:

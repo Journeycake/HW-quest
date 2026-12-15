@@ -253,6 +253,10 @@ const curKid=()=>{const ks=kids();return ks.find(k=>k.id===KID)||ks[0]};
 const cid=()=>curKid().id;
 const kidOf=x=>x?.kid||K0;
 const kname=k=>(k?.name||'').trim()||'Kid '+(kids().findIndex(x=>x.id===k?.id)+1||1);
+/* rewards: r.kids lists the kids a reward is for; no list means every kid can pick it */
+const forKid=(r,k)=>!Array.isArray(r?.kids)||!r.kids.length||r.kids.includes(k||cid());
+const myR=()=>S.rewards.filter(r=>forKid(r));
+const rFor=r=>{if(kids().length<2)return'';if(!Array.isArray(r.kids)||!r.kids.length)return'all kids';const n=kids().filter(k=>r.kids.includes(k.id)).map(kname);return n.length?n.join(', ')+' only':'nobody'};
 const myQ=d=>(d?.quests||[]).filter(q=>kidOf(q)===cid());
 const dayOf=k=>S.days[k]?clone(S.days[k]):{key:k,quests:[],events:[]};
 const evs=(d,k)=>(d?.events||[]).filter(e=>kidOf(e)===(k||cid()));
@@ -308,7 +312,7 @@ function storeWarn(){const el=$('#warn');if(!el)return;let m='';
 function keepLocal(){saveAll();schedSync()}
 function saveDay(d){S.days[d.key]=d;render();if(db)write('days/'+d.key,()=>db.doc('days/'+d.key).set(d));else keepLocal()}
 function saveSettings(s){s={...s,updatedAt:Date.now()};S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
-function saveReward(r){S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
+function saveReward(r){r={...r,updatedAt:Date.now()};S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
 function saveKids(list){const now=Date.now();S.kids=list.map(k=>({...k,updatedAt:k.updatedAt||now}));S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
@@ -395,9 +399,9 @@ function vQuests(){
 /* ---------- shop ---------- */
 function vShop(){
   const {coins}=totals(),tiers=['Small','Medium','Big'];
-  if(!S.rewards.length)return `<div class="card empty"><h3 style="font-size:24px">The shop is empty</h3><p class="muted">A parent adds rewards the student picked. Small ones should be reachable in one good night.</p>${parent?'<button class="go" data-a="starter">Add starter rewards</button>':'<button class="go" data-a="gotoParent">Parent: add rewards</button>'}</div>`;
-  return tiers.map(t=>{const rs=S.rewards.filter(r=>r.tier===t).sort((a,b)=>a.cost-b.cost);if(!rs.length)return'';
-    return `<div class="card"><h2 style="font-size:26px">${t} rewards</h2>${rs.map(r=>`<div class="rw"><div><b>${esc(r.name)}</b></div><div class="row" style="flex:none;gap:10px"><span class="cost">${r.cost}</span>${coins>=r.cost?`<button class="go" data-a="buy" data-r="${esc(r.id)}">Trade</button>`:`<span class="muted" style="font-size:14px">${r.cost-coins} more</span>`}</div></div>`).join('')}</div>`}).join('')+`<p class="muted">${kids().length>1?`Trading with ${esc(kname(curKid()))}'s points. `:''}A parent enters the PIN to approve each trade.</p>`;
+  if(!myR().length)return `<div class="card empty"><h3 style="font-size:24px">${kids().length>1?esc(kname(curKid()))+"'s shop is empty":'The shop is empty'}</h3><p class="muted">A parent adds rewards the student picked. Small ones should be reachable in one good night.</p>${parent?'<button class="go" data-a="starter">Add starter rewards</button>':'<button class="go" data-a="gotoParent">Parent: add rewards</button>'}</div>`;
+  return tiers.map(t=>{const rs=myR().filter(r=>r.tier===t).sort((a,b)=>a.cost-b.cost);if(!rs.length)return'';
+    return `<div class="card"><h2 style="font-size:26px">${t} rewards</h2>${rs.map(r=>`<div class="rw"><div><b>${esc(r.name)}</b>${rFor(r)==='all kids'?' <span class="muted" style="font-size:14px">· for all kids</span>':''}</div><div class="row" style="flex:none;gap:10px"><span class="cost">${r.cost}</span>${coins>=r.cost?`<button class="go" data-a="buy" data-r="${esc(r.id)}">Trade</button>`:`<span class="muted" style="font-size:14px">${r.cost-coins} more</span>`}</div></div>`).join('')}</div>`}).join('')+`<p class="muted">${kids().length>1?`Trading with ${esc(kname(curKid()))}'s points. `:''}A parent enters the PIN to approve each trade.</p>`;
 }
 
 /* ---------- progress ---------- */
@@ -438,9 +442,9 @@ function vParent(){
    <div class="card"><h2 style="font-size:24px">Kids</h2><p class="muted" style="margin:4px 0 8px">Each kid has their own quests, points, level and streak. Pick who is using the app with the names at the top of the screen.</p>
     ${ks.map(k=>`<div class="rw"><span><b>${esc(kname(k))}</b>${k.id===curKid().id?' <span class="muted">· on this device now</span>':''} <span class="muted">· ${totals(k.id).coins} points</span></span><span class="row" style="flex:none">${ks.length>1?`<button class="ghost" data-a="delKid" data-k="${esc(k.id)}" aria-label="Remove ${esc(kname(k))}">Remove</button>`:''}</span></div>`).join('')}
     <form id="kidF" class="add" style="margin-top:10px"><div class="row"><select id="kWho" aria-label="Kid to rename" style="flex:0 1 160px"><option value="">Add a kid</option>${ks.map(k=>`<option value="${esc(k.id)}">Rename ${esc(kname(k))}</option>`).join('')}</select><input id="kName" placeholder="First name" maxlength="30" required aria-label="Kid's first name"></div><button>${'Save'}</button></form></div>
-   <div class="card"><h2 style="font-size:24px">Rewards</h2>${S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="rw"><span>${esc(r.name)} <span class="muted">· ${esc(r.tier)}</span></span><span class="row" style="flex:none"><span class="cost">${r.cost}</span><button class="ghost" data-a="delr" data-r="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></span></div>`).join('')||'<p class="muted">No rewards yet.</p>'}
-    ${S.rewards.length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
-    <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div><button>Add reward</button></form>
+   <div class="card"><h2 style="font-size:24px">${multi?who+"'s rewards":'Rewards'}</h2>${multi?`<p class="muted" style="margin:4px 0 8px">Rewards ${who} can trade for. Pick who each reward is for. Switch kids at the top to see another kid's list.</p>`:''}${myR().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="rw"><span>${esc(r.name)} <span class="muted">· ${esc(r.tier)}</span>${multi?`<br><select class="rKid" data-r="${esc(r.id)}" aria-label="Who ${esc(r.name)} is for" style="margin-top:4px;min-height:36px;font-size:14px"><option value="" ${rFor(r)==='all kids'?'selected':''}>For all kids</option>${ks.map(k=>`<option value="${esc(k.id)}" ${Array.isArray(r.kids)&&r.kids.length===1&&r.kids[0]===k.id?'selected':''}>${esc(kname(k))} only</option>`).join('')}${Array.isArray(r.kids)&&r.kids.length>1?`<option selected value="keep">${esc(rFor(r))}</option>`:''}</select>`:''}</span><span class="row" style="flex:none"><span class="cost">${r.cost}</span><button class="ghost" data-a="delr" data-r="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></span></div>`).join('')||'<p class="muted">No rewards yet.</p>'}
+    ${myR().length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
+    <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
    <div class="card"><h2 style="font-size:24px">Settings</h2><form id="setF" class="add">
     ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
@@ -678,6 +682,8 @@ document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.tar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contains('rKid')||!parent||t.value==='keep')return;const r=S.rewards.find(x=>x.id===t.dataset.r);if(!r)return;use('reward');
+  const nr={...r};if(t.value)nr.kids=[t.value];else delete nr.kids;delete DR[t.id];saveReward(nr);toast(t.value?`${r.name}: now only for ${kname(kids().find(k=>k.id===t.value))}.`:`${r.name}: now for all kids.`)});
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'))return;const d=dayOf(today()),q=myQ(d).find(x=>x.id===e.target.value);
   if(!q){return}d.quests.forEach(x=>{if(x.guide===MS.id&&x.id!==q.id)delete x.guide});q.guide=MS.id;saveDay(d);toast(`Linked to ${q.subject}. It shows on the quest and during its sprints.`)});
 
@@ -753,7 +759,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const base=kidList().length?kidList().slice():[{id:K0,name:s.name||'',c:0}];
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:Date.now()}:k));toast('Name saved.')}
     else{const id='k'+uid();saveKids([...base,{id,name:n,c:Date.now(),updatedAt:Date.now()}]);toast(`${n} added. Tap a name at the top to switch kids.`)}return}
-  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
+  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
   if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
@@ -773,7 +779,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!',kidOf(q))}
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
-    if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost);saveDay(d);burst();toast('Enjoy: '+r.name)}
+    if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';render()}
   if(a==='mguide'){tab='math';bump('views',['tab',tab]);MS.q='';mOpen(b.dataset.g);return}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
@@ -786,7 +792,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='uClear'){if(!(await ask('Clear usage stats','Enter the PIN to clear usage stats on every family device.')))return toast('Not cleared.');
     const ns={...st(),uEpoch:uEp(S.settings)+1};S.usage={};saveSettings(ns);toast('Usage stats cleared.');return}
   if(a==='starter'||a==='delr')use('reward');
-  if(a==='starter')STARTER.forEach(([name,cost,tier])=>saveReward({id:uid(),name,cost,tier}));
+  if(a==='starter')STARTER.forEach(([name,cost,tier])=>saveReward({id:uid(),name,cost,tier,...(kids().length>1?{kids:[cid()]}:{})}));
   if(a==='delr')delReward(b.dataset.r);
   if(a==='delKid'){const k=kids().find(x=>x.id===b.dataset.k);if(!k||kids().length<2)return;
     if(!(await ask('Remove '+kname(k),`Enter the PIN to remove ${kname(k)}. Their quests and points are hidden, not erased, and stay in backups.`)))return toast('Not removed.');
@@ -824,7 +830,7 @@ function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.spr
 function merge(a,b){
   const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
   const sa=a.settings,sb=b.settings,settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);
-  const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id))rw.set(r.id,r);
+  const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id)){const o=rw.get(r.id);if(!o||(r.updatedAt||0)>=(o.updatedAt||0))rw.set(r.id,r)}
   const days={};for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
     const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
     for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
