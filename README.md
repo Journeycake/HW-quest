@@ -24,6 +24,12 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+## Math help
+
+The Math help tab has 183 offline guides, from counting to Algebra 2, covering 273 of the 274 K–8 and Algebra 1 Common Core standards. Search by topic, or type the problem itself. Each guide has steps, a worked example, common mistakes and practice problems that are checked as you answer. You can link a guide to a quest, and it then opens from the sprint timer. Coverage and gaps are listed in [math/COVERAGE.md](math/COVERAGE.md). The symbol bar and the "I'm stuck" picker help students who can't type or name the problem. Optional smart search (turned on in Math help) runs a small sentence model on the device itself. It is a one-time download of about 38 MB from this site. Its third-party licenses are in [math/ai/LICENSES.md](math/ai/LICENSES.md). After changing guides, rebuild `math/embeddings.json` with `tools/build-embeddings.js` and the coverage report with `node tools/standards-audit.js --md`.
+
+Tests: `node tests/math-test.js` checks the content and engine, and `node tests/math-ui-test.js` runs the tab in a browser on an iPad screen size.
+
 ## Sprint alarm
 - While a sprint or break is running, the app keeps the iPad screen on (needs iPadOS 18.4 or later and the home-screen app). On older iPads, set Settings > Display & Brightness > Auto-Lock to Never during homework.
 - When time is up, the timer screen flashes and the alarm repeats every 4 seconds for up to a minute, until someone taps.
