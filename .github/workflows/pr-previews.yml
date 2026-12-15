@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pull-requests: read
+  pages: write
 concurrency:
   group: pr-previews
   cancel-in-progress: false
@@ -34,5 +35,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update PR test copies"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done
-          exit 1
+          ok=0; for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ] || exit 1
+          # ask Pages to rebuild in case a bot push doesn't start a build on its own
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages build request not allowed; relying on the push"
+        env:
+          GH_TOKEN: ${{ github.token }}
