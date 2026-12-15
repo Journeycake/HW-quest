@@ -6,6 +6,9 @@ const M=root.HWQMath;
 const {fr,num,gcd,sqfree}=M;
 const n=v=>num(v),N=(k,v,extra)=>({k,v,...extra});
 const r2=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
+const t1=v=>num(r1(v)).includes('.')?num(r1(v)):num(r1(v))+'.0';   // to the nearest tenth: 88.0
+const an=v=>/^(8|11|18)$|^8\d$/.test(String(v))?'an':'a';                // an 8 m, an 11 cm
+const cap=s=>s[0].toUpperCase()+s.slice(1);
 const paren=v=>v<0?`(${n(v)})`:n(v);
 const pt=(x,y)=>`(${n(x)}, ${n(y)})`;
 const shuffle=(R,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -20,8 +23,8 @@ card({id:'shapes-2d',s:'M',t:'Name flat and solid shapes',g:[0,2],cc:['K.G.A.1',
   steps:['Count the straight sides. Touch each one as you count.','Count the corners (vertices). A flat shape with straight sides has the same number of corners as sides.','Match the number: 3 triangle, 4 quadrilateral (square, rectangle, rhombus…), 5 pentagon, 6 hexagon, 8 octagon.','Solid (3D) shapes: a cube has 6 square faces, a sphere is round all over, a cylinder has 2 circle faces, a cone has 1 circle face and a point.'],
   mistakes:['Thinking a shape changes when it is turned or made bigger: a tilted square is still a square.','Counting the same corner twice. Start at one corner and mark it.'],
   words:[['side','a straight edge of a flat shape'],['vertex (corner)','where two sides meet'],['face','a flat surface of a solid shape']],
-  gen(R){const [s,name]=R.pick(SHAPES);if(R()<.5)return{q:`A flat shape has ${s} straight sides. What is it called?`,a:N('choice',name,{opts:opts(R,name,SHAPES.map(x=>x[1]))}),src:'',steps:[`It has ${s} sides and ${s} corners.`,`A shape with ${s} sides is a ${name}.`]};
-    return{q:`How many corners (vertices) does a ${name} have?`,a:N('num',s),src:String(s),steps:[`A ${name} has ${s} straight sides.`,`Each side meets the next at a corner, so it has ${s} corners.`]}}});
+  gen(R){const [s,name]=R.pick(SHAPES);if(R()<.5)return{q:`A flat shape has ${s} straight sides. What is it called?`,a:N('choice',name,{opts:opts(R,name,SHAPES.map(x=>x[1]))}),src:'',steps:[`It has ${s} sides and ${s} corners.`,`A shape with ${s} sides is ${/^[aeiou]/.test(name)?'an':'a'} ${name}.`]};
+    return{q:`How many corners (vertices) does ${/^[aeiou]/.test(name)?'an':'a'} ${name} have?`,a:N('num',s),src:String(s),steps:[`A ${name} has ${s} straight sides.`,`Each side meets the next at a corner, so it has ${s} corners.`]}}});
 card({id:'partition-shapes',s:'M',t:'Halves, thirds and fourths of shapes',g:[1,3],pre:['shapes-2d'],cc:['1.G.A.3','2.G.A.3','3.G.A.2'],
   aka:['halves','thirds','fourths','quarters','equal shares','equal parts','partition','fair shares'],see:['A pizza is cut into 4 equal parts. What is each part called?','Is this circle cut into halves?'],
   steps:['Check the parts are all the same size. Only equal parts have fraction names.','Count the equal parts.','2 parts: halves. 3 parts: thirds. 4 parts: fourths (quarters). Each part is 1 of that many.','All the parts together make one whole: 2 halves, 3 thirds, 4 fourths.'],
@@ -35,8 +38,9 @@ card({id:'measure-length',s:'M',t:'Measure and compare lengths',g:[0,3],cc:['K.M
   steps:['Line up one end of the object with the 0 on the ruler.','Read the number where the other end stops. That is the length, with its unit (cm, inches…).','To compare, subtract: longer length − shorter length = how much longer.','Smaller units give bigger numbers: a pencil is more centimeters long than inches.'],
   mistakes:['Starting at 1 instead of 0 on the ruler.','Leaving gaps or overlaps when measuring with paper clips or cubes.'],
   words:[['length','how long something is from end to end'],['unit','what you measure with, like an inch or a centimeter']],
-  gen(R){const u=R.pick(['cm','inches']),a=R.int(5,30),b=R.int(2,a-1),thing=R.pick([['pencil','crayon'],['ribbon','string'],['snake','worm'],['shoe','sock']]);
-    return{q:`The ${thing[0]} is ${a} ${u} long. The ${thing[1]} is ${b} ${u} long. How much longer is the ${thing[0]}?`,a:N('num',a-b),src:`${a}-${b}`,steps:[`Compare by subtracting: ${a} − ${b}.`,`${a} − ${b} = ${a-b}.`,`The ${thing[0]} is ${a-b} ${u} longer.`]}}});
+  gen(R){const u=R.pick(['cm','inches']),[thing,cm]=R.pick([[['pencil','crayon'],[[14,19],[6,10]]],[['ribbon','string'],[[20,30],[5,18]]],[['snake','worm'],[[40,90],[5,15]]],[['book','bookmark'],[[20,30],[12,18]]]]),
+      sz=([lo,hi])=>u==='cm'?R.int(lo,hi):R.int(Math.max(1,Math.round(lo/2.54)),Math.round(hi/2.54)),a=sz(cm[0]),b=Math.min(sz(cm[1]),a-1);   // sizes real objects have
+    return{q:`The ${thing[0]} is ${a} ${u} long. The ${thing[1]} is ${b} ${u} long. How much longer is the ${thing[0]}?`,a:N('num',a-b),src:`${a}-${b}`,steps:[`Compare by subtracting: ${a} − ${b}.`,`${a} − ${b} = ${a-b}.`,`The ${thing[0]} is ${a-b} ${a-b===1&&u==='inches'?'inch':u} longer.`]}}});
 const tfmt=m=>{m=((m%720)+720)%720;let h=Math.floor(m/60);const mm=m%60;if(h===0)h=12;return `${h}:${String(mm).padStart(2,'0')}`};
 card({id:'tell-time',s:'M',t:'Tell time and find elapsed time',g:[1,3],cc:['1.MD.B.3','2.MD.C.7','3.MD.A.1'],
   aka:['time','clock','tell time','elapsed time','how long','minutes later','a.m. p.m.','hour hand minute hand'],see:['A movie starts at 3:45 and lasts 35 minutes. When does it end?'],
@@ -44,7 +48,7 @@ card({id:'tell-time',s:'M',t:'Tell time and find elapsed time',g:[1,3],cc:['1.MD
   mistakes:['Mixing up the hour and minute hands.','Forgetting that 60 minutes (not 100) make an hour.'],
   words:[['elapsed time','how much time passes from start to end'],['a.m. / p.m.','before noon / after noon']],
   gen(R){const st=R.int(1,11)*60+R.pick([0,5,10,15,20,25,30,35,40,45,50,55]),d=R.pick([15,20,25,30,35,40,45,50,55,65,75,90]),e=st+d;
-    if(R()<.5){const ans=tfmt(e),wr=[tfmt(e+10),tfmt(e-10),tfmt(st+d%60),tfmt(e+60)];return{q:`It is ${tfmt(st)}. What time will it be in ${d} minutes?`,a:N('choice',ans,{opts:opts(R,ans,wr)}),src:'',steps:[`Start at ${tfmt(st)}.`,`Add ${d} minutes: ${st%60} + ${d} = ${st%60+d} minutes past ${tfmt(st).split(':')[0]}.`,(st%60+d>=60?`That is more than 60, so it is ${Math.floor((st%60+d)/60)} hour${Math.floor((st%60+d)/60)>1?'s':''} and ${(st%60+d)%60} minutes later in the hour: ${ans}.`:`So it is ${ans}.`)]}}
+    if(R()<.5){const ans=tfmt(e),wr=[tfmt(e+10),tfmt(e-10),tfmt(st+d%60),tfmt(e+60)];return{q:`It is ${tfmt(st)}. What time will it be in ${d} minutes?`,a:N('choice',ans,{opts:opts(R,ans,wr)}),src:'',steps:[`Start at ${tfmt(st)}.`,`Add ${d} minutes: ${st%60} + ${d} = ${st%60+d} minutes past ${tfmt(st).split(':')[0]}.`,(st%60+d>=60?`That is more than 60. ${st%60+d} minutes = ${Math.floor((st%60+d)/60)} hour${Math.floor((st%60+d)/60)>1?'s':''} and ${(st%60+d)%60} minutes, so move the hour on ${Math.floor((st%60+d)/60)===1?'by 1':'by '+Math.floor((st%60+d)/60)}: ${ans}.`:`So it is ${ans}.`)]}}
     return{q:`Practice starts at ${tfmt(st)} and ends at ${tfmt(e)}. How many minutes long is it?`,a:N('num',d),src:String(d),steps:[`Count up from ${tfmt(st)} to ${tfmt(e)}.`,`${tfmt(st)} to ${tfmt(e)} is ${d} minutes.`]}}});
 card({id:'money',s:'M',t:'Count money and make change',g:[1,4],cc:['2.MD.C.8','4.MD.A.2'],
   aka:['money','coins','quarters dimes nickels pennies','dollars and cents','make change','how much money','change back'],see:['3 quarters, 2 dimes and 4 pennies. How many cents?','You pay $5 for a $3.65 snack. How much change?'],
@@ -95,9 +99,9 @@ card({id:'area-composite',s:'M',t:'Area of combined (L-shaped) shapes',g:[3,7],p
   mistakes:['Counting an overlapping part twice.','Using a side length that belongs to a different piece.'],
   words:[['composite shape','a shape made of simpler shapes put together']],
   gen(R){const a=R.int(6,14),b=R.int(2,6),c=R.int(2,a-2),d=R.int(2,8);
-    if(R()<.5)return{q:`An L-shaped floor is made of a ${a} m by ${b} m rectangle and a ${c} m by ${d} m rectangle that do not overlap. What is the total area?`,a:N('num',a*b+c*d),src:`${a}*${b}+${c}*${d}`,steps:[`First piece: ${a} × ${b} = ${a*b} m².`,`Second piece: ${c} × ${d} = ${c*d} m².`,`Total: ${a*b} + ${c*d} = ${a*b+c*d} m².`]};
+    if(R()<.5)return{q:`An L-shaped floor is made of ${an(a)} ${a} m by ${b} m rectangle and ${an(c)} ${c} m by ${d} m rectangle that do not overlap. What is the total area?`,a:N('num',a*b+c*d),src:`${a}*${b}+${c}*${d}`,steps:[`First piece: ${a} × ${b} = ${a*b} m².`,`Second piece: ${c} × ${d} = ${c*d} m².`,`Total: ${a*b} + ${c*d} = ${a*b+c*d} m².`]};
     const w=R.int(8,15),h=R.int(6,12),cw=R.int(2,w-3),ch=R.int(2,h-3);
-    return{q:`A ${w} cm by ${h} cm rectangle has a ${cw} cm by ${ch} cm corner cut out. What area is left?`,a:N('num',w*h-cw*ch),src:`${w}*${h}-${cw}*${ch}`,steps:[`Whole rectangle: ${w} × ${h} = ${w*h} cm².`,`Cut-out: ${cw} × ${ch} = ${cw*ch} cm².`,`Left: ${w*h} − ${cw*ch} = ${w*h-cw*ch} cm².`]}}});
+    return{q:`${cap(an(w))} ${w} cm by ${h} cm rectangle has ${an(cw)} ${cw} cm by ${ch} cm corner cut out. What area is left?`,a:N('num',w*h-cw*ch),src:`${w}*${h}-${cw}*${ch}`,steps:[`Whole rectangle: ${w} × ${h} = ${w*h} cm².`,`Cut-out: ${cw} × ${ch} = ${cw*ch} cm².`,`Left: ${w*h} − ${cw*ch} = ${w*h-cw*ch} cm².`]}}});
 card({id:'angles-measure',s:'M',t:'Measure and add angles',g:[4,7],cc:['4.MD.C.5','4.MD.C.6','4.MD.C.7','4.G.A.1'],
   aka:['angles','degrees','protractor','measure an angle','acute obtuse right','missing angle','angle addition'],see:['Two angles together make 90°. One is 35°. Find the other.','Is a 120° angle acute, right or obtuse?'],
   steps:['An angle is measured in degrees (°). A full turn is 360°, a straight line 180°, a square corner (right angle) 90°.','Acute: less than 90°. Right: exactly 90°. Obtuse: between 90° and 180°.','Angles next to each other add up. To find a missing part, subtract the part you know from the whole.','With a protractor: put the center on the vertex, line 0 up with one side, read where the other side crosses.'],
@@ -156,7 +160,7 @@ card({id:'circles',s:'M',t:'Circumference and area of circles',g:[7,8],pre:['exp
   words:[['radius','the distance from the center to the edge'],['diameter','the distance across through the center, 2 × radius'],['π (pi)','about 3.14159, circumference ÷ diameter for every circle']],
   gen(R){const r=R.int(2,15),useD=R()<.5,kind=R()<.5?'area':'circumference';const v=kind==='area'?Math.PI*r*r:2*Math.PI*r;
     return{q:`A circle has a ${useD?'diameter':'radius'} of ${useD?2*r:r} cm. What is its ${kind}? Round to the nearest tenth (use π ≈ 3.14159).`,a:N('num',r1(v),{tol:.21}),src:kind==='area'?`Math.PI*${r}*${r}`:`2*Math.PI*${r}`,
-      steps:[useD?`Radius = ${2*r} ÷ 2 = ${r} cm.`:`Radius = ${r} cm.`,kind==='area'?`Area = πr² = π × ${r} × ${r} = π × ${r*r}.`:`Circumference = 2πr = 2 × π × ${r} = π × ${2*r}.`,`≈ ${r1(v)} ${kind==='area'?'cm²':'cm'}`]}}});
+      steps:[useD?`Radius = ${2*r} ÷ 2 = ${r} cm.`:`Radius = ${r} cm.`,kind==='area'?`Area = πr² = π × ${r} × ${r} = π × ${r*r}.`:`Circumference = 2πr = 2 × π × ${r} = π × ${2*r}.`,`≈ ${t1(v)} ${kind==='area'?'cm²':'cm'}`]}}});
 card({id:'angle-relationships',s:'M',t:'Angle pairs: complementary, supplementary, vertical',g:[7,8],pre:['angles-measure','one-step-add'],cc:['7.G.B.5','8.G.A.5'],
   aka:['complementary angles','supplementary angles','vertical angles','adjacent angles','transversal','parallel lines angles','alternate interior angles','corresponding angles'],see:['Two angles are supplementary. One is 3x + 10, the other 2x. Find x.','Vertical angles: one is 65°. The other?'],
   steps:['Complementary angles add to 90°. Supplementary angles add to 180° (a straight line).','Vertical angles (opposite each other where two lines cross) are equal.','Parallel lines cut by a transversal: corresponding and alternate interior angles are equal; same-side interior angles add to 180°.','Write an equation from the rule, then solve it.'],
@@ -216,16 +220,16 @@ card({id:'volume-cylinder',s:'M',t:'Volume of cylinders, cones and spheres',g:[8
   words:[['cylinder','a solid with two circle bases, like a can'],['cone','a solid with one circle base and a point'],['sphere','a perfectly round ball']],
   gen(R){const r=R.int(1,10),h=R.int(2,15),t=R.int(0,2),V=[Math.PI*r*r*h,Math.PI*r*r*h/3,4/3*Math.PI*r**3][t],nm=['cylinder','cone','sphere'][t];
     return{q:`Find the volume of a ${nm} with radius ${r} cm${t<2?` and height ${h} cm`:''}. Round to the nearest whole number.`,a:N('num',Math.round(V),{tol:.51}),src:[`Math.PI*${r}**2*${h}`,`Math.PI*${r}**2*${h}/3`,`4/3*Math.PI*${r}**3`][t],
-      steps:[[`V = πr²h = π × ${r}² × ${h} = π × ${r*r*h}.`,`V = ⅓πr²h = ⅓ × π × ${r}² × ${h} = π × ${num(r*r*h/3)}.`,`V = (4/3)πr³ = (4/3) × π × ${r**3}.`][t],`V ≈ ${Math.round(V)} cm³`]}}});
+      steps:[[`V = πr²h = π × ${r}² × ${h} = π × ${r*r*h}.`,`V = ⅓πr²h = ⅓ × π × ${r}² × ${h} = π × ${(r*r*h)%3?(r*r*h)+'/3':r*r*h/3}.`,`V = (4/3)πr³ = (4/3) × π × ${r**3}.`][t],`V ≈ ${Math.round(V)} cm³`]}}});
 card({id:'right-triangle-trig',s:'M',t:'Right-triangle trigonometry (SOH-CAH-TOA)',g:[10,10],pre:['pythagorean'],cc:['G-SRT.C.6','G-SRT.C.8'],
   aka:['trigonometry','sohcahtoa','sine cosine tangent','sin cos tan','find a side with trig','angle of elevation','opposite adjacent hypotenuse'],see:['In a right triangle, angle 35° and hypotenuse 10. Find the side opposite the angle.'],
   steps:['Label the sides from the angle you know: opposite (across), adjacent (next to it, not the hypotenuse), hypotenuse (longest).','SOH: sin = opposite ÷ hypotenuse. CAH: cos = adjacent ÷ hypotenuse. TOA: tan = opposite ÷ adjacent.','Pick the one that uses the side you know and the side you want, then solve.','Make sure the calculator is in degrees.'],
   mistakes:['Labeling opposite and adjacent from the wrong angle.','Calculator in radians instead of degrees.'],
   words:[['opposite','the side across from the angle'],['adjacent','the side next to the angle that is not the hypotenuse']],
   gen(R){const A=R.int(15,75),h=R.int(5,30),t=R.int(0,2),rad=A*Math.PI/180;
-    if(t===0){const v=h*Math.sin(rad);return{q:`A right triangle has a ${A}° angle and a hypotenuse of ${h}. How long is the side opposite the ${A}° angle? Round to the nearest tenth.`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.sin(${A}*Math.PI/180)`,steps:['Opposite and hypotenuse: use sine.',`sin ${A}° = opposite ÷ ${h}, so opposite = ${h} × sin ${A}°.`,`≈ ${r1(v)}`]}}
-    if(t===1){const v=h*Math.cos(rad);return{q:`A right triangle has a ${A}° angle and a hypotenuse of ${h}. How long is the side adjacent to the ${A}° angle? Round to the nearest tenth.`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.cos(${A}*Math.PI/180)`,steps:['Adjacent and hypotenuse: use cosine.',`adjacent = ${h} × cos ${A}°.`,`≈ ${r1(v)}`]}}
-    const v=h*Math.tan(rad);return{q:`You stand ${h} m from a tree. The angle up to its top is ${A}°. How tall is the tree, to the nearest tenth? (Ignore your height.)`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.tan(${A}*Math.PI/180)`,steps:['Opposite (height) and adjacent (distance): use tangent.',`height = ${h} × tan ${A}°.`,`≈ ${r1(v)} m`]}}});
+    if(t===0){const v=h*Math.sin(rad);return{q:`A right triangle has ${/^(8|11|18)$|^8\d$/.test(String(A))?'an':'a'} ${A}° angle and a hypotenuse of ${h}. How long is the side opposite the ${A}° angle? Round to the nearest tenth.`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.sin(${A}*Math.PI/180)`,steps:['Opposite and hypotenuse: use sine.',`sin ${A}° = opposite ÷ ${h}, so opposite = ${h} × sin ${A}°.`,`≈ ${t1(v)}`]}}
+    if(t===1){const v=h*Math.cos(rad);return{q:`A right triangle has ${/^(8|11|18)$|^8\d$/.test(String(A))?'an':'a'} ${A}° angle and a hypotenuse of ${h}. How long is the side adjacent to the ${A}° angle? Round to the nearest tenth.`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.cos(${A}*Math.PI/180)`,steps:['Adjacent and hypotenuse: use cosine.',`adjacent = ${h} × cos ${A}°.`,`≈ ${t1(v)}`]}}
+    const v=h*Math.tan(rad);return{q:`You stand ${h} m from a tree. The angle up to its top is ${A}°. How tall is the tree, to the nearest tenth? (Ignore your height.)`,a:N('num',r1(v),{tol:.051}),src:`${h}*Math.tan(${A}*Math.PI/180)`,steps:['Opposite (height) and adjacent (distance): use tangent.',`height = ${h} × tan ${A}°.`,`≈ ${t1(v)} m`]}}});
 card({id:'units-quantities',s:'M',t:'Units in formulas and sensible rounding',g:[6,9],pre:['unit-rate'],cc:['N-Q.A.1','N-Q.A.2','N-Q.A.3'],
   aka:['units','unit analysis','what unit is the answer','precision','sensible rounding','significant figures','miles per hour units'],see:['A car goes 150 miles in 2.5 hours. What is its speed, and in what units?'],
   steps:['Carry the units through the math: miles ÷ hours gives miles per hour.','Units that are the same on top and bottom cancel.','Round to a sensible precision: no more exact than the measurements you started with.'],
@@ -254,7 +258,7 @@ card({id:'mean-median-mode',s:'S',t:'Mean, median and mode',g:[6,9],cc:['6.SP.A.
   mistakes:['Finding the middle of the list without putting it in order first.','Dividing by the wrong count for the mean.'],
   words:[['mean','the sum divided by the count'],['median','the middle value in order'],['mode','the most common value']],
   gen(R){const k=R.int(5,8),a=Array.from({length:k},()=>R.int(1,30));const t=R.int(0,1);
-    if(t===0){const m=mean(a);return{q:`Find the mean of: ${list(a)}.${Number.isInteger(m)?'':' Round to the nearest tenth.'}`,a:N('num',Number.isInteger(m)?m:r1(m),{tol:Number.isInteger(m)?undefined:.051}),src:`(${a.join('+')})/${k}`,steps:[`Sum: ${a.join(' + ')} = ${sum(a)}.`,`Divide by ${k}: ${sum(a)} ÷ ${k} = ${Number.isInteger(m)?m:'≈ '+r1(m)}.`]}}
+    if(t===0){const m=mean(a);return{q:`Find the mean of: ${list(a)}.${Number.isInteger(m)?'':' Round to the nearest tenth.'}`,a:N('num',Number.isInteger(m)?m:r1(m),{tol:Number.isInteger(m)?undefined:.051}),src:`(${a.join('+')})/${k}`,steps:[`Sum: ${a.join(' + ')} = ${sum(a)}.`,`Divide by ${k}: ${sum(a)} ÷ ${k} ${Number.isInteger(m)?'= '+m:'≈ '+t1(m)}.`]}}
     const md=median(a);return{q:`Find the median of: ${list(a)}.`,a:N('num',md),src:`[${a}].sort((x,y)=>x-y)[${k>>1}]*${k%2}+([${a}].sort((x,y)=>x-y)[${(k>>1)-1}]+[${a}].sort((x,y)=>x-y)[${k>>1}])/2*${1-k%2}`,steps:[`In order: ${list(sorted(a))}.`,k%2?`The middle (value number ${(k+1)/2}) is ${md}.`:`Two middle values: ${sorted(a)[k/2-1]} and ${sorted(a)[k/2]}. Their mean is ${num(md)}.`]}}});
 card({id:'spread',s:'S',t:'Range, interquartile range and mean absolute deviation',g:[6,9],pre:['mean-median-mode'],cc:['6.SP.A.3','6.SP.B.5c','S-ID.A.2'],
   aka:['range','interquartile range','iqr','quartiles','mean absolute deviation','mad','spread','variability'],see:['Find the IQR of 2, 4, 5, 7, 9, 11, 12, 15.','Find the MAD of 3, 5, 7, 9.'],
@@ -307,7 +311,7 @@ card({id:'experimental-probability',s:'S',t:'Experimental vs theoretical probabi
   mistakes:['Expecting results to match theory exactly in a small number of trials.'],
   words:[['relative frequency','how often something happened ÷ total tries'],['trial','one try of the experiment']],
   gen(R){if(R()<.5){const T=R.pick([20,25,40,50,100]),h=R.int(1,T-1);return{q:`A spinner landed on red ${h} times in ${T} spins. What is the experimental probability of red? Give a fraction or decimal.`,a:N('num',h/T),src:`${h}/${T}`,steps:[`Experimental probability = times red ÷ total spins.`,`${h}/${T}${gcd(h,T)>1?' = '+fr(h,T):''} = ${num(h/T)}`]}}
-    const s=R.pick([2,6,4,8]),T=s*R.int(5,60);return{q:`You roll a fair ${s}-sided number cube ${T} times. About how many times should you expect to roll a 1?`,a:N('num',T/s),src:`${T}/${s}`,steps:[`P(1) = 1/${s}.`,`Expected: 1/${s} × ${T} = ${T/s}.`]}}});
+    const s=R.pick([4,6,8,12]),T=s*R.int(5,30);return{q:`You roll a fair ${s===6?'number cube':s+'-sided die'} ${T} times. About how many times should you expect to roll a 1?`,a:N('num',T/s),src:`${T}/${s}`,steps:[`P(1) = 1/${s}.`,`Expected: 1/${s} × ${T} = ${T/s}.`]}}});
 card({id:'compound-probability',s:'S',t:'Compound events: lists, tables and tree diagrams',g:[7,10],pre:['probability','mult-fractions'],cc:['7.SP.C.8','7.SP.C.8a','7.SP.C.8b','7.SP.C.8c','S-CP.A.2','S-CP.B.8'],
   aka:['compound probability','sample space','tree diagram','independent events','and probability','two coins','dice and coin','counting outcomes'],see:['You flip a coin and roll a die. What is P(heads and 5)?','How many outcomes when you roll two dice?'],
   steps:['List the sample space (all outcomes) with a list, table or tree diagram. Count by multiplying: 2 coin sides × 6 die faces = 12 outcomes.','For independent events (one does not change the other): P(A and B) = P(A) × P(B).','Or count: ways it happens ÷ total outcomes.'],
@@ -324,7 +328,8 @@ card({id:'scatter-plots',s:'S',t:'Scatter plots and lines of fit',g:[8,9],pre:['
   words:[['association','a pattern between two variables'],['line of fit','a line that follows the trend of the points']],
   gen(R){const m=R.pick([1.5,2,2.5,3,-1.5,-2,4,0.5]),b=R.int(5,60),x=R.int(2,20);
     if(R()<.4){const v=m>0?'positive':'negative';return{q:`A line of fit for a scatter plot is y = ${num(m)}x + ${b}. Is the association positive or negative?`,a:N('choice',v,{opts:['positive','negative','none']}),src:`choice:${m}>0?'positive':'negative'`,steps:[`The slope is ${num(m)}.`,`${m>0?'Positive slope: as x goes up, y goes up':'Negative slope: as x goes up, y goes down'}, so the association is ${v}.`]}}
-    return{q:`The line of fit for study hours (x) and score (y) is y = ${num(m)}x + ${b}. Predict y when x = ${x}.`,a:N('num',m*x+b,{tol:1e-9}),src:`${m}*${x}+${b}`,steps:[`Put x = ${x} in: y = ${num(m)} × ${x} + ${b}.`,`y = ${num(m*x)} + ${b} = ${num(m*x+b)}.`]}}});
+    const X=m>0?Math.max(1,Math.min(x,Math.floor((100-b)/m))):Math.max(1,Math.min(x,Math.floor(b/-m)));   // keeps y between 0 and 100
+    return{q:m>0?`The line of fit for study hours (x) and test score (y) is y = ${num(m)}x + ${b}. Predict the score when x = ${X}.`:`The line of fit for a scatter plot is y = ${num(m)}x + ${b}. Predict y when x = ${X}.`,a:N('num',m*X+b,{tol:1e-9}),src:`${m}*${X}+${b}`,steps:[`Put x = ${X} in: y = ${num(m)} × ${X} + ${b}.`,`y = ${num(m*X)} + ${b} = ${num(m*X+b)}.`]}}});
 card({id:'two-way-tables',s:'S',t:'Two-way tables and relative frequency',g:[8,10],pre:['frac-dec-pct'],cc:['8.SP.A.4','S-ID.B.5','S-CP.A.4','S-CP.A.3','S-CP.A.5'],
   aka:['two way table','relative frequency','conditional probability','joint frequency','marginal frequency','table of data','given that'],see:['Of 40 students who play sports, 25 also play music. What fraction of athletes play music?'],
   steps:['Rows and columns each split the group one way. Each cell counts people in both.','Total of a row or column = marginal total.','Relative frequency = cell ÷ the total you care about (whole table, a row, or a column).','P(A given B) = count of A and B ÷ count of B.'],
@@ -362,7 +367,7 @@ card({id:'counting-arrangements',s:'S',t:'Permutations and combinations',g:[10,1
   mistakes:['Using a permutation when order does not matter (a group of toppings is the same in any order).'],
   words:[['factorial (n!)','n × (n−1) × … × 1'],['permutation','an arrangement where order matters'],['combination','a selection where order does not matter']],
   gen(R){const nn=R.int(4,10),r=R.int(2,Math.min(4,nn-1));let P=1;for(let i=0;i<r;i++)P*=nn-i;let f=1;for(let i=2;i<=r;i++)f*=i;
-    if(R()<.5)return{q:`${nn} runners race. In how many ways can 1st through ${r===2?'2nd':r===3?'3rd':r+'th'} place be filled?`,a:N('num',P),src:Array.from({length:r},(_,i)=>nn-i).join('*'),steps:['Order matters: permutation.',`${Array.from({length:r},(_,i)=>nn-i).join(' × ')} = ${P}.`]};
+    if(R()<.5)return{q:`${nn} runners race. In how many ways can 1st ${r===2?'and 2nd':'through '+(r===3?'3rd':r+'th')} place${r===2?'s':''} be filled?`,a:N('num',P),src:Array.from({length:r},(_,i)=>nn-i).join('*'),steps:['Order matters: permutation.',`${Array.from({length:r},(_,i)=>nn-i).join(' × ')} = ${P}.`]};
     return{q:`In how many ways can you choose ${r} toppings from ${nn}?`,a:N('num',P/f),src:`${Array.from({length:r},(_,i)=>nn-i).join('*')}/${f}`,steps:['Order does not matter: combination.',`Arrangements: ${Array.from({length:r},(_,i)=>nn-i).join(' × ')} = ${P}.`,`Divide by ${r}! = ${f}: ${P} ÷ ${f} = ${P/f}.`]}}});
 
 /* ================= Topics that were only partly covered ================= */
@@ -460,8 +465,8 @@ card({id:'radical-equations',s:'E',t:'Solve square-root equations',g:[10,10],pre
   steps:['Get the square root alone on one side.','Square both sides.','Solve, then check in the original: squaring can add answers that do not work.'],
   mistakes:['Squaring before isolating the root.','Not checking: a root can never equal a negative number.'],
   words:[['radical','a root sign, like √'],['isolate','get it alone on one side']],
-  gen(R){const a=R.int(1,5),c=R.int(2,9),k=R.int(0,6),b=R.int(-10,10);const x=(c*c-b)/a;if(!Number.isInteger(x))return this.gen(R);
-    return{q:`Solve: √(${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b})${k?' + '+k:''} = ${c+k}`,a:N('num',x),src:`eq:Math.sqrt(${a}*x+(${b}))+${k}=${c+k}`,steps:[k?`Subtract ${k}: √(${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b}) = ${c}.`:'The root is already alone.',`Square both sides: ${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b} = ${c*c}.`,`${a===1?'':a}x = ${c*c-b}${a>1?`, x = ${n(x)}`:''}.`,`Check: √(${a*x+b}) = ${c}. ✓`]}}});
+  gen(R){const a=R.int(1,5),c=R.int(2,9),k=R.int(0,6),b=R.nz(-10,10);const x=(c*c-b)/a;if(!Number.isInteger(x))return this.gen(R);
+    return{q:`Solve: √(${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b})${k?' + '+k:''} = ${c+k}`,a:N('num',x),src:`eq:Math.sqrt(${a}*x+(${b}))+${k}=${c+k}`,steps:[k?`Subtract ${k}: √(${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b}) = ${c}.`:'The root is already alone.',`Square both sides: ${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b} = ${c*c}.`,`${a===1?'':a}x = ${n(c*c-b)}${a>1?`, x = ${n(x)}`:''}.`,`Check: √(${a*x+b}) = ${c}. ✓`]}}});
 card({id:'logarithms',s:'G',t:'Logarithms',g:[10,10],pre:['exponents'],cc:['F-LE.A.4','F-BF.B.5'],
   aka:['logarithm','log','log base','ln','natural log','evaluate a log','log rules','what power'],see:['log₂ 32','log 1000','Solve 3ˣ = 20.'],
   steps:['log_b(x) asks: b to what power gives x? log₂ 32 = 5 because 2⁵ = 32.','log with no base means base 10; ln means base e.','To solve bˣ = c: x = log c ÷ log b (use a calculator).'],
@@ -556,8 +561,8 @@ card({id:'add-sub-meaning',s:'A',t:'Add and take away with objects (within 10)',
   steps:['Put together (add): show the first number with fingers or objects, then add the second group. Count them all.','Take away (subtract): show the first number, take away the second, count what is left.','Draw circles or tally marks if you have no objects.','Practice until facts within 5 are quick.'],
   mistakes:['Counting the first object twice when you put the groups together.'],
   words:[['in all','the total when you put groups together'],['left','what stays after you take some away']],
-  gen(R){const a=R.int(1,6),b=R.int(1,4),thing=R.pick(['birds','apples','cars','stars','fish']);
-    if(R()<.5)return{q:`There are ${a} ${thing}. ${b} more come. How many ${thing} in all?`,a:N('num',a+b),src:`${a}+${b}`,steps:[`Show ${a}, then add ${b} more.`,`Count them all: ${a} + ${b} = ${a+b}.`]};
+  gen(R){const a=R.int(1,6),b=R.int(1,4),thing=R.pick(['birds','apples','cars','stars','fish']),one=thing==='fish'?'fish':thing.slice(0,-1);
+    if(R()<.5)return{q:`There ${a===1?'is 1 '+one:'are '+a+' '+thing}. ${b} more ${b===1?'comes':'come'}. How many ${thing} in all?`,a:N('num',a+b),src:`${a}+${b}`,steps:[`Show ${a}, then add ${b} more.`,`Count them all: ${a} + ${b} = ${a+b}.`]};
     const A=a+b;return{q:`There are ${A} ${thing}. ${b} ${b===1?'goes':'go'} away. How many are left?`,a:N('num',a),src:`${A}-${b}`,steps:[`Start with ${A}. Take away ${b}.`,`Count what is left: ${A} − ${b} = ${a}.`]}}});
 card({id:'number-bonds',s:'A',t:'Number bonds: ways to make a number (and make 10)',g:[0,1],pre:['count-objects'],cc:['K.OA.A.3','K.OA.A.4','K.CC.C.7','1.OA.C.6'],
   aka:['number bonds','make 10','ways to make','partners of 10','decompose','which number is bigger','compare numbers to 10'],see:['What goes with 7 to make 10?','Show 6 in two parts.','Which is bigger, 4 or 9?'],
@@ -591,7 +596,7 @@ card({id:'ten-more-less',s:'A',t:'10 more, 10 less, 100 more, 100 less',g:[1,2],
   gen(R){const t=R.int(0,2);
     if(t===0){const x=R.int(11,89),up=R()<.5;return{q:`What is 10 ${up?'more':'less'} than ${x}?`,a:N('num',up?x+10:x-10),src:`${x}${up?'+':'-'}10`,steps:[`Only the tens digit changes: ${Math.floor(x/10)} → ${Math.floor(x/10)+(up?1:-1)}.`,`${up?x+10:x-10}`]}}
     if(t===1){const x=R.int(110,890),up=R()<.5;return{q:`What is 100 ${up?'more':'less'} than ${x}?`,a:N('num',up?x+100:x-100),src:`${x}${up?'+':'-'}100`,steps:[`Only the hundreds digit changes: ${Math.floor(x/100)} → ${Math.floor(x/100)+(up?1:-1)}.`,`${up?x+100:x-100}`]}}
-    const a=R.int(2,9)*10,b=R.int(1,a/10)*10;return{q:`${a} − ${b} = ?`,a:N('num',a-b),src:`${a}-${b}`,steps:[`${a/10} tens − ${b/10} tens = ${(a-b)/10} tens.`,`= ${a-b}`]}}});
+    const a=R.int(2,9)*10,b=R.int(1,a/10)*10;return{q:`${a} − ${b} = ?`,a:N('num',a-b),src:`${a}-${b}`,steps:[`${a/10} tens − ${b/10===1?'1 ten':b/10+' tens'} = ${(a-b)/10===1?'1 ten':(a-b)/10+' tens'}.`,`= ${a-b}`]}}});
 card({id:'missing-factor',s:'A',t:'Missing number in multiplication and division',g:[3,4],pre:['mult-facts','div-meaning'],cc:['3.OA.A.4','3.OA.B.6'],
   aka:['missing factor','unknown factor','what times','fill in the blank multiplication','division as missing factor'],see:['8 × ? = 48','? ÷ 3 = 5','56 ÷ 7 = ?'],
   steps:['Missing factor (? × 6 = 42): divide the product by the factor you know: 42 ÷ 6.','Missing number divided (? ÷ 3 = 5): multiply back: 5 × 3.','Check by putting your number in the blank.'],
@@ -616,7 +621,7 @@ card({id:'parts-of-expression',s:'E',t:'Parts of an expression and what they mea
   gen(R){const a=R.nz(-9,9),b=R.nz(-9,9),c=R.nz(-9,9),t=R.int(0,2),ex=`${a===1?'':a===-1?'−':n(a)}x ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}y ${c<0?'−':'+'} ${Math.abs(c)}`;
     if(t===0)return{q:`In ${ex}, what is the coefficient of y?`,a:N('num',b),src:String(b),steps:['The coefficient is the number (with its sign) multiplying y.',`It is ${n(b)}.`]};
     if(t===1)return{q:`In ${ex}, what is the constant term?`,a:N('num',c),src:String(c),steps:['The constant is the term with no letter, with its sign.',`It is ${n(c)}.`]};
-    const p=R.pick([3,5,8,10,15,20,25]),inc=R()<.5;return{q:`p ${inc?'+':'−'} 0.${String(p).padStart(2,'0')}p is the same as what number times p?`,a:N('num',inc?1+p/100:1-p/100,{tol:1e-9}),src:`${inc?1:1}${inc?'+':'-'}${p/100}`,steps:[`p is 1p.`,`1 ${inc?'+':'−'} 0.${String(p).padStart(2,'0')} = ${num(inc?1+p/100:1-p/100)}, so it is ${num(inc?1+p/100:1-p/100)}p: a ${p}% ${inc?'increase':'decrease'}.`]}}});
+    const p=R.pick([3,5,8,10,15,20,25]),inc=R()<.5;return{q:`p ${inc?'+':'−'} 0.${String(p).padStart(2,'0')}p is the same as what number times p?`,a:N('num',inc?1+p/100:1-p/100,{tol:1e-9}),src:`${inc?1:1}${inc?'+':'-'}${p/100}`,steps:[`p is 1p.`,`1 ${inc?'+':'−'} 0.${String(p).padStart(2,'0')} = ${num(inc?1+p/100:1-p/100)}, so it is ${num(inc?1+p/100:1-p/100)}p: ${p===8?'an':'a'} ${p}% ${inc?'increase':'decrease'}.`]}}});
 card({id:'systems-word',s:'E',t:'Word problems with two unknowns',g:[8,9],pre:['systems-substitution','systems-elimination'],cc:['8.EE.C.8c','A-CED.A.3','A-REI.C.6'],
   aka:['system word problems','two unknowns','tickets problem','adults and kids','coins problem','constraints','set up two equations'],see:['A show sold 200 tickets: adults $8, kids $5, for $1,300. How many of each?'],
   steps:['Name the two unknowns with letters (a adults, k kids).','Write one equation for the count and one for the money (or other total).','Solve the system (substitution or elimination).','Check both facts in the story, and that the answers make sense (whole numbers, not negative).'],
@@ -646,7 +651,7 @@ card({id:'linear-vs-exponential',s:'G',t:'Linear or exponential? Which grows fas
   mistakes:['Calling any growing table exponential: check differences and ratios.'],
   words:[['equal differences','subtracting neighbours gives the same number each time (linear)'],['equal ratios','dividing neighbours gives the same number each time (exponential)']],
   gen(R){if(R()<.5){const a=R.int(1,6),r=R.int(2,3),d=R.int(2,9),lin=R()<.5,seq=lin?[0,1,2,3].map(i=>a+d*i):[0,1,2,3].map(i=>a*r**i),ans=lin?'linear':'exponential';
-      return{q:`A table goes ${seq.join(', ')}. Is the pattern linear or exponential?`,a:N('choice',ans,{opts:['linear','exponential']}),src:`choice:(${seq[2]}-${seq[1]})===(${seq[1]}-${seq[0]})?'linear':'exponential'`,steps:[`Differences: ${seq.slice(1).map((v,i)=>v-seq[i]).join(', ')}.`,lin?'Equal differences: linear.':`Not equal, but each is × ${r}: exponential.`]}}
+      return{q:`A table goes ${seq.join(', ')}. Is the pattern linear or exponential?`,a:N('choice',ans,{opts:['linear','exponential']}),src:`choice:(${seq[2]}-${seq[1]})===(${seq[1]}-${seq[0]})?'linear':'exponential'`,steps:[`Differences: ${seq.slice(1).map((v,i)=>v-seq[i]).join(', ')}.`,lin?'Equal differences: linear.':`The differences are not equal, but each number is ${r} times the one before: exponential.`]}}
     const m=R.pick([20,50,100]),x=R.pick([5,8,10,12]),L=m*x,E=2**x,ans=E>L?`2ˣ`:`${m}x`;
     return{q:`At x = ${x}, which is bigger: ${m}x or 2ˣ?`,a:N('choice',ans,{opts:[`${m}x`,'2ˣ']}),src:`choice:${E}>${L}?'2ˣ':'${m}x'`,steps:[`${m} × ${x} = ${L}.`,`2${sup(x)} = ${E}.`,`${ans} is bigger${E>L?': the exponential has passed the linear one':''}.`]}}});
 for(const [k,ids] of [['whole',['add-three','ten-more-less','missing-factor']],['root',null]])if(ids)ST.whole.o.push(['Missing numbers, 10 more or adding several','8 × ? = 48, 10 more than 47, 4 + 7 + 6',ids]);
