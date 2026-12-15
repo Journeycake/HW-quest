@@ -13,6 +13,8 @@ const N=(k,v,x)=>({k,v,...x});
 const NAMES=['Maya','Leo','Ava','Sam','Noah','Zoe','Eli','Mia','Omar','Lily','Kai','Rosa'];
 const two=R=>{const a=R.pick(NAMES);let b=R.pick(NAMES);while(b===a)b=R.pick(NAMES);return[a,b]};
 const r2=v=>Math.round(v*100)/100;
+const usd=v=>'$'+(Number.isInteger(v)?comma(v):Number(v).toFixed(2));   // $7.50, not $7.5
+const pl=(k,w)=>`${k} ${k===1?w:w+'s'}`;
 
 /* ---------- hand-written forms for guides whose own problems come in fewer than 3 shapes ---------- */
 const A={};
@@ -27,8 +29,8 @@ A['even-odd']=[
  {f:'Even or odd sum',gen(R){const a=R.int(3,29),b=R.int(3,29),s=a+b,ev=s%2===0;return{q:`Is ${a} + ${b} even or odd?`,a:N('choice',ev?'even':'odd',{opts:['even','odd']}),src:`choice:(${a}+${b})%2===0?'even':'odd'`,
    steps:[`Add first: ${a} + ${b} = ${s}.`,`The last digit is ${s%10}.`,`${s%10} is ${ev?'even':'odd'}, so the sum is ${ev?'even':'odd'}.`]}}}];
 A['place-value']=[
- {f:'Build the number',gen(R){const d=[R.int(1,9),R.int(0,9),R.int(0,9),R.int(0,9)],v=d[0]*1000+d[1]*100+d[2]*10+d[3];return{q:`What number has ${d[0]} thousands, ${d[1]} hundreds, ${d[2]} tens and ${d[3]} ones?`,a:N('num',v),src:`${d[0]}*1000+${d[1]}*100+${d[2]}*10+${d[3]}`,
-   steps:['Write each digit in its place, from thousands down to ones.',`${d[0]} thousands = ${comma(d[0]*1000)}, ${d[1]} hundreds = ${d[1]*100}, ${d[2]} tens = ${d[2]*10}, ${d[3]} ones = ${d[3]}.`,`Put them together: ${comma(v)}.`]}}},
+ {f:'Build the number',gen(R){const d=[R.int(1,9),R.int(0,9),R.int(0,9),R.int(0,9)],v=d[0]*1000+d[1]*100+d[2]*10+d[3];return{q:`What number has ${pl(d[0],'thousand')}, ${pl(d[1],'hundred')}, ${pl(d[2],'ten')} and ${pl(d[3],'one')}?`,a:N('num',v),src:`${d[0]}*1000+${d[1]}*100+${d[2]}*10+${d[3]}`,
+   steps:['Write each digit in its place, from thousands down to ones.',`${pl(d[0],'thousand')} = ${comma(d[0]*1000)}, ${pl(d[1],'hundred')} = ${d[1]*100}, ${pl(d[2],'ten')} = ${d[2]*10}, ${pl(d[3],'one')} = ${d[3]}.`,`Put them together: ${comma(v)}.`]}}},
  {f:'Which digit',gen(R){const v=R.int(1000,9999),pl=R.pick([['ones',1],['tens',10],['hundreds',100],['thousands',1000]]),dg=Math.floor(v/pl[1])%10;return{q:`In ${comma(v)}, which digit is in the ${pl[0]} place?`,a:N('num',dg),src:`Math.floor(${v}/${pl[1]})%10`,
    steps:['From the right, the places are ones, tens, hundreds, thousands.',`Count to the ${pl[0]} place in ${comma(v)}.`,`The digit there is ${dg}.`]}}}];
 A['compare-numbers']=[
@@ -79,7 +81,7 @@ A['decimals-place']=[
    steps:['Give them the same number of decimal places.',`${sa} = ${a.toFixed(2)} and ${sb} = ${b.toFixed(2)}.`,`Compare hundredths: ${Math.round(a*100)} and ${Math.round(b*100)}. ${a>b?sa:sb} is bigger.`]}}}];
 A['percent-of']=[
  {f:'Sale savings',gen(R){const P=R.pick([20,40,60,80,50,30]),p=R.pick([10,20,25,50]),s=P*p/100;return{q:`A $${P} game is ${p}% off. How many dollars do you save?`,a:N('num',s),src:`${p}/100*${P}`,
-   steps:[`You save ${p}% of $${P}.`,`${p}% = ${p}/100 = ${n(p/100)}.`,`${n(p/100)} × ${P} = ${n(s)}, so you save $${n(s)}.`]}}},
+   steps:[`You save ${p}% of $${P}.`,`${p}% = ${p}/100 = ${n(p/100)}.`,`${n(p/100)} × ${P} = ${n(s)}, so you save ${usd(s)}.`]}}},
  {f:'Test score',gen(R){const T=R.pick([20,25,40,50]),p=R.pick([60,70,80,90]),s=T*p/100;return{q:`A quiz has ${T} questions. You got ${p}% right. How many questions is that?`,a:N('num',s),src:`${p}/100*${T}`,
    steps:[`Find ${p}% of ${T}.`,`${p}% = ${n(p/100)}.`,`${n(p/100)} × ${T} = ${n(s)} questions.`]}}}];
 A['find-percent']=[
@@ -88,16 +90,16 @@ A['find-percent']=[
  {f:'Fraction to percent',gen(R){const d=R.pick([2,4,5,10,20,25,50]),t=R.int(1,d-1),p=t/d*100;return{q:`What percent is ${t}/${d}?`,a:N('num',p,{pct:true}),src:`${t}/${d}*100`,
    steps:['Percent means "out of 100".',`${t}/${d} = ${t*100/d}/100 (multiply top and bottom by ${100/d}).`,`So ${t}/${d} = ${n(p)}%.`]}}}];
 A['find-whole']=[
- {f:'Saving up',gen(R){const W=R.pick([80,120,150,200,240,300]),p=R.pick([10,20,25,50,75]),part=W*p/100;return{q:`You have saved $${n(part)}. That is ${p}% of the price of a bike. How much is the bike?`,a:N('num',W),src:`${part}/(${p}/100)`,
-   steps:[`$${n(part)} is ${p}% of the price.`,`Divide by ${n(p/100)} to find 100%: ${n(part)} ÷ ${n(p/100)}.`,`= $${W}.`]}}},
+ {f:'Saving up',gen(R){const W=R.pick([80,120,150,200,240,300]),p=R.pick([10,20,25,50,75]),part=W*p/100;return{q:`You have saved ${usd(part)}. That is ${p}% of the price of a bike. How much is the bike?`,a:N('num',W),src:`${part}/(${p}/100)`,
+   steps:[`${usd(part)} is ${p}% of the price.`,`Divide by ${n(p/100)} to find 100%: ${n(part)} ÷ ${n(p/100)}.`,`= $${W}.`]}}},
  {f:'Battery',gen(R){const W=R.pick([200,300,400,600]),p=R.pick([10,20,25,50]),part=W*p/100;return{q:`Your tablet battery is at ${p}%. That is enough for ${n(part)} minutes of video. How many minutes would a full battery last?`,a:N('num',W),src:`${part}/(${p}/100)`,
    steps:[`${p}% is ${n(part)} minutes.`,`1% is ${n(part)} ÷ ${p} = ${n(part/p)} minutes.`,`100% is ${n(part/p)} × 100 = ${W} minutes.`]}}}];
 A['percent-change']=[
  {f:'Your own progress',gen(R){const a=R.pick([10,12,15,20,25]),d=R.pick([10,20]),b=a*(1-d/100);return{q:`Last month you ran a mile in ${a} minutes. Now it takes ${n(b)} minutes. What is the percent decrease in your time?`,a:N('num',d,{pct:true}),src:`(${a}-${b})/${a}*100`,
-   steps:[`Change: ${a} − ${n(b)} = ${n(a-b)} minutes.`,`Divide by the original: ${n(a-b)} ÷ ${a} = ${n((a-b)/a)}.`,`× 100 = ${d}% decrease.`]}}}];
+   steps:[`Change: ${a} − ${n(b)} = ${a-b===1?'1 minute':n(a-b)+' minutes'}.`,`Divide by the original: ${n(a-b)} ÷ ${a} = ${n((a-b)/a)}.`,`× 100 = ${d}% decrease.`]}}}];
 A['discount-tax']=[
  {f:'Sales tax',gen(R){const P=R.pick([20,30,40,50,80]),t=R.pick([5,6,8,10]),tot=P*(1+t/100);return{q:`A $${P} pair of shoes has ${t}% sales tax. What is the total?`,a:N('num',r2(tot)),src:`${P}+${P}*${t}/100`,
-   steps:[`Tax: ${t}% of $${P} = ${n(t/100)} × ${P} = $${n(P*t/100)}.`,`Add it to the price: ${P} + ${n(P*t/100)}.`,`Total: $${n(r2(tot))}.`]}}}];
+   steps:[`Tax: ${t}% of $${P} = ${n(t/100)} × ${P} = ${usd(P*t/100)}.`,`Add it to the price: ${P} + ${n(P*t/100)}.`,`Total: ${usd(r2(tot))}.`]}}}];
 A['simple-interest']=[
  {f:'Paying back a loan',gen(R){const P=R.pick([500,1000,2000]),r=R.pick([3,4,5,6]),t=R.int(2,4),I=P*r/100*t;return{q:`You borrow $${P} at ${r}% simple interest per year for ${t} years. How much do you pay back in total?`,a:N('num',P+I),src:`${P}+${P}*${r}/100*${t}`,
    steps:[`Interest = P × r × t = ${P} × ${n(r/100)} × ${t} = $${n(I)}.`,'Pay back the amount borrowed plus the interest.',`${P} + ${n(I)} = $${n(P+I)}.`]}}},
@@ -129,7 +131,7 @@ A['proportion-missing']=[
    steps:[`Set up a proportion: ${a}/${b} = ${c}/x.`,`Cross-multiply: ${a}x = ${b} × ${c} = ${b*c}.`,`x = ${b*c} ÷ ${a} = ${b/a*c} cookies.`]}}}];
 A['proportional-check']=[
  {f:'Price list',gen(R){const p=R.int(3,9),ok=R()<.5,c3=ok?3*p:3*p-R.int(1,2);return{q:`Movie tickets: 1 for $${p}, 2 for $${2*p}, 3 for $${c3}. Is the price proportional to the number of tickets?`,a:N('choice',ok?'yes':'no',{opts:['yes','no']}),src:`choice:${c3}/3===${p}?'yes':'no'`,
-   steps:['Proportional means the price per ticket is always the same.',`${p}/1 = ${p}, ${2*p}/2 = ${p}, ${c3}/3 = ${n(c3/3)}.`,ok?'All the same, so yes.':'The last one is different, so no.']}}}];
+   steps:['Proportional means the price per ticket is always the same.',`${p}/1 = ${p}, ${2*p}/2 = ${p}, ${c3}/3 ${c3%3?'≈ '+n(Math.round(c3/3*100)/100):'= '+n(c3/3)}.`,ok?'All the same, so yes.':'The last one is different, so no.']}}}];
 A['scale-drawings']=[
  {f:'Model',gen(R){const s=R.pick([10,20,24,25]),L=R.int(10,20);return{q:`A model car is built at a scale of 1:${s}. The model is ${L} cm long. How long is the real car, in cm?`,a:N('num',L*s),src:`${L}*${s}`,
    steps:[`1:${s} means real = model × ${s}.`,`${L} × ${s}.`,`The real car is ${L*s} cm (${n(L*s/100)} m) long.`]}}},
@@ -146,7 +148,7 @@ A['direct-variation']=[
  {f:'Find k',gen(R){const k=R.int(2,9),x=R.int(2,9);return{q:`y varies directly with x. When x = ${x}, y = ${k*x}. What is the constant of variation k?`,a:N('num',k),src:`${k*x}/${x}`,
    steps:['Direct variation: y = kx, so k = y ÷ x.',`k = ${k*x} ÷ ${x}.`,`k = ${k}.`]}}}];
 A['evaluate-expressions']=[
- {f:'Formula from life',gen(R){const b=R.int(2,5),r=R.int(2,4),m=R.int(3,12);return{q:`A taxi costs $${b} plus $${r} per mile: cost = ${b} + ${r}m. What does a ${m}-mile ride cost?`,a:N('num',b+r*m),src:`${b}+${r}*${m}`,
+ {f:'Formula from life',gen(R){const b=R.int(2,5),r=R.int(2,4),m=R.int(3,12);return{q:`A taxi costs $${b} plus $${r} per mile: cost = ${b} + ${r}m. What does ${m===8||m===11?'an':'a'} ${m}-mile ride cost?`,a:N('num',b+r*m),src:`${b}+${r}*${m}`,
    steps:[`Substitute m = ${m}: ${b} + ${r}(${m}).`,`Multiply first: ${r} × ${m} = ${r*m}.`,`${b} + ${r*m} = $${b+r*m}.`]}}}];
 A['distributive']=[
  {f:'Mental math',gen(R){const a=R.int(3,9),t=R.int(1,4)*10,u=R.int(1,9);return{q:`Use the distributive property to work out ${a} × ${t+u} in your head.`,a:N('num',a*(t+u)),src:`${a}*${t+u}`,
@@ -166,7 +168,7 @@ A['slope-rate']=[
  {f:'From an equation',gen(R){const m=R.nz(-6,6),b=R.int(-9,9);return{q:`A line has the equation y = ${m===1?'':m===-1?'−':n(m)}x${b?(b<0?' − ':' + ')+Math.abs(b):''}. What is its rate of change?`,a:N('num',m),src:`${m}`,
    steps:['In y = mx + b, m is the rate of change (the slope).',`Here the number in front of x is ${n(m)}.`,`The rate of change is ${n(m)}.`]}}}];
 A['slope-two-points']=[
- {f:'Ramp',gen(R){const r=R.int(1,4),s=R.int(r+2,16);return{q:`A ramp rises ${r} feet over a horizontal run of ${s} feet. What is its slope?`,a:N('num',r/s),src:`${r}/${s}`,
+ {f:'Ramp',gen(R){const r=R.int(1,4),s=R.int(r+2,16);return{q:`A ramp rises ${r===1?'1 foot':r+' feet'} over a horizontal run of ${s} feet. What is its slope?`,a:N('num',r/s),src:`${r}/${s}`,
    steps:['Slope = rise ÷ run.',`${r} ÷ ${s}.`,`The slope is ${fr(r,s)}.`]}}},
  {f:'Through the origin',gen(R){const x=R.int(2,8),y=R.nz(-9,9);return{q:`A line goes through the origin and the point (${x}, ${n(y)}). What is its slope?`,a:N('num',y/x),src:`(${y}-0)/(${x}-0)`,
    steps:['The origin is (0, 0).',`Slope = (${n(y)} − 0) ÷ (${x} − 0) = ${n(y)} ÷ ${x}.`,`The slope is ${fr(y,x).replace('-','−')}.`]}}}];
@@ -180,7 +182,7 @@ A['exponential']=[
    steps:[`Each year multiplies by 1 + ${n(r/100)} = ${n(1+r/100)}.`,`${P} × ${n(1+r/100)}^${t}.`,`≈ $${v}.`]}}}];
 A['teen-numbers']=[
  {f:'Ten and some more',gen(R){const k=R.int(1,9);return{q:`10 + ${k} = ?`,a:N('num',10+k),src:`10+${k}`,
-   steps:['A teen number is one ten and some ones.',`1 ten and ${k} ones.`,`10 + ${k} = ${10+k}.`]}}},
+   steps:['A teen number is one ten and some ones.',`1 ten and ${k===1?'1 one':k+' ones'}.`,`10 + ${k} = ${10+k}.`]}}},
  {f:'Bundles and sticks',gen(R){const k=R.int(1,9);return{q:`You have 1 bundle of 10 sticks and ${k} loose sticks. How many sticks is that?`,a:N('num',10+k),src:`10+${k}`,
    steps:['The bundle is 10.',`Count on ${k} more from 10: ${Array.from({length:k},(_,i)=>11+i).join(', ')}.`,`${10+k} sticks.`]}}}];
 A['rational-exponents']=[
@@ -197,7 +199,7 @@ A['tell-time']=[
  {f:'Hours to minutes',gen(R){const h=R.int(1,3),m=R.pick([10,15,20,30,45]);return{q:`A movie is ${h} hour${h>1?'s':''} and ${m} minutes long. How many minutes is that?`,a:N('num',60*h+m),src:`${h}*60+${m}`,
    steps:['Each hour is 60 minutes.',`${h} × 60 = ${60*h} minutes.`,`${60*h} + ${m} = ${60*h+m} minutes.`]}}}];
 A['area-composite']=[
- {f:'Rug in a room',gen(R){const c=R.int(5,9),d=R.int(4,8),a=R.int(2,c-1),b=R.int(2,d-1);return{q:`A ${a} m by ${b} m rug is in a ${c} m by ${d} m room. How much floor is not covered?`,a:N('num',c*d-a*b),src:`${c}*${d}-${a}*${b}`,
+ {f:'Rug in a room',gen(R){const c=R.int(5,9),d=R.int(4,8),a=R.int(2,c-1),b=R.int(2,d-1);return{q:`A ${a} m by ${b} m rug is in ${c===8?'an':'a'} ${c} m by ${d} m room. How much floor is not covered?`,a:N('num',c*d-a*b),src:`${c}*${d}-${a}*${b}`,
    steps:[`Room: ${c} × ${d} = ${c*d} m².`,`Rug: ${a} × ${b} = ${a*b} m².`,`Uncovered: ${c*d} − ${a*b} = ${c*d-a*b} m².`]}}}];
 A['angles-measure']=[
  {f:'Straight line',gen(R){const x=R.int(20,160);return{q:`Two angles together make a straight line. One is ${x}°. What is the other?`,a:N('num',180-x),src:`180-${x}`,
@@ -207,7 +209,7 @@ A['surface-area']=[
    steps:[`Bottom only (no lid): ${a} × ${b} = ${a*b}.`,`Front and back: 2 × ${a} × ${h} = ${2*a*h}. Two sides: 2 × ${b} × ${h} = ${2*b*h}.`,`Total: ${a*b} + ${2*a*h} + ${2*b*h} = ${a*b+2*a*h+2*b*h} cm².`]}}}];
 A['polygons-coordinates']=[
  {f:'Perimeter',gen(R){const x1=R.int(-5,2),y1=R.int(-5,2),w=R.int(2,7),h=R.int(2,7);return{q:`A rectangle has corners (${n(x1)}, ${n(y1)}), (${n(x1+w)}, ${n(y1)}), (${n(x1+w)}, ${n(y1+h)}) and (${n(x1)}, ${n(y1+h)}). What is its perimeter?`,a:N('num',2*(w+h)),src:`2*(Math.abs(${x1+w}-(${x1}))+Math.abs(${y1+h}-(${y1})))`,
-   steps:[`Width: subtract the x-values: ${n(x1+w)} − ${n(x1)} = ${w}.`,`Height: subtract the y-values: ${n(y1+h)} − ${n(y1)} = ${h}.`,`Perimeter = 2 × (${w} + ${h}) = ${2*(w+h)}.`]}}}];
+   steps:[`Width: subtract the x-values: ${n(x1+w)} − ${x1<0?'('+n(x1)+')':n(x1)} = ${w}.`,`Height: subtract the y-values: ${n(y1+h)} − ${y1<0?'('+n(y1)+')':n(y1)} = ${h}.`,`Perimeter = 2 × (${w} + ${h}) = ${2*(w+h)}.`]}}}];
 A['triangle-angles']=[
  {f:'Isosceles',gen(R){const x=2*R.int(10,70);return{q:`An isosceles triangle has a top angle of ${x}°. The two base angles are equal. What is each base angle?`,a:N('num',(180-x)/2),src:`(180-${x})/2`,
    steps:['The angles of a triangle add up to 180°.',`The two base angles share 180 − ${x} = ${180-x}°.`,`Each is ${180-x} ÷ 2 = ${(180-x)/2}°.`]}}}];
@@ -225,7 +227,7 @@ A['describe-distribution']=[
 const SAMPLES=[['To learn what all students eat for lunch, you ask only the soccer team.','yes','Only one group was asked, so it does not represent everyone.'],
  ['To learn the favorite book at school, you pick 50 names at random from the whole school list.','no','Everyone had an equal chance to be picked, so it is a fair random sample.'],
  ['To learn how much kids sleep, you ask people leaving a late-night movie.','yes','People out late probably sleep less than most kids.'],
- ['To learn if students like the new schedule, you ask every 10th student who walks in the front door.','no','This spreads across the whole school, so it is fair.']];
+ ['To learn if students like the new schedule, you ask every 10th student on the list of all students in the school.','no','Every student is on the list and the picks are spread across all of it, so the sample is fair.']];
 A['sampling']=[
  {f:'Biased or fair?',gen(R){const s=R.pick(SAMPLES);return{q:`${s[0]} Is this sample biased?`,a:N('choice',s[1],{opts:['yes','no']}),src:'',
    steps:['A sample is biased if it leans toward one kind of person.','Ask: did every member of the population have a fair chance to be picked?',s[2]]}}}];
@@ -251,8 +253,8 @@ A['correlation']=[
  {f:'Positive or negative',gen(R){const s=R.pick(TRENDS.filter(t=>t[1]!=='no association'));return{q:`${s[0]} Would r be positive or negative?`,a:N('choice',s[1],{opts:['positive','negative']}),src:'',
    steps:['r is positive when both increase together, negative when one goes down as the other goes up.','Look at the direction of the trend.',`So r is ${s[1]}.`]}}}];
 A['normal-distribution']=[
- {f:'Score from a z-score',gen(R){const m=R.int(60,85),s=R.int(3,8),k=R.pick([-2,-1,1,2,3]);return{q:`Scores have mean ${m} and standard deviation ${s}. What score has a z-score of ${n(k)}?`,a:N('num',m+k*s),src:`${m}+${k}*${s}`,
-   steps:['score = mean + z × standard deviation.',`${m} + ${n(k)} × ${s} = ${m} + ${n(k*s)}.`,`= ${m+k*s}.`]}}}];
+ {f:'Score from a z-score',gen(R){const m=R.int(60,85),s=R.int(3,8),k=R.pick([-2,-1,1,2,3].filter(z=>m+z*s<=100));   /* scores stay at 100 or less */return{q:`Scores have mean ${m} and standard deviation ${s}. What score has a z-score of ${n(k)}?`,a:N('num',m+k*s),src:`${m}+${k}*${s}`,
+   steps:['score = mean + z × standard deviation.',k<0?`${m} + (${n(k)}) × ${s} = ${m} − ${-k*s}.`:`${m} + ${k} × ${s} = ${m} + ${k*s}.`,`= ${m+k*s}.`]}}}];
 A['exp-equations']=[
  {f:'Doubling',gen(R){const k=R.int(3,10);return{q:`Bacteria double every hour, starting from 1. After how many hours are there ${2**k}?`,a:N('num',k),src:`eq:2**x=${2**k}`,
    steps:['After x hours there are 2^x bacteria.',`Write ${2**k} as a power of 2: ${2**k} = 2^${k}.`,`2^x = 2^${k}, so x = ${k} hours.`]}}}];
@@ -267,11 +269,11 @@ A['series']=[
 A['equal-sign']=[
  {f:'Missing number',gen(R){const a=R.int(2,9),b=R.int(2,9),c=R.int(1,a+b-1);return{q:`${a} + ${b} = ${c} + ?`,a:N('num',a+b-c),src:`${a}+${b}-${c}`,
    steps:['= means both sides are the same amount.',`The left side is ${a} + ${b} = ${a+b}.`,`${c} + ? must be ${a+b}, so ? = ${a+b-c}.`]}}},
- {f:'Balance scale',gen(R){const a=R.int(1,9),b=R.int(1,9),c=R.int(2,18);return{q:`A balance has ${a} and ${b} blocks on one side and ${c} blocks on the other. Is it balanced?`,a:N('choice',a+b===c?'yes':'no',{opts:['yes','no']}),src:`choice:${a}+${b}===${c}?'yes':'no'`,
+ {f:'Balance scale',gen(R){const a=R.int(1,9),b=R.int(1,9),c=R()<.5?a+b:Math.max(1,a+b+R.sign()*R.int(1,3));   /* balanced about half the time */return{q:`A balance has ${a} and ${b} blocks on one side and ${c} blocks on the other. Is it balanced?`,a:N('choice',a+b===c?'yes':'no',{opts:['yes','no']}),src:`choice:${a}+${b}===${c}?'yes':'no'`,
    steps:['Balanced means both sides are equal.',`Left: ${a} + ${b} = ${a+b}. Right: ${c}.`,a+b===c?'Equal, so yes.':'Not equal, so no.']}}}];
 A['tenths-hundredths']=[
- {f:'Money',gen(R){const d=R.int(1,9),p=R.int(1,9);return{q:`You have ${d} dimes and ${p} pennies. What part of a dollar is that? Write it as a decimal.`,a:N('num',(10*d+p)/100),src:`(${d}*10+${p})/100`,
-   steps:['A dime is 1 tenth of a dollar, and a penny is 1 hundredth.',`${d} tenths + ${p} hundredths = ${10*d+p} hundredths.`,`= ${n((10*d+p)/100)}.`]}}}];
+ {f:'Money',gen(R){const d=R.int(1,9),p=R.int(1,9);return{q:`You have ${pl(d,'dime')} and ${p===1?'1 penny':p+' pennies'}. What part of a dollar is that? Write it as a decimal.`,a:N('num',(10*d+p)/100),src:`(${d}*10+${p})/100`,
+   steps:['A dime is 1 tenth of a dollar, and a penny is 1 hundredth.',`${pl(d,'tenth')} + ${pl(p,'hundredth')} = ${10*d+p} hundredths.`,`= ${n((10*d+p)/100)}.`]}}}];
 A['systems-word']=[
  {f:'Coins',gen(R){const x=R.int(2,12),y=R.int(2,12),c=10*x+25*y;return{q:`You have ${x+y} coins, all dimes and quarters, worth $${(c/100).toFixed(2)}. How many of each? Answer as (dimes, quarters).`,a:N('pair',[x,y]),src:`sys:x+y=${x+y};10*x+25*y=${c}`,
    steps:[`Let x = dimes and y = quarters: x + y = ${x+y} and 10x + 25y = ${c} (in cents).`,`From the first, x = ${x+y} − y. Substitute: 10(${x+y} − y) + 25y = ${c}, so 15y = ${c-10*(x+y)}.`,`y = ${y}, x = ${x}: (${x}, ${y}).`]}}}];
@@ -286,15 +288,15 @@ function split(p){const m=/^(.+?) = \?$/.exec(p.q);if(!m)return null;const parts
   const nums=parts.filter((_,i)=>i%2===0),ops=parts.filter((_,i)=>i%2===1);if(!nums.every(plain))return null;if(new Set(ops).size!==1)return null;if(ops[0]!=='+'&&nums.length!==2)return null;
   return{nums,op:ops[0],kind:nums.some(x=>x.includes('/'))?'frac':nums.some(x=>x.includes('.'))?'dec':'int'}}
 const val=s=>{s=s.replace(/,/g,'');let m;if((m=s.match(/^(\d+) (\d+)\/(\d+)$/)))return +m[1]+ +m[2]/+m[3];if((m=s.match(/^(\d+)\/(\d+)$/)))return +m[1]/+m[2];return +s};
-function story(R,s,a){const [A,B]=s.nums,[p]=two(R),small=s.kind==='int'&&s.nums.every(x=>val(x)<=20),u=s.kind==='frac'?'mile':'km';
+function story(R,s,a){const [A,B]=s.nums,[p]=two(R),small=s.kind==='int'&&s.nums.every(x=>val(x)<=20),u=s.kind==='frac'?'mile':'km',us=x=>u==='km'?'km':val(x)===1?'mile':'miles';
   if(s.op==='+'){if(s.nums.length>2)return[`Over ${s.nums.length} days, ${p} read ${s.nums.slice(0,-1).join(', ')} and ${s.nums[s.nums.length-1]} pages. How many pages in all?`,'"In all" means add them all.'];
-    if(small)return[`${p} has ${A} stickers and then gets ${B} more. How many stickers does ${p} have now?`,'"Gets more" means add.'];
+    if(small)return[`${p} has ${pl(val(A),'sticker')} and then gets ${B} more. How many stickers does ${p} have now?`,'"Gets more" means add.'];
     if(s.kind==='int')return[`A school collected ${A} cans on Monday and ${B} cans on Tuesday. How many cans did it collect in all?`,'"In all" means add.'];
-    return[`${p} rode ${A} ${u}s in the morning and ${B} ${u}s in the afternoon. How far is that in all?`,'"In all" means add.']}
-  if(s.op==='−'){if(small)return[`${p} has ${A} cards and gives ${B} away. How many cards are left?`,'"Gives away" means subtract.'];
+    return[`${p} rode ${A} ${us(A)} in the morning and ${B} ${us(B)} in the afternoon. How far is that in all?`,'"In all" means add.']}
+  if(s.op==='−'){if(small)return[`${p} has ${pl(val(A),'card')} and gives ${B} away. How many cards are left?`,'"Gives away" means subtract.'];
     if(s.kind==='int')return[`A theater has ${A} seats. ${B} seats are filled. How many seats are empty?`,'Empty seats = all seats − filled seats.'];
     return[`A ribbon is ${A} m long. You cut off ${B} m. How much is left?`,'"How much is left" means subtract.']}
-  if(s.op==='×'){if(s.kind==='int'&&Math.min(val(A),val(B))<=12)return[`There are ${A} rows of chairs with ${B} chairs in each row. How many chairs are there?`,'Equal rows means multiply.'];
+  if(s.op==='×'){if(s.kind==='int'&&Math.min(val(A),val(B))<=12)return[`There are ${A} rows of chairs with ${pl(val(B),'chair')} in each row. How many chairs are there?`,'Equal rows means multiply.'];
     if(s.kind==='int')return[`A stadium section has ${A} rows with ${B} seats in each row. How many seats is that?`,'Equal rows means multiply.'];
     return[`A rectangle is ${A} m long and ${B} m wide. What is its area in square meters?`,'Area of a rectangle = length × width.']}
   if(s.op==='÷'){if(a.k==='rem')return[`${A} stickers are shared equally by ${B} friends. How many does each friend get, and how many are left over?`,'Sharing equally means divide. What is left over is the remainder.'];
@@ -309,7 +311,14 @@ function missing(s,a){const [A,B]=s.nums;if(s.nums.length!==2)return null;
   if(s.op==='−')return val(A)-val(B)>=0?[`? + ${B} = ${A}`,`To undo + ${B}, subtract ${B}: ? = ${A} − ${B}.`]:null;
   if(s.op==='×')return[`? ÷ ${B} = ${A}`,`To undo ÷ ${B}, multiply by ${B}: ? = ${A} × ${B}.`];
   if(s.op==='÷'&&a.k==='num')return[`${B} × ? = ${A}`,`To undo × ${B}, divide by ${B}: ? = ${A} ÷ ${B}.`];return null}
-function generic(card,kind){return{f:kind,gen(R){for(let i=0;i<40;i++){const p=card.gen(R),s=split(p);if(!s)continue;
+function storyFits(s,a){const v=s.nums.map(val),ans=a.k==='rem'?a.q:a.v;
+  if(!(ans>=0))return false;                                                    // no negative counts or lengths
+  if(s.op==='×'&&s.kind==='int'&&v.some(x=>x<2))return false;                  // no "1 row of chairs" or "0 rows"
+  if(s.op==='÷'&&(v[1]<=1&&s.kind==='int'))return false;                       // no sharing with 1 friend
+  if(s.op==='÷'&&s.kind==='int'&&a.k!=='rem'&&!Number.isInteger(ans))return false;  // cards can't be split into decimals
+  if(s.op==='+'&&v.some(x=>x===0))return false;
+  return true}
+function generic(card,kind){return{f:kind,gen(R){for(let i=0;i<40;i++){const p=card.gen(R),s=split(p);if(!s)continue;if(kind==='Word problem'&&!storyFits(s,p.a))continue;
   let q,first;if(kind==='Word problem'){[q,first]=story(R,s,p.a)}else if(kind==='In words'){q=WORDS[s.op](s);first=WORDHINT[s.op]}else{const m=missing(s,p.a);if(!m)continue;[q,first]=m}
   return{q,a:p.a,src:p.src,steps:[first,...p.steps]}}return null}}}
 

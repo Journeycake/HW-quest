@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 (math check)
+- Every worked example in Math help was checked by reworking it a different way: the arithmetic in every step, the wording, and whether each story fits its numbers. All final answers and steps were already correct. These were fixed:
+- Word problems that didn't fit their numbers: "3 cards, give 14 away" (an answer of −11 cards), cards shared out as decimals ("368 cards shared by 1,000 friends"), sharing with 1 friend, 1 row of chairs, a 30-inch pencil or crayon, an "8-sided number cube", and study-hours predictions with a negative or over-100 test score. Stories now only appear when the numbers make sense.
+- Money shows cents: $7.50, not $7.5.
+- Answers rounded to the nearest tenth keep the tenths digit (88.0 cm, not 88).
+- Clearer steps: "add 3x to both sides" instead of "subtract −3x", "add 3 to all three parts", y = 4 − x instead of y = 4 − (1)x, real minus signs, "61 ÷ 6 ≈ 10.2", the cats-to-all ratio shown before it is simplified, and 40 × 7 worked as 4 tens × 7.
+- Grammar: 1 ten, 1 dime, 1 sticker, 1 foot, an 8 m room, an octagon, "1st and 2nd places".
+- New tests check that stories never give negative or fractional counts, that money shows cents and that no story says "1 friends".
+
 ## 2026-12-15 (worked examples)
 - Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
 - "Show another example" adds a new one, up to 12 per guide.

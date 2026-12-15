@@ -164,6 +164,8 @@ card({id:'mult-1digit',s:'A',t:'Multiply a big number by a one-digit number',g:[
   mistakes:['Forgetting the zeros: 40 × 6 is 240, not 24.','Forgetting to add the carried number.'],
   words:[['partial product','the answer for one part of the number']],
   gen(R){const a=R.int(23,989),b=R.int(3,9),parts=String(a).split('').map((d,i,s)=>+d*10**(s.length-1-i)).filter(Boolean);
+    if(parts.length<2){const z=String(a).length-1,ld=a/10**z,u=z===1?'tens':ld===1?'hundred':'hundreds';   // 40, 300…: nothing to break apart
+      return{q:`${a} × ${b} = ?`,a:N('num',a*b),src:`${a}*${b}`,steps:[`${a} is ${ld} ${u}.`,`${ld} × ${b} = ${ld*b}, so ${ld} ${u} × ${b} = ${ld*b} ${u}.`,`${ld*b} ${u} = ${a*b}.`]}}
     return{q:`${a} × ${b} = ?`,a:N('num',a*b),src:`${a}*${b}`,steps:[`Break apart: ${a} = ${parts.join(' + ')}.`,...parts.map(p=>`${p} × ${b} = ${p*b}`),`Add: ${parts.map(p=>p*b).join(' + ')} = ${a*b}.`]}}});
 card({id:'mult-2digit',s:'A',t:'Multiply two-digit by two-digit numbers',g:[4,5],pre:['mult-1digit'],cc:['4.NBT.B.5','5.NBT.B.5'],
   aka:['long multiplication','multi-digit multiplication','area model','box method','standard algorithm','times'],see:['46 × 37','28 × 15'],
@@ -194,7 +196,7 @@ card({id:'order-ops',s:'A',t:'Order of operations (PEMDAS)',g:[5,7],cc:['5.OA.A.
     if(t===0)return{q:`${a} + ${b} × ${c} = ?`,a:N('num',a+b*c),src:`${a}+${b}*${c}`,steps:[`Multiply first: ${b} × ${c} = ${b*c}.`,`Then add: ${a} + ${b*c} = ${a+b*c}.`]};
     if(t===1){const e=d*R.int(1,5);return{q:`(${a} + ${b}) × ${c} − ${e} ÷ ${d} = ?`,a:N('num',(a+b)*c-e/d),src:`(${a}+${b})*${c}-${e}/${d}`,steps:[`Brackets: ${a} + ${b} = ${a+b}.`,`Multiply and divide: ${a+b} × ${c} = ${(a+b)*c} and ${e} ÷ ${d} = ${e/d}.`,`Subtract: ${(a+b)*c} − ${e/d} = ${(a+b)*c-e/d}.`]}}
     if(t===2)return{q:`${a} + ${b}^2 × ${c} = ?`,a:N('num',a+b*b*c),src:`${a}+${b}^2*${c}`,steps:[`Exponent: ${b}^2 = ${b*b}.`,`Multiply: ${b*b} × ${c} = ${b*b*c}.`,`Add: ${a} + ${b*b*c} = ${a+b*b*c}.`]};
-    const x=c*d*R.int(1,3);return{q:`${x} ÷ ${c} × ${d} − ${a} = ?`,a:N('num',x/c*d-a),src:`${x}/${c}*${d}-${a}`,steps:[`Multiply and divide left to right: ${x} ÷ ${c} = ${x/c}.`,`${x/c} × ${d} = ${x/c*d}.`,`Subtract: ${x/c*d} − ${a} = ${x/c*d-a}.`]}}});
+    const x=c*d*R.int(1,3),e=Math.min(a,x/c*d);return{q:`${x} ÷ ${c} × ${d} − ${e} = ?`,a:N('num',x/c*d-e),src:`${x}/${c}*${d}-${e}`,steps:[`Multiply and divide left to right: ${x} ÷ ${c} = ${x/c}.`,`${x/c} × ${d} = ${x/c*d}.`,`Subtract: ${x/c*d} − ${e} = ${x/c*d-e}.`]}}});
 card({id:'factors-multiples',s:'A',t:'Factors, multiples, prime and composite',g:[4,5],pre:['mult-facts'],cc:['4.OA.B.4'],
   aka:['factors','multiples','prime numbers','composite','factor pairs','divisible'],see:['List the factors of 36','Is 51 prime?'],
   steps:['Factors: start at 1 and test each number to see if it divides evenly. Write factor pairs: 1 × 36, 2 × 18, 3 × 12…','Stop when the pairs start to repeat.','Prime: exactly two factors, 1 and itself. Composite: more than two.','Multiples: skip count by the number (6, 12, 18, …).'],
@@ -329,7 +331,7 @@ card({id:'add-unlike',s:'F',t:'Add and subtract fractions with different denomin
   mistakes:['Adding tops and bottoms straight across.','Changing the denominator but not the numerator.'],
   words:[['least common denominator','the smallest number both bottoms divide into']],
   gen(R){let b,d;do{b=R.int(2,10);d=R.int(2,10)}while(b===d);const a=R.int(1,b-1),c=R.int(1,d-1),L=lcm(b,d),A=a*L/b,Cc=c*L/d,sub=R()<.5&&A>Cc,v=sub?A-Cc:A+Cc;
-    return{q:`${a}/${b} ${sub?'−':'+'} ${c}/${d} = ?`,a:N('num',v/L,{simplest:true}),src:`${a}/${b}${sub?'-':'+'}${c}/${d}`,steps:[`Common denominator: LCM of ${b} and ${d} is ${L}.`,`${a}/${b} = ${A}/${L} and ${c}/${d} = ${Cc}/${L}.`,`${A} ${sub?'−':'+'} ${Cc} = ${v}, so ${v}/${L}.`,`Simplified: ${mixed(v,L)}`]}}});
+    return{q:`${a}/${b} ${sub?'−':'+'} ${c}/${d} = ?`,a:N('num',v/L,{simplest:true}),src:`${a}/${b}${sub?'-':'+'}${c}/${d}`,steps:[`Common denominator: LCM of ${b} and ${d} is ${L}.`,`${b===L?`${a}/${b} already has ${L} on the bottom`:`${a}/${b} = ${A}/${L}`} and ${d===L?`${c}/${d} already has ${L} on the bottom`:`${c}/${d} = ${Cc}/${L}`}.`,`${A} ${sub?'−':'+'} ${Cc} = ${v}, so ${v}/${L}.`,gcd(v,L)===1&&v<L?`${v}/${L} is already in simplest form.`:`Simplified: ${mixed(v,L)}`]}}});
 card({id:'add-mixed',s:'F',t:'Add and subtract mixed numbers',g:[5,6],pre:['add-unlike','mixed-numbers'],cc:['4.NF.B.3c','5.NF.A.1'],
   aka:['mixed numbers','adding mixed numbers','subtracting mixed numbers','borrowing with fractions'],see:['2 1/3 + 1 3/4','5 1/4 − 2 2/3'],
   steps:['Easiest way: turn each mixed number into an improper fraction.','Use a common denominator, then add or subtract the numerators.','Turn the answer back into a mixed number and simplify.'],
@@ -343,7 +345,7 @@ card({id:'mult-fractions',s:'F',t:'Multiply fractions',g:[4,6],pre:['simplify-fr
   mistakes:['Finding a common denominator first: you do not need one to multiply.','Multiplying a whole number by both the top and the bottom.'],
   words:[['of','times, as in 1/2 of 6 = 3']],
   gen(R){const b=R.int(2,9),a=R.int(1,b-1);if(R()<.4){const w=b*R.int(1,5);return{q:`${a}/${b} × ${w} = ?`,a:N('num',a*w/b),src:`${a}/${b}*${w}`,steps:[`${w} = ${w}/1.`,`${a} × ${w} = ${a*w} and ${b} × 1 = ${b}.`,`${a*w}/${b} = ${mixed(a*w,b)}`]}}
-    const d=R.int(2,9),c=R.int(1,d-1);return{q:`${a}/${b} × ${c}/${d} = ?`,a:N('num',a*c/(b*d),{simplest:true}),src:`${a}/${b}*${c}/${d}`,steps:[`Tops: ${a} × ${c} = ${a*c}.`,`Bottoms: ${b} × ${d} = ${b*d}.`,`${a*c}/${b*d} = ${fs(a*c,b*d)}`]}}});
+    const d=R.int(2,9),c=R.int(1,d-1);return{q:`${a}/${b} × ${c}/${d} = ?`,a:N('num',a*c/(b*d),{simplest:true}),src:`${a}/${b}*${c}/${d}`,steps:[`Tops: ${a} × ${c} = ${a*c}.`,`Bottoms: ${b} × ${d} = ${b*d}.`,gcd(a*c,b*d)===1?`${a*c}/${b*d} is already in simplest form.`:`${a*c}/${b*d} = ${fs(a*c,b*d)}`]}}});
 card({id:'div-fractions',s:'F',t:'Divide fractions (keep, change, flip)',g:[6,6],pre:['mult-fractions'],cc:['5.NF.B.7','6.NS.A.1'],
   aka:['dividing fractions','keep change flip','kcf','reciprocal','invert and multiply','fraction divided by fraction'],see:['3/4 ÷ 2/5','6 ÷ 2/3','2/3 ÷ 4'],
   steps:['Keep the first fraction.','Change ÷ to ×.','Flip the second fraction (use its reciprocal).','Multiply and simplify.'],
@@ -411,7 +413,7 @@ card({id:'percent-change',s:'F',t:'Percent increase and decrease',g:[7,7],pre:['
   mistakes:['Dividing by the new amount instead of the old one.'],
   words:[['original','the starting amount']],
   gen(R){const o=R.pick([20,40,50,80,120,200]),p=R.pick([10,20,25,30,50,75]),up=R()<.5,nw=o*(1+(up?p:-p)/100);return{q:`A value changes from ${o} to ${num(nw)}. What is the percent ${up?'increase':'decrease'}?`,a:N('num',p,{pct:true}),src:`${Math.abs(nw-o)}/${o}*100`,
-    steps:[`Change: ${num(nw)} − ${o} = ${num(nw-o)}.`,`÷ original: ${num(Math.abs(nw-o))} ÷ ${o} = ${p/100}.`,`× 100 = ${p}% ${up?'increase':'decrease'}.`]}}});
+    steps:[`Change: ${num(nw)} − ${o} = ${num(nw-o)}.`,`${up?'':'It went down by '+num(o-nw)+'. '}Divide by the original: ${num(Math.abs(nw-o))} ÷ ${o} = ${p/100}.`,`× 100 = ${p}% ${up?'increase':'decrease'}.`]}}});
 card({id:'discount-tax',s:'F',t:'Sale prices, tax and tips',g:[7,7],pre:['percent-of'],cc:['7.RP.A.3'],
   aka:['discount','sale price','sales tax','tip','markup','percent off'],see:['$60 shirt, 25% off','$40 meal plus 15% tip'],
   steps:['Find the percent of the price (percent × price).','Discount: subtract it from the price.','Tax, tip or markup: add it to the price.','Shortcut: 25% off means you pay 75%, so multiply by 0.75.'],
@@ -447,7 +449,7 @@ card({id:'ratio-meaning',s:'R',t:'What a ratio is',g:[6,6],cc:['6.RP.A.1'],
   mistakes:['Writing the amounts in the wrong order.','Mixing up part to part with part to whole.'],
   words:[['ratio','a comparison of two amounts'],['part to whole','one group compared with the total']],
   gen(R){const k=R.int(2,4),a=k*R.int(1,5);let b=k*R.int(1,5);if(b===a)b+=k;const g=gcd(a,b),w=R()<.3;const x=a,y=w?a+b:b;const G=gcd(x,y);
-    return{q:`There are ${a} cats and ${b} dogs. What is the ratio of cats to ${w?'all the animals':'dogs'}, in simplest form?`,a:N('num',x/y,{ratio:true,simplest:true}),src:`${x}/${y}`,steps:[w?`All the animals: ${a} + ${b} = ${a+b}.`:`Cats first, then dogs: ${a}:${b}.`,`Divide both by ${G}.`,`${x/G}:${y/G}`]}}});
+    return{q:`There are ${a} cats and ${b} dogs. What is the ratio of cats to ${w?'all the animals':'dogs'}, in simplest form?`,a:N('num',x/y,{ratio:true,simplest:true}),src:`${x}/${y}`,steps:[w?`All the animals: ${a} + ${b} = ${a+b}, so cats to all is ${a}:${a+b}.`:`Cats first, then dogs: ${a}:${b}.`,`Divide both by ${G}.`,`${x/G}:${y/G}`]}}});
 card({id:'equivalent-ratios',s:'R',t:'Equivalent ratios and ratio tables',g:[6,6],pre:['ratio-meaning'],cc:['6.RP.A.3a'],
   aka:['ratio table','equivalent ratios','scale up','double number line','same ratio'],see:['3:5 = 12:?','2 cups flour for 3 eggs; 8 cups for ? eggs'],
   steps:['Find what one part of the ratio was multiplied by (3 × 4 = 12).','Multiply the other part by the same number (5 × 4 = 20).','In a ratio table, every column is the first column times something.'],
@@ -571,7 +573,7 @@ card({id:'two-step',s:'E',t:'Two-step equations',g:[7,8],pre:['one-step-mult'],c
   mistakes:['Dividing before you subtract, and then dividing only part of a side.','Sign mistakes with negatives.'],
   words:[['two-step','two inverse operations are needed']],
   gen(R){const a=R.nz(-7,9),b=R.nz(-15,15),x=R.int(-8,10);if(a===1)return this.gen(R);const c=a*x+b;return{q:`${lin(a,b)} = ${n(c)}`,a:N('num',x),src:`eq:${a}*x+(${b})=${c}`,
-    steps:[`${b>0?'Subtract':'Add'} ${Math.abs(b)} on both sides: ${co(a)} = ${n(c-b)}.`,`Divide both sides by ${n(a)}: x = ${n(c-b)} ÷ ${paren(a)}.`,`x = ${n(x)}`,`Check: ${a}(${n(x)})${pm(b)} = ${n(c)}.`]}}});
+    steps:[`${b>0?'Subtract':'Add'} ${Math.abs(b)} on both sides: ${co(a)} = ${n(c-b)}.`,`Divide both sides by ${n(a)}: x = ${n(c-b)} ÷ ${paren(a)}.`,`x = ${n(x)}`,`Check: ${n(a)}(${n(x)})${pm(b)} = ${n(c)}.`]}}});
 card({id:'multi-step',s:'E',t:'Multi-step equations (brackets and like terms)',g:[8,9],pre:['two-step','distributive','combine-like-terms'],cc:['8.EE.C.7b','A-REI.B.3'],
   aka:['multi step equations','distribute then solve','brackets in an equation','solve for x','equation'],see:['3(x − 2) + 4 = 19','2x + 5 + 3x = 30'],
   steps:['Expand any brackets.','Combine like terms on each side.','Now it is a two-step equation: undo + or −, then × or ÷.','Check in the original equation.'],
@@ -585,7 +587,7 @@ card({id:'vars-both-sides',s:'E',t:'Equations with x on both sides',g:[8,9],pre:
   mistakes:['Moving a term without changing its sign.','Stopping when x is on both sides.'],
   words:[['no solution','no number makes it true'],['identity','every number makes it true']],
   gen(R){let a=R.nz(-6,9),c=R.nz(-6,9);while(a===c)c=R.nz(-6,9);const x=R.int(-8,8),b=R.nz(-12,12),d=(a-c)*x+b;
-    return{q:`${lin(a,b)} = ${lin(c,d)}`,a:N('num',x),src:`eq:${a}*x+(${b})=${c}*x+(${d})`,steps:[`Subtract ${co(c)} from both sides: ${lin(a-c,b)} = ${n(d)}.`,`${b>0?'Subtract':'Add'} ${Math.abs(b)}: ${co(a-c)} = ${n(d-b)}.`,`Divide by ${n(a-c)}: x = ${n(x)}.`]}}});
+    return{q:`${lin(a,b)} = ${lin(c,d)}`,a:N('num',x),src:`eq:${a}*x+(${b})=${c}*x+(${d})`,steps:[`${c<0?'Add '+co(-c)+' to':'Subtract '+co(c)+' from'} both sides: ${lin(a-c,b)} = ${n(d)}.`,`${b>0?'Subtract':'Add'} ${Math.abs(b)}: ${co(a-c)} = ${n(d-b)}.`,...(a-c===1?[]:[`Divide by ${n(a-c)}: x = ${n(x)}.`])]}}});
 card({id:'fractions-in-equations',s:'E',t:'Equations with fractions',g:[7,9],pre:['two-step','gcf-lcm'],cc:['7.EE.B.4a','A-REI.B.3'],
   aka:['fractions in equations','clear the fractions','multiply by the lcd','x over 3'],see:['x/3 + 2 = 6','(2/3)x = 8','x/2 + x/3 = 5'],
   steps:['Find the least common denominator of every fraction.','Multiply every term on both sides by it. The fractions disappear.','Solve the equation that is left.','For (2/3)x = 8 you can also multiply both sides by the reciprocal, 3/2.'],
@@ -617,7 +619,7 @@ card({id:'compound-ineq',s:'E',t:'Compound inequalities',g:[9,9],pre:['two-step-
   words:[['and','x must make both true: it is between'],['or','either one can be true']],
   gen(R){const a=R.int(2,4),b=R.nz(-5,5),lo=R.int(-5,1),hi=lo+R.int(2,6),i1=R()<.5,i2=R()<.5;
     const L=a*lo+b,H=a*hi+b,s1=i1?'≤':'<',s2=i2?'≤':'<';return{q:`${n(L)} ${s1} ${lin(a,b)} ${s2} ${n(H)}`,a:N('ineq',{lo,loInc:i1,hi,hiInc:i2}),src:`ineq3:${L}${s1}${a}*x+(${b})${s2}${H}`,
-    steps:[`${b>0?'Subtract':'Add'} ${Math.abs(b)} from all three parts: ${n(L-b)} ${s1} ${a}x ${s2} ${n(H-b)}.`,`Divide all three parts by ${a}.`,`${n(lo)} ${s1} x ${s2} ${n(hi)}`]}}});
+    steps:[`${b>0?'Subtract '+b+' from':'Add '+(-b)+' to'} all three parts: ${n(L-b)} ${s1} ${a}x ${s2} ${n(H-b)}.`,`Divide all three parts by ${a}.`,`${n(lo)} ${s1} x ${s2} ${n(hi)}`]}}});
 card({id:'abs-value-eq',s:'E',t:'Absolute value equations',g:[9,9],pre:['absolute-value','two-step'],cc:['A-REI.B.3'],
   aka:['absolute value equation','|x|','two answers','distance'],see:['|x − 3| = 5','2|x + 1| = 8'],
   steps:['Get the absolute value bars by themselves.','If they equal a negative number, there is no solution.','Otherwise split into two equations: inside = the number, and inside = minus the number.','Solve both. Usually there are two answers.'],
@@ -630,7 +632,7 @@ card({id:'literal-equations',s:'E',t:'Rearrange a formula (solve for a letter)',
   steps:['Circle the letter you are solving for.','Treat every other letter like a number.','Undo the operations around your letter, in reverse order, doing the same to both sides.'],
   mistakes:['Dividing only one term by the coefficient.'],
   words:[['literal equation','an equation with several letters'],['subject','the letter on its own']],
-  gen(R){const t=R.int(0,2);if(t===0){const a=R.int(2,5),b=R.int(2,5),c=a*b*R.int(1,4);return{q:`Solve ${a}x + ${b}y = ${c} for y.`,a:N('expr',`(${c}-${a}x)/${b}`),src:`expr:(${c}-${a}*x)/${b}`,steps:[`Subtract ${a}x: ${b}y = ${c} − ${a}x.`,`Divide everything by ${b}: y = (${c} − ${a}x)/${b}.`,`Or: y = ${n(c/b)} − (${fr(a,b)})x.`]}}
+  gen(R){const t=R.int(0,2);if(t===0){const a=R.int(2,5),b=R.int(2,5),c=a*b*R.int(1,4);return{q:`Solve ${a}x + ${b}y = ${c} for y.`,a:N('expr',`(${c}-${a}x)/${b}`),src:`expr:(${c}-${a}*x)/${b}`,steps:[`Subtract ${a}x: ${b}y = ${c} − ${a}x.`,`Divide everything by ${b}: y = (${c} − ${a}x)/${b}.`,`Or: y = ${n(c/b)} − ${a===b?'':fr(a,b).includes('/')?'('+fr(a,b)+')':fr(a,b)}x.`]}}
     if(t===1)return{q:'Solve d = rt for t.',a:N('expr','d/r'),src:'expr:d/r',steps:['t is multiplied by r.','Divide both sides by r.','t = d/r']};
     return{q:'Solve P = 2l + 2w for w.',a:N('expr','(p-2l)/2'),src:'expr:(p-2*l)/2',steps:['Subtract 2l: P − 2l = 2w.','Divide by 2: w = (P − 2l)/2.']}}});
 card({id:'word-problems-eq',s:'E',t:'Turn a word problem into an equation',g:[6,9],pre:['two-step','write-expressions'],cc:['6.EE.B.7','7.EE.B.4a','A-CED.A.1','F-BF.A.1'],
@@ -726,7 +728,7 @@ card({id:'quadratic-formula',s:'E',t:'The quadratic formula',g:[9,9],pre:['quadr
   words:[['discriminant','b² − 4ac: says how many solutions']],
   gen(R){const a=R.pick([1,2,3]),b=R.nz(-7,7),c=R.nz(-6,6),D=b*b-4*a*c;if(D<=0)return this.gen(R);const r=Math.sqrt(D),x1=(-b+r)/(2*a),x2=(-b-r)/(2*a),exact=Number.isInteger(r);
     return{q:`Solve with the quadratic formula: ${poly([a,b,c])} = 0${exact?'':' (round to 2 decimal places)'}`,a:N('set',[x1,x2],exact?{}:{tol:0.006}),src:`set:${a}*x^2+(${b})*x+(${c})=0`,
-      steps:[`a = ${a}, b = ${n(b)}, c = ${n(c)}.`,`b² − 4ac = ${b*b} − ${4*a*c<0?'('+n(4*a*c)+')':4*a*c} = ${D}.`,`x = (${n(-b)} ± √${D}) / ${2*a}.`,exact?`x = ${mixed(-b+r,2*a)} or x = ${mixed(-b-r,2*a)}.`:`x ≈ ${neg(x1.toFixed(2))} or x ≈ ${neg(x2.toFixed(2))}.`]}}});
+      steps:[`a = ${a}, b = ${n(b)}, c = ${n(c)}.`,`b² − 4ac = ${b*b} − ${4*a*c<0?'('+n(4*a*c)+')':4*a*c} = ${D}.`,`x = (${n(-b)} ± √${D}) / ${2*a}.`,exact?`x = ${neg(mixed(-b+r,2*a))} or x = ${neg(mixed(-b-r,2*a))}.`:`x ≈ ${neg(x1.toFixed(2))} or x ≈ ${neg(x2.toFixed(2))}.`]}}});
 /* ================= G. Graphs and functions ================= */
 card({id:'picture-bar-graphs',s:'G',t:'Read picture graphs and bar graphs',g:[1,3],cc:['1.MD.C.4','2.MD.D.10','3.MD.B.3'],
   aka:['bar graph','picture graph','pictograph','tally','chart','data','graph'],see:['How many more grapes than bananas?'],
@@ -783,7 +785,7 @@ card({id:'parallel-perpendicular',s:'G',t:'Parallel and perpendicular lines',g:[
   mistakes:['Flipping the fraction but not changing the sign.'],
   words:[['negative reciprocal','flip and change sign: 2/3 becomes −3/2']],
   gen(R){const p=R.nz(-5,5),q=R.int(1,4),m=p/q,par=R()<.4,ms=fr(p,q).replace('-','−'),b=R.int(-5,5);
-    return{q:`What is the slope of a line ${par?'parallel':'perpendicular'} to y = (${ms})x${pm(b)}?`,a:N('num',par?m:-1/m),src:par?`${p}/${q}`:`-${q}/(${p})`,steps:par?['Parallel lines have the same slope.',`m = ${ms}`]:[`Flip ${ms} and change the sign.`,`m = ${fr(-q,p).replace('-','−')}`]}}});
+    return{q:`What is the slope of a line ${par?'parallel':'perpendicular'} to y = ${ms.includes('/')?'('+ms+')x':co(p/q)}${b?pm(b):''}?`,a:N('num',par?m:-1/m),src:par?`${p}/${q}`:`-${q}/(${p})`,steps:par?['Parallel lines have the same slope.',`m = ${ms}`]:[!ms.includes('/')?`Write ${ms} as ${ms}/1, then flip it and change the sign.`:`Flip ${ms} and change the sign.`,`m = ${fr(-q,p).replace('-','−')}`]}}});
 card({id:'functions',s:'G',t:'Functions and f(x) notation',g:[8,9],pre:['evaluate-expressions'],cc:['8.F.A.1','F-IF.A.1','F-IF.A.2'],
   aka:['function','f of x','f(x)','evaluate a function','input output','domain','range'],see:['f(x) = 2x² − 3, find f(−2)','Is it a function?'],
   steps:['A function gives exactly one output for each input.','f(x) is the output when the input is x. f(−2) means put −2 in place of every x.','Use brackets when you substitute, then follow the order of operations.'],
@@ -823,7 +825,7 @@ card({id:'teen-numbers',s:'A',t:'Teen numbers: ten and some more',g:[0,1],pre:['
   steps:['Every teen number is one ten and some ones.','The ones digit tells how many more than ten: 14 is 10 and 4.','Show it with a full ten frame and some extra counters.'],
   mistakes:['Reading 14 as "4 and 1" because of how the word sounds ("four-teen").'],
   words:[['ten frame','a box with 10 spaces']],
-  gen(R){const k=R.int(1,9);return{q:`${10+k} = 10 + ?`,a:N('num',k),src:`${10+k}-10`,steps:[`${10+k} is one ten and ${k} ones.`,`10 + ${k} = ${10+k}`]}}});
+  gen(R){const k=R.int(1,9);return{q:`${10+k} = 10 + ?`,a:N('num',k),src:`${10+k}-10`,steps:[`${10+k} is one ten and ${k===1?'1 one':k+' ones'}.`,`10 + ${k} = ${10+k}`]}}});
 card({id:'rational-exponents',s:'A',t:'Fractional (rational) exponents',g:[9,9],pre:['exponent-rules','square-roots'],cc:['N-RN.A.1','N-RN.A.2'],
   aka:['rational exponents','fraction exponent','x to the one half','radicals and exponents','nth root'],see:['8^(2/3)','x^(1/2) = √x','27^(1/3)'],
   steps:['The bottom of the fraction is a root: x^(1/2) = √x, x^(1/3) = ∛x.','The top is a power: 8^(2/3) = (∛8)².','Take the root first (smaller numbers), then the power.'],

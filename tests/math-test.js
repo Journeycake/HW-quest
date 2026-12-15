@@ -155,6 +155,13 @@ ok('a story with a number is not read as algebra',!M.recognize('split the pizza 
 ok('empty search returns nothing',M.search('').length===0);ok('nonsense search returns nothing',M.search('zzqqxx').length===0,M.search('zzqqxx').map(x=>x.c.id));
 ok('band filter boosts the chosen band',M.search('fractions',{band:3}).length>0);
 /* every card can be found by its own title */
+/* stories must fit their numbers: no negative or fractional counts, nobody shares with 1 friend, prices show cents */
+for(const c of M.CARDS)M.forms(c).forEach((fm,i)=>{for(let s=0;s<60;s++){const p=M.formProblem(c,i,s*7919+3);if(!p)continue;const t=[p.q,...p.steps].join(' ');
+  if(/stickers|cards|chairs|seats|cans|pages/.test(p.q)&&p.a.k==='num')ok(`${c.id} / ${fm.f}: whole, non-negative count`,Number.isInteger(p.a.v)&&p.a.v>=0,p.q);
+  ok(`${c.id} / ${fm.f}: no "by 1 friends" or "1 rows"`,!/\b1 (friends|rows|stickers|cards|tens|ones|dimes|feet|inches longer)\b/.test(t),t);
+  ok(`${c.id} / ${fm.f}: money shows cents`,!/\$\d[\d,]*\.\d(?!\d)/.test(t),t);
+  ok(`${c.id} / ${fm.f}: a number cube has 6 sides`,!/\d+-sided number cube/.test(t)||/6-sided/.test(t),t)}});
+
 for(const c of M.CARDS){const r=M.search(c.t).slice(0,3).map(x=>x.c.id);ok(`title search finds ${c.id}`,r.includes(c.id),r)}
 
 console.log(`\n${pass} passed, ${fail} failed (${M.CARDS.length} cards, ${SEEDS} seeds each)`);
