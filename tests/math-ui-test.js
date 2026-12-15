@@ -47,7 +47,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await p.click('[data-m=hint]');check(`[${tag}] show a step reveals a step`,(await p.$$('.mFb li')).length===1);
   await p.click('[data-m=pre]').catch(()=>{});
   await open(p,'mult-facts');await p.waitForTimeout(100);
-  for(let i=0;i<3;i++){const q=await p.textContent('.mTry .mQ');const m=q.match(/(\d+)\s*×\s*(\d+)/);await p.fill('.mAns',String(m[1]*m[2]));await p.press('.mAns','Enter');
+  for(let i=0;i<3;i++){const q=await p.textContent('.mTry .mQ');const m=[0,...q.match(/\d+/g)];await p.fill('.mAns',String(m[1]*m[2]));await p.press('.mAns','Enter');
    check(`[${tag}] right answer accepted (${q})`,!!(await p.$('.mMsg.ok')),await p.textContent('.mMsg'));await p.click('[data-m=new]')}
   await open(p,'even-odd');await p.waitForTimeout(100);{const q=await p.textContent('.mTry .mQ');const n=+q.match(/\d+/)[0];await p.click(`[data-m=pick][data-v=${n%2?'odd':'even'}]`);
    check(`[${tag}] choice answer accepted`,!!(await p.$('.mMsg.ok')))}
@@ -168,10 +168,29 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await p.waitForTimeout(3500);const u=await feat(p);check(`[${tag}] usage counts math word taps`,u.f.mathword>=3,u.f);
   check(`[${tag}] no console errors (math words)`,!p.errs.length,p.errs);await c.close()}
 
+ // ===== worked examples: at least 3 per guide, in different forms, and more on request
+ {const {c,p}=await dev();await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+  await open(p,'long-div');await p.waitForTimeout(150);
+  check('worked examples show 3 example tabs',(await p.$$('.mEx [data-m=exPick]')).length===3);
+  const qs=[],forms=[];for(let i=0;i<3;i++){await p.click(`.mEx [data-m=exPick][data-i="${i}"]`);qs.push(await p.textContent('.mEx .mQ'));forms.push(await p.textContent('.mEx .mExForm'))}
+  check('the 3 examples are different problems',new Set(qs).size===3,qs);
+  check('the examples come in different forms (one is a word problem)',new Set(forms).size>=2&&forms.some(f=>/Word problem/.test(f)),forms);
+  await p.click('.mEx [data-m=exPick][data-i="1"]');check('each example starts with one step shown',(await p.$$('.mEx .mOl li')).length===1);
+  await p.click('.mEx [data-m=exAll]');check('show all works on any example',!(await p.$('.mEx [data-m=exNext]')));
+  await p.click('.mEx [data-m=exMore]');const q4=await p.textContent('.mEx .mQ');
+  check('"Show another example" adds a 4th, new example and opens it',(await p.$$('.mEx [data-m=exPick]')).length===4&&!qs.includes(q4)&&await p.$eval('.mEx [data-m=exPick][data-i="3"]',e=>e.getAttribute('aria-pressed')==='true'),q4);
+  const tq=[];for(let i=0;i<4;i++){tq.push(await p.textContent('.mTry .mQ'));await p.click('.mTry [data-m=new]');await p.waitForTimeout(50)}
+  check('practice problems take turns through the forms',tq.some(q=>/shared|quotient/.test(q))&&tq.some(q=>/^[\d,]+ ÷ \d+ = \?$/.test(q.trim())),tq);
+  await p.screenshot({path:'/tmp/hwq-math-examples.png'});
+  for(const id of ['count-on','radicals-simplify','slope-rate','correlation','shapes-2d']){await open(p,id);await p.waitForTimeout(80);
+   check(`${id}: has 3 example tabs`,(await p.$$('.mEx [data-m=exPick]')).length===3)}
+  await p.waitForTimeout(3500);const u=await feat(p);check('usage counts "Show another example"',u.f.mathmore>=1,u.f);
+  check('no console errors (worked examples)',!p.errs.length,p.errs);await c.close()}
+
  // ===== offline: service worker caches the math files
  {const {c,p}=await dev({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(1200);
-  const cached=await p.evaluate(async()=>{const k=await caches.keys();const ch=await caches.open('hq-v7');return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))}});
-  check('service worker caches the math files (hq-v7)',cached.e&&cached.l&&cached.k.includes('hq-v7'),cached);
+  const cached=await p.evaluate(async()=>{const k=await caches.keys();const ch=await caches.open('hq-v8');return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))&&!!(await ch.match('math/examples.js'))}});
+  check('service worker caches the math files (hq-v8)',cached.e&&cached.l&&cached.k.includes('hq-v8'),cached);
   await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');await p.fill('#mSearch','slope');await p.waitForTimeout(100);
   check('Math help works offline',(await items(p)).length>0);await c.close()}
 
