@@ -68,7 +68,7 @@ const MIN=60000;
  // ===== C: two devices with sync (real timers)
  {const {p:a}=await dev(),{p:q}=await dev({dark:true});const t=ms=>a.waitForTimeout(ms);
   await unlock(a,t);await a.click('button[data-a=syncNew]');await t(1500);const code=await a.evaluate(()=>JSON.parse(localStorage.getItem('hq1sync')).code);
-  await unlock(q,t);await q.fill('#joinIn',code);await q.click('#joinF button');await t(1500);
+  await unlock(q,t);await q.fill('#joinIn',code);await q.click('#joinF > button');await t(1500);
   await a.click('#tabs button[data-t=shop]');await a.click('#tabs button[data-t=shop]');await q.click('#tabs button[data-t=shop]');
   await t(3600);await a.evaluate(()=>{});
   for(const p of [a,q]){await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}

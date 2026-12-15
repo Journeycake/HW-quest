@@ -101,6 +101,7 @@ main{padding-bottom:60px}
 .goal .bar{background:var(--line);height:16px}
 .goal.won{background:var(--gold);color:#3a2700}.goal.won .muted{color:#5a4200}
 form.add{display:grid;gap:10px}
+.masked{-webkit-text-security:disc;text-security:disc}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row>*{flex:1 1 140px}
 label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
@@ -230,6 +231,12 @@ const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert
 const S={settings:null,rewards:[],days:{},gone:[],usage:{}};
 let mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
+/* secret boxes (PIN, family code) show dots until a Show button is tapped */
+const MASK_CSS=!!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc'));const EYE={};
+const maskAttr=id=>EYE[id]?'type="text"':MASK_CSS?'type="text" class="masked"':'type="password"';
+const eyeBtn=(id,label)=>`<button type="button" class="ghost eye" data-a="eye" data-for="${id}" aria-controls="${id}" aria-pressed="${!!EYE[id]}" aria-label="${EYE[id]?'Hide':'Show'} ${label}" style="flex:0 0 auto">${EYE[id]?'Hide':'Show'}</button>`;
+function eyeSet(id,on){EYE[id]=on;const el=document.getElementById(id);if(el){el.type=on||MASK_CSS?'text':'password';el.classList.toggle('masked',!on&&MASK_CSS)}
+  const b=document.querySelector(`button[data-a=eye][data-for="${id}"]`);if(b){b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^(Show|Hide)/,on?'Hide':'Show'))}}
 const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}}};
 const dayOf=k=>S.days[k]?clone(S.days[k]):{key:k,quests:[],events:[]};
 const earned=d=>(d?.events||[]).filter(e=>e.pts>0).reduce((a,e)=>a+e.pts,0);
@@ -411,7 +418,7 @@ function vParent(){
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
    <div class="card"><h2 style="font-size:24px">Settings</h2><form id="setF" class="add">
     <label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>
-    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<input id="sPin" inputmode="numeric" maxlength="8" value="${esc(s.pin)}"></label></div>
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div>
     <h3 style="font-size:18px;margin-top:6px">Points for each step</h3>
     <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div>
     <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
@@ -663,7 +670,7 @@ const keepDraft=e=>{const t=e.target;if(t&&t.id&&/INPUT|SELECT|TEXTAREA/.test(t.
 $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener('change',keepDraft,true);
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress'||tab==='math')use(tab);pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress'||tab==='math')use(tab);pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -716,7 +723,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
     use('quest');pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
   if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
-  if(f.id==='joinF'){if(!parent)return;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
+  if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
     S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
@@ -724,7 +731,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
     const pin=$('#sPin').value.trim()||s.pin;
-    pend=false;clearDrafts(f);document.activeElement.blur?.();
+    pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
     use('settings');saveSettings({...(S.settings||{}),name:$('#sName').value.trim(),sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs,alarm});toast('Settings saved.')}
 });
@@ -739,9 +746,10 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='gotoParent'){tab='parent';render()}
   if(a==='mguide'){tab='math';bump('views',['tab',tab]);MS.q='';mOpen(b.dataset.g);return}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
-  if(a==='lock'){parent=false;render()}
+  if(a==='lock'){parent=false;EYE.sPin=false;render()}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
   if(a==='uToggle'){const on=st().track!==false;saveSettings({...st(),track:!on});toast(on?'Usage stats paused. Nothing new is counted.':'Usage stats on.');return}
   if(a==='uClear'){if(!(await ask('Clear usage stats','Enter the PIN to clear usage stats on every family device.')))return toast('Not cleared.');
@@ -816,7 +824,7 @@ function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari 
 function vSync(){
   if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}<p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
     <button class="go" data-a="syncNew">Start family sync on this device</button>
-    <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><textarea id="joinIn" rows="2" placeholder="HWQ-…" autocomplete="off" spellcheck="false" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button>Join family</button></form></div>`;
+    <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="joinIn" ${maskAttr('joinIn')} placeholder="HWQ-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="joinHelp" style="flex:1 1 auto;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px ui-monospace,monospace">${eyeBtn('joinIn','family code')}</div><p id="joinHelp" class="muted" style="font-size:14px;margin:0">The code is hidden as dots so nobody nearby can read it. Tap Show to check it.</p><button>Join family</button></form></div>`;
   const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
   return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}
     <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
