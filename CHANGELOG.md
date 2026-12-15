@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-15
+- New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
+- Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
+- Link a guide to a quest. It then shows on the quest, and a Math guide button on the sprint timer opens it over the timer without stopping it. Parents can pin guides for the student.
+- Usage stats now count Math help use and the most-opened guides.
 - Private usage stats in the Parent tab: time in the app, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked most to least with a week-by-week chart. Counts only, kept 60 days, stored in the family's own (encrypted) data and never sent anywhere else. Parents can pause or clear them.
 - The screen stays on during sprints and breaks, so the iPad doesn't lock mid-sprint (iPadOS 18.4 or later, opened from the home-screen icon).
 - Louder end-of-sprint alarm that keeps ringing and flashing until tapped (up to 1 minute), plus an optional heads-up 1 minute before the end.

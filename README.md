@@ -24,6 +24,12 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+## Math help
+
+The Math help tab has 112 offline guides, from counting to Algebra 1. Search by topic, or type the problem itself. Each guide has steps, a worked example, common mistakes and practice problems that are checked as you answer. You can link a guide to a quest, and it then opens from the sprint timer. Coverage and gaps are listed in [math/COVERAGE.md](math/COVERAGE.md).
+
+Tests: `node tests/math-test.js` checks the content and engine, and `node tests/math-ui-test.js` runs the tab in a browser on an iPad screen size.
+
 ## Sprint alarm
 - While a sprint or break is running, the app keeps the iPad screen on (needs iPadOS 18.4 or later and the home-screen app). On older iPads, set Settings > Display & Brightness > Auto-Lock to Never during homework.
 - When time is up, the timer screen flashes and the alarm repeats every 4 seconds for up to a minute, until someone taps.
