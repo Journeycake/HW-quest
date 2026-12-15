@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-15 (hidden family code)
+- When a device joins a family, the family code box now shows dots instead of the code, so nobody looking at the screen can read it. A Show button reveals it to check for mistakes, and it hides again after joining.
+
 ## 2026-12-15 (worked examples)
 - Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
 - "Show another example" adds a new one, up to 12 per guide.
