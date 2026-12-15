@@ -1,0 +1,55 @@
+# HW-quest
+Homework task gamification
+
+A points-and-rewards homework tracker for students with ADHD. Assignments from the
+planner become quests split into short timed work sprints. Each step pays points right
+away, points build levels and streaks, and a parent approves trades in a reward shop.
+
+## Install on an iPad
+1. Open the GitHub Pages address for this repo in Safari.
+2. Tap Share, then Add to Home Screen, then Add.
+3. Always open it from the new icon. After the first launch it works offline.
+
+## How points are earned (defaults, editable in the Parent tab)
+| Step | Points |
+| --- | --- |
+| Write down an assignment | 2 |
+| Teacher initialed it | +1 |
+| Finish a work sprint | 3 |
+| Finish the assignment | +3 |
+| Packed in bag | 2 |
+| Parent agrees with focus self-rating | +1 |
+| Parent confirms it was turned in | 3 |
+| 5-day goal streak | +10 |
+
+Starting parent PIN: 1234. Change it in Parent > Settings.
+
+## Sprint alarm
+- While a sprint or break is running, the app keeps the iPad screen on (needs iPadOS 18.4 or later and the home-screen app). On older iPads, set Settings > Display & Brightness > Auto-Lock to Never during homework.
+- When time is up, the timer screen flashes and the alarm repeats every 4 seconds for up to a minute, until someone taps.
+- Parent > Settings > Sprint alarm picks the sound: a bright chime for younger kids, a soft tone for older kids and teens, or flash only. A heads-up 1 minute before the end can be turned off there.
+- Limit: if someone presses the lock button, the app can't make a sound while it is locked. The flashing alarm screen shows as soon as the app is opened again. If the iPad is muted, only the flash shows.
+
+## Privacy and family sync
+By default all data stays on the device it was entered on.
+
+Optional family sync (Parent tab > Family sync) shares data between a family's devices:
+- Data is encrypted on the device (AES-GCM, 256-bit) before upload. The server stores only ciphertext.
+- The family code holds the encryption key. It never leaves the family's devices except in the backup code.
+- Anyone with the family code can read and change that family's data, so keep it private.
+- Parents can download all family data or delete it from the server at any time.
+
+### One-time server setup (Supabase)
+1. In the Supabase project, open SQL Editor > New query.
+2. Paste the contents of `supabase/setup.sql` and click Run.
+
+The app uses the project URL and publishable key in `index.html`. Both are meant to be public.
+Never put the secret (`sb_secret_...`) or service_role key in this repo.
+
+### Before other families use it
+- Move the Supabase project to a paid plan (free projects pause after a week of low activity).
+- Add a privacy policy, a data retention and deletion policy, and parental notice and consent.
+- Have a lawyer confirm what the children's privacy rule (COPPA) requires.
+
+## License
+GPL-3.0. See LICENSE.

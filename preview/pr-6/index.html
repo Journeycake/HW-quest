@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PR 6 test">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f3b5c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>PR 6 test</title>
+<meta name="claude:search" content="A gamified homework tracker for a student, with optional end-to-end encrypted family sync between devices. Assignments from the planner become quests split into short timed work sprints that pay points, which build levels and streaks and can be traded in a reward shop a parent approves. It looks like a game dashboard with a deep blue header, gold coins and a sprint timer ring, plus a PIN-locked parent panel for settings, rewards and turned-in checks. Also called a token economy, reward chart or behavior points app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1d2c);--ink:light-dark(#0f2233,#e9f1f8);--soft:light-dark(#eef4fa,#132b40);--line:light-dark(#d6e2ee,#24425c);--sea:#0f3b5c;--sea2:#16507a;--gold:#ffc93c;--gold2:#e0a100;--coral:#ff5a5f;--mute:light-dark(#4e6478,#9fb6ca)}
+:root[data-theme=light]{color-scheme:light}
+.fr{display:grid;grid-template-columns:minmax(120px,38%) 1fr 44px;gap:8px;align-items:center;font-size:15px;padding:3px 0}.fr .t{height:14px;background:var(--bg);border-radius:4px;overflow:hidden}.fr .t i{display:block;height:100%;background:light-dark(#2370cd,#6aabf1);border-radius:0 4px 4px 0}.fr b{text-align:right}.fr.zero{color:var(--mute)}
+.hm{display:grid;gap:2px;font-size:13px;align-items:center;overflow-x:auto}.hm .c{height:28px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.hm .sel{outline:2px solid var(--ink);outline-offset:1px}.hm .h{color:var(--mute);text-align:center;font-size:12px}
+.hk .hb1,.hm .hb1{background:light-dark(#cce3fd,#0e3d7e)}.hk .hb2,.hm .hb2{background:light-dark(#84b9f3,#1757ac)}.hk .hb3,.hm .hb3{background:light-dark(#338ced,#257de0)}.hk .hb4,.hm .hb4{background:light-dark(#1b64be,#6aabf1)}.hk .hb5,.hm .hb5{background:light-dark(#0e3d7e,#b6d5f8)}
+.hk{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px}.hk i{width:18px;height:12px;border-radius:3px;display:inline-block}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:800;cursor:pointer;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.go{background:var(--gold);color:#3a2700}button.hot{background:var(--coral);color:#fff}button.ghost{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero{background:var(--sea);color:#fff;padding-top:max(20px,env(safe-area-inset-top))}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+#hero h1{font-size:clamp(34px,6vw,52px)}
+#who{color:#bfe0f7;margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--sea2);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:800 28px/1.1 "Baloo 2",sans-serif}
+.stat span{color:#bfe0f7;font-size:14px}
+.bar{height:12px;border-radius:99px;background:#0a2a42;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .6s}
+#purse{position:relative;display:flex;align-items:center;gap:18px}
+#purse svg{width:min(42vw,190px);height:auto;flex:none}
+#coins{font:800 clamp(48px,9vw,80px)/1 "Baloo 2",sans-serif;color:var(--gold)}
+#purse small{display:block;color:#bfe0f7;font-size:15px}
+#sync{font-size:13px;color:#bfe0f7;margin-top:10px}
+.pop{position:absolute;left:60%;top:0;font:800 32px "Baloo 2",sans-serif;color:var(--gold);animation:up 1.2s ease-out forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media(max-width:700px){#hero .wrap{grid-template-columns:minmax(0,1fr)}#purse{order:-1}}
+nav{position:sticky;top:0;z-index:5;background:var(--sea);border-top:1px solid #1d5a86;display:flex;gap:6px;padding:8px max(4vw,16px);overflow-x:auto}
+nav button{background:transparent;color:#d8ecfb;flex:none}
+nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
+</style>
+<header id="hero" class="band">
+  <div class="wrap">
+    <div>
+      <h1>Homework quest</h1>
+      <p id="who">Write it down, work in sprints, pack it, turn it in.</p>
+      <div class="stats">
+        <div class="stat"><b id="lvl">Level 1</b><span id="lvlName">Rookie</span><div class="bar"><i id="xpBar" style="width:0%"></i></div><span id="xpTxt">0 XP</span></div>
+        <div class="stat"><b id="streak">0 days</b><span>Goal streak</span><div class="bar"><i id="stBar" style="width:0%"></i></div><span id="stTxt">5-day bonus ahead</span></div>
+      </div>
+    </div>
+    <div id="purse">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <ellipse cx="100" cy="182" rx="78" ry="12" fill="#0a2a42"/>
+        <g><ellipse cx="100" cy="150" rx="70" ry="22" fill="#b37f00"/><rect x="30" y="128" width="140" height="22" fill="#e0a100"/><ellipse cx="100" cy="128" rx="70" ry="22" fill="#ffc93c"/></g>
+        <g><ellipse cx="96" cy="112" rx="70" ry="22" fill="#b37f00"/><rect x="26" y="90" width="140" height="22" fill="#e0a100"/><ellipse cx="96" cy="90" rx="70" ry="22" fill="#ffd866"/></g>
+        <g><ellipse cx="104" cy="74" rx="70" ry="22" fill="#b37f00"/><rect x="34" y="52" width="140" height="22" fill="#e0a100"/><ellipse cx="104" cy="52" rx="70" ry="22" fill="#ffe28a"/><ellipse cx="104" cy="52" rx="48" ry="14" fill="none" stroke="#e0a100" stroke-width="4"/><path d="M92 46h24l-12 14z" fill="#e0a100"/></g>
+        <path d="M62 40c10-6 26-9 40-8" stroke="#fff6d6" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div><div id="coins">0</div><small>points to spend</small><div id="sync">Connecting…</div></div>
+    </div>
+  </div>
+</header>
+<nav id="tabs" role="tablist">
+  <button role="tab" data-t="quests" aria-selected="true">Tonight's quests</button>
+  <button role="tab" data-t="shop" aria-selected="false">Reward shop</button>
+  <button role="tab" data-t="progress" aria-selected="false">Progress</button>
+  <button role="tab" data-t="parent" aria-selected="false">Parent</button>
+</nav>
+
+<style>
+main{padding-bottom:60px}
+.card{background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.goal b{font:800 40px/1 "Baloo 2",sans-serif}
+.goal .bar{background:var(--line);height:16px}
+.goal.won{background:var(--gold);color:#3a2700}.goal.won .muted{color:#5a4200}
+form.add{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>*{flex:1 1 140px}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+label.chk input{width:22px;min-height:22px;flex:none}
+.q{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.q.done{border-color:var(--gold2)}
+.q h3{font-size:22px}
+.tag{display:inline-block;background:var(--sea);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;margin-bottom:6px}
+.pips{display:flex;gap:6px;margin:10px 0}
+.pips i{width:26px;height:26px;border-radius:50%;border:3px solid var(--gold2)}
+.pips i.on{background:var(--gold)}
+.empty{text-align:center;padding:28px 12px}
+.empty svg{width:120px;height:auto}
+.rw{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.rw:last-child{border:0}
+.cost{font:800 22px "Baloo 2",sans-serif;color:var(--gold2);flex:none}
+.days .d{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.days .t{position:relative;height:18px;background:var(--line);border-radius:6px}
+.days .t i{display:block;height:100%;background:var(--sea2);border-radius:6px}
+.days .t i.hit{background:var(--gold2)}
+.days .t s{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--coral);text-decoration:none}
+.log{font-size:14px}.log .rw{padding:6px 0}
+.plus{color:var(--gold2);font-weight:800}.minus{color:var(--coral);font-weight:800}
+.ladder{display:flex;flex-wrap:wrap;gap:8px}
+.ladder span{padding:6px 12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:14px}
+.ladder span.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vals label{font-size:14px;font-weight:600}
+.warn{background:var(--coral);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+</style>
+<p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 6 (4dd2168). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+
+<style>
+#ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
+#ov.on{display:grid}
+#ov h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+#ring{width:min(70vw,300px);height:auto;margin:12px auto;display:block}
+#ov .t{font:800 clamp(48px,12vw,84px)/1 "Baloo 2",sans-serif}
+#ov .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+#ov p{color:#bfe0f7;max-width:34em;margin:6px auto}
+#ov .tw{font:800 24px "Baloo 2",sans-serif;color:#ffc93c;min-height:1em}
+#ov.ring{animation:ringbg 1s steps(2,jump-none) infinite}
+#ov.ring p{color:#fff}
+@keyframes ringbg{from{background:var(--sea)}to{background:#c2410c}}
+@media (prefers-reduced-motion: reduce){#ov.ring{animation:none;background:#c2410c}}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:30}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,380px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
+<canvas id="burst"></canvas>
+<dialog id="pinDlg"><form method="dialog" id="pinForm">
+  <h3 id="pinTitle">Parent PIN</h3><p class="muted" id="pinMsg">A parent enters the PIN to approve.</p>
+  <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+  <div class="row" style="margin-top:12px"><button type="button" id="pinNo" class="ghost">Cancel</button><button class="go" id="pinOk">OK</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pkey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>dkey(new Date());
+const clone=o=>JSON.parse(JSON.stringify(o));
+const NAMES=['Rookie','Scout','Pathfinder','Ranger','Navigator','Captain','Champion','Legend'];
+const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
+  vals:{record:2,init:1,sprint:3,quest:3,check:1,pack:2,turnin:3,streak:10},
+  costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
+  alarm:{sound:'bright',repeat:true,warn:true}};
+const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
+const S={settings:null,rewards:[],days:{},gone:[],usage:{}};
+let mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
+
+const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}}};
+const dayOf=k=>S.days[k]?clone(S.days[k]):{key:k,quests:[],events:[]};
+const earned=d=>(d?.events||[]).filter(e=>e.pts>0).reduce((a,e)=>a+e.pts,0);
+const costToday=d=>(d?.events||[]).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
+function totals(){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of d.events||[]){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
+function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
+const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
+function streak(){const g=st().goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).length).sort().reverse();let s=0;for(const k of ks){if(earned(S.days[k])>=g)s++;else if(k===t)continue;else break}return s}
+const add=(d,kind,label,pts,qid)=>d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null});
+
+/* ---------- usage stats ----------
+   Counts only (no assignment text, names, ratings or health notes), by day, for the last UKEEP days.
+   They live in the family's own data: on the device, and inside the encrypted blob when family sync is on.
+   Nothing is sent to any analytics service. Each device keeps its own counters (slot "device.epoch"),
+   so merging two devices takes the larger value per counter and never double-counts.
+   Clearing bumps settings.uEpoch; counters from older epochs are dropped everywhere on merge. */
+const UKEEP=60;
+let DEVID=null;try{DEVID=localStorage.getItem('pr6-hq1dev')}catch(e){}
+if(!DEVID||!/^[a-z0-9]{4,12}$/.test(DEVID)){DEVID=uid();try{localStorage.setItem('pr6-hq1dev',DEVID)}catch(e){}}
+const uCut=()=>{const t=new Date();return dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-UKEEP+1))};
+const uEp=set=>Number(set?.uEpoch)||0;
+function mc(a,b){const o={...a};for(const [f,v] of Object.entries(b||{})){if(typeof v==='number'&&Number.isFinite(v))o[f]=Math.max(o[f]||0,v);else if(v&&typeof v==='object'&&!Array.isArray(v))o[f]=mc(o[f]||{},v)}return o}
+function mu(a,b,ep){const out={},cut=uCut();
+  for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<cut)continue;const d={};
+    for(const src of [a?.[k],b?.[k]])for(const [slot,c] of Object.entries(src||{})){if(Number(slot.split('.').pop())!==ep||!c||typeof c!=='object')continue;d[slot]=mc(d[slot]||{},c)}
+    if(Object.keys(d).length)out[k]=d}
+  return out}
+let uT=null;
+function bump(f,sub){if(mode==='loading'||st().track===false)return;const k=today(),slot=DEVID+'.'+uEp(S.settings);
+  const day=S.usage[k]=S.usage[k]||{},u=day[slot]=day[slot]||{};u[f]=(u[f]||0)+1;
+  if(sub){const m=u[sub[0]]=u[sub[0]]||{};m[sub[1]]=(m[sub[1]]||0)+1}
+  clearTimeout(uT);uT=setTimeout(saveAll,3000)}
+let hidAt=0;
+const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
+  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
+  ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore']];
+const use=f=>bump('uses',['feat',f]);
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const chains={};
+function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(()=>toast('Could not save. Check your connection and try again.'))}
+const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('pr6-hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
+  async get(k){const d=await this.open();if(!d)return undefined;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
+  async set(k,v){const d=await this.open();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
+const HEALTH={ls:true,idb:null,ios:typeof navigator.standalone==='boolean',app:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
+function saveAll(){let ok=true;try{localStorage.setItem('pr6-hq1',JSON.stringify(S))}catch(e){ok=false}HEALTH.ls=ok;idb.set('pr6-hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
+function storeWarn(){const el=$('#warn');if(!el)return;let m='';
+  if(HEALTH.ios&&!HEALTH.app)m="You're in Safari, not the installed app. Data saved here stays separate from the home-screen app. Close this and open Homework quest from its home-screen icon (or use Share, then Add to Home Screen).";
+  else if(!HEALTH.ls&&HEALTH.idb===false)m="This device is blocking storage, so nothing will be kept when the app closes. On iPhone or iPad: Settings > Apps > Safari, turn off Block All Cookies, and don't use Private Browsing.";
+  el.textContent=m;el.hidden=!m}
+function keepLocal(){saveAll();schedSync()}
+function saveDay(d){S.days[d.key]=d;render();if(db)write('days/'+d.key,()=>db.doc('days/'+d.key).set(d));else keepLocal()}
+function saveSettings(s){s={...s,updatedAt:Date.now()};S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
+function saveReward(r){S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
+function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
+
+let actx=null;
+function audio(){try{actx=actx||new AudioContext();if(actx.state!=='running')actx.resume().catch(()=>{});return actx}catch(e){return null}}
+function tone(f,at,len,type,vol){const a=audio();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.05)}
+function chime(hi){tone(hi?880:660,0,.5,'triangle',.18)}
+/* alarm sounds: bright = quick rising chime, soft = two low gentle notes */
+function alarmSound(kind){const snd=st().alarm.sound;if(snd==='none')return;
+  if(kind==='warn'){tone(snd==='soft'?523:784,0,.35,'sine',.12);return}
+  if(snd==='soft'){tone(523,0,.9,'sine',.22);tone(659,.45,1.1,'sine',.22)}
+  else{tone(659,0,.25,'triangle',.3);tone(880,.18,.25,'triangle',.3);tone(1175,.36,.5,'triangle',.3)}}
+const AL={iv:null,stop:0};
+function startAlarm(){stopAlarm();$('#ov').classList.add('ring');alarmSound('end');
+  if(st().alarm.repeat){AL.stop=Date.now()+60000;AL.iv=setInterval(()=>{if(Date.now()>AL.stop){stopAlarm(true);return}alarmSound('end')},4000)}}
+function stopAlarm(keepFlash){clearInterval(AL.iv);AL.iv=null;if(!keepFlash)$('#ov').classList.remove('ring')}
+/* keep the screen on during sprints and breaks (iPadOS 18.4+ in the installed app) */
+const WK={lock:null,want:false};
+async function wakeOn(){WK.want=true;if(!('wakeLock' in navigator))return false;if(WK.lock)return true;
+  try{WK.lock=await navigator.wakeLock.request('screen');WK.lock.addEventListener('release',()=>{WK.lock=null});if(!WK.want)wakeOff();return true}catch(e){return false}}
+function wakeOff(){WK.want=false;const l=WK.lock;WK.lock=null;try{l?.release()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WK.want&&!WK.lock)wakeOn().then(wakeNote)});
+function wakeNote(ok){const el=$('#wl');if(!el)return;el.textContent=ok?'The screen stays on until the timer ends.':'This iPad may lock before the timer ends. To stop that, set Settings > Display & Brightness > Auto-Lock to Never during homework.'}
+function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#burst'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc93c','#ff5a5f','#ffffff','#4fb3e8'];const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));let f=0;const step=()=>{x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}if(++f<70)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step()}
+
+function commit(d,msg){
+  const g=st().goal,before=earned(S.days[d.key]),after=earned(d);
+  if(before<g&&after>=g){const keep=S.days[d.key];S.days[d.key]=d;const s=streak();S.days[d.key]=keep;
+    if(s>0&&s%5===0&&!d.events.some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st().vals.streak);
+    saveDay(d);burst();chime(true);toast("Daily goal reached! Today's reward is unlocked.");return}
+  saveDay(d);if(msg)toast(msg)
+}
+function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg');$('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;$('#pinIn').value='';
+  const ok=e=>{e.preventDefault();const v=$('#pinIn').value;dl.close();cleanup();res(v===String(st().pin))};
+  const no=()=>{dl.close();cleanup();res(false)};
+  const cleanup=()=>{$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no)};
+  $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.showModal();$('#pinIn').focus()})}
+
+/* ---------- header ---------- */
+function hero(){
+  const s=st(),{xp,coins}=totals(),L=level(xp),k=streak();
+  $('#who').textContent=s.name?`${s.name}'s quest board. Write it down, work in sprints, pack it, turn it in.`:'Write it down, work in sprints, pack it, turn it in.';
+  $('#lvl').textContent='Level '+L.n;$('#lvlName').textContent=lname(L.n);
+  $('#xpBar').style.width=Math.min(100,(xp-L.lo)/(L.hi-L.lo)*100)+'%';$('#xpTxt').textContent=`${xp} XP · ${L.hi-xp} to level ${L.n+1}`;
+  $('#streak').textContent=k+(k===1?' day':' days');$('#stBar').style.width=(k%5)/5*100+'%';$('#stTxt').textContent=`${5-k%5} more for a +${s.vals.streak} bonus`;
+  $('#coins').textContent=coins;
+  if(lastCoins!==null&&coins>lastCoins){const p=document.createElement('div');p.className='pop';p.textContent='+'+(coins-lastCoins);$('#purse').append(p);setTimeout(()=>p.remove(),1300)}
+  lastCoins=coins;
+}
+
+/* ---------- quests ---------- */
+function vQuests(){
+  const s=st(),v=s.vals,d=dayOf(today()),e=earned(d),won=e>=s.goal;
+  const prev=Object.keys(S.days).filter(k=>k<today()).sort().pop();
+  const pq=prev?(S.days[prev].quests||[]).filter(q=>!q.turned):[];
+  const subs=[...new Set(Object.values(S.days).flatMap(x=>(x.quests||[]).map(q=>q.subject)))].slice(0,12);
+  const qs=d.quests.map(q=>{const done=q.done>=q.chunks;return `<div class="q ${done?'done':''}">
+    <span class="tag">${esc(q.subject)}</span><h3>${esc(q.task)}</h3>
+    <div class="pips" aria-label="${q.done} of ${q.chunks} chunks done">${Array.from({length:q.chunks},(_,i)=>`<i class="${i<q.done?'on':''}"></i>`).join('')}</div>
+    <div class="row">${done?'':`<button class="go" data-a="sprint" data-q="${esc(q.id)}">Start sprint ${q.done+1} of ${q.chunks} (+${v.sprint})</button>`}
+    ${q.packed?'<span class="muted">Packed in bag</span>':`<button data-a="pack" data-q="${esc(q.id)}" ${done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}
+    ${q.done===0?`<button class="ghost" data-a="delq" data-q="${esc(q.id)}">Remove</button>`:''}</div></div>`}).join('');
+  return `<div class="grid2"><div>
+    <div class="card goal ${won?'won':''}"><b>${e} / ${s.goal}</b><div class="muted">${won?"Daily goal reached. Today's reward is unlocked.":`points toward today's goal`}</div><div class="bar"><i style="width:${Math.min(100,e/s.goal*100)}%"></i></div></div>
+    <div class="card"><h2 style="font-size:26px;margin-bottom:10px">New quest from your planner</h2>
+    <form class="add" id="addF">
+      <input id="fSub" list="subs" placeholder="Subject, like Math" required maxlength="40" aria-label="Subject"><datalist id="subs">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+      <input id="fTask" placeholder="What to do, like Page 112, problems 1–20" required maxlength="120" aria-label="Assignment">
+      <div class="row"><label for="fCh" style="flex:0 1 auto;font-weight:600">Chunks</label><select id="fCh">${[1,2,3,4,5,6].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}</select></div>
+      <label class="chk"><input type="checkbox" id="fInit"> Teacher initialed or I photographed the board (+${v.init})</label>
+      <button class="go">Add quest (+${v.record})</button>
+    </form><p class="muted" style="font-size:14px;margin:8px 0 0">Split big work into chunks you can finish in one ${s.sprint}-minute sprint.</p></div>
+    ${pq.length?`<div class="card"><h3 style="font-size:20px">Yesterday's work</h3><p class="muted" style="margin:4px 0 0">${pq.length} assignment${pq.length>1?'s':''} waiting for a parent to confirm it was turned in (+${v.turnin} each).</p></div>`:''}
+  </div><div>${qs||`<div class="card empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="10" width="84" height="70" rx="8" fill="var(--sea)"/><rect x="28" y="22" width="64" height="8" rx="4" fill="#ffc93c"/><rect x="28" y="38" width="48" height="6" rx="3" fill="#bfe0f7"/><rect x="28" y="52" width="56" height="6" rx="3" fill="#bfe0f7"/><circle cx="96" cy="74" r="14" fill="#ffc93c"/><path d="M90 74l4 4 8-8" stroke="#3a2700" stroke-width="4" fill="none"/></svg><h3 style="font-size:24px">No quests yet tonight</h3><p class="muted">Copy each assignment from your planner. Every one you write down earns ${v.record} points before you even start.</p></div>`}</div></div>`;
+}
+
+/* ---------- shop ---------- */
+function vShop(){
+  const {coins}=totals(),tiers=['Small','Medium','Big'];
+  if(!S.rewards.length)return `<div class="card empty"><h3 style="font-size:24px">The shop is empty</h3><p class="muted">A parent adds rewards the student picked. Small ones should be reachable in one good night.</p>${parent?'<button class="go" data-a="starter">Add starter rewards</button>':'<button class="go" data-a="gotoParent">Parent: add rewards</button>'}</div>`;
+  return tiers.map(t=>{const rs=S.rewards.filter(r=>r.tier===t).sort((a,b)=>a.cost-b.cost);if(!rs.length)return'';
+    return `<div class="card"><h2 style="font-size:26px">${t} rewards</h2>${rs.map(r=>`<div class="rw"><div><b>${esc(r.name)}</b></div><div class="row" style="flex:none;gap:10px"><span class="cost">${r.cost}</span>${coins>=r.cost?`<button class="go" data-a="buy" data-r="${esc(r.id)}">Trade</button>`:`<span class="muted" style="font-size:14px">${r.cost-coins} more</span>`}</div></div>`).join('')}</div>`}).join('')+`<p class="muted">A parent enters the PIN to approve each trade.</p>`;
+}
+
+/* ---------- progress ---------- */
+function vProgress(){
+  const s=st(),{xp}=totals(),L=level(xp),t=new Date(),rows=[];
+  for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt);rows.push({k,dt,e:earned(S.days[k]),n:(S.days[k]?.quests||[]).length})}
+  const max=Math.max(s.goal*1.5,...rows.map(r=>r.e)),gp=s.goal/max*100;
+  const all=Object.values(S.days).filter(d=>d.key<today()&&d.key>=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-14))).flatMap(d=>d.quests||[]);
+  const conf=all.filter(q=>q.turned==='yes'||q.turned==='no'),yes=conf.filter(q=>q.turned==='yes').length;
+  const d=dayOf(today());
+  return `<div class="grid2"><div>
+   <div class="card"><h2 style="font-size:26px">Last 14 days</h2><p class="muted" style="margin:4px 0 8px">Points earned each day. The red line is the daily goal.</p><div class="days">${rows.map(r=>`<div class="d"><span>${r.dt.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</span><div class="t"><i class="${r.e>=s.goal?'hit':''}" style="width:${r.e/max*100}%"></i><s style="left:${gp}%"></s></div><b>${r.n||r.e?r.e:'–'}</b></div>`).join('')}</div></div>
+  </div><div>
+   <div class="card"><h2 style="font-size:26px">Turned in</h2><b style="font:800 40px 'Baloo 2'">${conf.length?Math.round(yes/conf.length*100)+'%':'–'}</b><p class="muted" style="margin:0">${conf.length?`${yes} of ${conf.length} confirmed assignments in the last 14 days`:'No turn-in checks yet. A parent confirms these in the Parent tab.'}</p></div>
+   <div class="card"><h2 style="font-size:26px;margin-bottom:10px">Levels</h2><div class="ladder">${NAMES.map((n,i)=>`<span class="${i+1===L.n?'on':''}">${i+1} ${n}</span>`).join('')}</div></div>
+   <div class="card log"><h2 style="font-size:26px">Today's log</h2>${d.events.length?d.events.slice().reverse().map(e=>`<div class="rw"><span>${esc(e.label)}</span><span class="${e.pts>0?'plus':'minus'}">${e.pts>0?'+':''}${e.pts}</span></div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div>
+  </div></div>`;
+}
+
+/* ---------- parent ---------- */
+function vParent(){
+  const s=st(),v=s.vals;
+  if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><button class="go" data-a="unlock">Unlock with PIN</button>${S.settings?'':'<p class="muted" style="font-size:14px">The starting PIN is 1234. Change it in settings.</p>'}</div>`;
+  const d=dayOf(today());
+  const checks=d.quests.flatMap(q=>(q.sprints||[]).map((sp,i)=>({q,sp,i}))).filter(x=>!x.sp.checked);
+  const R=['','Drifted a lot','Mostly focused','Locked in'];
+  const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
+  const open=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>(x.quests||[]).filter(q=>!q.turned).map(q=>({k:x.key,q})));
+  const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>x.events||[]);
+  const gain=recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss=recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
+  const capLeft=s.costCap-costToday(d);
+  return `<div class="grid2"><div>
+   ${loss&&gain/loss<3?`<p class="warn">This week the student earned ${gain} points and lost ${loss}. Aim for at least 3 earned for every 1 taken away.</p>`:''}
+   <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span><b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
+   <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span><b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
+   <div class="card"><h2 style="font-size:24px">Point cost</h2><p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" ${capLeft<c.pts?'disabled':''}>−${c.pts}</button></div>`).join('')}</div>
+  </div><div>
+   <div class="card"><h2 style="font-size:24px">Rewards</h2>${S.rewards.slice().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="rw"><span>${esc(r.name)} <span class="muted">· ${esc(r.tier)}</span></span><span class="row" style="flex:none"><span class="cost">${r.cost}</span><button class="ghost" data-a="delr" data-r="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></span></div>`).join('')||'<p class="muted">No rewards yet.</p>'}
+    ${S.rewards.length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
+    <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div><button>Add reward</button></form>
+    <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
+   <div class="card"><h2 style="font-size:24px">Settings</h2><form id="setF" class="add">
+    <label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<input id="sPin" inputmode="numeric" maxlength="8" value="${esc(s.pin)}"></label></div>
+    <h3 style="font-size:18px;margin-top:6px">Points for each step</h3>
+    <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div>
+    <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
+    ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}
+    <h3 style="font-size:18px;margin-top:6px">Sprint alarm</h3>
+    <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
+    <label class="chk"><input type="checkbox" id="aWarn" ${s.alarm.warn?'checked':''}> Heads-up 1 minute before the end</label>
+    <div class="row"><button type="button" data-a="testAlarm">Test the alarm</button></div>
+    <button class="go">Save settings</button></form></div>
+   ${vUsage()}
+   ${vFeatures()}
+   ${vSync()}
+   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
+    <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
+   <button class="ghost" data-a="lock">Lock parent panel</button>
+  </div></div>`;
+}
+
+function vUsage(){
+  const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},hrs={},devs=new Set();
+  for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt),r={dt,mins:0,opens:0};
+    for(const [slot,c] of Object.entries(S.usage[k]||{})){if(Number(slot.split('.').pop())!==ep)continue;devs.add(slot);
+      for(const [f,v] of Object.entries(c)){if(typeof v==='number')sum[f]=(sum[f]||0)+v}
+      for(const [x,v] of Object.entries(c.tab||{}))tabs[x]=(tabs[x]||0)+v;for(const [x,v] of Object.entries(c.hr||{}))hrs[x]=(hrs[x]||0)+v;
+      r.mins+=c.mins||0;r.opens+=c.opens||0}
+    rows.push(r)}
+  const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
+  const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
+  const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
+  const TN={quests:'Quests',shop:'Shop',progress:'Progress',parent:'Parent'};
+  const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
+  return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
+   <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
+   ${used?`<div class="days">${rows.map(r=>`<div class="d"><span>${r.dt.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</span><div class="t"><i style="width:${r.mins/max*100}%"></i></div><b>${r.mins||r.opens?r.mins+'m':'–'}</b></div>`).join('')}</div>
+   ${line('Days used',`${used} of 14`)}${line('Minutes in the app',`${n('mins')} (about ${Math.round(n('mins')/used)} a day used)`)}${line('Times opened',n('opens'))}
+   ${line('Sprints started / finished',`${n('starts')} / ${n('finish')}`)}${line('Stopped early',n('stops'))}${line('Paused',n('pauses'))}${line('Asked for 5 more minutes',n('more'))}
+   ${line('Breaks taken / skipped',`${n('breaks')} / ${n('skips')}`)}${top?line('Busiest sprint start times',esc(top)):''}
+   ${line('Screens opened',esc(Object.entries(tabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${TN[x]||x} ${v}`).join(', ')||'–'))}`
+   :`<p class="muted">${on?'Nothing counted yet. Stats fill in as the app is used.':'Usage stats are paused.'}</p>`}
+   <div class="row" style="margin-top:8px"><button data-a="uToggle">${on?'Pause usage stats':'Turn usage stats on'}</button><button class="ghost" data-a="uClear">Clear usage stats</button></div></div>`;
+}
+
+function vFeatures(){
+  const ep=uEp(S.settings),t=new Date(),W=8,tot={},wk=Array.from({length:W},()=>({})),start=[];
+  for(let w=0;w<W;w++)start.push(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7*(W-w)+1));
+  for(let i=0;i<7*W;i++){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),w=W-1-Math.floor(i/7);
+    for(const [slot,c] of Object.entries(S.usage[dkey(dt)]||{})){if(Number(slot.split('.').pop())!==ep)continue;
+      for(const [f,v] of Object.entries(c.feat||{})){if(typeof v!=='number')continue;tot[f]=(tot[f]||0)+v;wk[w][f]=(wk[w][f]||0)+v}}}
+  const L=Object.fromEntries(FEATS),rows=FEATS.map(([k])=>k).sort((a,b)=>(tot[b]||0)-(tot[a]||0)||FEATS.findIndex(x=>x[0]===a)-FEATS.findIndex(x=>x[0]===b));
+  const any=rows.some(k=>tot[k]);
+  if(!any)return `<div class="card"><h2 style="font-size:24px">Features used</h2><p class="muted">Nothing counted yet. This fills in as the app is used.</p></div>`;
+  const mx=Math.max(...rows.map(k=>tot[k]||0)),hmx=Math.max(1,...wk.flatMap(o=>Object.values(o)));
+  const bin=v=>v?Math.max(1,Math.ceil(5*v/hmx)):0;
+  const wl=d=>d.toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+  const unused=rows.filter(k=>!tot[k]);
+  return `<div class="card"><h2 style="font-size:24px">Features used</h2><p class="muted" style="margin:4px 0 8px">Uses in the last ${W} weeks, most to least.${unused.length?` ${unused.length} not used at all.`:''}</p>
+   ${rows.map(k=>`<div class="fr ${tot[k]?'':'zero'}"><span>${esc(L[k])}</span><div class="t" role="img" aria-label="${esc(L[k])}: ${tot[k]||0} uses"><i style="width:${(tot[k]||0)/mx*100}%"></i></div><b>${tot[k]||0}</b></div>`).join('')}
+   <h3 style="font-size:18px;margin:14px 0 6px">Week by week</h3>
+   <div class="hm" style="grid-template-columns:minmax(120px,38%) repeat(${W},1fr)" role="table" aria-label="Feature uses per week">
+    <span role="columnheader"></span>${start.map((d,w)=>`<span class="h" role="columnheader" aria-label="Week of ${wl(d)}">${(W-1-w)%2?'':wl(d)}</span>`).join('')}
+    ${rows.map(k=>`<span role="rowheader">${esc(L[k])}</span>${wk.map((o,w)=>`<span role="cell" class="c hb${bin(o[k]||0)}" data-tip="${esc(L[k])}, week of ${wl(start[w])}: ${o[k]||0} use${o[k]===1?'':'s'}" aria-label="Week of ${wl(start[w])}: ${o[k]||0}"></span>`).join('')}`).join('')}
+   </div><div class="hk" aria-hidden="true">None <i style="background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)"></i>${[1,2,3,4,5].map(b=>`<i class="hb${b}"></i>`).join('')} Most (${hmx} in a week)</div>
+   <p class="muted" id="hmTip" aria-live="polite" style="font-size:14px;margin:6px 0 0">Tap a square to see its count.</p></div>`;
+}
+
+function render(){
+  const m=$('#main');const a=document.activeElement;
+  if(m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pend=true;hero();return}
+  pend=false;hero();
+  if(mode==='loading'){m.innerHTML='<p class="muted">Loading your quests…</p>';return}
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  m.innerHTML=({quests:vQuests,shop:vShop,progress:vProgress,parent:vParent})[tab]();
+  for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
+}
+/* unsaved entries survive every redraw until their form is submitted */
+const DR={};
+const keepDraft=e=>{const t=e.target;if(t&&t.id&&/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&t.id!=='pinIn')DR[t.id]=t.type==='checkbox'?t.checked:t.value};
+$('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener('change',keepDraft,true);
+function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
+$('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);pend=false;document.activeElement.blur?.();render()});
+
+/* ---------- sprint timer ---------- */
+let T=null;
+function ring(frac){const r=120,c=2*Math.PI*r;return `<svg id="ring" viewBox="0 0 280 280"><circle cx="140" cy="140" r="${r}" fill="none" stroke="#0a2a42" stroke-width="22"/><circle id="arc" cx="140" cy="140" r="${r}" fill="none" stroke="#ffc93c" stroke-width="22" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 140 140)"/></svg>`}
+function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on')}
+function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();$('#ov').classList.remove('on')}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)}
+function startTimer(kind,qid,mins){
+  clearInterval(T?.iv);const q=dayOf(today()).quests.find(x=>x.id===qid);
+  stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
+  const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
+  const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>':'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
+}
+function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
+  if(T.left===null&&!T.warned&&left>0&&left<=60000&&T.len>=180000&&st().alarm.warn){T.warned=true;alarmSound('warn');const w=$('#tw');if(w)w.textContent='1 minute left'}
+  if(left<=0){clearInterval(T.iv);if(T.kind==='work')askDone();else breakOver();startAlarm()}}
+function breakOver(){const q=dayOf(today()).quests.find(x=>x.id===T.qid),more=q&&q.done<q.chunks;T={kind:'over',qid:T.qid};
+  ov(`<h2>Break's over</h2><p>${more?`Ready for sprint ${q.done+1} of ${q.chunks}: ${esc(q.subject)}?`:'Time to pick your next quest.'}</p><div class="acts">${more?'<button class="go" id="tnext">Start the next sprint</button>':''}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`)}
+function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div class="acts"><button class="go" id="td">Yes, finished</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tmore">5 more minutes</button></div>`)}
+function askRate(){ov(`<h2>Nice work.</h2><p>How focused were you? Be honest: if a parent agrees, you get a bonus.</p><div class="acts"><button class="go" data-rate="3">Locked in</button><button class="go" data-rate="2">Mostly focused</button><button class="go" data-rate="1">Drifted a lot</button></div>`)}
+function pay(rate){
+  const s=st(),d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid);if(!q){closeOv();return}
+  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false});q.done=Math.min(q.chunks,q.done+1);
+  add(d,'sprint',`${q.subject}: sprint ${q.done} done`,s.vals.sprint,q.id);
+  let fin=q.done>=q.chunks;if(fin)add(d,'quest',`${q.subject}: quest complete`,s.vals.quest,q.id);
+  bump('finish');commit(d);burst();chime(true);
+  const qid=q.id;
+  ov(`<h2>+${s.vals.sprint+(fin?s.vals.quest:0)} points!</h2><p>${fin?'Quest complete. Pack it in your bag for more points.':`${q.chunks-q.done} chunk${q.chunks-q.done>1?'s':''} left on this quest.`}</p><div class="acts"><button class="go" id="tbrk">Take a ${s.brk}-minute break</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`);
+  T={kind:'done',qid};wakeOff()
+}
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id!=='tp')stopAlarm();
+  if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
+  else if(b.id==='td'){clearInterval(T.iv);askRate()}
+  else if(b.id==='tmore'){const qid=T.qid;bump('more');use('more');startTimer('work',qid,5)}
+  else if(b.dataset.rate)pay(Number(b.dataset.rate));
+  else if(b.id==='tbrk'){bump('breaks');use('break');startTimer('break',T.qid,st().brk)}
+  else if(b.id==='tnext'){bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',T.qid,st().sprint)}
+  else if(b.id==='tskip'||b.id==='tx'){if(b.id==='tskip'){bump('skips');use('skip')}else if(T.kind==='work')bump('stops');closeOv()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()});
+
+/* ---------- actions ---------- */
+$('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')return;const s=st(),f=e.target;
+  if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
+    const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),done:0,packed:false,init:$('#fInit').checked,sprints:[]};
+    d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
+    use('quest');pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
+  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value})}
+  if(f.id==='joinF'){if(!parent)return;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
+  if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
+    if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
+    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
+  if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
+    const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
+    const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
+    const pin=$('#sPin').value.trim()||s.pin;
+    pend=false;clearDrafts(f);document.activeElement.blur?.();
+    const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
+    use('settings');saveSettings({...(S.settings||{}),name:$('#sName').value.trim(),sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs,alarm});toast('Settings saved.')}
+});
+$('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
+$('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
+  if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',b.dataset.q,s.sprint)}
+  if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value,keep=S.settings;if(sel)S.settings={...(keep||{}),alarm:{...st().alarm,sound:sel}};alarmSound('end');S.settings=keep;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
+  if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!')}
+  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
+  if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
+    if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost);saveDay(d);burst();toast('Enjoy: '+r.name)}
+  if(a==='gotoParent'){tab='parent';render()}
+  if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
+  if(a==='lock'){parent=false;render()}
+  if(!parent)return;
+  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a.startsWith('sync')){use('sync');return syncAction(a)}
+  if(a==='uToggle'){const on=st().track!==false;saveSettings({...st(),track:!on});toast(on?'Usage stats paused. Nothing new is counted.':'Usage stats on.');return}
+  if(a==='uClear'){if(!(await ask('Clear usage stats','Enter the PIN to clear usage stats on every family device.')))return toast('Not cleared.');
+    const ns={...st(),uEpoch:uEp(S.settings)+1};S.usage={};saveSettings(ns);toast('Usage stats cleared.');return}
+  if(a==='starter'||a==='delr')use('reward');
+  if(a==='starter')STARTER.forEach(([name,cost,tier])=>saveReward({id:uid(),name,cost,tier}));
+  if(a==='delr')delReward(b.dataset.r);
+  if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;use('selfcheck');sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d)}
+  if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
+    if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id);commit(d,'Turned in. Points added.')}else saveDay(od)}
+  if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today());if(!c)return;const pts=Math.min(c.pts,totals().coins,s.costCap-costToday(d));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken.`)}
+});
+
+/* ---------- family sync (end-to-end encrypted) ---------- */
+const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
+let SY=null;try{SY=JSON.parse(localStorage.getItem('pr6-hq1sync')||'null')}catch(e){}
+const SYS={busy:false,again:false,last:0,err:'',timer:null,show:false};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function parseCode(code){const c=String(code||'').trim().replace(/\s+/g,'');if(!/^HWQ-[A-Za-z0-9_-]{60,70}$/.test(c))return null;let b;try{b=b64d(c.slice(4))}catch(e){return null}if(b.length!==48)return null;
+  const h=hex(b.slice(0,16));return{code:c,fid:`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`,raw:b.slice(16)}}
+async function keys(sy){const p=parseCode(sy.code);const k=await crypto.subtle.importKey('raw',p.raw,'AES-GCM',false,['encrypt','decrypt']);
+  const tb=new Uint8Array([...enc.encode('hwq-auth:'),...p.raw]);return{fid:p.fid,key:k,token:hex(await crypto.subtle.digest('SHA-256',tb))}}
+async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function open_(k,s){const b=b64d(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}
+async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
+async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:await open_(K.key,rows[0].blob),version:rows[0].version}}
+async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage});
+function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
+function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.sprints||[])]){const o=sp.get(s.at);sp.set(s.at,o?{...o,checked:!!(o.checked||s.checked),rate:o.rate||s.rate}:{...s})}
+  const sprints=[...sp.values()].sort((x,y)=>x.at-y.at);const chunks=Math.max(a.chunks||1,b.chunks||1);
+  return{...a,...b,chunks,done:Math.min(chunks,Math.max(a.done||0,b.done||0,sprints.length)),packed:!!(a.packed||b.packed),init:!!(a.init||b.init),
+    turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
+function merge(a,b){
+  const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
+  const sa=a.settings,sb=b.settings,settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);
+  const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id))rw.set(r.id,r);
+  const days={};for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
+    const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
+    for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
+    for(const e of [...(x.events||[]),...(y.events||[])])if(e&&!G.has(e.id))em.set(e.id,e);
+    days[k]={key:k,quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings))}}
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;
+  saveAll();render()}
+function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
+  if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
+  if(!navigator.onLine){el.textContent='Offline. Changes will sync when back online.';return}
+  if(SYS.err){el.textContent='Sync problem: '+SYS.err;return}
+  if(SYS.busy&&!SYS.last){el.textContent='Syncing…';return}
+  const m=SYS.last?Math.round((Date.now()-SYS.last)/60000):null;el.textContent=m===null?'Family sync on':m<1?'Family sync on. Synced just now.':`Family sync on. Synced ${m} min ago.`}
+function schedSync(ms){if(!SY)return;clearTimeout(SYS.timer);SYS.timer=setTimeout(sync,ms??1500)}
+async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navigator.onLine){syncLine();return}
+  SYS.busy=true;syncLine();
+  try{const K=await keys(SY);let ok=false;
+    for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw new Error('family data not found on the server')}
+      const mine=snap(),merged=r?merge(mine,r.data):merge(mine,mine);
+      if(r)adopt(r.data);
+      if(r&&stable(merged)===stable(merge(r.data,r.data))){ok=true;break}
+      const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
+    if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
+  catch(e){SYS.err=String(e.message||e).slice(0,80)}
+  finally{SYS.busy=false;syncLine();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
+function saveSY(){try{if(SY)localStorage.setItem('pr6-hq1sync',JSON.stringify(SY));else localStorage.removeItem('pr6-hq1sync')}catch(e){}idb.set('pr6-hq1sync',SY?JSON.stringify(SY):'')}
+function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
+function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari tab, not the installed app'):(HEALTH.app?'installed app':'browser tab');
+  const keep=HEALTH.ls||HEALTH.idb?'saving works':'storage blocked';return`<p class="muted" style="font-size:14px;margin:2px 0 6px">This device: ${where}, ${keep}.</p>`}
+function vSync(){
+  if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}<p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
+    <button class="go" data-a="syncNew">Start family sync on this device</button>
+    <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><textarea id="joinIn" rows="2" placeholder="HWQ-…" autocomplete="off" spellcheck="false" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button>Join family</button></form></div>`;
+  const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
+  return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}
+    <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
+    <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
+    ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
+    <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
+    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div></div>`}
+async function syncAction(a){
+  if(a==='syncNew'){SY={code:newCode(),joined:false};saveSY();SYS.show=true;SYS.err='';await sync();if(SYS.err){toast('Could not reach the sync server: '+SYS.err)}else toast('Family sync is on. Copy the family code for the other devices.');render()}
+  if(a==='syncNow')await sync();
+  if(a==='syncShow'){SYS.show=!SYS.show;render()}
+  if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
+  if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap()},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  if(a==='syncLeave'){SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
+  if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
+    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
+}
+async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
+  try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
+  catch(e){toast('Could not join: '+String(e.message||e).slice(0,60))}}
+addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300)}else{hidAt=Date.now();saveAll()}});
+setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync()}syncLine()},60000);
+
+/* ---------- boot ---------- */
+function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('pr6-hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
+  bump('opens');render();syncLine();storeWarn();recoverStore()}
+async function recoverStore(){
+  try{localStorage.setItem('pr6-hq1t','1');HEALTH.ls=localStorage.getItem('pr6-hq1t')==='1';localStorage.removeItem('pr6-hq1t')}catch(e){HEALTH.ls=false}
+  HEALTH.idb=await idb.set('pr6-hq1t','1');
+  const iS=await idb.get('pr6-hq1'),iSy=await idb.get('pr6-hq1sync');
+  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr6-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
+  else if(SY&&iSy===undefined)idb.set('pr6-hq1sync',JSON.stringify(SY));
+  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{}})}catch(e){}}
+  else saveAll();
+  storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
+const wait=setTimeout(useLocal,10000);
+render();
+try{navigator.storage?.persist?.()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{let x=null;try{x=await window.claude?.use?.('db')}catch(e){}
+  if(mode!=='loading')return;if(!x){clearTimeout(wait);useLocal();return}
+  db=x;const ready=()=>{if(mode!=='loading')return;clearTimeout(wait);mode='db';try{S.usage=JSON.parse(localStorage.getItem('pr6-hq1')||'null')?.usage||{}}catch(e){}bump('opens');$('#sync').textContent='Synced across your devices';render()};
+  const fail=()=>{if(mode==='loading'){db=null;clearTimeout(wait);useLocal()}};
+  try{
+    db.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:null;render()},()=>{});
+    db.collection('rewards').onSnapshot(s=>{S.rewards=s.docs.map(d=>({...d.data()})).filter(r=>r&&r.id);render()},()=>{});
+    db.collection('days').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.key)o[v.key]=v});S.days=o;ready();render()},fail);
+  }catch(e){fail()}
+})();
+}
+</script>
+</body>
+</html>
