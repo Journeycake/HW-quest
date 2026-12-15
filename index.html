@@ -148,6 +148,11 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .mMsg{font-weight:800;margin:8px 0 0;min-height:1.2em;color:var(--coral)}.mMsg.ok{color:light-dark(#11703a,#6fe0a0)}
 .mDl dt{font-weight:800;margin-top:6px}.mDl dd{margin:0 0 4px}
 .mLinkQ{flex:1 1 260px;max-width:420px}
+
+.mSym{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mSym button{min-width:44px;padding:0 10px;font:800 20px/1 Nunito,system-ui,sans-serif;background:var(--bg);border:2px solid var(--line)}
+.mSmart{font-size:14px;margin:10px 0 0}
+.mGap{background:var(--soft);border-left:5px solid var(--coral);border-radius:10px;padding:10px 14px;margin:0 0 10px}
 #mDlg{max-width:min(96vw,1040px);width:96vw;max-height:92vh;overflow:auto;background:var(--bg)}
 #mDlg .card{background:var(--soft)}
 .mathv .card button:not(.go){background:var(--bg);border:2px solid var(--line)}
@@ -185,6 +190,7 @@ dialog::backdrop{background:#0008}
 <div id="toast" role="status"></div>
 <script src="math/engine.js"></script>
 <script src="math/library.js"></script>
+<script src="math/semantic.js"></script>
 
 <script>
 {
@@ -241,7 +247,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint']];
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -458,7 +464,8 @@ function vFeatures(){
    Search runs on the device. Recents stay on this device only. Pins live in settings (parent only).
    A quest can carry q.guide (a card id) so the guide is one tap away in the quest and during its sprint. */
 const MX=window.HWQMath||null;
-const MS={q:'',id:null,meth:0,ex:1,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
+const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
+try{MS.smart=localStorage.getItem('hq1msmart')==='1'}catch(e){}
 try{const b=localStorage.getItem('hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
 const mCard=id=>MX&&MX.CARDS.find(c=>c.id===id);
 const mRecent=()=>{try{return JSON.parse(localStorage.getItem('hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
@@ -467,9 +474,18 @@ const mPins=()=>(st().mathPins||[]).filter(mCard);
 const mRoot=()=>MS.dlg?$('#mDlgIn'):$('#main');
 const HINT={num:'Your answer',choice:'',expr:'Your answer, like 3(x + 2)',line:'y = …',pair:'(x, y)',set:'x = …, like 2, −5',ineq:'Like x > 3 or −2 < x ≤ 4',rem:'Like 12 R 3',sci:'Like 3.2 × 10^5'};
 function mItem(c,why){return `<button class="mItem" data-m="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><span>${esc(MX.grades(c))} · ${esc(MX.STRANDS[c.s].n)}${why?` · <em>${esc(why)}</em>`:''}</span></button>`}
-function mResults(){
+const SEMMIN=.45;
+function mBlend(r,sem){if(!sem)return r;const rec=r.filter(x=>x.why),rest=r.filter(x=>!x.why),sc=new Map(),why=new Map();
+  rest.slice(0,10).forEach((x,i)=>sc.set(x.c.id,1/(60+i)));
+  sem.filter(x=>x.sim>=SEMMIN).slice(0,10).forEach((x,i)=>{sc.set(x.id,(sc.get(x.id)||0)+1/(60+i));if(!rest.some(y=>y.c.id===x.id))why.set(x.id,'matches your question')});
+  const out=[...rec];for(const [id] of [...sc].sort((a,b)=>b[1]-a[1])){if(out.some(x=>x.c.id===id))continue;const c=mCard(id);if(c)out.push({c,why:why.get(id)})}
+  return out.slice(0,10)}
+const mSemOk=q=>MX.sem&&MS.smart&&MX.sem.state==='ready'&&/[a-z]{3,}/i.test(q);
+function mResults(sem){
+  if(MS.stuck)return mStuck();
   const q=MS.q.trim();
-  if(q){const r=MX.search(q,{band:MS.band,limit:10});
+  if(q){const r=mBlend(MX.search(q,{band:MS.band,limit:10}),sem),gap=(MX.GAPS||[]).find(g=>g.re.test(q));
+    if(gap)return `<p class="mGap" role="status"><b>${esc(gap.n)}</b> ${r.length?"isn't in Math help yet, so these guides may not fit. Ask a teacher or parent, or check your textbook.":"isn't in Math help yet. Ask a teacher or parent, or check your textbook."}</p>${r.length?`<div class="mList">${r.map(x=>mItem(x.c,x.why)).join('')}</div>`:''}`;
     return r.length?`<p class="muted" style="margin:0 0 6px">${r.length} guide${r.length>1?'s':''} for “${esc(q)}”</p><div class="mList">${r.map(x=>mItem(x.c,x.why)).join('')}</div>`
       :`<p class="muted">No guide matches “${esc(q)}”. Try a simpler word, like fractions, slope or equation, or type the problem itself, like 3/4 + 1/6.</p>`}
   const pins=mPins(),rec=mRecent(),inB=c=>MS.band==null||MX.inBand(c,MS.band);
@@ -477,9 +493,30 @@ function mResults(){
    +(rec.length?`<h3 class="mH">Opened lately</h3><div class="mList">${rec.slice(0,4).map(id=>mItem(mCard(id))).join('')}</div>`:'')
    +Object.entries(MX.STRANDS).map(([k,s])=>{const cs=MX.CARDS.filter(c=>c.s===k&&inB(c)).sort((a,b)=>a.g[0]-b.g[0]||a.g[1]-b.g[1]);
      return cs.length?`<details class="mStrand" ${MS.band!=null?'open':''}><summary><b>${esc(s.n)}</b> <span class="muted">${cs.length} guide${cs.length>1?'s':''}</span></summary><div class="mList">${cs.map(c=>mItem(c)).join('')}</div></details>`:''}).join('')}
+const SYM={search:['÷','×','−','+','=','/','²','√','(',')','x','%'],num:['−','/','.',':','%'],expr:['x','²','^','(',')','√','−','+'],line:['y','=','x','−','+','/'],pair:['(',',',')','−','/'],
+  set:['x','=',',','−','√','/'],ineq:['x','<','>','≤','≥','−'],rem:['R'],sci:['×','10^','−','.']};
+function mSym(k){const s=SYM[k];return s?`<div class="mSym" role="group" aria-label="Math symbols">${s.map(x=>`<button type="button" data-m="ins" data-v="${esc(x)}" aria-label="Insert ${esc(x==='−'?'minus':x==='×'?'times':x==='÷'?'divided by':x==='√'?'square root':x==='²'?'squared':x)}">${esc(x)}</button>`).join('')}</div>`:''}
+function mSmartLine(){const s=MX.sem;if(!s)return '';
+  if(!MS.smart)return `Smart search understands questions in your own words, like “how steep is the line”. It runs on this iPad, so nothing you type is sent anywhere. <button class="ghost" data-m="smartOn" style="min-height:36px;margin-left:4px">Turn on (one-time ${'38'} MB download)</button>`;
+  if(s.state==='ready')return 'Smart search is on. It runs on this device and works offline.';
+  if(s.state==='error')return `Smart search couldn't start (${esc(s.error)}). <button class="ghost" data-m="smartOn" style="min-height:36px">Try again</button> <button class="ghost" data-m="smartOff" style="min-height:36px">Turn off</button>`;
+  return 'Getting smart search ready… The first time takes a minute while it downloads. Word search works meanwhile.'}
+function mStuck(){const path=MS.stuck,node=MX.STUCK[path[path.length-1]],inB=c=>MS.band==null||MX.inBand(c,MS.band);
+  const nav=`<div class="row" style="margin-bottom:8px">${path.length>1||MS.leaf?'<button class="ghost" data-m="stuckBack" style="flex:0 1 auto">← Back</button>':''}<button class="ghost" data-m="stuckX" style="flex:0 1 auto">Close</button></div>`;
+  if(MS.leaf){let cs=MS.leaf.map(mCard).filter(Boolean);const f=cs.filter(inB);if(f.length)cs=f;
+    return `<div class="card">${nav}<h3 class="mH">These guides should help</h3><div class="mList">${cs.map(c=>mItem(c)).join('')}</div></div>`}
+  return `<div class="card">${nav}<h3 class="mH">${esc(node.q)}</h3><div class="mList">${node.o.map((o,i)=>`<button class="mItem" data-m="stuckPick" data-i="${i}"><b>${esc(o[0])}</b><span>${esc(o[1])}</span></button>`).join('')}</div></div>`}
+let mT=null;
+function mUpdate(root){const r=(root||mRoot()).querySelector('#mRes');if(!r)return;r.innerHTML=mResults();clearTimeout(mT);
+  const q=MS.q.trim();if(!MS.stuck&&q&&mSemOk(q))mT=setTimeout(async()=>{try{const sem=await MX.sem.rank(q);if(MS.q.trim()!==q||MS.stuck)return;const rr=(root||mRoot()).querySelector('#mRes');if(rr)rr.innerHTML=mResults(sem)}catch(e){}},150)}
+function mSmartPaint(){const r=mRoot();const el=r&&r.querySelector('.mSmart');if(el)el.innerHTML=mSmartLine();if(MX.sem?.state==='ready'&&MS.q.trim())mUpdate()}
+if(MX&&MX.sem){MX.sem.on(mSmartPaint);if(MS.smart)setTimeout(()=>MX.sem.start().catch(()=>{}),1500)}
 function mHome(){
   return `<div class="card"><h2 style="font-size:26px">Math help</h2><p class="muted" style="margin:4px 0 10px">Step-by-step guides from counting to Algebra 1. Search a topic, or type the problem you are stuck on.</p>
-  <input id="mSearch" type="search" placeholder="Search, like “percent of” or 2x + 5 = 17" aria-label="Search math guides" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(MS.q)}">
+  <div class="mInWrap"><input id="mSearch" type="search" placeholder="Search, like “percent of” or 2x + 5 = 17" aria-label="Search math guides" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(MS.q)}"></div>
+  ${mSym('search')}
+  <div class="row" style="margin-top:10px"><button class="go" data-m="stuck" style="flex:0 1 auto">I'm stuck: help me find it</button></div>
+  <p class="mSmart muted" aria-live="polite">${mSmartLine()}</p>
   <div class="mBands" role="group" aria-label="Grade level">${[{id:null,n:'All grades'},...MX.BANDS].map(b=>`<button data-m="band" data-b="${b.id??''}" aria-pressed="${MS.band===b.id}">${esc(b.id==null?b.n:b.id===3?b.n:'Grades '+b.n)}</button>`).join('')}</div></div>
   <div id="mRes">${mResults()}</div>`}
 function mSteps(c){const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const steps=m?m.steps:c.steps||[];
@@ -494,7 +531,7 @@ function mFb(){const p=MS.p;if(!p)return'';
 function mTry(c){if(!MS.p)mNew(c);const p=MS.p,a=p.a;
   return `<p class="mQ">${esc(p.q)}</p>
    ${a.k==='choice'?`<div class="row">${a.opts.map(o=>`<button data-m="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
-     :`<div class="row"><input class="mAns" aria-label="Your answer" placeholder="${esc(HINT[a.k]||'Your answer')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"><button class="go" data-m="check" style="flex:0 0 auto">Check</button></div>`}
+     :`<div class="row"><div class="mInWrap" style="flex:1 1 200px"><input class="mAns" aria-label="Your answer" placeholder="${esc(HINT[a.k]||'Your answer')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></div><button class="go" data-m="check" style="flex:0 0 auto">Check</button></div>${mSym(a.k)}`}
    <div class="mFb">${mFb()}</div>
    <div class="row" style="margin-top:8px">${MS.shown<p.steps.length?'<button class="ghost" data-m="hint">Show a step</button>':''}<button class="ghost" data-m="new">New problem</button></div>`}
 function mGuide(c){const d=dayOf(today()),qs=d.quests.filter(q=>q.done<q.chunks||!q.packed);
@@ -526,11 +563,19 @@ function mSay(c){try{speechSynthesis.cancel();const m=c.methods?c.methods[MS.met
 function mCheck(v){const r=mRoot(),c=mCard(MS.id);if(!c||!MS.p)return;const res=MX.check(MS.p.a,v);MS.msg=res;if(res.ok&&!MS.p.ok){MS.p.ok=true;use('mathtry')}
   const f=r.querySelector('.mFb');if(f)f.innerHTML=mFb()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!MX)return;const m=b.dataset.m,c=mCard(MS.id),r=mRoot();
-  if(m==='open')return mOpen(b.dataset.id);
+  if(m==='open'){MS.stuck=null;MS.leaf=null;return mOpen(b.dataset.id)}
+  if(m==='ins'){const inp=b.closest('.mSym')?.previousElementSibling?.querySelector?.('input')||b.closest('.mTry,.card')?.querySelector('input.mAns,#mSearch');if(!inp)return;
+    const v=b.dataset.v,s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;inp.setRangeText(v,s,e,'end');inp.focus({preventScroll:true});inp.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(m==='stuck'){MS.stuck=['root'];MS.leaf=null;use('mathstuck');return mUpdate()}
+  if(m==='stuckPick'){const node=MX.STUCK[MS.stuck[MS.stuck.length-1]],o=node.o[Number(b.dataset.i)];if(!o)return;if(Array.isArray(o[2]))MS.leaf=o[2];else MS.stuck=[...MS.stuck,o[2]];mUpdate();mRoot().querySelector('#mRes')?.scrollIntoView({block:'nearest'});return}
+  if(m==='stuckBack'){if(MS.leaf)MS.leaf=null;else MS.stuck=MS.stuck.slice(0,-1);return mUpdate()}
+  if(m==='stuckX'){MS.stuck=null;MS.leaf=null;return mUpdate()}
+  if(m==='smartOn'){MS.smart=true;try{localStorage.setItem('hq1msmart','1')}catch(x){}use('mathsmart');mSmartPaint();MX.sem.start().catch(()=>{});return}
+  if(m==='smartOff'){MS.smart=false;try{localStorage.removeItem('hq1msmart')}catch(x){}return mSmartPaint()}
   if(m==='home'){MS.id=null;return mPaint()}
   if(m==='dlgx')return mCloseDlg();
   if(m==='band'){MS.band=b.dataset.b===''?null:Number(b.dataset.b);try{localStorage.setItem('hq1mband',MS.band??'')}catch(x){}
-    r.querySelectorAll('[data-m=band]').forEach(x=>x.setAttribute('aria-pressed',x===b));const res=r.querySelector('#mRes');if(res)res.innerHTML=mResults();return}
+    r.querySelectorAll('[data-m=band]').forEach(x=>x.setAttribute('aria-pressed',x===b));mUpdate(r);return}
   if(!c)return;
   if(m==='meth'){MS.meth=Number(b.dataset.i)||0;r.querySelector('.mMeth').innerHTML=mSteps(c);return}
   if(m==='exNext'||m==='exAll'){MS.ex=m==='exAll'?99:MS.ex+1;r.querySelector('.mEx').innerHTML=mExample(c);return}
@@ -541,7 +586,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(m==='new'){mNew(c);r.querySelector('.mTry').innerHTML=mTry(c);r.querySelector('.mAns')?.focus();return}
   if(m==='pin'&&parent){const p=mPins();saveSettings({...st(),mathPins:p.includes(c.id)?p.filter(x=>x!==c.id):[c.id,...p].slice(0,12)});toast(p.includes(c.id)?'Unpinned.':'Pinned to the top of Math help.');return}
 });
-document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.target.value;const r=e.target.closest('#main,#mDlgIn')?.querySelector('#mRes');if(r)r.innerHTML=mResults()}});
+document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.target.value;if(MS.stuck&&MS.q.trim()){MS.stuck=null;MS.leaf=null}mUpdate(e.target.closest('#main,#mDlgIn'))}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'))return;const d=dayOf(today()),q=d.quests.find(x=>x.id===e.target.value);

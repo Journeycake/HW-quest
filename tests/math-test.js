@@ -125,6 +125,11 @@ const S=[['cross multiply','proportion-missing'],['missing number','missing-numb
   ['difference of squares','factor-diff-squares|special-products'],['simple interest','simple-interest'],['compare fractions','compare-fractions'],['decimals','decimals-place|add-decimals|mult-decimals|div-decimals'],
   ['sequences','sequences'],['shift graph','transformations'],['teen numbers','teen-numbers'],['count','count-objects|count-on|skip-count']];
 for(const [q,want] of S){const r=M.search(q).slice(0,3).map(x=>x.c.id);ok(`search "${q}" finds ${want} in top 3`,want.split('|').some(w=>r.includes(w)),r)}
+ok('a story with a number is not read as algebra',!M.recognize('split the pizza equally between 4 friends').some(r=>/combine|equation|two-step/.test(r.id)),M.recognize('split the pizza equally between 4 friends'));
+{require('../math/semantic.js');const E=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'../math/embeddings.json'),'utf8'));
+ ok('embeddings.json matches the guides (rebuild with tools/build-embeddings.js)',E.fp===M.sem.fingerprint(M.CARDS)&&new Set(E.owner).size===M.CARDS.length,[E.fp,M.sem.fingerprint(M.CARDS)]);
+ const ids=new Set(M.CARDS.map(c=>c.id)),seen=new Set();let bad=[];for(const n of Object.values(M.STUCK))for(const o of n.o){if(Array.isArray(o[2]))o[2].forEach(i=>{seen.add(i);if(!ids.has(i))bad.push(i)});else if(!M.STUCK[o[2]])bad.push(o[2])}
+ ok("every \"I'm stuck\" path leads to real guides",!bad.length,bad);ok("\"I'm stuck\" reaches every guide",seen.size===ids.size,[...ids].filter(i=>!seen.has(i)))}
 ok('empty search returns nothing',M.search('').length===0);ok('nonsense search returns nothing',M.search('zzqqxx').length===0,M.search('zzqqxx').map(x=>x.c.id));
 ok('band filter boosts the chosen band',M.search('fractions',{band:3}).length>0);
 /* every card can be found by its own title */

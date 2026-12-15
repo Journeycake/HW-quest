@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8793;let block=null;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(block&&p.includes(block)||!fs.existsSync(f)){r.writeHead(404);return r.end()}
- r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+ r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
 let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++}
 const MIN=60000,URL=`http://localhost:${PORT}/`;
 (async()=>{const b=await chromium.launch();const ipad=devices['iPad Pro 11'];
@@ -96,6 +96,41 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await p.click('#tabs button[data-t=parent]');await t(300);
   check('parent usage card lists most-opened math guides',/Most-opened math guides/.test(await p.textContent('#main')));
   check('no console errors (quests + sprint)',!p.errs.length,p.errs);await c.close()}
+
+ // ===== symbol bar, "I'm stuck", smart search (real model, on device)
+ {const {c,p}=await dev({sw:true});const ext=[];p.on('request',r=>{if(!r.url().startsWith(URL))ext.push(r.url())});
+  await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+  await p.click('#mSearch');await p.keyboard.type('3');await p.click('.mSym [data-v="÷"]');await p.keyboard.type('4');
+  check('symbol bar types into search and keeps focus',(await p.inputValue('#mSearch'))==='3÷4'&&await p.evaluate(()=>document.activeElement.id==='mSearch'),await p.inputValue('#mSearch'));
+  check('symbol search is recognised',(await items(p))[0]==='div-fractions'||(await items(p)).includes('div-fractions'),await items(p));
+  await p.fill('#mSearch','');await p.waitForTimeout(50);
+  await p.click('[data-m=stuck]');check('"I\'m stuck" asks what the problem has',/What does your problem have/.test(await p.textContent('#mRes')));
+  await p.click('#mRes [data-m=stuckPick] >> text=A letter, like x');await p.click('#mRes [data-m=stuckPick] >> text=Yes, an = sign');await p.click('#mRes [data-m=stuckPick] >> text=x² in it');
+  check('three taps reach the quadratic guides',(await items(p)).includes('quadratic-formula'),await items(p));
+  await p.click('[data-m=stuckBack]');check('Back goes up one step',/What does the equation look like/.test(await p.textContent('#mRes')));
+  await p.click('[data-m=stuckX]');check('Close returns to browsing',!!(await p.$('#mRes details.mStrand')));
+  await open(p,'mult-facts');await p.waitForTimeout(100);await p.click('.mAns');await p.click('.mTry .mSym [data-v="−"]');
+  check('answer box has its own symbol bar',(await p.inputValue('.mAns'))==='−');await p.click('[data-m=home]');
+  check('smart search is off until turned on',/Turn on/.test(await p.textContent('.mSmart')));
+  const t0=Date.now();await p.click('[data-m=smartOn]');
+  await p.waitForFunction(()=>HWQMath.sem.state==='ready'||HWQMath.sem.state==='error',null,{timeout:180000});
+  const st=await p.evaluate(()=>[HWQMath.sem.state,HWQMath.sem.error]);check('smart search loads on device',st[0]==='ready',st);
+  console.log(`  (model ready in ${((Date.now()-t0)/1000).toFixed(1)} s)`);
+  const ask=async q=>{await p.fill('#mSearch',q);await p.waitForTimeout(700);return items(p)};
+  for(const [q,want] of [['how steep is the line','slope-rate'],['lines that never meet','parallel-perpendicular'],['the u shaped graph','quadratic-graphs'],['split the bill evenly between friends','div-meaning']]){
+   const r=await ask(q);check(`smart search: "${q}"`,r.slice(0,3).includes(want),r.slice(0,5))}
+  check('typed problems still come first with smart search',(await ask('2x + 5 = 17'))[0]==='two-step');
+  check('nonsense still finds nothing',(await ask('zzqqxx')).length===0,await items(p));
+  const t1=Date.now();await ask('how do I find the area');const ms=await p.evaluate(async()=>{const a=performance.now();await HWQMath.sem.rank('how do I add fractions with different bottoms');return performance.now()-a});
+  check('a smart search takes under half a second',ms<500,ms);
+  check('nothing typed leaves the device (no outside requests)',!ext.length,ext);
+  await ask('how do I find the area of a triangle');check('an uncovered topic says so instead of pretending',/isn't in Math help yet/.test(await p.textContent('#mRes')));
+  await p.screenshot({path:'/tmp/hwq-math-smart.png'});
+  await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');
+  await p.waitForFunction(()=>HWQMath.sem.state==='ready'||HWQMath.sem.state==='error',null,{timeout:120000});
+  check('smart search works offline after the first download',(await ask('how steep is the line')).slice(0,3).includes('slope-rate'),await p.evaluate(()=>HWQMath.sem.error));
+  await p.click('[data-m=stuck]');await p.screenshot({path:'/tmp/hwq-math-stuck.png'});
+  check('no console errors (smart search)',!p.errs.length,p.errs);await c.close()}
 
  // ===== offline: service worker caches the math files
  {const {c,p}=await dev({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(1200);

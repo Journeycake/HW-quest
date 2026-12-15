@@ -185,7 +185,8 @@ function recognize(raw){const r0=String(raw||'');if(!r0.trim())return[];
     if(terms===2&&/-/.test(s)){add('factor-diff-squares','difference of squares');return out}
     if(/^-?\d*[a-z]\^2/.test(s)){const a=s.match(/^(\d*)[a-z]\^2/);add(a&&a[1]&&a[1]!=='1'?'factor-trinomial-a':'factor-trinomial','quadratic expression');add('polynomials-add','polynomials');return out}}
   if(/\^/.test(s)){if(/[a-z]/.test(s))add('exponent-rules','exponents with letters');else{add('exponents','powers');add('order-ops','order of operations')}return out}
-  if(eqs===1&&/[a-z]/.test(s)){
+  const wordy=(r0.match(/[a-z]{3,}/gi)||[]).filter(w=>!/^(sqrt|solve|simplify|factor|expand|evaluate|find|for|and|the|what|is)$/i.test(w)).length>=2;
+  if(eqs===1&&/[a-z]/.test(s)&&!wordy){
     const [L,R]=s.split('=');
     if(/^\d+\/[a-z]$|^[a-z]\/\d+$/.test(L)&&/^\d+\/[a-z]$|^[a-z]\/\d+$|^\d+\/\d+$/.test(R)||/^\d+\/\d+$/.test(L)&&/^[a-z]\/\d+$|^\d+\/[a-z]$/.test(R)){add('proportion-missing','proportion');add('one-step-mult','equation');return out}
     const letters=new Set(s.match(/[a-z]/g));if(letters.size>1&&!/^[a-z]=/.test(s)||/solvefor/.test(s)){add('literal-equations','formula');return out}
@@ -195,7 +196,7 @@ function recognize(raw){const r0=String(raw||'');if(!r0.trim())return[];
     const ops=(L.replace(/^-/,'').match(/[-+*/]/g)||[]).length+(R.replace(/^-/,'').match(/[-+*/]/g)||[]).length,coef=/\d[a-z]|[a-z]\/\d/.test(s);
     if(!out.length){if(ops===0&&coef||ops===1&&/[a-z]\/\d/.test(s)&&!/[-+]/.test(s))add('one-step-mult','one-step equation');else if(ops<=1&&!coef)add('one-step-add','one-step equation');else add('two-step','two-step equation')}
     add('evaluate-expressions','check your answer');return out}
-  if(/[a-z]/.test(s)&&!eqs&&!/what|how|ratio/.test(words)){if(/\)\(/.test(s)){add('polynomials-mult','multiply brackets');return out}if(/\(/.test(s)&&/\d\(|\)\d|-\(/.test(s))add('distributive','distribute');add('combine-like-terms','simplify');return out}
+  if(/[a-z]/.test(s)&&!eqs&&!wordy&&!/what|how|ratio/.test(words)){if(/\)\(/.test(s)){add('polynomials-mult','multiply brackets');return out}if(/\(/.test(s)&&/\d\(|\)\d|-\(/.test(s))add('distributive','distribute');add('combine-like-terms','simplify');return out}
   if(/\?|_|□/.test(s)&&eqs){add('missing-number','missing number');return out}
   if(/:/.test(s)||/\bratio\b|\bto\b \d/.test(words)){add('ratio-meaning','ratio');add('equivalent-ratios','ratio');return out}
   const nums=(s.match(/\d+(\.\d+)?/g)||[]);
@@ -251,7 +252,7 @@ function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Arra
   for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));mn=Math.min(mn,c[j])}if(mn>max)return max+1;p=c}return p[b.length]}
 let IDX=null;
 function buildIndex(cards){IDX=cards.map(c=>{const f={};const put=(txt,w)=>{for(const t of words(txt)){const k=stem(t);f[k]=Math.max(f[k]||0,w)}};
-  put(c.t,3);(c.aka||[]).forEach(a=>put(a,2.5));(c.see||[]).forEach(a=>put(a,1.5));(c.words||[]).forEach(w=>put(w[0],1.5));
+  put(c.t,3);(c.aka||[]).forEach(a=>put(a,2.5));(c.ask||[]).forEach(a=>put(a,1.2));(c.see||[]).forEach(a=>put(a,1.5));(c.words||[]).forEach(w=>put(w[0],1.5));
   (c.steps||[]).forEach(a=>put(a,.6));(c.methods||[]).forEach(m=>{put(m.n,1.5);m.steps.forEach(a=>put(a,.6))});(c.mistakes||[]).forEach(a=>put(a,.4));put(M.STRANDS[c.s]?.n||'',1);
   return{c,f,keys:Object.keys(f)}});return IDX}
 function search(q,opt={}){const cards=M.CARDS;if(!IDX||IDX.length!==cards.length)buildIndex(cards);

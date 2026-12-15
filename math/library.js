@@ -853,5 +853,90 @@ card({id:'transformations',s:'G',t:'Moving graphs: shifts of y = f(x)',g:[9,9],p
     const forms=[[`y = ${f} + ${k}`,`up ${k}`],[`y = ${f} − ${k}`,`down ${k}`],[f==='x²'?`y = (x − ${k})²`:`y = |x − ${k}|`,`right ${k}`],[f==='x²'?`y = (x + ${k})²`:`y = |x + ${k}|`,`left ${k}`]];const [eq,ans]=forms[t];
     return{q:`How is the graph of ${eq} moved compared with y = ${f}?`,a:N('choice',ans,{opts:[`up ${k}`,`down ${k}`,`left ${k}`,`right ${k}`]}),src:'',steps:[t<2?'The number is added outside, so the graph moves up or down.':'The number is inside with x, so the graph moves left or right, opposite to the sign.',`It moves ${ans}.`]}}});
 
+/* how students ask in their own words: used by both word search and search by meaning */
+const ASK={
+ 'mult-meaning':['how many times bigger is one number than another','times as many'],
+ 'div-meaning':['share equally between friends','split something evenly into groups'],
+ 'gcf-lcm':['the biggest number that divides into both numbers','the smallest number that both numbers go into'],
+ 'exponents':['a number with a small raised number at the top right','how many times do I multiply the number by itself'],
+ 'quadratic-graphs':['a u-shaped curve on a graph','graph of x squared that opens up or down'],
+ 'word-problems-eq':['age problems like my dad is three times my age','turn a story into an equation and solve it'],
+ 'missing-number':['what number goes in the box or the blank'],
+ 'fractions-in-equations':['get rid of the fractions in an equation'],
+ 'add-unlike':['make the bottom numbers the same before adding'],
+ 'slope-rate':['how steep is a line'],
+ 'systems-graphing':['where two lines cross on a graph'],
+ 'transformations':['slide or move a graph up, down, left or right'],
+ 'parallel-perpendicular':['lines that never meet','lines that cross at a right angle'],
+ 'compare-fractions':['which fraction is bigger'],
+ 'integers-mult':['minus times minus','negative times negative'],
+};
+for(const c of C)if(ASK[c.id])c.ask=ASK[c.id];
+
+/* "I'm stuck" picker: a few taps to the right guide, for students who can't name the topic */
+M.STUCK={
+ root:{q:'What does your problem have in it?',o:[
+  ['Just whole numbers','47 + 38, 6 × 7, 84 ÷ 4','whole'],
+  ['Fractions, decimals or %','3/4 + 1/6, 2.5 × 4, 20% of 80','frac'],
+  ['Negative numbers','−5 + 3, −4 × −6',['integers-add','integers-mult','absolute-value','order-ops']],
+  ['A ratio, rate or “per”','3 to 5, 3:5, miles per hour','ratio'],
+  ['A letter, like x','2x + 5 = 17, 3(x + 2)','letter'],
+  ['A graph, table or points','(2, 5), y = 2x + 1, a table of values','graph'],
+  ['Powers, roots or huge numbers','5², √49, 3 × 10⁵',['exponents','square-roots','powers-of-10','sci-notation','exponent-rules','radicals-simplify','rational-irrational','rational-exponents']],
+  ['Mostly words (a story)','“Sam has 3 times as many…”','story']]},
+ whole:{q:'What do you need to do?',o:[
+  ['Count','how many, count by 5s, teen numbers',['count-objects','teen-numbers','count-on','skip-count']],
+  ['Add','8 + 5, 47 + 38',['count-on','make-ten','add-regroup']],
+  ['Subtract','13 − 5, 402 − 167',['sub-count-up','sub-regroup','sub-zeros']],
+  ['Multiply','6 × 7, 23 × 4, 34 × 26',['mult-meaning','mult-facts','mult-1digit','mult-2digit','powers-of-10']],
+  ['Divide','24 ÷ 6, 736 ÷ 4, 864 ÷ 24',['div-meaning','long-div','long-div-2']],
+  ['Several steps or brackets','3 + 4 × 2, (5 + 1) × 3',['order-ops']],
+  ['Compare, round or place value','which is bigger, round to the nearest 10',['compare-numbers','place-value','rounding','even-odd']],
+  ['Factors or multiples','factors of 24, GCF, LCM',['factors-multiples','gcf-lcm']]]},
+ frac:{q:'Which kind?',o:[
+  ['Add or subtract fractions','1/4 + 2/4, 2/3 − 1/6, 1 1/2 + 2 3/4',['add-like','add-unlike','add-mixed']],
+  ['Multiply or divide fractions','2/3 × 3/5, 3/4 ÷ 2/5',['mult-fractions','div-fractions']],
+  ['Simplify, compare or equal fractions','6/8, which is bigger, mixed numbers',['fraction-meaning','equivalent-fractions','simplify-fractions','compare-fractions','mixed-numbers']],
+  ['Decimals','0.35 place value, 2.5 × 1.2, 7.2 ÷ 0.3',['decimals-place','add-decimals','mult-decimals','div-decimals']],
+  ['Percent','20% of 80, % off, % change, interest',['percent-of','find-percent','find-whole','percent-change','discount-tax','simple-interest']],
+  ['Change between fraction, decimal and %','3/4 = 0.75 = 75%',['frac-dec-pct']]]},
+ ratio:{q:'What does it ask?',o:[
+  ['Write or compare ratios','3 to 5, ratio tables',['compare-groups','ratio-meaning','equivalent-ratios','ratio-word']],
+  ['Find a missing number','3/5 = x/20',['proportion-missing','equivalent-ratios']],
+  ['Rate or “per one”','miles per hour, price per item',['unit-rate','ratio-word']],
+  ['Change units','inches to feet, hours to minutes',['unit-conversion']],
+  ['Is it proportional? Scale drawings','y = kx, map scales',['proportional-check','direct-variation','scale-drawings']]]},
+ letter:{q:'Does it have =, < or >?',o:[
+  ['Yes, an = sign','2x + 5 = 17','eq'],
+  ['Yes, < or >','3x − 2 > 7',['one-step-ineq','two-step-ineq','compound-ineq','graph-inequalities']],
+  ['No: simplify or work it out','3x + 2x, 2(x + 4), find 3a when a = 2',['evaluate-expressions','write-expressions','combine-like-terms','distributive','polynomials-add','polynomials-mult','special-products','exponent-rules']],
+  ['No: factor it','x² + 5x + 6, 6x + 9',['factor-gcf','factor-trinomial','factor-trinomial-a','factor-diff-squares']]]},
+ eq:{q:'What does the equation look like?',o:[
+  ['One or two steps','x + 5 = 12, 3x − 4 = 11',['missing-number','one-step-add','one-step-mult','two-step']],
+  ['x on both sides, or brackets','5x + 2 = 3x + 10, 2(x − 3) = 8',['vars-both-sides','multi-step']],
+  ['Fractions in it','x/4 + 1 = 3, 3/5 = x/20',['fractions-in-equations','proportion-missing']],
+  ['x² in it','x² = 49, x² + 5x + 6 = 0',['quadratic-sqrt','quadratic-factoring','complete-square','quadratic-formula']],
+  ['Two equations at once','x + y = 10 and x − y = 2',['systems-substitution','systems-elimination','systems-graphing']],
+  ['Several letters (a formula)','solve A = lw for w',['literal-equations']],
+  ['Bars like |x − 3|','|x − 3| = 5',['abs-value-eq']]]},
+ graph:{q:'What are you working with?',o:[
+  ['Plot or read points or bar graphs','(3, −2), a bar graph',['picture-bar-graphs','coordinate-plane']],
+  ['Slope or a line’s equation','y = 2x + 1, two points',['slope-rate','slope-two-points','slope-intercept','write-line','intercepts','parallel-perpendicular']],
+  ['A table, pattern or function','input/output table, f(x), next term',['patterns-tables','sequences','functions']],
+  ['A curve, or moving a graph','x², 2ˣ, shift up 3',['quadratic-graphs','exponential','transformations']],
+  ['Two lines crossing, or shading','where lines meet, y > x + 1',['systems-graphing','graph-inequalities']]]},
+ story:{q:'What is the story asking?',o:[
+  ['How many in all, or how many left','joined, took away, compared',['ops-word-problems','missing-number']],
+  ['Equal groups or sharing','6 bags of 4, share 24 between 6',['mult-meaning','div-meaning']],
+  ['Times as many, rates or “per”','3 times as many, miles per hour',['compare-groups','ratio-word','unit-rate']],
+  ['Prices, sales, tax, tips','20% off, 8% tax',['percent-of','discount-tax','percent-change','simple-interest']],
+  ['An unknown number','ages, consecutive numbers',['write-expressions','word-problems-eq']]]}};
+
+/* topics not covered yet: search says so plainly instead of offering a wrong guide as if it fit */
+M.GAPS=[
+ {re:/\b(area|perimeter|volume|surface area|angles?|triangles?|circles?|circumference|pythagor\w*|hypotenuse|polygons?|rectangles?|cylinders?|prisms?)\b/i,n:'Geometry and measurement (area, perimeter, volume, angles, shapes)'},
+ {re:/\b(probability|median|mode|statistics?|scatter ?plots?|histograms?|box plots?|dot plots?|standard deviation|chance)\b/i,n:'Statistics and probability'},
+ {re:/\b(logs?|logarithms?|sine|cosine|tangent|trig\w*|imaginary|complex numbers?)\b/i,n:'Algebra 2 and trigonometry'}];
+
 M.CARDS=C;M._h={colAdd,colSub,longDiv,cap,comma,N,paren,n};
 })(typeof window!=='undefined'?window:globalThis);

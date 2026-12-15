@@ -3,6 +3,9 @@
 ## 2026-12-15
 - New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
 - Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
+- Math help search: a math symbol bar (÷ × − ² √ and more) under the search box and each answer box, and an "I'm stuck" button that reaches the right guide in 2 or 3 taps without knowing the topic's name.
+- Optional smart search in Math help understands questions in the student's own words, like "how steep is the line". It is a small model that runs on the iPad itself, a one-time 38 MB download, and then works offline. Nothing typed is sent anywhere.
+- Search says plainly when a topic, such as area or probability, is not covered yet.
 - Link a guide to a quest. It then shows on the quest, and a Math guide button on the sprint timer opens it over the timer without stopping it. Parents can pin guides for the student.
 - Usage stats now count Math help use and the most-opened guides.
 - Private usage stats in the Parent tab: time in the app, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked most to least with a week-by-week chart. Counts only, kept 60 days, stored in the family's own (encrypted) data and never sent anywhere else. Parents can pause or clear them.
