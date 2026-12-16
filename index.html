@@ -233,7 +233,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
 const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[]};
-let mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
+let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
 /* secret boxes (PIN, family code) show dots until a Show button is tapped */
 const MASK_CSS=!!(window.CSS&&CSS.supports&&CSS.supports('-webkit-text-security','disc'));const EYE={};
@@ -241,14 +241,20 @@ const maskAttr=id=>EYE[id]?'type="text"':MASK_CSS?'type="text" class="masked"':'
 const eyeBtn=(id,label)=>`<button type="button" class="ghost eye" data-a="eye" data-for="${id}" aria-controls="${id}" aria-pressed="${!!EYE[id]}" aria-label="${EYE[id]?'Hide':'Show'} ${label}" style="flex:0 0 auto">${EYE[id]?'Hide':'Show'}</button>`;
 function eyeSet(id,on){EYE[id]=on;const el=document.getElementById(id);if(el){el.type=on||MASK_CSS?'text':'password';el.classList.toggle('masked',!on&&MASK_CSS)}
   const b=document.querySelector(`button[data-a=eye][data-for="${id}"]`);if(b){b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^(Show|Hide)/,on?'Hide':'Show'))}}
-const st=()=>{const s=S.settings||{};return{...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}}};
+/* st(kid): family settings, with that kid's own sprint, break, goal and alarm on top when there are 2+ kids (default: the selected kid) */
+const KSET=['sprint','brk','goal'];
+const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}};
+  const lk=liveKids();if(lk.length<2)return o;const kd=lk.find(x=>x.id===(k||KID))||lk[0],ks=kd.set||{};
+  for(const f of KSET)if(Number.isFinite(ks[f]))o[f]=ks[f];if(ks.alarm)o.alarm={...o.alarm,...ks.alarm};return o};
 /* ---------- kids ----------
    Each kid has an id. Quests and point events carry the kid's id in "kid"; older ones without it belong to the first kid ("k0").
    Which kid is using this device is kept on the device only ("hq1kid"), since each child may have their own iPad. */
 const K0='k0';
 let KID=null;try{KID=localStorage.getItem('hq1kid')}catch(e){}
 const kidList=()=>S.kids?.length?S.kids:(S.settings?.kids||[]);
-function kids(){const G=new Set(S.gone||[]),ks=kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));return ks.length?ks:[{id:K0,name:st().name||'',c:0}]}
+function liveKids(){const G=new Set(S.gone||[]);return kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1))}
+function kids(){const ks=liveKids();return ks.length?ks:[{id:K0,name:S.settings?.name||'',c:0}]}
+const live=x=>kids().some(k=>k.id===kidOf(x));
 const curKid=()=>{const ks=kids();return ks.find(k=>k.id===KID)||ks[0]};
 const cid=()=>curKid().id;
 const kidOf=x=>x?.kid||K0;
@@ -265,7 +271,7 @@ const costToday=(d,k)=>evs(d,k).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts
 function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of evs(d,k)){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
-function streak(kid){kid=kid||cid();const g=st().goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
+function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
 const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
 
 /* ---------- usage stats ----------
@@ -325,7 +331,8 @@ function tone(f,at,len,type,vol){const a=audio();if(!a)return;const t=a.currentT
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.05)}
 function chime(hi){tone(hi?880:660,0,.5,'triangle',.18)}
 /* alarm sounds: bright = quick rising chime, soft = two low gentle notes */
-function alarmSound(kind){const snd=st().alarm.sound;if(snd==='none')return;
+let SNDTRY=null;
+function alarmSound(kind){const snd=SNDTRY||st().alarm.sound;if(snd==='none')return;
   if(kind==='warn'){tone(snd==='soft'?523:784,0,.35,'sine',.12);return}
   if(snd==='soft'){tone(523,0,.9,'sine',.22);tone(659,.45,1.1,'sine',.22)}
   else{tone(659,0,.25,'triangle',.3);tone(880,.18,.25,'triangle',.3);tone(1175,.36,.5,'triangle',.3)}}
@@ -343,9 +350,9 @@ function wakeNote(ok){const el=$('#wl');if(!el)return;el.textContent=ok?'The scr
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#burst'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc93c','#ff5a5f','#ffffff','#4fb3e8'];const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));let f=0;const step=()=>{x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}if(++f<70)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step()}
 
 function commit(d,msg,kid){kid=kid||cid();
-  const g=st().goal,before=earned(S.days[d.key],kid),after=earned(d,kid);
+  const g=st(kid).goal,before=earned(S.days[d.key],kid),after=earned(d,kid);
   if(before<g&&after>=g){const keep=S.days[d.key];S.days[d.key]=d;const s=streak(kid);S.days[d.key]=keep;
-    if(s>0&&s%5===0&&!evs(d,kid).some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st().vals.streak,null,kid);
+    if(s>0&&s%5===0&&!evs(d,kid).some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st(kid).vals.streak,null,kid);
     if(kid!==cid()){saveDay(d);toast(`${kname(kids().find(x=>x.id===kid))} reached the daily goal!`);return}
     saveDay(d);burst();chime(true);toast("Daily goal reached! Today's reward is unlocked.");return}
   saveDay(d);if(msg)toast(msg)
@@ -426,18 +433,20 @@ function vParent(){
   const s=st(),v=s.vals;
   if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><button class="go" data-a="unlock">Unlock with PIN</button>${S.settings?'':'<p class="muted" style="font-size:14px">The starting PIN is 1234. Change it in settings.</p>'}</div>`;
   const d=dayOf(today());
-  const checks=myQ(d).flatMap(q=>(q.sprints||[]).map((sp,i)=>({q,sp,i}))).filter(x=>!x.sp.checked);
+  const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),KN=q=>multi?`<b>${esc(kname(ks.find(k=>k.id===kidOf(q))))}</b> · `:'';
+  const checks=(multi?d.quests.filter(live):myQ(d)).flatMap(q=>(q.sprints||[]).map((sp,i)=>({q,sp,i}))).filter(x=>!x.sp.checked);
   const R=['','Drifted a lot','Mostly focused','Locked in'];
   const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
-  const open=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>myQ(x).filter(q=>!q.turned).map(q=>({k:x.key,q})));
-  const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>evs(x));
-  const gain=recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss=recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
-  const capLeft=s.costCap-costToday(d),ks=kids(),multi=ks.length>1,who=esc(kname(curKid()));
-  return `${multi?`<p class="muted" style="margin:0 0 10px">Showing <b>${who}</b>. Switch kids with the names at the top.</p>`:''}<div class="grid2"><div>
-   ${loss&&gain/loss<3?`<p class="warn">This week ${multi?who:'the student'} earned ${gain} points and lost ${loss}. Aim for at least 3 earned for every 1 taken away.</p>`:''}
-   <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span><b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
-   <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span><b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
-   <div class="card"><h2 style="font-size:24px">Point cost</h2><p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" ${capLeft<c.pts?'disabled':''}>−${c.pts}</button></div>`).join('')}</div>
+  const open=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).filter(q=>!q.turned).map(q=>({k:x.key,q})));
+  const ratio=ks.map(k=>{const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>evs(x,k.id));
+    return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
+  const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
+  return `${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid. Rewards and the sprint settings are for <b>${who}</b>: switch kids with the names at the top.</p>`:''}<div class="grid2"><div>
+   ${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}
+   ${multi?vKidsAll(d):''}
+   <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
+   <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
+   <div class="card"><h2 style="font-size:24px">Point cost</h2>${multi?`<label style="display:block;margin:6px 0">Take points from<select id="costKid" style="margin-left:8px">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===ck.id?'selected':''}>${esc(kname(k))} (${totals(k.id).coins})</option>`).join('')}</select></label>`:''}<p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today${multi?' for '+esc(kname(ck)):''}`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" data-k="${esc(ck.id)}" ${capLeft<1||ckc<1?'disabled':''}>−${c.pts}</button></div>`).join('')}</div>
   </div><div>
    <div class="card"><h2 style="font-size:24px">Kids</h2><p class="muted" style="margin:4px 0 8px">Each kid has their own quests, points, level and streak. Pick who is using the app with the names at the top of the screen.</p>
     ${ks.map(k=>`<div class="rw"><span><b>${esc(kname(k))}</b>${k.id===curKid().id?' <span class="muted">· on this device now</span>':''} <span class="muted">· ${totals(k.id).coins} points</span></span><span class="row" style="flex:none">${ks.length>1?`<button class="ghost" data-a="delKid" data-k="${esc(k.id)}" aria-label="Remove ${esc(kname(k))}">Remove</button>`:''}</span></div>`).join('')}
@@ -448,12 +457,13 @@ function vParent(){
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
    <div class="card"><h2 style="font-size:24px">Settings</h2><form id="setF" class="add">
     ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
-    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div>
+    ${multi?`<h3 style="font-size:18px;margin-top:6px">${who}'s sprints and goal</h3><p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label></div>${multi?'<h3 style="font-size:18px;margin-top:6px">Whole family</h3>':''}<div class="vals"><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div>
     <h3 style="font-size:18px;margin-top:6px">Points for each step</h3>
     <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div>
     <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
     ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}
-    <h3 style="font-size:18px;margin-top:6px">Sprint alarm</h3>
+    <h3 style="font-size:18px;margin-top:6px">Sprint alarm${multi?' for '+who:''}</h3>
     <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
     <label class="chk"><input type="checkbox" id="aWarn" ${s.alarm.warn?'checked':''}> Heads-up 1 minute before the end</label>
@@ -468,6 +478,10 @@ function vParent(){
   </div></div>`;
 }
 
+function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
+  return `<div class="card"><h2 style="font-size:24px">All kids today</h2>${kids().map(k=>{const g=st(k.id).goal,e=earned(d,k.id),L=level(totals(k.id).xp),sc=(d.quests||[]).filter(q=>kidOf(q)===k.id).flatMap(q=>q.sprints||[]).filter(x=>!x.checked).length,
+    ti=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id&&!q.turned).length,sk=streak(k.id);
+    return `<div class="rw"><span><b>${esc(kname(k))}</b> <span class="muted">· ${e} / ${g} today${e>=g?' (goal met)':''} · ${totals(k.id).coins} points · level ${L.n} · ${sk} day streak${sc||ti?` · waiting: ${[sc?sc+' self-check'+(sc>1?'s':''):'',ti?ti+' turn-in'+(ti>1?'s':''):''].filter(Boolean).join(', ')}`:''}</span></span>${k.id===cid()?'<span class="muted" style="flex:none">showing</span>':`<button class="ghost" data-a="showKid" data-k="${esc(k.id)}" style="flex:none">Show</button>`}</div>`}).join('')}</div>`}
 function vUsage(){
   const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},hrs={},mg={},devs=new Set();
   for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt),r={dt,mins:0,opens:0};
@@ -682,6 +696,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.tar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
+document.addEventListener('change',e=>{if(e.target.id!=='costKid')return;CK=e.target.value;delete DR.costKid;e.target.blur();pend=false;render()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contains('rKid')||!parent||t.value==='keep')return;const r=S.rewards.find(x=>x.id===t.dataset.r);if(!r)return;use('reward');
   const nr={...r};if(t.value)nr.kids=[t.value];else delete nr.kids;delete DR[t.id];saveReward(nr);toast(t.value?`${r.name}: now only for ${kname(kids().find(k=>k.id===t.value))}.`:`${r.name}: now for all kids.`)});
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'))return;const d=dayOf(today()),q=myQ(d).find(x=>x.id===e.target.value);
@@ -770,12 +785,14 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const pin=$('#sPin').value.trim()||s.pin;
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),costCap:num('#sCap',0,50,5),pin,vals,costs,alarm});toast('Settings saved.')}
+    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs};
+    if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,set:{...own,alarm},updatedAt:Date.now()}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
+    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}}
 });
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
   if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',b.dataset.q,s.sprint)}
-  if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value,keep=S.settings;if(sel)S.settings={...(keep||{}),alarm:{...st().alarm,sound:sel}};alarmSound('end');S.settings=keep;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
+  if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value;SNDTRY=sel||null;alarmSound('end');SNDTRY=null;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!',kidOf(q))}
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
@@ -800,7 +817,8 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;use('selfcheck');sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
-  if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today());if(!c)return;const pts=Math.min(c.pts,totals().coins,s.costCap-costToday(d));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken.`)}
+  if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
+  if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
 });
 
 /* ---------- family sync (end-to-end encrypted) ---------- */

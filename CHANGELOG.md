@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 (more than one kid, part 3)
+- Parent tab, "All kids today": one line per kid with today's points against their goal, points to spend, level, streak and what is waiting for a parent. A Show button switches to that kid.
+- Self-checks and turn-ins now list every kid, labeled by name, so a parent can approve them without switching. Points always go to the kid who did the work.
+- Point cost has a "Take points from" picker. The daily cost limit counts per kid.
+- Each kid has their own sprint length, break, daily goal and alarm sound (for example a bright chime for a younger kid and a soft tone for a teen). Settings shows them under "<kid>'s sprints and goal". PIN, point values, point-cost behaviors and the cost limit stay family-wide.
+- The weekly earned-versus-lost warning shows for each kid separately.
+
 ## 2026-12-15 (more than one kid, part 2)
 - Each kid has their own reward shop. The shop shows only the rewards meant for the kid selected at the top, and trades spend only that kid's points.
 - Parent > Rewards shows the selected kid's list. Each reward has a "For" picker: one kid only, or all kids. New rewards default to the selected kid; starter rewards go to the selected kid.
@@ -12,7 +19,6 @@
 - Each kid has their own quests, points, level, streak, daily goal progress, progress page and today's log. Trades and point costs come out of the selected kid's points only. Self-checks, turn-ins and point costs in the Parent tab apply to the kid selected at the top.
 - Data from before this update belongs to the first kid, so nothing is lost.
 - Kids sync between family devices. The list is also stored inside settings, so a device still on the older app version can't drop it while syncing.
-- Still shared by all kids for now: sprint length, daily goal and alarm sound (per-kid settings come in part 3).
 
 ## 2026-12-15 (math check)
 - Every worked example in Math help was checked by reworking it a different way: the arithmetic in every step, the wording, and whether each story fits its numbers. All final answers and steps were already correct. These were fixed:
