@@ -10,7 +10,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
  async function dev(opt={}){const c=await b.newContext({...ipad,colorScheme:opt.dark?'dark':'light',serviceWorkers:opt.sw?'allow':'block'});
   await c.route('https://*.supabase.co/**',r=>r.abort());await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
   await c.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true})});
-  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))p.errs.push(m.text())});
+  const p=require('./parent-subtabs.js')(await c.newPage());p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))p.errs.push(m.text())});
   if(opt.clock)await p.clock.install();await p.goto(URL);if(opt.clock)await p.clock.runFor(800);else await p.waitForTimeout(800);return{c,p}}
  const feat=p=>p.evaluate(()=>{const x=JSON.parse(localStorage.hq1||'{}'),f={},mc={};for(const d of Object.values(x.usage||{}))for(const c of Object.values(d)){for(const [k,v] of Object.entries(c.feat||{}))f[k]=(f[k]||0)+v;for(const [k,v] of Object.entries(c.mcard||{}))mc[k]=(mc[k]||0)+v}return{f,mc}});
  const open=(p,id)=>p.evaluate(id=>{const x=document.createElement('button');x.dataset.m='open';x.dataset.id=id;document.body.append(x);x.click();x.remove()},id);
@@ -94,7 +94,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await t(4000);const u=await feat(p);
   check('usage counts the Math features',u.f.math>=1&&u.f.mathguide>=3&&u.f.mathsprint>=2,u.f);
   check('usage counts guide opens per guide',u.mc['proportion-missing']>=2,u.mc);
-  await p.click('#tabs button[data-t=parent]');await t(300);
+  await p.click('#tabs button[data-t=parent]');await t(300);await p.click('.sub button[data-p=family]');await t(200);
   check('parent usage card lists most-opened math guides',/Most-opened math guides/.test(await p.textContent('#main')));
   check('no console errors (quests + sprint)',!p.errs.length,p.errs);await c.close()}
 
