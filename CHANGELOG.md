@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16 (Homework help, part 1: Study)
+- The Math help tab is now Homework help, so the main bar still has five tabs. Inside it are sub tabs: Study (opens first) and Math (the same math guides as before). English, Science and Social studies come in later parts.
+- Study is flashcards that test you. Make a deck, add cards one at a time (type, or use the keyboard microphone) or many at once (one per line: question = answer). In a round you answer in your head, flip, then tap "I got it" or "Not yet".
+- Missed cards come back later in the same round and again tomorrow. Cards you know come back less often (1, 2, 4, 8, then 16 days), so each round is the cards that are due.
+- Points: a finished round of 5 or more cards pays like a sprint chunk, up to 3 paid rounds a day, plus 1 point for each card missed on an earlier day and now answered right. Wrong answers never cost points.
+- Parent > Kids & rewards has two new cards: Homework help (which subjects each kid sees, and study points per kid) and Study decks (make a deck for a kid by pasting a list). Kids can't change a parent's deck.
+- During a sprint, the timer has a Study cards button when the kid has a deck.
+- Decks sync between family devices, encrypted like everything else, and a rename on one device and a study round on another both survive.
+- The usage card counts which Homework help subjects get opened.
+
 ## 2026-12-16 (Parent tab sub tabs)
 - The Parent tab is split into four sub tabs: Today, Kids & rewards, Settings, and Family & data. It opens on Today after the PIN.
 - Today holds what needs a parent each day: the earned-versus-lost warning, All kids today, Self-checks to review, Turned in? and Point cost. Its button shows a red count of self-checks and turn-ins waiting.

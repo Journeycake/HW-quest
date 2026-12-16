@@ -90,7 +90,7 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
 </header>
 <nav id="tabs" role="tablist">
   <button role="tab" data-t="quests" aria-selected="true">Tonight's quests</button>
-  <button role="tab" data-t="math" aria-selected="false">Math help</button>
+  <button role="tab" data-t="help" aria-selected="false">Homework help</button>
   <button role="tab" data-t="shop" aria-selected="false">Reward shop</button>
   <button role="tab" data-t="progress" aria-selected="false">Progress</button>
   <button role="tab" data-t="parent" aria-selected="false">Parent</button>
@@ -174,6 +174,15 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .mExForm{margin:0 0 4px}
 .mUse{margin:12px 0 0;background:var(--bg);border-left:5px solid var(--sea);border-radius:10px;padding:8px 12px;line-height:1.45}
 .mUse span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+#sDlg{max-width:min(96vw,760px);width:96vw;max-height:92vh;overflow:auto;background:var(--bg)}
+.sCard{background:var(--bg);border:3px solid var(--line);border-radius:20px;padding:22px;min-height:180px;display:grid;align-content:center;gap:10px;text-align:center;margin:8px 0 12px}
+.sCard .sF{font:800 clamp(24px,4.5vw,36px)/1.25 "Baloo 2",Nunito,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.sCard .sB{font:700 clamp(20px,3.6vw,28px)/1.35 Nunito,sans-serif;color:light-dark(#11703a,#6fe0a0);overflow-wrap:anywhere;white-space:pre-wrap;border-top:2px dashed var(--line);padding-top:10px}
+.sTip{background:var(--bg);border-left:5px solid var(--sea);border-radius:10px;padding:8px 12px;margin:6px 0;line-height:1.45}
+.sProg{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.sProg i{display:block;height:100%;background:var(--gold)}
+.sBig{flex:1 1 200px;min-height:60px;font-size:20px}
+.hSub button{flex:1 1 120px}
+textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif}
 #tDlg{max-width:min(94vw,560px);width:94vw;max-height:88vh;overflow:auto}
 #tDlgIn h3{font-size:28px;margin:0}
 #tDlgIn h4{font-size:16px;margin:14px 0 2px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
@@ -212,6 +221,7 @@ dialog::backdrop{background:#0008}
   <div class="row" style="margin-top:12px"><button type="button" id="pinNo" class="ghost">Cancel</button><button class="go" id="pinOk">OK</button></div>
 </form></dialog>
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
+<dialog id="sDlg" aria-label="Study cards"><div id="sDlgIn"></div></dialog>
 <dialog id="tDlg" aria-label="What this math word means"><div id="tDlgIn" class="mathv"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="math/engine.js"></script>
@@ -238,7 +248,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
-const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[]};
+const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[]};
 let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
 /* secret boxes (PIN, family code) show dots until a Show button is tapped */
@@ -306,7 +316,8 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids']];
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
+  ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -328,7 +339,7 @@ function saveReward(r){r={...r,updatedAt:Date.now()};S.rewards=[...S.rewards.fil
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
 function saveKids(list){const now=Date.now();S.kids=list.map(k=>({...k,updatedAt:k.updatedAt||now}));S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
-function setKid(id){KID=id;try{localStorage.setItem('hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
+function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
@@ -468,7 +479,7 @@ function vParent(){
     ${myR().length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
     <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
-  </div></div>`,
+  </div></div>${vHelpParent()}`,
   settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
    <form id="setF" class="add setF"><div class="grid2"><div>
     <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
@@ -503,17 +514,17 @@ function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMo
     ti=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id&&!q.turned).length,sk=streak(k.id);
     return `<div class="rw"><span><b>${esc(kname(k))}</b> <span class="muted">· ${e} / ${g} today${e>=g?' (goal met)':''} · ${totals(k.id).coins} points · level ${L.n} · ${sk} day streak${sc||ti?` · waiting: ${[sc?sc+' self-check'+(sc>1?'s':''):'',ti?ti+' turn-in'+(ti>1?'s':''):''].filter(Boolean).join(', ')}`:''}</span></span>${k.id===cid()?'<span class="muted" style="flex:none">showing</span>':`<button class="ghost" data-a="showKid" data-k="${esc(k.id)}" style="flex:none">Show</button>`}</div>`}).join('')}</div>`}
 function vUsage(){
-  const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},ptabs={},hrs={},mg={},devs=new Set();
+  const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},ptabs={},htabs={},hrs={},mg={},devs=new Set();
   for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt),r={dt,mins:0,opens:0};
     for(const [slot,c] of Object.entries(S.usage[k]||{})){if(Number(slot.split('.').pop())!==ep)continue;devs.add(slot);
       for(const [f,v] of Object.entries(c)){if(typeof v==='number')sum[f]=(sum[f]||0)+v}
-      for(const [x,v] of Object.entries(c.tab||{}))tabs[x]=(tabs[x]||0)+v;for(const [x,v] of Object.entries(c.ptab||{}))ptabs[x]=(ptabs[x]||0)+v;for(const [x,v] of Object.entries(c.mcard||{}))if(typeof v==='number')mg[x]=(mg[x]||0)+v;for(const [x,v] of Object.entries(c.hr||{}))hrs[x]=(hrs[x]||0)+v;
+      for(const [x,v] of Object.entries(c.tab||{}))tabs[x]=(tabs[x]||0)+v;for(const [x,v] of Object.entries(c.ptab||{}))ptabs[x]=(ptabs[x]||0)+v;for(const [x,v] of Object.entries(c.htab||{}))htabs[x]=(htabs[x]||0)+v;for(const [x,v] of Object.entries(c.mcard||{}))if(typeof v==='number')mg[x]=(mg[x]||0)+v;for(const [x,v] of Object.entries(c.hr||{}))hrs[x]=(hrs[x]||0)+v;
       r.mins+=c.mins||0;r.opens+=c.opens||0}
     rows.push(r)}
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',math:'Math help',shop:'Shop',progress:'Progress',parent:'Parent'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -522,7 +533,7 @@ function vUsage(){
    ${line('Sprints started / finished',`${n('starts')} / ${n('finish')}`)}${line('Stopped early',n('stops'))}${line('Paused',n('pauses'))}${line('Asked for 5 more minutes',n('more'))}
    ${line('Breaks taken / skipped',`${n('breaks')} / ${n('skips')}`)}${top?line('Busiest sprint start times',esc(top)):''}
    ${Object.keys(mg).length?line('Most-opened math guides',esc(Object.entries(mg).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v])=>`${(MX&&mCard(x)?.t)||x} (${v})`).join(', '))):''}
-   ${line('Screens opened',esc(Object.entries(tabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${TN[x]||x} ${v}`).join(', ')||'–'))}${Object.keys(ptabs).length?line('Parent sections opened',esc(Object.entries(ptabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${PN[x]||x} ${v}`).join(', '))):''}`
+   ${line('Screens opened',esc(Object.entries(tabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${TN[x]||x} ${v}`).join(', ')||'–'))}${Object.keys(htabs).length?line('Homework help subjects opened',esc(Object.entries(htabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${HN[x]||x} ${v}`).join(', '))):''}${Object.keys(ptabs).length?line('Parent sections opened',esc(Object.entries(ptabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${PN[x]||x} ${v}`).join(', '))):''}`
    :`<p class="muted">${on?'Nothing counted yet. Stats fill in as the app is used.':'Usage stats are paused.'}</p>`}
    <div class="row" style="margin-top:8px"><button data-a="uToggle">${on?'Pause usage stats':'Turn usage stats on'}</button><button class="ghost" data-a="uClear">Clear usage stats</button></div></div>`;
 }
@@ -722,13 +733,194 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contain
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'))return;const d=dayOf(today()),q=myQ(d).find(x=>x.id===e.target.value);
   if(!q){return}d.quests.forEach(x=>{if(x.guide===MS.id&&x.id!==q.id)delete x.guide});q.guide=MS.id;saveDay(d);toast(`Linked to ${q.subject}. It shows on the quest and during its sprints.`)});
 
+/* ---------- Homework help: sub tabs, one per subject ----------
+   Study comes first and opens by default. English, Science and Social studies join in later parts.
+   A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
+const SUBJ=[['study','Study'],['math','Math']];
+let htab='study';
+function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
+const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id));return v.length?v:SUBJ.slice(0,1)};
+function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab==='math'?'math':'study')}
+function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
+  const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():vStudy()}</div>`}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;bump('views',['htab',htab]);use(htab==='math'?'math':'study');
+  document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
+
+/* ---------- Study: flashcards with self-testing and spaced review ----------
+   A deck belongs to one kid (deck.kid). Kids make their own decks here; a parent can make one in Parent > Kids & rewards for a kid.
+   Each card keeps its text (f front, b back, u = when the text changed) apart from its review state r = {box,due,miss,mday,n,at},
+   so a parent's edit and a kid's study session on two devices both survive a sync (see mdeck).
+   Spaced review with Leitner boxes: a right answer moves a card up a box and it comes back BOXDAYS[box] days later.
+   A miss puts it in box 1: it comes back later in the same round (up to 3 tries) and is due again tomorrow.
+   Points (per kid, Parent > Kids & rewards): a finished round of at least MINPAY different cards pays like a sprint chunk, up to pts.cap rounds a day,
+   plus pts.fix for each card missed on an earlier day and now answered right. Nothing is ever taken away. */
+const BOXDAYS=[0,1,2,4,8,16],ROUND=10,MINPAY=5,TRIES=3,CMAX=200;
+const SD={edit:null,rd:null,dlg:false,kid:null,del:false,bulk:false};
+const addDays=(k,n)=>{const d=pkey(k);d.setDate(d.getDate()+n);return dkey(d)};
+const sKid=()=>SD.dlg&&SD.kid?SD.kid:cid();
+const myDecks=k=>(S.decks||[]).filter(d=>d&&(d.kid||K0)===(k||sKid())).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));
+const deckOf=id=>(S.decks||[]).find(d=>d.id===id);
+const isDue=(c,t)=>!c.r||!c.r.due||c.r.due<=t;
+const dueN=d=>(d.cards||[]).filter(c=>isDue(c,today())).length;
+const PTS0={round:null,fix:1,cap:3};
+function kpts(k){const s=S.settings||{},lk=liveKids();let o={...PTS0,...(s.pts||{})};if(lk.length>1){const kd=lk.find(x=>x.id===(k||cid()));o={...o,...(kd?.pts||{})}}
+  const n=(v,d)=>Number.isFinite(v)&&v>=0?v:d;return{round:n(o.round,st(k).vals.sprint),fix:n(o.fix,1),cap:n(o.cap,3),own:Number.isFinite(o.round)}}
+const roundsToday=k=>evs(dayOf(today()),k).filter(e=>e.kind==='study').length;
+const canEdit=d=>parent||d.by!=='parent';
+function saveDeck(d){d={...d,u:Date.now()};S.decks=[...(S.decks||[]).filter(x=>x.id!==d.id),d];sPaint();if(db)write('decks/'+d.id,()=>db.doc('decks/'+d.id).set(d));else keepLocal();return d}
+function delDeck(id){S.decks=(S.decks||[]).filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];if(SD.edit===id)SD.edit=null;sPaint();if(db)write('decks/'+id,()=>db.doc('decks/'+id).delete());else keepLocal()}
+function newDeck(name,kid,by,cards){const now=Date.now();return saveDeck({id:'d'+uid(),kid:kid||cid(),name:String(name).trim().slice(0,40)||'My deck',by:by||'kid',c:now,
+  cards:(cards||[]).slice(0,CMAX).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))})}
+/* one card per line: "question = answer" (also a tab, ";", " - ", " – " or ":") */
+function parseCards(t){const out=[];for(const line of String(t||'').split(/\r?\n/)){const l=line.trim();if(!l)continue;
+  const m=l.match(/^(.+?)\s*(?:\t|=|;|\s[-–—]\s|:)\s*(.+)$/);if(m&&m[1].trim()&&m[2].trim())out.push({f:m[1].trim().slice(0,200),b:m[2].trim().slice(0,200)})}
+  return out.slice(0,CMAX)}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
+const sayBtn=(what,label)=>'speechSynthesis' in window?`<button class="ghost" data-s="say" data-w="${what}" style="flex:0 1 auto">${label||'Read it aloud'}</button>`:'';
+
+function startRound(id,all){const d=deckOf(id);if(!d||!d.cards?.length)return;const t=today();
+  /* missed cards first, then the longest overdue, then new cards in the order they were made */
+  const rank=c=>[c.r?.miss?0:1,c.r?.due||'9999',c.c||0];
+  const pool=(all?d.cards:d.cards.filter(c=>isDue(c,t))).slice().sort((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0});
+  const ids=pool.slice(0,ROUND).map(c=>c.id);if(!ids.length)return;
+  SD.rd={deck:id,q:ids,i:0,flip:false,n:ids.length,first:0,tries:{},missed:{},fixed:[],done:null};SD.edit=null;sPaint();if(!SD.dlg)scrollTo({top:$('#tabs').offsetTop,behavior:'instant'})}
+function answer(ok){const rd=SD.rd;if(!rd||rd.done)return;const d=deckOf(rd.deck);if(!d){SD.rd=null;return sPaint()}
+  const id=rd.q[rd.i],t=today(),cards=d.cards.map(c=>({...c})),c=cards.find(x=>x.id===id);
+  if(c){const r={box:0,n:0,...(c.r||{})},tries=rd.tries[id]=(rd.tries[id]||0)+1;r.n++;r.at=Date.now();
+    if(ok){if(tries===1)rd.first++;
+      if(rd.missed[id]){r.box=1;r.due=addDays(t,1)}
+      else{if(r.miss&&r.mday&&r.mday<t)rd.fixed.push(id);r.box=Math.min(5,(r.box||0)+1);r.due=addDays(t,BOXDAYS[r.box]);r.miss=false;delete r.mday}}
+    else{rd.missed[id]=1;r.box=1;r.due=addDays(t,1);r.miss=true;r.mday=t;if(tries<TRIES)rd.q.push(id)}
+    c.r=r;saveDeckQuiet({...d,cards})}
+  rd.i++;rd.flip=false;if(rd.i>=rd.q.length)finishRound();else sPaint()}
+/* review-state saves skip the deck's own "u", so a sync never mistakes a study session for a rename */
+function saveDeckQuiet(d){S.decks=[...(S.decks||[]).filter(x=>x.id!==d.id),d];if(db)write('decks/'+d.id,()=>db.doc('decks/'+d.id).set(d));else keepLocal()}
+function finishRound(){const rd=SD.rd,d=deckOf(rd.deck),kid=d?.kid||K0,p=kpts(kid),day=dayOf(today());
+  const paid=rd.n>=MINPAY&&roundsToday(kid)<p.cap&&p.round>0,fix=rd.fixed.length*p.fix;
+  if(paid)add(day,'study',`Study: ${d?.name||'deck'} round`,p.round,null,kid);
+  if(fix>0)add(day,'studyfix',`Study: ${rd.fixed.length} missed card${rd.fixed.length>1?'s':''} now right`,fix,null,kid);
+  rd.done={pts:(paid?p.round:0)+fix,paid,fix,why:rd.n<MINPAY?'small':!paid&&p.round>0?'cap':''};use('round');
+  if(paid||fix>0){commit(day,null,kid);if(!SD.dlg)burst();chime(true)}
+  sPaint()}
+
+function vStudy(){const k=sKid();
+  if(SD.rd&&deckOf(SD.rd.deck))return vRound();
+  SD.rd=null;
+  const ed=SD.edit&&deckOf(SD.edit);if(ed)return vDeckEdit(ed);SD.edit=null;
+  const ds=myDecks(k),p=kpts(k),who=kids().length>1?esc(kname(kids().find(x=>x.id===k)||curKid())):'';
+  return `<div class="grid2"><div>
+   <div class="card"><h2 style="font-size:26px">Study${who?' · '+who:''}</h2><p class="muted" style="margin:4px 0 8px">Flashcards that test you, for spelling words, vocabulary, facts and dates.</p>
+    <p class="sTip"><b>Answer before you flip.</b> Pulling the answer out of your head is what makes it stick, even when you get it wrong.</p>
+    <p class="sTip"><b>Missed cards come back.</b> You'll see them again later in the round and again tomorrow.</p>
+    <p class="sTip"><b>Short rounds, many days.</b> Ten cards a day for a week beats one long night before the test.</p>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">A finished round of ${MINPAY} or more cards pays ${p.round} point${p.round===1?'':'s'} (up to ${p.cap} round${p.cap===1?'':'s'} a day)${p.fix?`, plus ${p.fix} for each card you missed on an earlier day and now got right`:''}. Missing a card never costs points.</p></div>
+   <div class="card"><h3 class="mH">Make a deck</h3><form id="sNewF" class="add"><input id="sNewN" placeholder="Deck name, like Spelling week 5 or Chapter 3 words" maxlength="40" required aria-label="Deck name"><button class="go">Make a deck</button></form></div>
+  </div><div>
+   ${ds.length?ds.map(d=>{const n=d.cards?.length||0,du=dueN(d);return `<div class="q"><span class="tag">${d.by==='parent'?'From a parent':'My deck'}</span><h3>${esc(d.name)}</h3>
+    <p class="muted" style="margin:2px 0 8px">${n} card${n===1?'':'s'} · ${n?du?`${du} to study today`:'nothing due today':'no cards yet'}</p>
+    <div class="row">${n?du?`<button class="go" data-s="go" data-d="${esc(d.id)}">Study ${Math.min(du,ROUND)} card${Math.min(du,ROUND)===1?'':'s'}</button>`:`<button class="go" data-s="all" data-d="${esc(d.id)}">Practice anyway</button>`:''}
+    ${canEdit(d)?`<button class="ghost" data-s="edit" data-d="${esc(d.id)}">${n?'Change cards':'Add cards'}</button>`:''}</div></div>`}).join('')
+   :`<div class="card empty"><h3 style="font-size:24px">No decks yet</h3><p class="muted">Make a deck for this week's spelling words, vocabulary or a test you have coming up. A parent can make one for you too.</p></div>`}
+  </div></div>`}
+function vDeckEdit(d){const n=d.cards?.length||0;
+  return `<button class="ghost" data-s="back">← All decks</button>
+  <div class="grid2" style="margin-top:12px"><div>
+   <div class="card"><h2 style="font-size:24px">${esc(d.name)}</h2>${d.by==='parent'?'<p class="muted" style="margin:2px 0 0">Made by a parent.</p>':''}
+    <form id="sRenF" class="add" style="margin-top:8px"><div class="row"><input id="sRen" value="${esc(d.name)}" maxlength="40" required aria-label="Deck name"><button style="flex:0 0 auto">Rename</button></div></form>
+    ${parent&&kids().length>1?`<label style="display:block;margin-top:8px">For<select class="sKidSel" data-d="${esc(d.id)}" style="margin-top:4px">${kids().map(k=>`<option value="${esc(k.id)}" ${(d.kid||K0)===k.id?'selected':''}>${esc(kname(k))}</option>`).join('')}</select></label>`:''}</div>
+   <div class="card"><h3 class="mH">Add a card</h3><form id="sCardF" class="add">
+    <input id="sF" placeholder="Front: a question or a word" maxlength="200" required aria-label="Front of the card">
+    <input id="sB" placeholder="Back: the answer or what it means" maxlength="200" required aria-label="Back of the card">
+    <button class="go">Add card</button></form>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">To talk instead of type, tap the microphone on the iPad keyboard.</p>
+    ${SD.bulk?`<form id="sBulkF" class="add" style="margin-top:12px"><label for="sBulk" style="font-weight:600">One card per line: question = answer</label><textarea id="sBulk" class="sTa" rows="6" placeholder="because = for the reason that&#10;Capital of Texas = Austin"></textarea><button>Add these cards</button></form>`:'<button class="ghost" data-s="bulk" style="margin-top:10px">Add many at once</button>'}</div>
+  </div><div>
+   <div class="card"><h3 class="mH">${n} card${n===1?'':'s'}</h3>${n?d.cards.map(c=>`<div class="rw"><span><b>${esc(c.f)}</b> <span class="muted">→ ${esc(c.b)}</span>${c.r?.miss?' <span class="muted" style="font-size:13px">· missed lately</span>':''}</span><button class="ghost" data-s="delc" data-d="${esc(d.id)}" data-c="${esc(c.id)}" aria-label="Remove ${esc(c.f)}" style="flex:none">Remove</button></div>`).join(''):'<p class="muted">No cards yet. Add a few above.</p>'}
+    ${n&&n<MINPAY?`<p class="muted" style="font-size:14px">Add ${MINPAY-n} more to earn points for a round.</p>`:''}</div>
+   <div class="row">${n?`<button class="go" data-s="all" data-d="${esc(d.id)}">Study this deck</button>`:''}<button class="${SD.del?'hot':'ghost'}" data-s="deld" data-d="${esc(d.id)}">${SD.del?'Tap again to delete the deck':'Delete deck'}</button></div>
+  </div></div>`}
+function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
+  if(rd.done){const o=rd.done;return `<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><h2 style="font-size:30px">Round done!</h2>
+    <p style="font-size:20px;margin:8px 0">${rd.first} of ${rd.n} right on the first try.</p>
+    <p class="muted">${o.pts?`+${o.pts} point${o.pts>1?'s':''}${o.fix?` (including ${o.fix} for missed cards you now know)`:''}.`:o.why==='small'?`Rounds of ${MINPAY} or more cards earn points.`:o.why==='cap'?"You've earned study points for today's rounds already. Practice still helps.":''}
+    ${Object.keys(rd.missed).length?` Missed cards come back tomorrow.`:''}</p>
+    <div class="row" style="margin-top:12px"><button class="go" data-s="${dueN(d)?'go':'all'}" data-d="${esc(d.id)}">Another round</button><button class="ghost" data-s="back">All decks</button></div></div>`}
+  while(rd.i<rd.q.length&&!d.cards.some(x=>x.id===rd.q[rd.i]))rd.i++;
+  if(rd.i>=rd.q.length){SD.rd=null;return vStudy()}
+  const c=d.cards.find(x=>x.id===rd.q[rd.i]);
+  const fresh=!c.r||!c.r.n,left=rd.q.length-rd.i;
+  return `<div style="max-width:680px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="flex:1 1 auto">${esc(d.name)}</b><span class="muted" style="flex:0 0 auto">${left} card${left===1?'':'s'} left</span></div>
+   <div class="sProg" aria-hidden="true"><i style="width:${rd.i/rd.q.length*100}%"></i></div>
+   <div class="sCard" aria-live="polite"><div class="sF">${esc(c.f)}</div>${rd.flip?`<div class="sB">${esc(c.b)}</div>`:''}</div>
+   ${rd.flip?`${fresh?'<p class="sTip"><b>New card:</b> before you go on, say why that answer is right, or picture it in your head.</p>':''}
+    <p class="muted" style="text-align:center;margin:4px 0">Were you right? Be honest: missed cards come back so you learn them.</p>
+    <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
+   :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
+   <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Study cards</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+vStudy()}return}render()}
+function sOpenDlg(kid){SD.dlg=true;SD.kid=kid;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use('studysprint')}
+function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null}
+$('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;try{speechSynthesis.cancel()}catch(e){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||mode==='loading')return;const s=b.dataset.s,rd=SD.rd;
+  if(s!=='deld')SD.del=false;
+  if(s==='dlgx')return sCloseDlg();
+  if(s==='go'||s==='all')return startRound(b.dataset.d,s==='all');
+  if(s==='flip'&&rd){rd.flip=true;return sPaint()}
+  if(s==='yes'||s==='no')return answer(s==='yes');
+  if(s==='stop'||s==='back'){SD.rd=null;SD.edit=null;SD.bulk=false;return sPaint()}
+  if(s==='say'){const c=rd&&deckOf(rd.deck)?.cards.find(x=>x.id===rd.q[rd.i]);if(c)say(b.dataset.w==='both'?`${c.f}. ${c.b}`:c.f);return}
+  if(s==='edit'){const d=deckOf(b.dataset.d);if(!d||!canEdit(d))return;SD.edit=d.id;SD.bulk=false;return sPaint()}
+  if(s==='bulk'){SD.bulk=true;return sPaint()}
+  if(s==='delc'){const d=deckOf(b.dataset.d);if(!d||!canEdit(d))return;use('deck');S.gone=[...(S.gone||[]),b.dataset.c];saveDeck({...d,cards:d.cards.filter(c=>c.id!==b.dataset.c)});return}
+  if(s==='deld'){const d=deckOf(b.dataset.d);if(!d||!canEdit(d))return;if(!SD.del){SD.del=true;return sPaint()}SD.del=false;use('deck');delDeck(d.id);toast('Deck deleted.');return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contains('sKidSel')||!parent)return;const d=deckOf(t.dataset.d);if(!d)return;use('deck');saveDeck({...d,kid:t.value});
+  toast(`${d.name} is now ${kname(kids().find(k=>k.id===t.value))}'s deck.`)});
+document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['sNewF','sRenF','sCardF','sBulkF','pdF'].includes(id))return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
+  const blur=()=>{pend=false;clearDrafts(f);document.activeElement.blur?.()};
+  if(id==='sNewF'){const n=f.querySelector('#sNewN').value.trim();if(!n)return;use('deck');blur();const d=newDeck(n,sKid(),'kid');SD.edit=d.id;sPaint();toast('Deck made. Add some cards.');return}
+  const d=deckOf(SD.edit);
+  if(id==='sRenF'&&d&&canEdit(d)){const n=f.querySelector('#sRen').value.trim().slice(0,40);if(!n)return;use('deck');blur();saveDeck({...d,name:n});toast('Renamed.');return}
+  if(id==='sCardF'&&d&&canEdit(d)){const fr=f.querySelector('#sF').value.trim().slice(0,200),bk=f.querySelector('#sB').value.trim().slice(0,200);if(!fr||!bk)return;
+    if((d.cards||[]).length>=CMAX)return toast(`A deck holds up to ${CMAX} cards. Make another deck.`);use('deck');blur();const now=Date.now();
+    saveDeck({...d,cards:[...(d.cards||[]),{id:'c'+uid(),f:fr,b:bk,c:now,u:now}]});setTimeout(()=>(SD.dlg?$('#sDlgIn'):$('#main')).querySelector('#sF')?.focus(),50);return}
+  if(id==='sBulkF'&&d&&canEdit(d)){const cs=parseCards(f.querySelector('#sBulk').value);if(!cs.length)return toast('No cards found. Put a = between the question and the answer.');
+    const room=CMAX-(d.cards||[]).length;if(room<=0)return toast(`A deck holds up to ${CMAX} cards.`);use('deck');blur();SD.bulk=false;const now=Date.now();
+    saveDeck({...d,cards:[...(d.cards||[]),...cs.slice(0,room).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))]});toast(`${Math.min(room,cs.length)} card${cs.length>1?'s':''} added.`);return}
+  if(id==='pdF'&&parent){const n=f.querySelector('#pdN').value.trim(),cs=parseCards(f.querySelector('#pdC').value),k=f.querySelector('#pdK')?.value||cid();if(!n)return;
+    if(f.querySelector('#pdC').value.trim()&&!cs.length)return toast('No cards found. Put a = between the question and the answer.');
+    use('deck');blur();newDeck(n,k,'parent',cs);toast(`${n} made for ${kname(kids().find(x=>x.id===k)||curKid())}${cs.length?` with ${cs.length} card${cs.length>1?'s':''}`:''}.`)}
+},true);
+
+/* Parent > Kids & rewards: subjects, study points and decks for the kid selected at the top */
+function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),h=hidden(),p=kpts(),raw=(()=>{const lk=liveKids(),s=S.settings||{};const o={...(s.pts||{})};if(lk.length>1)Object.assign(o,lk.find(x=>x.id===cid())?.pts||{});return o})();
+  const ds=myDecks(cid());
+  return `<div class="card"><h2 style="font-size:24px">Homework help${multi?' for '+who:''}</h2>
+   <form id="hhF" class="add">
+    <p style="margin:6px 0 0;font-weight:800">Subjects ${multi?who+' sees':'shown'}</p>
+    ${SUBJ.map(([id,l])=>`<label class="chk"><input type="checkbox" name="hs" value="${id}" ${h.includes(id)?'':'checked'}> ${l}</label>`).join('')}
+    <p class="muted" style="font-size:14px;margin:0">English, Science and Social studies are coming. Hiding a subject keeps its data.</p>
+    <p style="margin:10px 0 0;font-weight:800">Study points</p>
+    <div class="vals"><label>A finished round<input id="hRound" type="number" min="0" max="100" value="${Number.isFinite(raw.round)?raw.round:''}" placeholder="${multi&&Number.isFinite(S.settings?.pts?.round)?`Family setting (${S.settings.pts.round})`:`Same as a sprint (${st().vals.sprint})`}"></label>
+     <label>Each missed card now right<input id="hFix" type="number" min="0" max="20" value="${p.fix}"></label>
+     <label>Paid rounds a day<input id="hCap" type="number" min="0" max="20" value="${p.cap}"></label></div>
+    <p class="muted" style="font-size:14px;margin:0">Rounds need ${MINPAY} or more cards to pay. A missed card pays its bonus only when it's answered right on a later day. Wrong answers never cost points.</p>
+    <button class="go">Save homework help${multi?' for '+who:''}</button></form></div>
+  <div class="card"><h2 style="font-size:24px">${multi?who+"'s study decks":'Study decks'}</h2>
+   ${ds.length?ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${d.cards?.length||0} cards · ${dueN(d)} due today · ${d.by==='parent'?'made by a parent':'made by the kid'}</span></span><button class="ghost" data-a="pdEdit" data-d="${esc(d.id)}" style="flex:none">Open</button></div>`).join(''):`<p class="muted">No decks yet.</p>`}
+   <form id="pdF" class="add" style="margin-top:10px"><input id="pdN" placeholder="New deck name, like Spelling week 5" maxlength="40" required aria-label="Deck name">
+    <textarea id="pdC" class="sTa" rows="5" placeholder="One card per line: question = answer&#10;because = for the reason that" aria-label="Cards, one per line"></textarea>
+    ${multi?`<label>For<select id="pdK">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===cid()?'selected':''}>${esc(kname(k))}</option>`).join('')}</select></label>`:''}
+    <button>Make the deck</button></form>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">Decks sync to the family's devices, encrypted like everything else.</p></div>`}
 function render(){
   const m=$('#main');const a=document.activeElement;
   if(m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pend=true;hero();return}
   pend=false;hero();
   if(mode==='loading'){m.innerHTML='<p class="muted">Loading your quests…</p>';return}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  m.innerHTML=({quests:vQuests,math:vMath,shop:vShop,progress:vProgress,parent:vParent})[tab]();
+  m.innerHTML=({quests:vQuests,help:vHelp,shop:vShop,progress:vProgress,parent:vParent})[tab]();
   for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
 }
 /* unsaved entries survive every redraw until their form is submitted */
@@ -738,7 +930,7 @@ $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener(
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress'||tab==='math')use(tab);pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -751,12 +943,12 @@ function startTimer(kind,qid,mins){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
   if(T.left===null&&!T.warned&&left>0&&left<=60000&&T.len>=180000&&st().alarm.warn){T.warned=true;alarmSound('warn');const w=$('#tw');if(w)w.textContent='1 minute left'}
-  if(left<=0){clearInterval(T.iv);if(MS.dlg)mCloseDlg();if(T.kind==='work')askDone();else breakOver();startAlarm()}}
+  if(left<=0){clearInterval(T.iv);if(MS.dlg)mCloseDlg();if(SD.dlg)sCloseDlg();if(T.kind==='work')askDone();else breakOver();startAlarm()}}
 function breakOver(){const q=dayOf(today()).quests.find(x=>x.id===T.qid),more=q&&q.done<q.chunks;T={kind:'over',qid:T.qid};
   ov(`<h2>Break's over</h2><p>${more?`Ready for sprint ${q.done+1} of ${q.chunks}: ${esc(q.subject)}?`:'Time to pick your next quest.'}</p><div class="acts">${more?'<button class="go" id="tnext">Start the next sprint</button>':''}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`)}
 function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div class="acts"><button class="go" id="td">Yes, finished</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tmore">5 more minutes</button></div>`)}
@@ -772,6 +964,7 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='tstudy'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid());return}
   if(b.id==='tguide'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
@@ -798,7 +991,13 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
-    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
+    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
+  if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
+    const hide=SUBJ.map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(hide.length>=SUBJ.length)return toast('Leave at least one subject on.');
+    const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})};
+    use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
+    if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,updatedAt:Date.now()}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
+    else{const ns={...(S.settings||{}),hide,pts};if(r===null)delete ns.pts.round;saveSettings(ns);toast('Homework help saved.')}return}
   if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
@@ -819,11 +1018,11 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
-  if(a==='mguide'){tab='math';bump('views',['tab',tab]);MS.q='';mOpen(b.dataset.g);return}
+  if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(!parent)return;
-  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
   if(a==='uToggle'){const on=st().track!==false;saveSettings({...st(),track:!on});toast(on?'Usage stats paused. Nothing new is counted.':'Usage stats on.');return}
@@ -839,6 +1038,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
+  if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab='study';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
   if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
 });
 
@@ -860,7 +1060,7 @@ async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{m
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:await open_(K.key,rows[0].blob),version:rows[0].version}}
 async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
-const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids});
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks});
 function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
 function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.sprints||[])]){const o=sp.get(s.at);sp.set(s.at,o?{...o,checked:!!(o.checked||s.checked),rate:o.rate||s.rate}:{...s})}
   const sprints=[...sp.values()].sort((x,y)=>x.at-y.at);const chunks=Math.max(a.chunks||1,b.chunks||1);
@@ -876,8 +1076,14 @@ function merge(a,b){
     for(const e of [...(x.events||[]),...(y.events||[])])if(e&&!G.has(e.id))em.set(e.id,e);
     days[k]={key:k,quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);if(!o||(k.updatedAt||0)>(o.updatedAt||0))km.set(k.id,k)}
-  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1)}}
-function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;
+  const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
+/* study decks: deck name and kid newest-wins; cards merge one by one, text (u) and review state (r.at) each newest-wins */
+function mdeck(a,b,G){const top=(b.u||0)>(a.u||0)?b:a,cm=new Map();
+  for(const c of [...(a.cards||[]),...(b.cards||[])]){if(!c||!c.id||G.has(c.id))continue;const o=cm.get(c.id);if(!o){cm.set(c.id,c);continue}
+    const t=(c.u||0)>(o.u||0)?c:o,r=(c.r?.at||0)>(o.r?.at||0)?c.r:o.r;cm.set(c.id,{...t,...(r?{r}:{})})}
+  return{...top,cards:[...cm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1))}}
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;
   saveAll();render()}
 function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
   if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
@@ -930,7 +1136,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync()}syncLine()},60000);
 
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
+function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
   bump('opens');render();syncLine();storeWarn();recoverStore()}
 async function recoverStore(){
   try{localStorage.setItem('hq1t','1');HEALTH.ls=localStorage.getItem('hq1t')==='1';localStorage.removeItem('hq1t')}catch(e){HEALTH.ls=false}
@@ -938,7 +1144,7 @@ async function recoverStore(){
   const iS=await idb.get('hq1'),iSy=await idb.get('hq1sync');
   if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
   else if(SY&&iSy===undefined)idb.set('hq1sync',JSON.stringify(SY));
-  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{},kids:x.kids||[]})}catch(e){}}
+  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{},kids:x.kids||[],decks:x.decks||[]})}catch(e){}}
   else saveAll();
   storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
 const wait=setTimeout(useLocal,10000);
@@ -952,6 +1158,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   try{
     db.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:null;render()},()=>{});
     db.doc('app/kids').onSnapshot(s=>{S.kids=s.exists&&Array.isArray(s.data()?.list)?s.data().list:[];render()},()=>{});
+    db.collection('decks').onSnapshot(s=>{S.decks=s.docs.map(d=>({...d.data()})).filter(x=>x&&x.id);render()},()=>{});
     db.collection('rewards').onSnapshot(s=>{S.rewards=s.docs.map(d=>({...d.data()})).filter(r=>r&&r.id);render()},()=>{});
     db.collection('days').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.key)o[v.key]=v});S.days=o;ready();render()},fail);
   }catch(e){fail()}
