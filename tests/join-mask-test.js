@@ -14,7 +14,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
   await c.route('https://tjzxrhsruhgssqzztpfk.supabase.co/**',async r=>{const fn=r.request().url().split('/').pop();try{await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rpc(fn,JSON.parse(r.request().postData())))})}catch(e){await r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:String(e)})})}});
   await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
   await c.addInitScript(o=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(o.noCss){const s=CSS.supports.bind(CSS);CSS.supports=(a,v)=>/text-security/.test(a)?false:s(a,v)}},{noCss:!!opt.noCss});
-  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(600);
+  const p=require('./parent-subtabs.js')(await c.newPage());p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(600);
   await p.click('#tabs button[data-t=parent]');await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(300);return p}
  const sec=p=>p.$eval('#joinIn',e=>getComputedStyle(e).webkitTextSecurity||getComputedStyle(e).getPropertyValue('-webkit-text-security'));
  // device A starts sync

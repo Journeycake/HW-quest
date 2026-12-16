@@ -15,7 +15,7 @@ const MIN=60000;
   await c.route('https://tjzxrhsruhgssqzztpfk.supabase.co/**',async r=>{const fn=r.request().url().split('/').pop();try{const out=rpc(fn,JSON.parse(r.request().postData()));await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(out)})}catch(e){await r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:String(e)})})}});
   await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
   await c.addInitScript(o=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(o.seed)localStorage.setItem('hq1',o.seed)},{seed:opt.seed||null});
-  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});
+  const p=require('./parent-subtabs.js')(await c.newPage());p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text())});
   if(opt.clock)await p.clock.install();await p.goto(`http://localhost:${PORT}/`);if(opt.clock)await p.clock.runFor(800);else await p.waitForTimeout(800);return {c,p}}
  const W=(p,ms)=>p.clock?p.waitForTimeout(ms):0;
  const U=p=>p.evaluate(()=>{const x=JSON.parse(localStorage.hq1||'{}');const sum={},feat={};for(const d of Object.values(x.usage||{}))for(const c of Object.values(d)){for(const [k,v] of Object.entries(c))if(typeof v==='number')sum[k]=(sum[k]||0)+v;for(const [k,v] of Object.entries(c.feat||{}))feat[k]=(feat[k]||0)+v}return{sum,feat,raw:x.usage,slots:new Set(Object.values(x.usage||{}).flatMap(Object.keys)).size}});
@@ -41,7 +41,7 @@ const MIN=60000;
   await vis('hidden');await p.clock.fastForward(5*MIN);await vis('visible');await vis('hidden');await p.clock.fastForward(11*MIN);await vis('visible');await t(3500);
   u=await U(p);check('return after 10+ min hidden counts a new open, short one does not',u.sum.opens===2,u.sum.opens);
   await unlock(p,t);await t(3500);u=await U(p);check('parent unlock counted',u.feat.parent===1,u.feat);
-  const card=await p.textContent('#main');check('usage card shown in parent panel',/How the app is used/.test(card)&&/Sprints started \/ finished\s*2 \/ 1/.test(card),card.slice(0,0));
+  await p.click('.sub button[data-p=family]');await t(200);const card=await p.textContent('#main');check('usage card shown in parent panel',/How the app is used/.test(card)&&/Sprints started \/ finished\s*2 \/ 1/.test(card),card.slice(0,0));
   check('features card ranks most used first',await p.$$eval('.fr span',e=>e[0].textContent)==='Start a sprint',await p.$$eval('.fr span',e=>e.map(x=>x.textContent)));
   check('unused features listed at the bottom, greyed',await p.$$eval('.fr',e=>e[e.length-1].classList.contains('zero')));
   check('heatmap has 8 week columns per feature',await p.$$eval('.hm [role=cell]',e=>e.length)===8*29,await p.$$eval('.hm [role=cell]',e=>e.length));
@@ -62,7 +62,7 @@ const MIN=60000;
   const seed2=JSON.stringify({settings:null,rewards:[],days:{},gone:[],usage:{[ok]:{'zz.0':{opens:5}}}});const {p:p2}=await dev({seed:seed2});await p2.waitForTimeout(500);
   await p2.evaluate(()=>{});await p2.click('#tabs button[data-t=shop]');await p2.waitForTimeout(3600);
   // prune happens on merge (idb recover / sync); check via merge path: data older than 60 days not shown
-  await unlock(p2,ms=>p2.waitForTimeout(ms));const txt=await p2.textContent('#main');check('70-day-old usage not counted in 14-day card',/Times opened\s*1/.test(txt),txt.match(/Times opened\s*\d+/));
+  await unlock(p2,ms=>p2.waitForTimeout(ms));await p2.click('.sub button[data-p=family]');await p2.waitForTimeout(200);const txt=await p2.textContent('#main');check('70-day-old usage not counted in 14-day card',/Times opened\s*1/.test(txt),txt.match(/Times opened\s*\d+/));
   u=await U(p2);check('70-day-old usage pruned on load merge',!u.raw[ok],Object.keys(u.raw));}
 
  // ===== C: two devices with sync (real timers)

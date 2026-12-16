@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 (Parent tab sub tabs)
+- The Parent tab is split into four sub tabs: Today, Kids & rewards, Settings, and Family & data. It opens on Today after the PIN.
+- Today holds what needs a parent each day: the earned-versus-lost warning, All kids today, Self-checks to review, Turned in? and Point cost. Its button shows a red count of self-checks and turn-ins waiting.
+- Settings is split into short cards (sprints and goal, sprint alarm, PIN and limit, points for each step, point-cost behaviors) with one Save button that stays on screen.
+- Family & data holds family sync, backup and the usage and features stats. The usage card now counts which Parent sub tabs get opened.
+- Shop's "Parent: add rewards" opens Kids & rewards. Locking the panel sends it back to Today next time.
+
 ## 2026-12-15 (more than one kid, part 3)
 - Parent tab, "All kids today": one line per kid with today's points against their goal, points to spend, level, streak and what is waiting for a parent. A Show button switches to that kid.
 - Self-checks and turn-ins now list every kid, labeled by name, so a parent can approve them without switching. Points always go to the kid who did the work.

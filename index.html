@@ -99,6 +99,12 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
 <style>
 main{padding-bottom:60px}
 .card{background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:6px;border-radius:14px;background:var(--soft)}
+.sub button{flex:1 1 140px;background:transparent}
+.sub button[aria-selected=true]{background:var(--gold);color:#3a2700}
+.sub .n{display:inline-block;min-width:24px;padding:0 7px;margin-left:4px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;line-height:24px}
+.setF .card{display:grid;gap:10px;align-content:start}.setF .card h2{margin:0}
+.saveBar{position:sticky;bottom:10px;z-index:2;margin-bottom:16px}.saveBar button{width:100%;box-shadow:0 4px 14px #0003}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
 @media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .goal b{font:800 40px/1 "Baloo 2",sans-serif}
@@ -429,6 +435,7 @@ function vProgress(){
 }
 
 /* ---------- parent ---------- */
+let ptab='today';
 function vParent(){
   const s=st(),v=s.vals;
   if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><button class="go" data-a="unlock">Unlock with PIN</button>${S.settings?'':'<p class="muted" style="font-size:14px">The starting PIN is 1234. Change it in settings.</p>'}</div>`;
@@ -441,41 +448,54 @@ function vParent(){
   const ratio=ks.map(k=>{const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>evs(x,k.id));
     return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
   const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
-  return `${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid. Rewards and the sprint settings are for <b>${who}</b>: switch kids with the names at the top.</p>`:''}<div class="grid2"><div>
-   ${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}
+  const nT=checks.length+open.length;
+  const SUB=[['today','Today'],['kids','Kids & rewards'],['settings','Settings'],['family','Family & data']];
+  const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}</button>`).join('')}</div>`;
+  const body={
+  today:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
    ${multi?vKidsAll(d):''}
    <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
+  </div><div>
    <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
    <div class="card"><h2 style="font-size:24px">Point cost</h2>${multi?`<label style="display:block;margin:6px 0">Take points from<select id="costKid" style="margin-left:8px">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===ck.id?'selected':''}>${esc(kname(k))} (${totals(k.id).coins})</option>`).join('')}</select></label>`:''}<p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today${multi?' for '+esc(kname(ck)):''}`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" data-k="${esc(ck.id)}" ${capLeft<1||ckc<1?'disabled':''}>−${c.pts}</button></div>`).join('')}</div>
-  </div><div>
+  </div></div>`,
+  kids:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Rewards are for <b>${who}</b>: switch kids with the names at the top.</p>`:''}<div class="grid2"><div>
    <div class="card"><h2 style="font-size:24px">Kids</h2><p class="muted" style="margin:4px 0 8px">Each kid has their own quests, points, level and streak. Pick who is using the app with the names at the top of the screen.</p>
     ${ks.map(k=>`<div class="rw"><span><b>${esc(kname(k))}</b>${k.id===curKid().id?' <span class="muted">· on this device now</span>':''} <span class="muted">· ${totals(k.id).coins} points</span></span><span class="row" style="flex:none">${ks.length>1?`<button class="ghost" data-a="delKid" data-k="${esc(k.id)}" aria-label="Remove ${esc(kname(k))}">Remove</button>`:''}</span></div>`).join('')}
     <form id="kidF" class="add" style="margin-top:10px"><div class="row"><select id="kWho" aria-label="Kid to rename" style="flex:0 1 160px"><option value="">Add a kid</option>${ks.map(k=>`<option value="${esc(k.id)}">Rename ${esc(kname(k))}</option>`).join('')}</select><input id="kName" placeholder="First name" maxlength="30" required aria-label="Kid's first name"></div><button>${'Save'}</button></form></div>
+  </div><div>
    <div class="card"><h2 style="font-size:24px">${multi?who+"'s rewards":'Rewards'}</h2>${multi?`<p class="muted" style="margin:4px 0 8px">Rewards ${who} can trade for. Pick who each reward is for. Switch kids at the top to see another kid's list.</p>`:''}${myR().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="rw"><span>${esc(r.name)} <span class="muted">· ${esc(r.tier)}</span>${multi?`<br><select class="rKid" data-r="${esc(r.id)}" aria-label="Who ${esc(r.name)} is for" style="margin-top:4px;min-height:36px;font-size:14px"><option value="" ${rFor(r)==='all kids'?'selected':''}>For all kids</option>${ks.map(k=>`<option value="${esc(k.id)}" ${Array.isArray(r.kids)&&r.kids.length===1&&r.kids[0]===k.id?'selected':''}>${esc(kname(k))} only</option>`).join('')}${Array.isArray(r.kids)&&r.kids.length>1?`<option selected value="keep">${esc(rFor(r))}</option>`:''}</select>`:''}</span><span class="row" style="flex:none"><span class="cost">${r.cost}</span><button class="ghost" data-a="delr" data-r="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></span></div>`).join('')||'<p class="muted">No rewards yet.</p>'}
     ${myR().length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
     <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
-   <div class="card"><h2 style="font-size:24px">Settings</h2><form id="setF" class="add">
-    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
-    ${multi?`<h3 style="font-size:18px;margin-top:6px">${who}'s sprints and goal</h3><p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}
-    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label></div>${multi?'<h3 style="font-size:18px;margin-top:6px">Whole family</h3>':''}<div class="vals"><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div>
-    <h3 style="font-size:18px;margin-top:6px">Points for each step</h3>
-    <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div>
-    <h3 style="font-size:18px;margin-top:6px">Point-cost behaviors</h3>
-    ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}
-    <h3 style="font-size:18px;margin-top:6px">Sprint alarm${multi?' for '+who:''}</h3>
+  </div></div>`,
+  settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
+   <form id="setF" class="add setF"><div class="grid2"><div>
+    <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label></div></div>
+    <div class="card"><h2 style="font-size:24px">Sprint alarm${multi?' for '+who:''}</h2>
     <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
     <label class="chk"><input type="checkbox" id="aWarn" ${s.alarm.warn?'checked':''}> Heads-up 1 minute before the end</label>
-    <div class="row"><button type="button" data-a="testAlarm">Test the alarm</button></div>
-    <button class="go">Save settings</button></form></div>
-   ${vUsage()}
-   ${vFeatures()}
+    <div class="row"><button type="button" data-a="testAlarm">Test the alarm</button></div></div>
+    <div class="card"><h2 style="font-size:24px">${multi?'Whole family: PIN and limit':'PIN and limit'}</h2><p class="muted" style="font-size:14px;margin:0 0 4px">The daily cost limit caps how many points can be taken away in one day.</p><div class="vals"><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div></div>
+   </div><div>
+    <div class="card"><h2 style="font-size:24px">Points for each step</h2>
+    <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div></div>
+    <div class="card"><h2 style="font-size:24px">Point-cost behaviors</h2><p class="muted" style="font-size:14px;margin:0 0 4px">Only these named behaviors can cost points.</p>
+    ${[0,1].map(i=>`<div class="row"><input id="c${i}" value="${esc(s.costs[i]?.label||'')}" maxlength="60" placeholder="Behavior (leave blank for none)" aria-label="Behavior ${i+1}"><input id="cp${i}" type="number" min="1" max="10" value="${s.costs[i]?.pts||2}" style="flex:0 1 90px" aria-label="Points"></div>`).join('')}</div>
+   </div></div>
+   <div class="saveBar"><button class="go">Save settings</button></div></form>`,
+  family:()=>`<div class="grid2"><div>
    ${vSync()}
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
-   <button class="ghost" data-a="lock">Lock parent panel</button>
-  </div></div>`;
+  </div><div>
+   ${vUsage()}
+   ${vFeatures()}
+  </div></div>`};
+  return `${bar}<div role="tabpanel" id="ptab-${ptab}">${(body[ptab]||body.today)()}</div>
+   <button class="ghost" data-a="lock">Lock parent panel</button>`;
 }
 
 function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
@@ -483,17 +503,17 @@ function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMo
     ti=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id&&!q.turned).length,sk=streak(k.id);
     return `<div class="rw"><span><b>${esc(kname(k))}</b> <span class="muted">· ${e} / ${g} today${e>=g?' (goal met)':''} · ${totals(k.id).coins} points · level ${L.n} · ${sk} day streak${sc||ti?` · waiting: ${[sc?sc+' self-check'+(sc>1?'s':''):'',ti?ti+' turn-in'+(ti>1?'s':''):''].filter(Boolean).join(', ')}`:''}</span></span>${k.id===cid()?'<span class="muted" style="flex:none">showing</span>':`<button class="ghost" data-a="showKid" data-k="${esc(k.id)}" style="flex:none">Show</button>`}</div>`}).join('')}</div>`}
 function vUsage(){
-  const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},hrs={},mg={},devs=new Set();
+  const on=st().track!==false,ep=uEp(S.settings),t=new Date(),rows=[],sum={},tabs={},ptabs={},hrs={},mg={},devs=new Set();
   for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt),r={dt,mins:0,opens:0};
     for(const [slot,c] of Object.entries(S.usage[k]||{})){if(Number(slot.split('.').pop())!==ep)continue;devs.add(slot);
       for(const [f,v] of Object.entries(c)){if(typeof v==='number')sum[f]=(sum[f]||0)+v}
-      for(const [x,v] of Object.entries(c.tab||{}))tabs[x]=(tabs[x]||0)+v;for(const [x,v] of Object.entries(c.mcard||{}))if(typeof v==='number')mg[x]=(mg[x]||0)+v;for(const [x,v] of Object.entries(c.hr||{}))hrs[x]=(hrs[x]||0)+v;
+      for(const [x,v] of Object.entries(c.tab||{}))tabs[x]=(tabs[x]||0)+v;for(const [x,v] of Object.entries(c.ptab||{}))ptabs[x]=(ptabs[x]||0)+v;for(const [x,v] of Object.entries(c.mcard||{}))if(typeof v==='number')mg[x]=(mg[x]||0)+v;for(const [x,v] of Object.entries(c.hr||{}))hrs[x]=(hrs[x]||0)+v;
       r.mins+=c.mins||0;r.opens+=c.opens||0}
     rows.push(r)}
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',math:'Math help',shop:'Shop',progress:'Progress',parent:'Parent'};
+  const TN={quests:'Quests',math:'Math help',shop:'Shop',progress:'Progress',parent:'Parent'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -502,7 +522,7 @@ function vUsage(){
    ${line('Sprints started / finished',`${n('starts')} / ${n('finish')}`)}${line('Stopped early',n('stops'))}${line('Paused',n('pauses'))}${line('Asked for 5 more minutes',n('more'))}
    ${line('Breaks taken / skipped',`${n('breaks')} / ${n('skips')}`)}${top?line('Busiest sprint start times',esc(top)):''}
    ${Object.keys(mg).length?line('Most-opened math guides',esc(Object.entries(mg).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([x,v])=>`${(MX&&mCard(x)?.t)||x} (${v})`).join(', '))):''}
-   ${line('Screens opened',esc(Object.entries(tabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${TN[x]||x} ${v}`).join(', ')||'–'))}`
+   ${line('Screens opened',esc(Object.entries(tabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${TN[x]||x} ${v}`).join(', ')||'–'))}${Object.keys(ptabs).length?line('Parent sections opened',esc(Object.entries(ptabs).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${PN[x]||x} ${v}`).join(', '))):''}`
    :`<p class="muted">${on?'Nothing counted yet. Stats fill in as the app is used.':'Usage stats are paused.'}</p>`}
    <div class="row" style="margin-top:8px"><button data-a="uToggle">${on?'Pause usage stats':'Turn usage stats on'}</button><button class="ghost" data-a="uClear">Clear usage stats</button></div></div>`;
 }
@@ -789,6 +809,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,set:{...own,alarm},updatedAt:Date.now()}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
     else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}}
 });
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
   if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',b.dataset.q,s.sprint)}
@@ -797,10 +818,10 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
-  if(a==='gotoParent'){tab='parent';render()}
+  if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='math';bump('views',['tab',tab]);MS.q='';mOpen(b.dataset.g);return}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
-  if(a==='lock'){parent=false;EYE.sPin=false;render()}
+  if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
