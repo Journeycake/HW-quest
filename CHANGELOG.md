@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 (kid sign-in)
+- Parent > Kids > This iPad: leave an iPad shared, or set it to one kid only. On a one-kid iPad the name bar is hidden and only the parent panel can switch kids; locking the parent panel goes back to that kid. This setting stays on that iPad.
+- Kid PINs: Set PIN gives a kid a 4 to 8 digit PIN (different from the parent PIN). On a shared iPad, tapping that kid's name asks for their PIN or the parent PIN. No PIN removes it. Kids without a PIN still switch with one tap.
+
 ## 2026-12-15 (more than one kid, part 3)
 - Parent tab, "All kids today": one line per kid with today's points against their goal, points to spend, level, streak and what is waiting for a parent. A Show button switches to that kid.
 - Self-checks and turn-ins now list every kid, labeled by name, so a parent can approve them without switching. Points always go to the kid who did the work.

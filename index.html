@@ -244,18 +244,21 @@ function eyeSet(id,on){EYE[id]=on;const el=document.getElementById(id);if(el){el
 /* st(kid): family settings, with that kid's own sprint, break, goal and alarm on top when there are 2+ kids (default: the selected kid) */
 const KSET=['sprint','brk','goal'];
 const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}};
-  const lk=liveKids();if(lk.length<2)return o;const kd=lk.find(x=>x.id===(k||KID))||lk[0],ks=kd.set||{};
+  const lk=liveKids();if(lk.length<2)return o;const kd=lk.find(x=>x.id===(k||eid()))||lk[0],ks=kd.set||{};
   for(const f of KSET)if(Number.isFinite(ks[f]))o[f]=ks[f];if(ks.alarm)o.alarm={...o.alarm,...ks.alarm};return o};
 /* ---------- kids ----------
    Each kid has an id. Quests and point events carry the kid's id in "kid"; older ones without it belong to the first kid ("k0").
    Which kid is using this device is kept on the device only ("hq1kid"), since each child may have their own iPad. */
 const K0='k0';
-let KID=null;try{KID=localStorage.getItem('hq1kid')}catch(e){}
+let KID=null,LOCK=null;try{KID=localStorage.getItem('hq1kid');LOCK=localStorage.getItem('hq1kidlock')}catch(e){}
+/* "This iPad": a parent can lock a device to one kid (kept on the device only). While locked, only the parent panel can switch kids. */
+const lockKid=()=>LOCK&&liveKids().length>1?liveKids().find(k=>k.id===LOCK)||null:null;
+const eid=()=>{const l=lockKid();return l&&!parent?l.id:KID};
 const kidList=()=>S.kids?.length?S.kids:(S.settings?.kids||[]);
 function liveKids(){const G=new Set(S.gone||[]);return kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1))}
 function kids(){const ks=liveKids();return ks.length?ks:[{id:K0,name:S.settings?.name||'',c:0}]}
 const live=x=>kids().some(k=>k.id===kidOf(x));
-const curKid=()=>{const ks=kids();return ks.find(k=>k.id===KID)||ks[0]};
+const curKid=()=>{const ks=kids(),id=eid();return ks.find(k=>k.id===id)||ks[0]};
 const cid=()=>curKid().id;
 const kidOf=x=>x?.kid||K0;
 const kname=k=>(k?.name||'').trim()||'Kid '+(kids().findIndex(x=>x.id===k?.id)+1||1);
@@ -357,8 +360,8 @@ function commit(d,msg,kid){kid=kid||cid();
     saveDay(d);burst();chime(true);toast("Daily goal reached! Today's reward is unlocked.");return}
   saveDay(d);if(msg)toast(msg)
 }
-function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg');$('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;$('#pinIn').value='';
-  const ok=e=>{e.preventDefault();const v=$('#pinIn').value;dl.close();cleanup();res(v===String(st().pin))};
+function ask(title,msg,alt,raw){return new Promise(res=>{const dl=$('#pinDlg');$('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;$('#pinIn').value='';
+  const ok=e=>{e.preventDefault();const v=$('#pinIn').value;dl.close();cleanup();res(raw?v:(v===String(st().pin)||(!!alt&&v===String(alt))))};
   const no=()=>{dl.close();cleanup();res(false)};
   const cleanup=()=>{$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no)};
   $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.showModal();$('#pinIn').focus()})}
@@ -366,7 +369,7 @@ function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg');$('#pinTi
 /* ---------- header ---------- */
 function hero(){
   const s=st(),{xp,coins}=totals(),L=level(xp),k=streak(),ks=kids(),me=curKid(),nm=(me.name||'').trim();
-  const kb=$('#kidBar');kb.hidden=ks.length<2;kb.innerHTML=ks.length<2?'':ks.map(x=>`<button type="button" data-kid="${esc(x.id)}" aria-pressed="${x.id===me.id}">${esc(kname(x))}</button>`).join('');
+  const kb=$('#kidBar'),hide=ks.length<2||(!!lockKid()&&!parent);kb.hidden=hide;kb.innerHTML=hide?'':ks.map(x=>`<button type="button" data-kid="${esc(x.id)}" aria-pressed="${x.id===me.id}">${esc(kname(x))}</button>`).join('');
   $('#who').textContent=nm?`${nm}'s quest board. Write it down, work in sprints, pack it, turn it in.`:'Write it down, work in sprints, pack it, turn it in.';
   $('#lvl').textContent='Level '+L.n;$('#lvlName').textContent=lname(L.n);
   $('#xpBar').style.width=Math.min(100,(xp-L.lo)/(L.hi-L.lo)*100)+'%';$('#xpTxt').textContent=`${xp} XP · ${L.hi-xp} to level ${L.n+1}`;
@@ -449,8 +452,10 @@ function vParent(){
    <div class="card"><h2 style="font-size:24px">Point cost</h2>${multi?`<label style="display:block;margin:6px 0">Take points from<select id="costKid" style="margin-left:8px">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===ck.id?'selected':''}>${esc(kname(k))} (${totals(k.id).coins})</option>`).join('')}</select></label>`:''}<p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today${multi?' for '+esc(kname(ck)):''}`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" data-k="${esc(ck.id)}" ${capLeft<1||ckc<1?'disabled':''}>−${c.pts}</button></div>`).join('')}</div>
   </div><div>
    <div class="card"><h2 style="font-size:24px">Kids</h2><p class="muted" style="margin:4px 0 8px">Each kid has their own quests, points, level and streak. Pick who is using the app with the names at the top of the screen.</p>
-    ${ks.map(k=>`<div class="rw"><span><b>${esc(kname(k))}</b>${k.id===curKid().id?' <span class="muted">· on this device now</span>':''} <span class="muted">· ${totals(k.id).coins} points</span></span><span class="row" style="flex:none">${ks.length>1?`<button class="ghost" data-a="delKid" data-k="${esc(k.id)}" aria-label="Remove ${esc(kname(k))}">Remove</button>`:''}</span></div>`).join('')}
-    <form id="kidF" class="add" style="margin-top:10px"><div class="row"><select id="kWho" aria-label="Kid to rename" style="flex:0 1 160px"><option value="">Add a kid</option>${ks.map(k=>`<option value="${esc(k.id)}">Rename ${esc(kname(k))}</option>`).join('')}</select><input id="kName" placeholder="First name" maxlength="30" required aria-label="Kid's first name"></div><button>${'Save'}</button></form></div>
+    ${ks.map(k=>`<div class="rw"><span><b>${esc(kname(k))}</b>${k.id===curKid().id?' <span class="muted">· on this device now</span>':''} <span class="muted">· ${totals(k.id).coins} points${k.pin?' · has a PIN':''}</span></span><span class="row" style="flex:none">${multi?`<button class="ghost" data-a="kidPin" data-k="${esc(k.id)}" aria-label="${k.pin?'Change':'Set'} PIN for ${esc(kname(k))}">${k.pin?'Change PIN':'Set PIN'}</button>${k.pin?`<button class="ghost" data-a="kidPinX" data-k="${esc(k.id)}" aria-label="Remove PIN for ${esc(kname(k))}">No PIN</button>`:''}`:''}${ks.length>1?`<button class="ghost" data-a="delKid" data-k="${esc(k.id)}" aria-label="Remove ${esc(kname(k))}">Remove</button>`:''}</span></div>`).join('')}
+    <form id="kidF" class="add" style="margin-top:10px"><div class="row"><select id="kWho" aria-label="Kid to rename" style="flex:0 1 160px"><option value="">Add a kid</option>${ks.map(k=>`<option value="${esc(k.id)}">Rename ${esc(kname(k))}</option>`).join('')}</select><input id="kName" placeholder="First name" maxlength="30" required aria-label="Kid's first name"></div><button>${'Save'}</button></form>
+    ${multi?`<h3 style="font-size:18px;margin-top:12px">This iPad</h3><label>Who uses this iPad<select id="devLock"><option value="">Shared: kids tap their name to switch${ks.some(k=>k.pin)?' (with their PIN)':''}</option>${ks.map(k=>`<option value="${esc(k.id)}" ${lockKid()?.id===k.id?'selected':''}>Only ${esc(kname(k))}: switching needs the parent PIN</option>`).join('')}</select></label>
+    <p class="muted" style="font-size:14px;margin:4px 0 0">This setting stays on this iPad only. A kid PIN stops a sibling from switching to their name on a shared iPad.</p>`:''}</div>
    <div class="card"><h2 style="font-size:24px">${multi?who+"'s rewards":'Rewards'}</h2>${multi?`<p class="muted" style="margin:4px 0 8px">Rewards ${who} can trade for. Pick who each reward is for. Switch kids at the top to see another kid's list.</p>`:''}${myR().sort((a,b)=>a.cost-b.cost).map(r=>`<div class="rw"><span>${esc(r.name)} <span class="muted">· ${esc(r.tier)}</span>${multi?`<br><select class="rKid" data-r="${esc(r.id)}" aria-label="Who ${esc(r.name)} is for" style="margin-top:4px;min-height:36px;font-size:14px"><option value="" ${rFor(r)==='all kids'?'selected':''}>For all kids</option>${ks.map(k=>`<option value="${esc(k.id)}" ${Array.isArray(r.kids)&&r.kids.length===1&&r.kids[0]===k.id?'selected':''}>${esc(kname(k))} only</option>`).join('')}${Array.isArray(r.kids)&&r.kids.length>1?`<option selected value="keep">${esc(rFor(r))}</option>`:''}</select>`:''}</span><span class="row" style="flex:none"><span class="cost">${r.cost}</span><button class="ghost" data-a="delr" data-r="${esc(r.id)}" aria-label="Remove ${esc(r.name)}">Remove</button></span></div>`).join('')||'<p class="muted">No rewards yet.</p>'}
     ${myR().length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
     <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
@@ -696,6 +701,8 @@ document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.tar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
+document.addEventListener('change',e=>{if(e.target.id!=='devLock'||!parent)return;const v=e.target.value;LOCK=v||null;try{if(v)localStorage.setItem('hq1kidlock',v);else localStorage.removeItem('hq1kidlock')}catch(x){}
+  delete DR.devLock;e.target.blur();pend=false;use('kids');if(v)setKid(v);else render();toast(v?`This iPad is now only for ${kname(kids().find(k=>k.id===v))}. Switching kids needs the parent PIN.`:'This iPad is shared. Kids tap their name to switch.')});
 document.addEventListener('change',e=>{if(e.target.id!=='costKid')return;CK=e.target.value;delete DR.costKid;e.target.blur();pend=false;render()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contains('rKid')||!parent||t.value==='keep')return;const r=S.rewards.find(x=>x.id===t.dataset.r);if(!r)return;use('reward');
   const nr={...r};if(t.value)nr.kids=[t.value];else delete nr.kids;delete DR[t.id];saveReward(nr);toast(t.value?`${r.name}: now only for ${kname(kids().find(k=>k.id===t.value))}.`:`${r.name}: now for all kids.`)});
@@ -717,7 +724,9 @@ const keepDraft=e=>{const t=e.target;if(t&&t.id&&/INPUT|SELECT|TEXTAREA/.test(t.
 $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener('change',keepDraft,true);
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
-$('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
+$('#kidBar').addEventListener('click',async e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;const k=kids().find(x=>x.id===b.dataset.kid);if(!k)return;
+  if(k.pin&&!parent&&!(await ask(`Hi ${kname(k)}!`,`Enter your PIN to switch to ${kname(k)}. A parent can use the parent PIN.`,k.pin)))return toast('Wrong PIN.');
+  use('kid');setKid(k.id);toast(`Now showing ${kname(k)}.`)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress'||tab==='math')use(tab);pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
@@ -800,7 +809,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='gotoParent'){tab='parent';render()}
   if(a==='mguide'){tab='math';bump('views',['tab',tab]);MS.q='';mOpen(b.dataset.g);return}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
-  if(a==='lock'){parent=false;EYE.sPin=false;render()}
+  if(a==='lock'){parent=false;EYE.sPin=false;if(lockKid())KID=lockKid().id;lastCoins=null;render()}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
@@ -818,6 +827,10 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
+  if(a==='kidPin'||a==='kidPinX'){const k=kids().find(x=>x.id===b.dataset.k);if(!k)return;let pin=null;
+    if(a==='kidPin'){const v=String(await ask(`PIN for ${kname(k)}`,`Type a 4 to 8 digit PIN for ${kname(k)}. It must differ from the parent PIN.`,null,true)||'').trim();if(!v)return;
+      if(!/^\d{4,8}$/.test(v))return toast('Use 4 to 8 digits.');if(v===String(s.pin))return toast('Pick a PIN that differs from the parent PIN.');pin=v}
+    use('kids');saveKids(liveKids().map(x=>x.id===k.id?(pin?{...x,pin,updatedAt:Date.now()}:(({pin:_,...r})=>({...r,updatedAt:Date.now()}))(x)):x));toast(pin?`PIN set for ${kname(k)}.`:`${kname(k)} no longer needs a PIN.`)}
   if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
 });
 

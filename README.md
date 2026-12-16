@@ -11,7 +11,7 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 3. Always open it from the new icon. After the first launch it works offline.
 
 ## More than one kid
-Parent > Kids adds a kid. With two or more, tap a name at the top of the screen to switch. Each kid has their own quests, points, level and streak, and each device remembers which kid uses it. Each kid has their own reward shop: in Parent > Rewards, pick whether a reward is for one kid or all kids. Data from before kids were added belongs to the first kid. Each kid also has their own sprint length, break, daily goal and alarm sound. The Parent tab shows all kids at a glance, and self-checks and turn-ins for every kid. Tests: `node tests/kids-test.js`, `node tests/kids-rewards-test.js` and `node tests/kids-parent-test.js`.
+Parent > Kids adds a kid. With two or more, tap a name at the top of the screen to switch. Each kid has their own quests, points, level and streak, and each device remembers which kid uses it. Each kid has their own reward shop: in Parent > Rewards, pick whether a reward is for one kid or all kids. Data from before kids were added belongs to the first kid. Each kid also has their own sprint length, break, daily goal and alarm sound. The Parent tab shows all kids at a glance, and self-checks and turn-ins for every kid. Parent > Kids > This iPad sets an iPad to one kid (switching then needs the parent PIN), or leaves it shared, where a kid with a PIN must enter it to switch to their name. Tests: `node tests/kids-test.js`, `node tests/kids-rewards-test.js`, `node tests/kids-parent-test.js` and `node tests/kids-signin-test.js`.
 
 ## How points are earned (defaults, editable in the Parent tab)
 | Step | Points |
