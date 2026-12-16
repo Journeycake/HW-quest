@@ -189,8 +189,9 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
 
  // ===== offline: service worker caches the math files
  {const {c,p}=await dev({sw:true});await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(1200);
-  const cached=await p.evaluate(async()=>{const k=await caches.keys();const ch=await caches.open('hq-v10');return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))&&!!(await ch.match('math/examples.js'))}});
-  check('service worker caches the math files (hq-v10)',cached.e&&cached.l&&cached.k.includes('hq-v10'),cached);
+  const SWC=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const C='([^']+)'/)[1];
+  const cached=await p.evaluate(async C=>{const k=await caches.keys();const ch=await caches.open(C);return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))&&!!(await ch.match('math/examples.js'))}},SWC);
+  check('service worker caches the math files ('+SWC+')',cached.e&&cached.l&&cached.k.includes(SWC),cached);
   await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');await p.fill('#mSearch','slope');await p.waitForTimeout(100);
   check('Math help works offline',(await items(p)).length>0);await c.close()}
 
