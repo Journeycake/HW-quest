@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 (Homework help, part 2: English)
+- Homework help has a third sub tab, English, with three sections: Spelling & words, Reading and Writing.
+- Spelling & words: word lists (one word per line, an optional meaning after =, and re+play+ing to show a word's parts). Practice is look, say, cover, write, check: the kid types the word and the app checks every letter. A wrong spelling shows the letters to fix and must be typed once correctly while looking. Spelling test mode reads the word aloud instead of showing it. Lists use the same spaced review and points as Study rounds and share the daily cap.
+- Reading: paste a text (or copy it from a photo with Live Text) and optional questions. It shows one piece at a time (2 sentences, 1 paragraph or 2 paragraphs), can read each piece aloud and light up each word, and asks for a one-line recap before the next piece. The recaps become notes to copy. A "reading practice" switch turns read-aloud off. The text and notes stay on the device only and are cleared after 14 days.
+- Writing: pick Opinion (POW and TREE), Story, Report or Essay. Step 1 talk it out, step 2 sort ideas into the plan, step 3 write one part at a time with "I'm stuck" sentence starters, step 4 a checklist and read-aloud. Writing stays on the device only and is cleared after 14 days without changes.
+- Reading and Writing don't pay points of their own; the sprint they're used in pays.
+- The sprint timer shows an English help button for quests whose subject looks like English (reading, writing, spelling, ELA, vocabulary and similar).
+- Parent > Kids & rewards: each English section can be hidden per kid, and the deck form can make a spelling list.
+
 ## 2026-12-16 (Homework help, part 1: Study)
 - The Math help tab is now Homework help, so the main bar still has five tabs. Inside it are sub tabs: Study (opens first) and Math (the same math guides as before). English, Science and Social studies come in later parts.
 - Study is flashcards that test you. Make a deck, add cards one at a time (type, or use the keyboard microphone) or many at once (one per line: question = answer). In a round you answer in your head, flip, then tap "I got it" or "Not yet".
