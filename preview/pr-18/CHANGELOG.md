@@ -1,0 +1,95 @@
+# Changelog
+
+## 2026-12-17 (Homework help, part 2: English)
+- Homework help has a third sub tab, English, with three sections: Spelling & words, Reading and Writing.
+- Spelling & words: word lists (one word per line, an optional meaning after =, and re+play+ing to show a word's parts). Practice is look, say, cover, write, check: the kid types the word and the app checks every letter. A wrong spelling shows the letters to fix and must be typed once correctly while looking. Spelling test mode reads the word aloud instead of showing it. Lists use the same spaced review and points as Study rounds and share the daily cap.
+- Reading: paste a text (or copy it from a photo with Live Text) and optional questions. It shows one piece at a time (2 sentences, 1 paragraph or 2 paragraphs), can read each piece aloud and light up each word, and asks for a one-line recap before the next piece. The recaps become notes to copy. A "reading practice" switch turns read-aloud off. The text and notes stay on the device only and are cleared after 14 days.
+- Writing: pick Opinion (POW and TREE), Story, Report or Essay. Step 1 talk it out, step 2 sort ideas into the plan, step 3 write one part at a time with "I'm stuck" sentence starters, step 4 a checklist and read-aloud. Writing stays on the device only and is cleared after 14 days without changes.
+- Reading and Writing don't pay points of their own; the sprint they're used in pays.
+- The sprint timer shows an English help button for quests whose subject looks like English (reading, writing, spelling, ELA, vocabulary and similar).
+- Parent > Kids & rewards: each English section can be hidden per kid, and the deck form can make a spelling list.
+
+## 2026-12-16 (Homework help, part 1: Study)
+- The Math help tab is now Homework help, so the main bar still has five tabs. Inside it are sub tabs: Study (opens first) and Math (the same math guides as before). English, Science and Social studies come in later parts.
+- Study is flashcards that test you. Make a deck, add cards one at a time (type, or use the keyboard microphone) or many at once (one per line: question = answer). In a round you answer in your head, flip, then tap "I got it" or "Not yet".
+- Missed cards come back later in the same round and again tomorrow. Cards you know come back less often (1, 2, 4, 8, then 16 days), so each round is the cards that are due.
+- Points: a finished round of 5 or more cards pays like a sprint chunk, up to 3 paid rounds a day, plus 1 point for each card missed on an earlier day and now answered right. Wrong answers never cost points.
+- Parent > Kids & rewards has two new cards: Homework help (which subjects each kid sees, and study points per kid) and Study decks (make a deck for a kid by pasting a list). Kids can't change a parent's deck.
+- During a sprint, the timer has a Study cards button when the kid has a deck.
+- Decks sync between family devices, encrypted like everything else, and a rename on one device and a study round on another both survive.
+- The usage card counts which Homework help subjects get opened.
+
+## 2026-12-16 (Parent tab sub tabs)
+- The Parent tab is split into four sub tabs: Today, Kids & rewards, Settings, and Family & data. It opens on Today after the PIN.
+- Today holds what needs a parent each day: the earned-versus-lost warning, All kids today, Self-checks to review, Turned in? and Point cost. Its button shows a red count of self-checks and turn-ins waiting.
+- Settings is split into short cards (sprints and goal, sprint alarm, PIN and limit, points for each step, point-cost behaviors) with one Save button that stays on screen.
+- Family & data holds family sync, backup and the usage and features stats. The usage card now counts which Parent sub tabs get opened.
+- Shop's "Parent: add rewards" opens Kids & rewards. Locking the panel sends it back to Today next time.
+
+## 2026-12-15 (more than one kid, part 3)
+- Parent tab, "All kids today": one line per kid with today's points against their goal, points to spend, level, streak and what is waiting for a parent. A Show button switches to that kid.
+- Self-checks and turn-ins now list every kid, labeled by name, so a parent can approve them without switching. Points always go to the kid who did the work.
+- Point cost has a "Take points from" picker. The daily cost limit counts per kid.
+- Each kid has their own sprint length, break, daily goal and alarm sound (for example a bright chime for a younger kid and a soft tone for a teen). Settings shows them under "<kid>'s sprints and goal". PIN, point values, point-cost behaviors and the cost limit stay family-wide.
+- The weekly earned-versus-lost warning shows for each kid separately.
+
+## 2026-12-15 (more than one kid, part 2)
+- Each kid has their own reward shop. The shop shows only the rewards meant for the kid selected at the top, and trades spend only that kid's points.
+- Parent > Rewards shows the selected kid's list. Each reward has a "For" picker: one kid only, or all kids. New rewards default to the selected kid; starter rewards go to the selected kid.
+- Rewards from before this update are for all kids until a parent changes them.
+- A reward changed on one device now wins over an older copy from another device when syncing.
+
+## 2026-12-15 (more than one kid, part 1)
+- A family can track more than one kid. Parent > Kids adds, renames and removes kids (removing asks for the PIN, and hides that kid's data rather than erasing it).
+- With two or more kids, their names show at the top of the screen. Tap a name to switch. Each device remembers its own kid, so two kids can each use their own iPad.
+- Each kid has their own quests, points, level, streak, daily goal progress, progress page and today's log. Trades and point costs come out of the selected kid's points only. Self-checks, turn-ins and point costs in the Parent tab apply to the kid selected at the top.
+- Data from before this update belongs to the first kid, so nothing is lost.
+- Kids sync between family devices. The list is also stored inside settings, so a device still on the older app version can't drop it while syncing.
+
+## 2026-12-15 (math check)
+- Every worked example in Math help was checked by reworking it a different way: the arithmetic in every step, the wording, and whether each story fits its numbers. All final answers and steps were already correct. These were fixed:
+- Word problems that didn't fit their numbers: "3 cards, give 14 away" (an answer of −11 cards), cards shared out as decimals ("368 cards shared by 1,000 friends"), sharing with 1 friend, 1 row of chairs, a 30-inch pencil or crayon, an "8-sided number cube", and study-hours predictions with a negative or over-100 test score. Stories now only appear when the numbers make sense.
+- Money shows cents: $7.50, not $7.5.
+- Answers rounded to the nearest tenth keep the tenths digit (88.0 cm, not 88).
+- Clearer steps: "add 3x to both sides" instead of "subtract −3x", "add 3 to all three parts", y = 4 − x instead of y = 4 − (1)x, real minus signs, "61 ÷ 6 ≈ 10.2", the cats-to-all ratio shown before it is simplified, and 40 × 7 worked as 4 tens × 7.
+- Grammar: 1 ten, 1 dime, 1 sticker, 1 foot, an 8 m room, an octagon, "1st and 2nd places".
+- New tests check that stories never give negative or fractional counts, that money shows cents and that no story says "1 friends".
+
+## 2026-12-15 (hidden family code and PIN)
+- The parent PIN in Settings now shows dots instead of the numbers. A Show button next to it reveals it. It hides again when you save settings, leave the Parent tab or lock the parent panel.
+- When a device joins a family, the family code box now shows dots instead of the code, so nobody looking at the screen can read it. A Show button reveals it to check for mistakes, and it hides again after joining.
+
+## 2026-12-15 (worked examples)
+- Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
+- "Show another example" adds a new one, up to 12 per guide.
+- 91 guides gained new problem forms: 88 written for a single guide (like a ramp's slope, coin-and-dime systems, or a job offer that doubles) and 3 kinds of form for arithmetic guides (story, in words, missing number).
+- "Try one" practice now takes turns through the same forms, and every form's answers are checked by the tests.
+
+## 2026-12-15 (math words)
+- Math words in the guides are highlighted. Tap one to see what it means, explained for the student's grade (K–2, 3–5, 6–8 or high school), with a "picture it" comparison and where it is used in real life. Buttons switch to a simpler or older explanation, and it can be read aloud. 146 words are covered.
+- Words that mean something else in everyday talk (like product, mean, volume, odd and range) also say how the math meaning differs.
+- Every guide now starts with "Where you'll use this" and why it matters.
+- Searching a word, or "what does slope mean?", offers its meaning first.
+- The level comes from the grade filter in Math help if one is picked, otherwise from the guide's grades.
+
+## 2026-12-15
+- New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
+- Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
+- Math help grows to 183 guides. New strands cover geometry and measurement (shapes, time, money, area, volume, angles, Pythagoras, transformations, trig ratios) and statistics and probability (mean and median, spread, box plots, samples, probability, scatter plots, two-way tables). There are new Algebra 2 guides (complex numbers, polynomial division, rational and radical equations, logs, inverse functions, series, radians) and an Algebra 2 grade filter.
+- Every K–8 and Algebra 1 Common Core standard was checked: 273 of 274 now have a guide (see math/COVERAGE.md).
+- Math help search: a math symbol bar (÷ × − ² √ and more) under the search box and each answer box, and an "I'm stuck" button that reaches the right guide in 2 or 3 taps without knowing the topic's name.
+- Optional smart search in Math help understands questions in the student's own words, like "how steep is the line". It is a small model that runs on the iPad itself, a one-time 38 MB download, and then works offline. Nothing typed is sent anywhere.
+- Search says plainly when a topic, such as area or probability, is not covered yet.
+- Link a guide to a quest. It then shows on the quest, and a Math guide button on the sprint timer opens it over the timer without stopping it. Parents can pin guides for the student.
+- Usage stats now count Math help use and the most-opened guides.
+- Private usage stats in the Parent tab: time in the app, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked most to least with a week-by-week chart. Counts only, kept 60 days, stored in the family's own (encrypted) data and never sent anywhere else. Parents can pause or clear them.
+- The screen stays on during sprints and breaks, so the iPad doesn't lock mid-sprint (iPadOS 18.4 or later, opened from the home-screen icon).
+- Louder end-of-sprint alarm that keeps ringing and flashing until tapped (up to 1 minute), plus an optional heads-up 1 minute before the end.
+- Alarm sound to suit the student's age, set in Parent > Settings: bright chime, soft tone, or flash only. A Test button plays it.
+- A "Break's over" screen with a button to start the next sprint, instead of a toast that was easy to miss.
+
+## 2026-12-13
+- Typed entries in forms (quests, rewards, settings, family code, backup) are kept through screen redraws and syncs until saved.
+- Family code and data are saved to a second store on the device and restored at launch; red banner when opened in Safari instead of the installed app or when storage is blocked.
+- End-to-end encrypted family sync between devices (Supabase).
+- Installable iPad/iPhone web app with offline support and backup codes.
