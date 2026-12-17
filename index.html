@@ -182,6 +182,8 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .sProg{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.sProg i{display:block;height:100%;background:var(--gold)}
 .sBig{flex:1 1 200px;min-height:60px;font-size:20px}
 .hSub button{flex:1 1 120px}
+.rdText{font:600 clamp(20px,2.6vw,24px)/1.7 Nunito,sans-serif;margin:6px 0}.rdText span.on{background:var(--gold);color:#3a2700;border-radius:4px}
+.spFix mark{background:var(--coral);color:#fff;border-radius:4px;padding:0 2px}.sCard .sF.spFix{letter-spacing:.04em}
 textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif}
 #tDlg{max-width:min(94vw,560px);width:94vw;max-height:88vh;overflow:auto}
 #tDlgIn h3{font-size:28px;margin:0}
@@ -317,7 +319,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
-  ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint']];
+  ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
+  ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -524,7 +527,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -736,15 +739,15 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 /* ---------- Homework help: sub tabs, one per subject ----------
    Study comes first and opens by default. English, Science and Social studies join in later parts.
    A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
-const SUBJ=[['study','Study'],['math','Math']];
+const SUBJ=[['study','Study'],['math','Math'],['english','English']];
 let htab='study';
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
-const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id));return v.length?v:SUBJ.slice(0,1)};
-function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab==='math'?'math':'study')}
+const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(id!=='english'||EN.some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
+function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab==='math'?'math':htab==='english'?'english':'study')}
 function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
   const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():vStudy()}</div>`}
-$('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;bump('views',['htab',htab]);use(htab==='math'?'math':'study');
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():vStudy()}</div>`}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab==='math'?'math':htab==='english'?'english':'study');
   document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
 
 /* ---------- Study: flashcards with self-testing and spaced review ----------
@@ -759,7 +762,7 @@ const BOXDAYS=[0,1,2,4,8,16],ROUND=10,MINPAY=5,TRIES=3,CMAX=200;
 const SD={edit:null,rd:null,dlg:false,kid:null,del:false,bulk:false};
 const addDays=(k,n)=>{const d=pkey(k);d.setDate(d.getDate()+n);return dkey(d)};
 const sKid=()=>SD.dlg&&SD.kid?SD.kid:cid();
-const myDecks=k=>(S.decks||[]).filter(d=>d&&(d.kid||K0)===(k||sKid())).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));
+const myDecks=k=>(S.decks||[]).filter(d=>d&&d.kind!=='spell'&&(d.kid||K0)===(k||sKid())).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));
 const deckOf=id=>(S.decks||[]).find(d=>d.id===id);
 const isDue=(c,t)=>!c.r||!c.r.due||c.r.due<=t;
 const dueN=d=>(d.cards||[]).filter(c=>isDue(c,today())).length;
@@ -770,7 +773,7 @@ const roundsToday=k=>evs(dayOf(today()),k).filter(e=>e.kind==='study').length;
 const canEdit=d=>parent||d.by!=='parent';
 function saveDeck(d){d={...d,u:Date.now()};S.decks=[...(S.decks||[]).filter(x=>x.id!==d.id),d];sPaint();if(db)write('decks/'+d.id,()=>db.doc('decks/'+d.id).set(d));else keepLocal();return d}
 function delDeck(id){S.decks=(S.decks||[]).filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];if(SD.edit===id)SD.edit=null;sPaint();if(db)write('decks/'+id,()=>db.doc('decks/'+id).delete());else keepLocal()}
-function newDeck(name,kid,by,cards){const now=Date.now();return saveDeck({id:'d'+uid(),kid:kid||cid(),name:String(name).trim().slice(0,40)||'My deck',by:by||'kid',c:now,
+function newDeck(name,kid,by,cards,kind){const now=Date.now();return saveDeck({id:'d'+uid(),kid:kid||cid(),name:String(name).trim().slice(0,40)||'My deck',by:by||'kid',c:now,...(kind?{kind}:{}),
   cards:(cards||[]).slice(0,CMAX).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))})}
 /* one card per line: "question = answer" (also a tab, ";", " - ", " – " or ":") */
 function parseCards(t){const out=[];for(const line of String(t||'').split(/\r?\n/)){const l=line.trim();if(!l)continue;
@@ -779,12 +782,14 @@ function parseCards(t){const out=[];for(const line of String(t||'').split(/\r?\n
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
 const sayBtn=(what,label)=>'speechSynthesis' in window?`<button class="ghost" data-s="say" data-w="${what}" style="flex:0 1 auto">${label||'Read it aloud'}</button>`:'';
 
-function startRound(id,all){const d=deckOf(id);if(!d||!d.cards?.length)return;const t=today();
+function startRound(id,all,sm){const d=deckOf(id);if(!d||!d.cards?.length)return;const t=today();
   /* missed cards first, then the longest overdue, then new cards in the order they were made */
   const rank=c=>[c.r?.miss?0:1,c.r?.due||'9999',c.c||0];
   const pool=(all?d.cards:d.cards.filter(c=>isDue(c,t))).slice().sort((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0});
   const ids=pool.slice(0,ROUND).map(c=>c.id);if(!ids.length)return;
-  SD.rd={deck:id,q:ids,i:0,flip:false,n:ids.length,first:0,tries:{},missed:{},fixed:[],done:null};SD.edit=null;sPaint();if(!SD.dlg)scrollTo({top:$('#tabs').offsetTop,behavior:'instant'})}
+  SD.rd={deck:id,q:ids,i:0,flip:false,n:ids.length,first:0,tries:{},missed:{},fixed:[],done:null};SD.edit=null;
+  if(isSpell(d)){const m=sm==='hear'?'hear':'see';Object.assign(SD.rd,{spell:true,mode:m,stage:m==='hear'?'write':'look',said:-1});use('spell')}
+  sPaint();if(!SD.dlg)scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});if(SD.rd.spell){spFocus();spAuto()}}
 function answer(ok){const rd=SD.rd;if(!rd||rd.done)return;const d=deckOf(rd.deck);if(!d){SD.rd=null;return sPaint()}
   const id=rd.q[rd.i],t=today(),cards=d.cards.map(c=>({...c})),c=cards.find(x=>x.id===id);
   if(c){const r={box:0,n:0,...(c.r||{})},tries=rd.tries[id]=(rd.tries[id]||0)+1;r.n++;r.at=Date.now();
@@ -798,16 +803,16 @@ function answer(ok){const rd=SD.rd;if(!rd||rd.done)return;const d=deckOf(rd.deck
 function saveDeckQuiet(d){S.decks=[...(S.decks||[]).filter(x=>x.id!==d.id),d];if(db)write('decks/'+d.id,()=>db.doc('decks/'+d.id).set(d));else keepLocal()}
 function finishRound(){const rd=SD.rd,d=deckOf(rd.deck),kid=d?.kid||K0,p=kpts(kid),day=dayOf(today());
   const paid=rd.n>=MINPAY&&roundsToday(kid)<p.cap&&p.round>0,fix=rd.fixed.length*p.fix;
-  if(paid)add(day,'study',`Study: ${d?.name||'deck'} round`,p.round,null,kid);
+  if(paid)add(day,'study',`${rd.spell?'Spelling':'Study'}: ${d?.name||'deck'} round`,p.round,null,kid);
   if(fix>0)add(day,'studyfix',`Study: ${rd.fixed.length} missed card${rd.fixed.length>1?'s':''} now right`,fix,null,kid);
   rd.done={pts:(paid?p.round:0)+fix,paid,fix,why:rd.n<MINPAY?'small':!paid&&p.round>0?'cap':''};use('round');
   if(paid||fix>0){commit(day,null,kid);if(!SD.dlg)burst();chime(true)}
   sPaint()}
 
 function vStudy(){const k=sKid();
-  if(SD.rd&&deckOf(SD.rd.deck))return vRound();
+  if(SD.rd&&!SD.rd.spell&&deckOf(SD.rd.deck))return vRound();
   SD.rd=null;
-  const ed=SD.edit&&deckOf(SD.edit);if(ed)return vDeckEdit(ed);SD.edit=null;
+  const ed=SD.edit&&deckOf(SD.edit);if(ed&&!isSpell(ed))return vDeckEdit(ed);SD.edit=null;
   const ds=myDecks(k),p=kpts(k),who=kids().length>1?esc(kname(kids().find(x=>x.id===k)||curKid())):'';
   return `<div class="grid2"><div>
    <div class="card"><h2 style="font-size:26px">Study${who?' · '+who:''}</h2><p class="muted" style="margin:4px 0 8px">Flashcards that test you, for spelling words, vocabulary, facts and dates.</p>
@@ -823,31 +828,33 @@ function vStudy(){const k=sKid();
     ${canEdit(d)?`<button class="ghost" data-s="edit" data-d="${esc(d.id)}">${n?'Change cards':'Add cards'}</button>`:''}</div></div>`}).join('')
    :`<div class="card empty"><h3 style="font-size:24px">No decks yet</h3><p class="muted">Make a deck for this week's spelling words, vocabulary or a test you have coming up. A parent can make one for you too.</p></div>`}
   </div></div>`}
-function vDeckEdit(d){const n=d.cards?.length||0;
-  return `<button class="ghost" data-s="back">← All decks</button>
+function vDeckEdit(d){const n=d.cards?.length||0,sp=isSpell(d),W=sp?'word':'card';
+  return `<button class="ghost" data-s="back">← ${sp?'All word lists':'All decks'}</button>
   <div class="grid2" style="margin-top:12px"><div>
    <div class="card"><h2 style="font-size:24px">${esc(d.name)}</h2>${d.by==='parent'?'<p class="muted" style="margin:2px 0 0">Made by a parent.</p>':''}
     <form id="sRenF" class="add" style="margin-top:8px"><div class="row"><input id="sRen" value="${esc(d.name)}" maxlength="40" required aria-label="Deck name"><button style="flex:0 0 auto">Rename</button></div></form>
     ${parent&&kids().length>1?`<label style="display:block;margin-top:8px">For<select class="sKidSel" data-d="${esc(d.id)}" style="margin-top:4px">${kids().map(k=>`<option value="${esc(k.id)}" ${(d.kid||K0)===k.id?'selected':''}>${esc(kname(k))}</option>`).join('')}</select></label>`:''}</div>
-   <div class="card"><h3 class="mH">Add a card</h3><form id="sCardF" class="add">
-    <input id="sF" placeholder="Front: a question or a word" maxlength="200" required aria-label="Front of the card">
-    <input id="sB" placeholder="Back: the answer or what it means" maxlength="200" required aria-label="Back of the card">
-    <button class="go">Add card</button></form>
+   <div class="card"><h3 class="mH">Add a ${W}</h3><form id="sCardF" class="add">
+    ${sp?`<input id="sF" placeholder="The word, like because (or re+play+ing to show its parts)" maxlength="60" required aria-label="Spelling word" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="sB" placeholder="Meaning or a clue sentence (optional)" maxlength="200" aria-label="Meaning or clue">`:`<input id="sF" placeholder="Front: a question or a word" maxlength="200" required aria-label="Front of the card">
+    <input id="sB" placeholder="Back: the answer or what it means" maxlength="200" required aria-label="Back of the card">`}
+    <button class="go">Add ${W}</button></form>
     <p class="muted" style="font-size:14px;margin:8px 0 0">To talk instead of type, tap the microphone on the iPad keyboard.</p>
-    ${SD.bulk?`<form id="sBulkF" class="add" style="margin-top:12px"><label for="sBulk" style="font-weight:600">One card per line: question = answer</label><textarea id="sBulk" class="sTa" rows="6" placeholder="because = for the reason that&#10;Capital of Texas = Austin"></textarea><button>Add these cards</button></form>`:'<button class="ghost" data-s="bulk" style="margin-top:10px">Add many at once</button>'}</div>
+    ${SD.bulk?`<form id="sBulkF" class="add" style="margin-top:12px"><label for="sBulk" style="font-weight:600">${sp?'One word per line. Add = and a meaning if you like.':'One card per line: question = answer'}</label><textarea id="sBulk" class="sTa" rows="6" placeholder="${sp?'because&#10;friend = a person you like&#10;re+play+ing':'because = for the reason that&#10;Capital of Texas = Austin'}" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button>Add these ${W}s</button></form>`:'<button class="ghost" data-s="bulk" style="margin-top:10px">Add many at once</button>'}</div>
   </div><div>
-   <div class="card"><h3 class="mH">${n} card${n===1?'':'s'}</h3>${n?d.cards.map(c=>`<div class="rw"><span><b>${esc(c.f)}</b> <span class="muted">→ ${esc(c.b)}</span>${c.r?.miss?' <span class="muted" style="font-size:13px">· missed lately</span>':''}</span><button class="ghost" data-s="delc" data-d="${esc(d.id)}" data-c="${esc(c.id)}" aria-label="Remove ${esc(c.f)}" style="flex:none">Remove</button></div>`).join(''):'<p class="muted">No cards yet. Add a few above.</p>'}
+   <div class="card"><h3 class="mH">${n} ${W}${n===1?'':'s'}</h3>${n?d.cards.map(c=>`<div class="rw"><span><b>${esc(sp?spWord(c.f):c.f)}</b>${c.b?` <span class="muted">${sp?'· ':'→ '}${esc(c.b)}</span>`:''}${c.r?.miss?' <span class="muted" style="font-size:13px">· missed lately</span>':''}</span><button class="ghost" data-s="delc" data-d="${esc(d.id)}" data-c="${esc(c.id)}" aria-label="Remove ${esc(c.f)}" style="flex:none">Remove</button></div>`).join(''):`<p class="muted">No ${W}s yet. Add a few on the left.</p>`}
     ${n&&n<MINPAY?`<p class="muted" style="font-size:14px">Add ${MINPAY-n} more to earn points for a round.</p>`:''}</div>
-   <div class="row">${n?`<button class="go" data-s="all" data-d="${esc(d.id)}">Study this deck</button>`:''}<button class="${SD.del?'hot':'ghost'}" data-s="deld" data-d="${esc(d.id)}">${SD.del?'Tap again to delete the deck':'Delete deck'}</button></div>
+   <div class="row">${n?`<button class="go" data-s="all" ${sp?'data-sm="see"':''} data-d="${esc(d.id)}">${sp?'Practice these words':'Study this deck'}</button>`:''}<button class="${SD.del?'hot':'ghost'}" data-s="deld" data-d="${esc(d.id)}">${SD.del?`Tap again to delete the ${sp?'list':'deck'}`:`Delete ${sp?'list':'deck'}`}</button></div>
   </div></div>`}
 function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
   if(rd.done){const o=rd.done;return `<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><h2 style="font-size:30px">Round done!</h2>
     <p style="font-size:20px;margin:8px 0">${rd.first} of ${rd.n} right on the first try.</p>
     <p class="muted">${o.pts?`+${o.pts} point${o.pts>1?'s':''}${o.fix?` (including ${o.fix} for missed cards you now know)`:''}.`:o.why==='small'?`Rounds of ${MINPAY} or more cards earn points.`:o.why==='cap'?"You've earned study points for today's rounds already. Practice still helps.":''}
     ${Object.keys(rd.missed).length?` Missed cards come back tomorrow.`:''}</p>
-    <div class="row" style="margin-top:12px"><button class="go" data-s="${dueN(d)?'go':'all'}" data-d="${esc(d.id)}">Another round</button><button class="ghost" data-s="back">All decks</button></div></div>`}
+    <div class="row" style="margin-top:12px"><button class="go" data-s="${dueN(d)?'go':'all'}" ${rd.spell?`data-sm="${rd.mode}"`:''} data-d="${esc(d.id)}">Another round</button><button class="ghost" data-s="back">${rd.spell?'All word lists':'All decks'}</button></div></div>`}
   while(rd.i<rd.q.length&&!d.cards.some(x=>x.id===rd.q[rd.i]))rd.i++;
-  if(rd.i>=rd.q.length){SD.rd=null;return vStudy()}
+  if(rd.i>=rd.q.length){const sp=rd.spell;SD.rd=null;return sp?vSpell():vStudy()}
+  if(rd.spell)return vSpellRound();
   const c=d.cards.find(x=>x.id===rd.q[rd.i]);
   const fresh=!c.r||!c.r.n,left=rd.q.length-rd.i;
   return `<div style="max-width:680px;margin:0 auto"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="flex:1 1 auto">${esc(d.name)}</b><span class="muted" style="flex:0 0 auto">${left} card${left===1?'':'s'} left</span></div>
@@ -858,14 +865,16 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Study cards</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+vStudy()}return}render()}
-function sOpenDlg(kid){SD.dlg=true;SD.kid=kid;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use('studysprint')}
-function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null}
-$('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;try{speechSynthesis.cancel()}catch(e){}});
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='english'?'englishsprint':'studysprint')}
+function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
+$('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||mode==='loading')return;const s=b.dataset.s,rd=SD.rd;
   if(s!=='deld')SD.del=false;
   if(s==='dlgx')return sCloseDlg();
-  if(s==='go'||s==='all')return startRound(b.dataset.d,s==='all');
+  if(s==='go'||s==='all')return startRound(b.dataset.d,s==='all',b.dataset.sm);
+  if(s==='spSay'&&rd?.spell){const c=deckOf(rd.deck)?.cards.find(x=>x.id===rd.q[rd.i]);if(c)say(spWord(c.f));return}
+  if(s==='spCover'&&rd?.spell){rd.stage='write';rd.last='';sPaint();spFocus();return}
   if(s==='flip'&&rd){rd.flip=true;return sPaint()}
   if(s==='yes'||s==='no')return answer(s==='yes');
   if(s==='stop'||s==='back'){SD.rd=null;SD.edit=null;SD.bulk=false;return sPaint()}
@@ -882,25 +891,25 @@ document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['sNewF','sR
   if(id==='sNewF'){const n=f.querySelector('#sNewN').value.trim();if(!n)return;use('deck');blur();const d=newDeck(n,sKid(),'kid');SD.edit=d.id;sPaint();toast('Deck made. Add some cards.');return}
   const d=deckOf(SD.edit);
   if(id==='sRenF'&&d&&canEdit(d)){const n=f.querySelector('#sRen').value.trim().slice(0,40);if(!n)return;use('deck');blur();saveDeck({...d,name:n});toast('Renamed.');return}
-  if(id==='sCardF'&&d&&canEdit(d)){const fr=f.querySelector('#sF').value.trim().slice(0,200),bk=f.querySelector('#sB').value.trim().slice(0,200);if(!fr||!bk)return;
+  if(id==='sCardF'&&d&&canEdit(d)){const fr=f.querySelector('#sF').value.trim().slice(0,isSpell(d)?60:200),bk=f.querySelector('#sB').value.trim().slice(0,200);if(!fr||(!bk&&!isSpell(d))||(isSpell(d)&&!spWord(fr)))return;
     if((d.cards||[]).length>=CMAX)return toast(`A deck holds up to ${CMAX} cards. Make another deck.`);use('deck');blur();const now=Date.now();
     saveDeck({...d,cards:[...(d.cards||[]),{id:'c'+uid(),f:fr,b:bk,c:now,u:now}]});setTimeout(()=>(SD.dlg?$('#sDlgIn'):$('#main')).querySelector('#sF')?.focus(),50);return}
-  if(id==='sBulkF'&&d&&canEdit(d)){const cs=parseCards(f.querySelector('#sBulk').value);if(!cs.length)return toast('No cards found. Put a = between the question and the answer.');
+  if(id==='sBulkF'&&d&&canEdit(d)){const cs=(isSpell(d)?parseWords:parseCards)(f.querySelector('#sBulk').value);if(!cs.length)return toast('No cards found. Put a = between the question and the answer.');
     const room=CMAX-(d.cards||[]).length;if(room<=0)return toast(`A deck holds up to ${CMAX} cards.`);use('deck');blur();SD.bulk=false;const now=Date.now();
-    saveDeck({...d,cards:[...(d.cards||[]),...cs.slice(0,room).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))]});toast(`${Math.min(room,cs.length)} card${cs.length>1?'s':''} added.`);return}
-  if(id==='pdF'&&parent){const n=f.querySelector('#pdN').value.trim(),cs=parseCards(f.querySelector('#pdC').value),k=f.querySelector('#pdK')?.value||cid();if(!n)return;
+    saveDeck({...d,cards:[...(d.cards||[]),...cs.slice(0,room).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))]});toast(`${Math.min(room,cs.length)} ${isSpell(d)?'word':'card'}${cs.length>1?'s':''} added.`);return}
+  if(id==='pdF'&&parent){const sp=f.querySelector('#pdSp')?.checked,n=f.querySelector('#pdN').value.trim(),cs=(sp?parseWords:parseCards)(f.querySelector('#pdC').value),k=f.querySelector('#pdK')?.value||cid();if(!n)return;
     if(f.querySelector('#pdC').value.trim()&&!cs.length)return toast('No cards found. Put a = between the question and the answer.');
-    use('deck');blur();newDeck(n,k,'parent',cs);toast(`${n} made for ${kname(kids().find(x=>x.id===k)||curKid())}${cs.length?` with ${cs.length} card${cs.length>1?'s':''}`:''}.`)}
+    use('deck');blur();newDeck(n,k,'parent',cs,sp?'spell':undefined);toast(`${n} made for ${kname(kids().find(x=>x.id===k)||curKid())}${cs.length?` with ${cs.length} card${cs.length>1?'s':''}`:''}.`)}
 },true);
 
 /* Parent > Kids & rewards: subjects, study points and decks for the kid selected at the top */
 function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),h=hidden(),p=kpts(),raw=(()=>{const lk=liveKids(),s=S.settings||{};const o={...(s.pts||{})};if(lk.length>1)Object.assign(o,lk.find(x=>x.id===cid())?.pts||{});return o})();
-  const ds=myDecks(cid());
+  const ds=[...myDecks(cid()),...spDecks(cid())];
   return `<div class="card"><h2 style="font-size:24px">Homework help${multi?' for '+who:''}</h2>
    <form id="hhF" class="add">
     <p style="margin:6px 0 0;font-weight:800">Subjects ${multi?who+' sees':'shown'}</p>
-    ${SUBJ.map(([id,l])=>`<label class="chk"><input type="checkbox" name="hs" value="${id}" ${h.includes(id)?'':'checked'}> ${l}</label>`).join('')}
-    <p class="muted" style="font-size:14px;margin:0">English, Science and Social studies are coming. Hiding a subject keeps its data.</p>
+    ${SUBJ.map(([id,l])=>`<label class="chk"><input type="checkbox" name="hs" value="${id}" ${h.includes(id)?'':'checked'}> ${l}</label>${id==='english'?EN.map(([x,xl])=>`<label class="chk" style="margin-left:32px"><input type="checkbox" name="hs" value="${x}" ${h.includes(x)?'':'checked'}> ${xl}</label>`).join(''):''}`).join('')}
+    <p class="muted" style="font-size:14px;margin:0">Science and Social studies are coming. Hiding a subject keeps its data.</p>
     <p style="margin:10px 0 0;font-weight:800">Study points</p>
     <div class="vals"><label>A finished round<input id="hRound" type="number" min="0" max="100" value="${Number.isFinite(raw.round)?raw.round:''}" placeholder="${multi&&Number.isFinite(S.settings?.pts?.round)?`Family setting (${S.settings.pts.round})`:`Same as a sprint (${st().vals.sprint})`}"></label>
      <label>Each missed card now right<input id="hFix" type="number" min="0" max="20" value="${p.fix}"></label>
@@ -908,12 +917,228 @@ function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())
     <p class="muted" style="font-size:14px;margin:0">Rounds need ${MINPAY} or more cards to pay. A missed card pays its bonus only when it's answered right on a later day. Wrong answers never cost points.</p>
     <button class="go">Save homework help${multi?' for '+who:''}</button></form></div>
   <div class="card"><h2 style="font-size:24px">${multi?who+"'s study decks":'Study decks'}</h2>
-   ${ds.length?ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${d.cards?.length||0} cards · ${dueN(d)} due today · ${d.by==='parent'?'made by a parent':'made by the kid'}</span></span><button class="ghost" data-a="pdEdit" data-d="${esc(d.id)}" style="flex:none">Open</button></div>`).join(''):`<p class="muted">No decks yet.</p>`}
+   ${ds.length?ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${isSpell(d)?'spelling list · ':''}${d.cards?.length||0} ${isSpell(d)?'words':'cards'} · ${dueN(d)} due today · ${d.by==='parent'?'made by a parent':'made by the kid'}</span></span><button class="ghost" data-a="pdEdit" data-d="${esc(d.id)}" style="flex:none">Open</button></div>`).join(''):`<p class="muted">No decks yet.</p>`}
    <form id="pdF" class="add" style="margin-top:10px"><input id="pdN" placeholder="New deck name, like Spelling week 5" maxlength="40" required aria-label="Deck name">
     <textarea id="pdC" class="sTa" rows="5" placeholder="One card per line: question = answer&#10;because = for the reason that" aria-label="Cards, one per line"></textarea>
+    <label class="chk"><input type="checkbox" id="pdSp"> Spelling list: one word per line, practiced by typing in English</label>
     ${multi?`<label>For<select id="pdK">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===cid()?'selected':''}>${esc(kname(k))}</option>`).join('')}</select></label>`:''}
     <button>Make the deck</button></form>
    <p class="muted" style="font-size:14px;margin:8px 0 0">Decks sync to the family's devices, encrypted like everything else.</p></div>`}
+/* ---------- English: Spelling & words, Reading, Writing (one sub tab, three sections) ----------
+   Spelling lists are decks with kind 'spell', so they sync, merge and use the same spaced review and points as Study,
+   but the kid types each word and the app checks it (look, say, cover, write, check).
+   Reading and Writing keep the pasted text, recaps and drafts on this device only (never synced) and forget them after KEEPD days untouched.
+   Reading and Writing pay no points of their own: they are used inside a sprint, and the sprint pays. */
+const EN=[['spell','Spelling & words'],['read','Reading'],['write','Writing']],KEEPD=14;
+let etab='spell';
+const ens=k=>{const h=hidden(k);return EN.filter(([id])=>!h.includes(id))};
+const isSpell=d=>d?.kind==='spell';
+const spDecks=k=>(S.decks||[]).filter(d=>d&&isSpell(d)&&(d.kid||K0)===(k||sKid())).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));
+/* a word typed as "re+play+ing" keeps its parts for the "look for the parts" hint; the + signs are not part of the spelling */
+const spWord=f=>String(f||'').replace(/[+·]/g,'').trim();
+const spParts=f=>/[+·]/.test(f||'')?String(f).split(/[+·]/).map(x=>x.trim()).filter(Boolean):null;
+const spNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[‘’ʼ`]/g,"'").replace(/\s+/g,' ').trim();
+function parseWords(t){const out=[];for(const line of String(t||'').split(/\r?\n/)){const l=line.trim();if(!l)continue;
+  const m=l.match(/^(.+?)\s*(?:\t|=|;|\s[-–—]\s|:)\s*(.+)$/);const f=(m?m[1]:l).trim().slice(0,60),b=m?m[2].trim().slice(0,200):'';if(spWord(f))out.push({f,b})}
+  return out.slice(0,CMAX)}
+/* marks the letters of the right spelling that the typed try is missing or has wrong (longest common subsequence) */
+function spDiff(typed,word){const a=spNorm(typed),w=String(word),b=spNorm(w),n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const keep=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){keep.add(j);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return [...w].map((ch,k)=>keep.has(k)?esc(ch):`<mark>${esc(ch)}</mark>`).join('')}
+function vEnglish(){const v=ens();if(!v.length)return '';if(!v.some(([id])=>id===etab))etab=v[0][0];
+  const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="English sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-e="${id}" aria-pressed="${etab===id}">${l}</button>`).join('')}</div>`:'';
+  return bar+(etab==='read'?vRead():etab==='write'?vWrite():vSpell())}
+
+/* ---- Spelling & words ---- */
+function vSpell(){const k=sKid();
+  if(SD.rd&&SD.rd.spell&&deckOf(SD.rd.deck))return vRound();
+  const ed=SD.edit&&deckOf(SD.edit);if(ed&&isSpell(ed))return vDeckEdit(ed);
+  const ds=spDecks(k),p=kpts(k);
+  return `<div class="grid2"><div>
+   <div class="card"><h2 style="font-size:26px">Spelling & words</h2><p class="muted" style="margin:4px 0 8px">Practice this week's words by writing them, the way the test works.</p>
+    <p class="sTip"><b>Look, say, cover, write, check.</b> Look at the word and say it, then cover it and type it from memory. The app checks every letter.</p>
+    <p class="sTip"><b>Look for the parts.</b> Many long words are small parts joined together, like re + play + ing. Clap the syllables as you say it.</p>
+    <p class="sTip"><b>Fix it right away.</b> When a word is wrong, you see the letters to fix and type it once while looking. It comes back tomorrow.</p>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">A finished round of ${MINPAY} or more words pays ${p.round} point${p.round===1?'':'s'}, the same as a study round, and counts toward the ${p.cap} paid rounds a day. Wrong letters never cost points.</p></div>
+   <div class="card"><h3 class="mH">New word list</h3><form id="spNewF" class="add"><input id="spNewN" placeholder="List name, like Spelling week 5" maxlength="40" required aria-label="Word list name"><button class="go">Make a word list</button></form></div>
+  </div><div>
+   ${ds.length?ds.map(d=>{const n=d.cards?.length||0,du=dueN(d);return `<div class="q"><span class="tag">${d.by==='parent'?'From a parent':'My words'}</span><h3>${esc(d.name)}</h3>
+    <p class="muted" style="margin:2px 0 8px">${n} word${n===1?'':'s'} · ${n?du?`${du} to practice today`:'nothing due today':'no words yet'}</p>
+    <div class="row">${n?`<button class="go" data-s="${du?'go':'all'}" data-sm="see" data-d="${esc(d.id)}">${du?'Practice':'Practice anyway'}</button><button data-s="${du?'go':'all'}" data-sm="hear" data-d="${esc(d.id)}">Spelling test</button>`:''}
+    ${canEdit(d)?`<button class="ghost" data-s="edit" data-d="${esc(d.id)}">${n?'Change words':'Add words'}</button>`:''}</div></div>`}).join('')
+   :`<div class="card empty"><h3 style="font-size:24px">No word lists yet</h3><p class="muted">Make a list for this week's spelling or vocabulary words. A parent can make one for you too.</p></div>`}
+  </div></div>`}
+function vSpellRound(){const rd=SD.rd,d=deckOf(rd.deck),c=d.cards.find(x=>x.id===rd.q[rd.i]),w=spWord(c.f),parts=spParts(c.f),left=rd.q.length-rd.i,st_=rd.stage;
+  const head=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><b style="flex:1 1 auto">${esc(d.name)} · ${rd.mode==='hear'?'spelling test':'practice'}</b><span class="muted" style="flex:0 0 auto">${left} word${left===1?'':'s'} left</span></div>
+   <div class="sProg" aria-hidden="true"><i style="width:${rd.i/rd.q.length*100}%"></i></div>`;
+  const hear='speechSynthesis' in window?`<button class="ghost" data-s="spSay" style="flex:0 1 auto">${st_==='look'?'Hear it':'Hear it again'}</button>`:'';
+  const inp=(id,ph)=>`<input id="${id}" class="spIn" placeholder="${ph}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="${ph}" style="font:800 28px/1.2 Nunito,sans-serif;text-align:center;min-height:60px">`;
+  let body;
+  if(st_==='look')body=`<div class="sCard"><div class="sF">${esc(w)}</div>${parts?`<div class="muted" style="font-size:20px">Parts: ${parts.map(esc).join(' + ')}</div>`:''}${c.b?`<div class="sB" style="color:inherit;font-weight:600;font-size:20px">${esc(c.b)}</div>`:''}</div>
+    <p class="muted" style="text-align:center;margin:4px 0">Look at it, say it out loud, then cover it.</p><div class="row"><button class="go sBig" data-s="spCover">Cover it and write it</button></div>`;
+  else if(st_==='write')body=`<div class="sCard"><div class="sF" aria-hidden="true">${'•'.repeat(Math.min(12,[...w].length))}</div>${rd.mode==='hear'&&c.b?`<div class="muted" style="font-size:18px">Clue: ${esc(c.b)}</div>`:''}${rd.mode==='hear'&&!('speechSynthesis' in window)?`<div class="muted" style="font-size:18px">Have someone read the word to you.</div>`:''}</div>
+    <form id="spCheckF" class="add">${inp('spIn','Type the word')}<button class="go sBig">Check</button></form>`;
+  else body=`<div class="sCard"><div class="muted">You wrote: <b style="font-size:22px;color:var(--ink)">${esc(rd.typed)}</b></div><div class="sF spFix">${spDiff(rd.typed,w)}</div>${parts?`<div class="muted" style="font-size:18px">Parts: ${parts.map(esc).join(' + ')}</div>`:''}</div>
+    <p class="muted" style="text-align:center;margin:4px 0">The highlighted letters need fixing. Type it once while you look at it. It comes back later and tomorrow.</p>
+    <form id="spFixF" class="add">${inp('spFixIn','Type it while looking')}<button class="go sBig">Done</button></form>`;
+  return `<div style="max-width:680px;margin:0 auto">${head}${rd.last?`<p class="mMsg ok" role="status" style="text-align:center">${esc(rd.last)}</p>`:''}${body}
+   <div class="row" style="margin-top:12px">${hear}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
+function spFocus(){setTimeout(()=>{const r=SD.dlg?$('#sDlgIn'):$('#main'),el=r&&r.querySelector('.spIn');if(el)el.focus({preventScroll:true})},60)}
+function spAuto(){const rd=SD.rd;if(!rd||!rd.spell||rd.done||rd.mode!=='hear'||rd.stage!=='write')return;const c=deckOf(rd.deck)?.cards.find(x=>x.id===rd.q[rd.i]);if(c&&rd.said!==rd.i){rd.said=rd.i;say(spWord(c.f))}}
+function spCheck(v){delete DR.spIn;delete DR.spFixIn;const rd=SD.rd;if(!rd||!rd.spell||rd.stage!=='write')return;const c=deckOf(rd.deck)?.cards.find(x=>x.id===rd.q[rd.i]);if(!c)return;v=String(v||'').trim();if(!v)return;
+  if(spNorm(v)===spNorm(spWord(c.f))){rd.last=`Right: ${spWord(c.f)}`;spNext(true)}else{rd.typed=v;rd.stage='fix';rd.last='';sPaint();spFocus()}}
+function spFix(v){delete DR.spIn;delete DR.spFixIn;const rd=SD.rd;if(!rd||!rd.spell||rd.stage!=='fix')return;const c=deckOf(rd.deck)?.cards.find(x=>x.id===rd.q[rd.i]);if(!c)return;
+  if(spNorm(v)!==spNorm(spWord(c.f))){toast('Not quite. Copy it letter by letter.');spFocus();return}rd.last='';spNext(false)}
+function spNext(ok){const rd=SD.rd;rd.stage=rd.mode==='hear'?'write':'look';answer(ok);if(SD.rd&&!SD.rd.done){spFocus();spAuto()}}
+
+/* ---- Reading: one chunk at a time, read aloud with word highlighting, a one-line recap before the next chunk ---- */
+const rdKey=k=>'hq1read.'+(k||sKid());
+function lsGet(key){try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&x.at&&Date.now()-x.at>KEEPD*864e5){localStorage.removeItem(key);return null}return x}catch(e){return null}}
+function lsSet(key,v){try{if(v)localStorage.setItem(key,JSON.stringify({...v,at:Date.now()}));else localStorage.removeItem(key)}catch(e){}}
+const RS={say:null,word:-1};
+function sentences(p){return (p.match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g)||[p]).map(x=>x.trim()).filter(Boolean)}
+function chunkText(t,size){const paras=String(t).replace(/\r/g,'').split(/\n\s*\n|\n(?=\s*\S)/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),out=[];
+  if(size==='s2'){for(const p of paras){const ss=sentences(p);for(let i=0;i<ss.length;i+=2)out.push(ss.slice(i,i+2).join(' '))}}
+  else{const n=size==='p2'?2:1;for(let i=0;i<paras.length;i+=n)out.push(paras.slice(i,i+n).join('\n\n'))}
+  return out.length?out:[String(t).trim()]}
+const rdSizeDef=()=>MS.band===0?'s2':MS.band===3?'p2':'p1';
+function vRead(){const k=sKid(),R=lsGet(rdKey(k));
+  if(!R)return `<div class="grid2"><div>
+   <div class="card"><h2 style="font-size:26px">Reading</h2><p class="muted" style="margin:4px 0 8px">Turn a long reading into short pieces you can finish.</p>
+    <p class="sTip"><b>Questions first.</b> If you have questions to answer, put them in first, so you know what to look for.</p>
+    <p class="sTip"><b>One piece at a time.</b> Read one short piece, then write one line about it before the next one opens.</p>
+    <p class="sTip"><b>Hear it if it helps.</b> The iPad can read each piece aloud and light up each word. Turn that off when the homework is to practice reading the words yourself.</p>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">The text you paste and your notes stay on this iPad only and are cleared after ${KEEPD} days. For a paper book, take a photo, press and hold the text in the photo, choose Select All, copy, and paste it here.</p></div>
+  </div><div><div class="card"><form id="rdNewF" class="add">
+    <label for="rdText" style="font-weight:800">Paste the text to read</label><textarea id="rdText" class="sTa" rows="8" required placeholder="Paste the story, article or chapter here"></textarea>
+    <label for="rdQs" style="font-weight:800">Questions to answer (optional, one per line)</label><textarea id="rdQs" class="sTa" rows="3" placeholder="Why did the main character leave home?"></textarea>
+    <label>Piece size<select id="rdSize">${[['s2','2 sentences'],['p1','1 paragraph'],['p2','2 paragraphs']].map(([v,l])=>`<option value="${v}" ${rdSizeDef()===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="chk"><input type="checkbox" id="rdSelf"> This is reading practice: I read the words myself (read-aloud off)</label>
+    <button class="go">Start reading</button></form></div></div></div>`;
+  const ch=chunkText(R.text,R.size),i=Math.min(R.i,ch.length),done=i>=ch.length,qs=R.qs||[];
+  const qBox=qs.length?`<div class="card"><h3 class="mH">Look for</h3><ol class="mOl">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>`:'';
+  if(done)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Done reading!</h2><p class="muted">${ch.length} piece${ch.length===1?'':'s'} read. Here are your notes. Use them to answer the questions.</p>
+    <ol class="mOl">${(R.recaps||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
+    <div class="row" style="margin-top:8px"><button class="go" data-r="copy">Copy my notes</button><button class="ghost" data-r="again">Read it again</button><button class="ghost" data-r="new">New reading</button></div></div></div><div>${qBox}</div></div>`;
+  const words=[];let pos=0;const txt=ch[i];const html=txt.split(/(\s+)/).map(t=>{if(!t.trim()){pos+=t.length;return t.includes('\n')?'<br><br>':' '}const s=pos;pos+=t.length;words.push(s);return `<span data-o="${s}">${esc(t)}</span>`}).join('');
+  return `<div class="grid2"><div>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 auto">Piece ${i+1} of ${ch.length}</b><button class="ghost" data-r="new" style="flex:0 0 auto;min-height:36px">New reading</button></div>
+    <div class="sProg" aria-hidden="true" style="margin:8px 0"><i style="width:${i/ch.length*100}%"></i></div>
+    <div class="rdText" id="rdChunk">${html}</div>
+    <div class="row" style="margin-top:10px">${!R.self&&'speechSynthesis' in window?`<button data-r="say">${RS.say?'Stop reading':'Read it to me'}</button>`:''}${i>0?'<button class="ghost" data-r="prev">Back a piece</button>':''}</div></div>
+   <div class="card"><form id="rdRecapF" class="add"><label for="rdRecap" style="font-weight:800">In one line, what was this piece about?</label>
+    <input id="rdRecap" maxlength="200" placeholder="Type, or tap the microphone on the keyboard" autocomplete="off" value="${esc((R.recaps||[])[i]||'')}">
+    <button class="go">${i+1<ch.length?'Next piece':'Finish'}</button></form></div>
+  </div><div>${qBox}${(R.recaps||[]).slice(0,i).length?`<div class="card"><h3 class="mH">My notes so far</h3><ol class="mOl">${R.recaps.slice(0,i).map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div>`:''}</div></div>`}
+function rdSay(){const R=lsGet(rdKey());if(!R)return;try{speechSynthesis.cancel()}catch(e){}if(RS.say){RS.say=null;return sPaint()}
+  const ch=chunkText(R.text,R.size),txt=ch[Math.min(R.i,ch.length-1)];
+  try{const u=new SpeechSynthesisUtterance(txt);u.rate=.9;RS.say=u;
+    u.onboundary=e=>{if(e.name&&e.name!=='word')return;const r=SD.dlg?$('#sDlgIn'):$('#main');const sp=[...r.querySelectorAll('#rdChunk span[data-o]')];let hit=null;for(const s of sp){if(Number(s.dataset.o)<=e.charIndex)hit=s;else break}
+      sp.forEach(s=>s.classList.toggle('on',s===hit))};
+    u.onend=u.onerror=()=>{if(RS.say===u){RS.say=null;const r=SD.dlg?$('#sDlgIn'):$('#main');r?.querySelectorAll('#rdChunk span.on').forEach(s=>s.classList.remove('on'));const b=r?.querySelector('[data-r=say]');if(b)b.textContent='Read it to me'}};
+    speechSynthesis.speak(u);const b=(SD.dlg?$('#sDlgIn'):$('#main')).querySelector('[data-r=say]');if(b)b.textContent='Stop reading';use('readaloud')}catch(e){RS.say=null;toast('Read aloud is not available here.')}}
+function rdStop(){RS.say=null;try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---- Writing: talk first, plan with a strategy, write one part at a time, then check ---- */
+const WT={
+ opinion:{n:'Opinion',g:'Grades 2 and up',how:'POW: Pick my idea, Organize my notes, Write and say more. TREE: Topic, Reasons, Explain, Ending.',
+  s:[['t','Topic: what I think',['I think that…','In my opinion,…','I believe…']],['r1','Reason 1 and why',['One reason is…','First,…','This matters because…']],['r2','Reason 2 and why',['Another reason is…','Also,…','For example,…']],['r3','Reason 3 and why (optional)',['The last reason is…','Finally,…','On top of that,…']],['e','Ending: say what I think again',['That is why I think…','In the end,…','So,…']]]},
+ story:{n:'Story',g:'All grades',how:'Story map: who, where and when, what they want, what happens, how it ends.',
+  s:[['who','Who is in it',['Once there was…','My main character is…','There was a…']],['where','Where and when',['It was a … day in…','Far away in…','One morning at…']],['want','What they want or the problem',['More than anything, … wanted…','The problem was…','One day, …']],['events','What happens',['First,…','Then,…','Suddenly,…']],['end','How it ends and how they feel',['At last,…','In the end,…','… felt … because…']]]},
+ report:{n:'Report',g:'Grades 2 and up',how:'Topic, three details, ending.',
+  s:[['t','Topic: what it is about',['This report is about…','Did you know that…?','… is a…']],['d1','Detail 1',['One fact is…','First,…','… can…']],['d2','Detail 2',['Another fact is…','Also,…','Most…']],['d3','Detail 3',['One more fact is…','Some people don\'t know that…','For example,…']],['e','Ending',['Now you know…','That is why…','In conclusion,…']]]},
+ essay:{n:'Essay',g:'Grades 6 and up',how:'Claim, reasons with evidence, the other side, conclusion.',
+  s:[['c','Claim: what I will argue',['This essay will show that…','I argue that…','Although some think…, …']],['r1','Reason 1 and evidence',['The first reason is…','According to…,','This shows that…']],['r2','Reason 2 and evidence',['A second reason is…','For instance,…','This supports my claim because…']],['o','The other side, and why my claim still holds',['Some people argue that…','However,…','Even so,…']],['k','Conclusion',['In conclusion,…','For these reasons,…','This matters because…']]]}};
+const WCHECK=['Every sentence starts with a capital letter','Every sentence ends with . ? or !',"I checked words I wasn't sure how to spell",'Each part matches my plan','I heard it read aloud and it makes sense'];
+const wrKey=k=>'hq1write.'+(k||sKid());
+const WS={stuck:null,show:false};
+function wrGet(){return lsGet(wrKey())}
+function wrSet(v){lsSet(wrKey(),v);if(!v)for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k]}
+let wrT=null;
+function vWrite(){const W=wrGet();
+  if(!W)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Writing</h2><p class="muted" style="margin:4px 0 8px">Say it first, plan it, then write one part at a time.</p>
+    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say everything you know. Spelling and order don't matter yet.</p>
+    <p class="sTip"><b>Plan with a map.</b> Sort your ideas into the parts of the piece before you write sentences.</p>
+    <p class="sTip"><b>One part at a time.</b> Write one part, then move on. Fix things at the end with the checklist.</p>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">Your writing stays on this iPad only and is cleared after ${KEEPD} days without changes. Copy it out when you're done.</p></div></div>
+   <div><div class="card"><h3 class="mH">What are you writing?</h3><div class="mList">${Object.entries(WT).map(([k,t])=>`<button class="mItem" data-w="pick" data-t="${k}"><b>${t.n}</b><span>${t.g} · ${esc(t.how)}</span></button>`).join('')}</div></div></div></div>`;
+  const T=WT[W.type]||WT.opinion,step=W.step||'dump',steps=[['dump','1 Talk'],['plan','2 Plan'],['draft','3 Write'],['check','4 Check']];
+  const nav=`<div class="mBands" role="group" aria-label="Writing steps" style="margin:0 0 10px">${steps.map(([k,l])=>`<button data-w="step" data-t="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}<button class="ghost" data-w="reset" style="margin-left:auto">${WS.del?'Tap again to clear it':'Start over'}</button></div>`;
+  const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  const starters=(sl)=>WS.stuck===sl[0]?`<div class="sTip"><b>Try starting with:</b> ${sl[2].map(x=>`<button class="mLink" data-w="starter" data-t="${sl[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</div>`:'';
+  let body='';
+  if(step==='dump')body=`<div class="card"><h2 style="font-size:24px">${T.n}: talk it out</h2><p class="muted" style="margin:4px 0 8px">${esc(T.how)}</p>
+    <label for="wDump" style="font-weight:800">Everything you know or think about it</label><textarea id="wDump" class="sTa" data-wf="dump" rows="8" placeholder="Tap the microphone on the keyboard and talk. One idea per line is easiest to sort.">${esc(W.dump||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="go" data-w="step" data-t="plan">Next: plan it</button></div></div>`;
+  else if(step==='plan')body=`<div class="grid2"><div><div class="card"><h2 style="font-size:24px">Plan</h2><p class="muted" style="margin:4px 0 8px">Tap a part, then tap ideas to add them to it. Short notes are fine.</p>
+    ${T.s.map(sl=>`<div style="margin-bottom:10px"><label for="wp_${sl[0]}" style="font-weight:800">${esc(sl[1])}</label><textarea id="wp_${sl[0]}" class="sTa" rows="2" data-wp="${sl[0]}" ${WS.slot===sl[0]?'style="border-color:var(--sea)"':''}>${esc((W.plan||{})[sl[0]]||'')}</textarea></div>`).join('')}
+    <div class="row"><button class="go" data-w="step" data-t="draft">Next: write it</button></div></div></div>
+    <div><div class="card"><h3 class="mH">My ideas</h3>${ideas.length?`<p class="muted" style="font-size:14px;margin:0 0 6px">${WS.slot?`Adding to: <b>${esc((T.s.find(x=>x[0]===WS.slot)||[])[1]||'')}</b>`:'Tap a part on the left first.'}</p><div class="mList">${ideas.map((x,i)=>`<button class="mItem" data-w="idea" data-i="${i}"><b style="font-weight:600">${esc(x)}</b></button>`).join('')}</div>`:'<p class="muted">No ideas yet. Go back to step 1 and talk it out.</p>'}</div></div></div>`;
+  else if(step==='draft'){const cur=Math.min(W.part||0,T.s.length-1),sl=T.s[cur];
+    body=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 auto">Part ${cur+1} of ${T.s.length}: ${esc(sl[1])}</b></div>
+     <div class="sProg" aria-hidden="true" style="margin:8px 0"><i style="width:${cur/T.s.length*100}%"></i></div>
+     ${(W.plan||{})[sl[0]]?`<p class="sTip"><b>My plan:</b> ${esc(W.plan[sl[0]])}</p>`:''}
+     <textarea id="wd_${sl[0]}" class="sTa" rows="6" data-wd="${sl[0]}" placeholder="Write this part here, or talk with the keyboard microphone">${esc((W.draft||{})[sl[0]]||'')}</textarea>
+     <p class="muted" style="font-size:14px;margin:4px 0">${String((W.draft||{})[sl[0]]||'').split(/\s+/).filter(Boolean).length} words</p>
+     ${starters(sl)}
+     <div class="row" style="margin-top:8px">${cur>0?'<button class="ghost" data-w="part" data-d="-1">Back a part</button>':''}<button data-w="stuck" data-t="${sl[0]}">${WS.stuck===sl[0]?'Hide starters':"I'm stuck: show starters"}</button>
+     ${cur+1<T.s.length?'<button class="go" data-w="part" data-d="1">Next part</button>':'<button class="go" data-w="step" data-t="check">Next: check it</button>'}</div>
+     ${cur>0?`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;min-height:36px">Show what I wrote before</summary><p style="white-space:pre-wrap">${esc(T.s.slice(0,cur).map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'))}</p></details>`:''}</div>`}
+  else {const full=T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),ck=W.checks||{},all=WCHECK.every((_,i)=>ck[i]);
+    body=`<div class="grid2"><div><div class="card"><h2 style="font-size:24px">Check it</h2>
+     ${WCHECK.map((c,i)=>`<label class="chk"><input type="checkbox" data-wc="${i}" ${ck[i]?'checked':''}> ${esc(c)}</label>`).join('')}
+     <div class="row" style="margin-top:10px">${'speechSynthesis' in window?'<button data-w="say">Read my writing aloud</button>':''}<button class="${all?'go':''}" data-w="copy">Copy my writing</button></div>
+     ${all?'<p class="mMsg ok">All checked. Copy it into your assignment.</p>':''}</div></div>
+     <div><div class="card"><h3 class="mH">My ${esc(T.n.toLowerCase())}</h3><p style="white-space:pre-wrap;margin:0">${esc(full)||'<span class="muted">Nothing written yet.</span>'}</p><p class="muted" style="font-size:14px">${full.split(/\s+/).filter(Boolean).length} words</p></div></div></div>`}
+  return nav+body}
+function wrPaint(){sPaint()}
+document.addEventListener('input',e=>{const t=e.target,W=wrGet();if(!W)return;
+  if(t.dataset?.wf==='dump')W.dump=t.value.slice(0,6000);
+  else if(t.dataset?.wp){W.plan={...(W.plan||{}),[t.dataset.wp]:t.value.slice(0,1000)};WS.slot=t.dataset.wp}
+  else if(t.dataset?.wd){W.draft={...(W.draft||{}),[t.dataset.wd]:t.value.slice(0,6000)};const p=t.parentElement.querySelector('p.muted');if(p&&/words$/.test(p.textContent))p.textContent=t.value.split(/\s+/).filter(Boolean).length+' words'}
+  else return;clearTimeout(wrT);wrT=setTimeout(()=>wrSet(W),300)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.wp&&WS.slot!==t.dataset.wp){WS.slot=t.dataset.wp;const r=t.closest('.grid2');r?.querySelectorAll('textarea[data-wp]').forEach(x=>x.style.borderColor=x===t?'var(--sea)':'');const m=r?.querySelector('.mH+.muted b');const T=WT[wrGet()?.type];if(m&&T)m.textContent=(T.s.find(x=>x[0]===WS.slot)||[])[1]||''}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.wc===undefined)return;const W=wrGet();if(!W)return;W.checks={...(W.checks||{}),[t.dataset.wc]:t.checked};wrSet(W);if(WCHECK.every((_,i)=>W.checks[i])){use('writedone')}sPaint()});
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy blocked. Select the text and copy it.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r],[data-w]');if(!b||mode==='loading')return;
+  if(b.dataset.e){if(b.dataset.e===etab)return;rdStop();etab=b.dataset.e;SD.rd=null;SD.edit=null;bump('views',['etab',etab]);use(etab==='spell'?'spell':etab==='read'?'read':'write');return sPaint()}
+  const r=b.dataset.r;if(r){const R=lsGet(rdKey());
+    if(r==='say')return rdSay();
+    rdStop();
+    if(r==='new'){if(R&&!(R.i>=chunkText(R.text,R.size).length)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to clear this reading';return}lsSet(rdKey(),null);delete DR.rdText;delete DR.rdQs;delete DR.rdRecap;return sPaint()}
+    if(!R)return;
+    if(r==='prev'){R.i=Math.max(0,R.i-1);lsSet(rdKey(),R);return sPaint()}
+    if(r==='again'){R.i=0;lsSet(rdKey(),R);return sPaint()}
+    if(r==='copy'){const qs=R.qs||[];return copyText([...(qs.length?['Questions:',...qs.map((q,i)=>`${i+1}. ${q}`),'']:[]),'My notes:',...(R.recaps||[]).map((x,i)=>`${i+1}. ${x}`)].join('\n'),'Notes copied.')}
+    return}
+  const w=b.dataset.w,W=wrGet();if(w!=='reset')WS.del=false;
+  if(w==='pick'){for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k];wrSet({type:b.dataset.t,step:'dump',dump:'',plan:{},draft:{},checks:{},part:0});WS.slot=null;WS.stuck=null;use('write');sPaint();spFocusSel('#wDump');return}
+  if(!W)return;
+  if(w==='reset'){if(!WS.del){WS.del=true;return sPaint()}WS.del=false;wrSet(null);return sPaint()}
+  if(w==='step'){W.step=b.dataset.t;if(W.step==='draft')W.part=W.part||0;wrSet(W);WS.stuck=null;sPaint();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
+  if(w==='part'){const T=WT[W.type];W.part=Math.max(0,Math.min(T.s.length-1,(W.part||0)+Number(b.dataset.d)));wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]');return}
+  if(w==='stuck'){WS.stuck=WS.stuck===b.dataset.t?null:b.dataset.t;if(WS.stuck)use('stuckwrite');return sPaint()}
+  if(w==='starter'){const k=b.dataset.t,v=b.dataset.v.replace(/…$/,' ');W.draft={...(W.draft||{}),[k]:((W.draft||{})[k]||'').replace(/\s*$/,m=>((W.draft||{})[k]?' ':''))+v};wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]',true);return}
+  if(w==='idea'){if(!WS.slot)return toast('Tap a part of the plan first.');const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean),x=ideas[Number(b.dataset.i)];if(!x)return;
+    const cur=(W.plan||{})[WS.slot]||'';W.plan={...(W.plan||{}),[WS.slot]:cur?cur+'; '+x:x};wrSet(W);return sPaint()}
+  if(w==='say'){const T=WT[W.type];say(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'));return}
+  if(w==='copy'){const T=WT[W.type];copyText(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),'Writing copied. Paste it into your assignment.');return}
+});
+function spFocusSel(sel,end){setTimeout(()=>{const r=SD.dlg?$('#sDlgIn'):$('#main'),el=r&&r.querySelector(sel);if(el){el.focus({preventScroll:true});if(end&&el.setSelectionRange){const n=el.value.length;el.setSelectionRange(n,n)}}},60)}
+document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['spNewF','spCheckF','spFixF','rdNewF','rdRecapF'].includes(id))return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
+  const blur=()=>{pend=false;clearDrafts(f);document.activeElement.blur?.()};
+  if(id==='spCheckF')return spCheck(f.querySelector('#spIn').value);
+  if(id==='spFixF')return spFix(f.querySelector('#spFixIn').value);
+  if(id==='spNewF'){const n=f.querySelector('#spNewN').value.trim();if(!n)return;use('deck');blur();const d=newDeck(n,sKid(),'kid',[],'spell');SD.edit=d.id;sPaint();toast('List made. Add your words.');return}
+  if(id==='rdNewF'){const t=f.querySelector('#rdText').value.trim();if(!t)return;blur();
+    lsSet(rdKey(),{text:t.slice(0,60000),qs:f.querySelector('#rdQs').value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,10),size:f.querySelector('#rdSize').value,self:f.querySelector('#rdSelf').checked,i:0,recaps:[]});use('read');sPaint();return}
+  if(id==='rdRecapF'){const R=lsGet(rdKey());if(!R)return;const v=f.querySelector('#rdRecap').value.trim();
+    if(v.split(/\s+/).filter(Boolean).length<2)return toast('Write a few words about this piece first.');rdStop();blur();
+    R.recaps=[...(R.recaps||[])];R.recaps[R.i]=v.slice(0,200);R.i++;lsSet(rdKey(),R);if(R.i>=chunkText(R.text,R.size).length)use('readdone');sPaint();
+    if(!SD.dlg)$('#main .grid2')?.scrollIntoView({block:'start'});spFocusSel('#rdRecap');return}
+},true);
+const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
 function render(){
   const m=$('#main');const a=document.activeElement;
   if(m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pend=true;hero();return}
@@ -930,7 +1155,7 @@ $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener(
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;rdStop();for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -943,7 +1168,7 @@ function startTimer(kind,qid,mins){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -964,6 +1189,8 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='tenglish'){const q=dayOf(today()).quests.find(x=>x.id===T.qid),k=q?kidOf(q):cid(),sub=q?.subject||'',v=ens(k).map(x=>x[0]);
+    const want=/spell|vocab|word|phonics/i.test(sub)?'spell':/writ|essay|journal|composition/i.test(sub)?'write':'read';sOpenDlg(k,'english',v.includes(want)?want:v[0]);return}
   if(b.id==='tstudy'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid());return}
   if(b.id==='tguide'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
   if(b.id!=='tp')stopAlarm();
@@ -993,7 +1220,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
     S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
-    const hide=SUBJ.map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(hide.length>=SUBJ.length)return toast('Leave at least one subject on.');
+    const hide=[...SUBJ,...EN].map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(!SUBJ.some(([id])=>!hide.includes(id)&&(id!=='english'||EN.some(([x])=>!hide.includes(x)))))return toast('Leave at least one subject on.');
     const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})};
     use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
     if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,updatedAt:Date.now()}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
@@ -1038,7 +1265,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
-  if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab='study';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
+  if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab=isSpell(d)?'english':'study';if(isSpell(d))etab='spell';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
   if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
 });
 
