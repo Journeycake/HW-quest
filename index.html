@@ -182,6 +182,9 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .sProg{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.sProg i{display:block;height:100%;background:var(--gold)}
 .sBig{flex:1 1 200px;min-height:60px;font-size:20px}
 .hSub button{flex:1 1 120px}
+.mpFlow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mpStep,.mpPair{display:flex;align-items:center;gap:8px}.mpPair{flex:1 1 100%}
+.mpBox{background:var(--bg);border:3px solid var(--sea2);border-radius:14px;padding:8px 12px;min-width:120px;max-width:260px;display:grid;gap:2px}.mpBox small{color:var(--mute);font-weight:800}.mpBox b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.mpBox.eff{border-color:var(--gold2)}.mpBack .mpBox{border-style:dashed;min-width:0}
+.mpAr{font:800 28px/1 Nunito,sans-serif;color:var(--sea2)}
 .rdText{font:600 clamp(20px,2.6vw,24px)/1.7 Nunito,sans-serif;margin:6px 0}.rdText span.on{background:var(--gold);color:#3a2700;border-radius:4px}
 .spFix mark{background:var(--coral);color:#fff;border-radius:4px;padding:0 2px}.sCard .sF.spFix{letter-spacing:.04em}
 textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif}
@@ -320,7 +323,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
-  ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint']];
+  ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
+  ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -527,7 +531,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -739,15 +743,16 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 /* ---------- Homework help: sub tabs, one per subject ----------
    Study comes first and opens by default. English, Science and Social studies join in later parts.
    A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
-const SUBJ=[['study','Study'],['math','Math'],['english','English']];
+const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science']];
+const SECS=()=>({english:EN,science:SC});
 let htab='study';
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
-const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(id!=='english'||EN.some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
-function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab==='math'?'math':htab==='english'?'english':'study')}
+const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
+function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab)}
 function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
   const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():vStudy()}</div>`}
-$('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab==='math'?'math':htab==='english'?'english':'study');
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():vStudy()}</div>`}
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab);MP.view=false;
   document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
 
 /* ---------- Study: flashcards with self-testing and spaced review ----------
@@ -865,8 +870,8 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
-function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='english'?'englishsprint':'studysprint')}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='study'?'studysprint':SD.view+'sprint')}
 function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
 $('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||mode==='loading')return;const s=b.dataset.s,rd=SD.rd;
@@ -908,8 +913,8 @@ function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())
   return `<div class="card"><h2 style="font-size:24px">Homework help${multi?' for '+who:''}</h2>
    <form id="hhF" class="add">
     <p style="margin:6px 0 0;font-weight:800">Subjects ${multi?who+' sees':'shown'}</p>
-    ${SUBJ.map(([id,l])=>`<label class="chk"><input type="checkbox" name="hs" value="${id}" ${h.includes(id)?'':'checked'}> ${l}</label>${id==='english'?EN.map(([x,xl])=>`<label class="chk" style="margin-left:32px"><input type="checkbox" name="hs" value="${x}" ${h.includes(x)?'':'checked'}> ${xl}</label>`).join(''):''}`).join('')}
-    <p class="muted" style="font-size:14px;margin:0">Science and Social studies are coming. Hiding a subject keeps its data.</p>
+    ${SUBJ.map(([id,l])=>`<label class="chk"><input type="checkbox" name="hs" value="${id}" ${h.includes(id)?'':'checked'}> ${l}</label>${SECS()[id]?SECS()[id].map(([x,xl])=>`<label class="chk" style="margin-left:32px"><input type="checkbox" name="hs" value="${x}" ${h.includes(x)?'':'checked'}> ${xl}</label>`).join(''):''}`).join('')}
+    <p class="muted" style="font-size:14px;margin:0">Social studies is coming. Hiding a subject keeps its data.</p>
     <p style="margin:10px 0 0;font-weight:800">Study points</p>
     <div class="vals"><label>A finished round<input id="hRound" type="number" min="0" max="100" value="${Number.isFinite(raw.round)?raw.round:''}" placeholder="${multi&&Number.isFinite(S.settings?.pts?.round)?`Family setting (${S.settings.pts.round})`:`Same as a sprint (${st().vals.sprint})`}"></label>
      <label>Each missed card now right<input id="hFix" type="number" min="0" max="20" value="${p.fix}"></label>
@@ -1051,19 +1056,23 @@ const WT={
  essay:{n:'Essay',g:'Grades 6 and up',how:'Claim, reasons with evidence, the other side, conclusion.',
   s:[['c','Claim: what I will argue',['This essay will show that…','I argue that…','Although some think…, …']],['r1','Reason 1 and evidence',['The first reason is…','According to…,','This shows that…']],['r2','Reason 2 and evidence',['A second reason is…','For instance,…','This supports my claim because…']],['o','The other side, and why my claim still holds',['Some people argue that…','However,…','Even so,…']],['k','Conclusion',['In conclusion,…','For these reasons,…','This matters because…']]]}};
 const WCHECK=['Every sentence starts with a capital letter','Every sentence ends with . ? or !',"I checked words I wasn't sure how to spell",'Each part matches my plan','I heard it read aloud and it makes sense'];
-const wrKey=k=>'hq1write.'+(k||sKid());
+let WX=null;
+const wrKey=k=>(WX||WXE).key+(k||sKid());
 const WS={stuck:null,show:false};
 function wrGet(){return lsGet(wrKey())}
 function wrSet(v){lsSet(wrKey(),v);if(!v)for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k]}
 let wrT=null;
-function vWrite(){const W=wrGet();
-  if(!W)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Writing</h2><p class="muted" style="margin:4px 0 8px">Say it first, plan it, then write one part at a time.</p>
-    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say everything you know. Spelling and order don't matter yet.</p>
+const WXE={key:'hq1write.',T:WT,checks:WCHECK,def:'opinion',feat:'write',title:'Writing',sub:'Say it first, plan it, then write one part at a time.',
+  intro:`<p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say everything you know. Spelling and order don't matter yet.</p>
     <p class="sTip"><b>Plan with a map.</b> Sort your ideas into the parts of the piece before you write sentences.</p>
-    <p class="sTip"><b>One part at a time.</b> Write one part, then move on. Fix things at the end with the checklist.</p>
+    <p class="sTip"><b>One part at a time.</b> Write one part, then move on. Fix things at the end with the checklist.</p>`};
+function vWrite(){return vWriter(WXE)}
+function vWriter(ctx){WX=ctx;const W=wrGet();
+  if(!W)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">${esc(ctx.title)}</h2><p class="muted" style="margin:4px 0 8px">${esc(ctx.sub||'Say it first, plan it, then write one part at a time.')}</p>
+    ${ctx.intro}
     <p class="muted" style="font-size:14px;margin:8px 0 0">Your writing stays on this iPad only and is cleared after ${KEEPD} days without changes. Copy it out when you're done.</p></div></div>
-   <div><div class="card"><h3 class="mH">What are you writing?</h3><div class="mList">${Object.entries(WT).map(([k,t])=>`<button class="mItem" data-w="pick" data-t="${k}"><b>${t.n}</b><span>${t.g} · ${esc(t.how)}</span></button>`).join('')}</div></div></div></div>`;
-  const T=WT[W.type]||WT.opinion,step=W.step||'dump',steps=[['dump','1 Talk'],['plan','2 Plan'],['draft','3 Write'],['check','4 Check']];
+   <div><div class="card"><h3 class="mH">What are you writing?</h3><div class="mList">${Object.entries(WX.T).map(([k,t])=>`<button class="mItem" data-w="pick" data-t="${k}"><b>${t.n}</b><span>${t.g} · ${esc(t.how)}</span></button>`).join('')}</div></div></div></div>`;
+  const T=WX.T[W.type]||WX.T[WX.def],step=W.step||'dump',steps=[['dump','1 Talk'],['plan','2 Plan'],['draft','3 Write'],['check','4 Check']];
   const nav=`<div class="mBands" role="group" aria-label="Writing steps" style="margin:0 0 10px">${steps.map(([k,l])=>`<button data-w="step" data-t="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}<button class="ghost" data-w="reset" style="margin-left:auto">${WS.del?'Tap again to clear it':'Start over'}</button></div>`;
   const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
   const starters=(sl)=>WS.stuck===sl[0]?`<div class="sTip"><b>Try starting with:</b> ${sl[2].map(x=>`<button class="mLink" data-w="starter" data-t="${sl[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</div>`:'';
@@ -1085,21 +1094,21 @@ function vWrite(){const W=wrGet();
      <div class="row" style="margin-top:8px">${cur>0?'<button class="ghost" data-w="part" data-d="-1">Back a part</button>':''}<button data-w="stuck" data-t="${sl[0]}">${WS.stuck===sl[0]?'Hide starters':"I'm stuck: show starters"}</button>
      ${cur+1<T.s.length?'<button class="go" data-w="part" data-d="1">Next part</button>':'<button class="go" data-w="step" data-t="check">Next: check it</button>'}</div>
      ${cur>0?`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;min-height:36px">Show what I wrote before</summary><p style="white-space:pre-wrap">${esc(T.s.slice(0,cur).map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'))}</p></details>`:''}</div>`}
-  else {const full=T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),ck=W.checks||{},all=WCHECK.every((_,i)=>ck[i]);
+  else {const full=T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),ck=W.checks||{},all=WX.checks.every((_,i)=>ck[i]);
     body=`<div class="grid2"><div><div class="card"><h2 style="font-size:24px">Check it</h2>
-     ${WCHECK.map((c,i)=>`<label class="chk"><input type="checkbox" data-wc="${i}" ${ck[i]?'checked':''}> ${esc(c)}</label>`).join('')}
+     ${WX.checks.map((c,i)=>`<label class="chk"><input type="checkbox" data-wc="${i}" ${ck[i]?'checked':''}> ${esc(c)}</label>`).join('')}
      <div class="row" style="margin-top:10px">${'speechSynthesis' in window?'<button data-w="say">Read my writing aloud</button>':''}<button class="${all?'go':''}" data-w="copy">Copy my writing</button></div>
      ${all?'<p class="mMsg ok">All checked. Copy it into your assignment.</p>':''}</div></div>
      <div><div class="card"><h3 class="mH">My ${esc(T.n.toLowerCase())}</h3><p style="white-space:pre-wrap;margin:0">${esc(full)||'<span class="muted">Nothing written yet.</span>'}</p><p class="muted" style="font-size:14px">${full.split(/\s+/).filter(Boolean).length} words</p></div></div></div>`}
   return nav+body}
 function wrPaint(){sPaint()}
-document.addEventListener('input',e=>{const t=e.target,W=wrGet();if(!W)return;
+document.addEventListener('input',e=>{const t=e.target;if(!WX||!(t.dataset?.wf||t.dataset?.wp||t.dataset?.wd))return;const W=wrGet();if(!W)return;
   if(t.dataset?.wf==='dump')W.dump=t.value.slice(0,6000);
   else if(t.dataset?.wp){W.plan={...(W.plan||{}),[t.dataset.wp]:t.value.slice(0,1000)};WS.slot=t.dataset.wp}
   else if(t.dataset?.wd){W.draft={...(W.draft||{}),[t.dataset.wd]:t.value.slice(0,6000)};const p=t.parentElement.querySelector('p.muted');if(p&&/words$/.test(p.textContent))p.textContent=t.value.split(/\s+/).filter(Boolean).length+' words'}
   else return;clearTimeout(wrT);wrT=setTimeout(()=>wrSet(W),300)});
-document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.wp&&WS.slot!==t.dataset.wp){WS.slot=t.dataset.wp;const r=t.closest('.grid2');r?.querySelectorAll('textarea[data-wp]').forEach(x=>x.style.borderColor=x===t?'var(--sea)':'');const m=r?.querySelector('.mH+.muted b');const T=WT[wrGet()?.type];if(m&&T)m.textContent=(T.s.find(x=>x[0]===WS.slot)||[])[1]||''}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.wc===undefined)return;const W=wrGet();if(!W)return;W.checks={...(W.checks||{}),[t.dataset.wc]:t.checked};wrSet(W);if(WCHECK.every((_,i)=>W.checks[i])){use('writedone')}sPaint()});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.wp&&WS.slot!==t.dataset.wp){WS.slot=t.dataset.wp;const r=t.closest('.grid2');r?.querySelectorAll('textarea[data-wp]').forEach(x=>x.style.borderColor=x===t?'var(--sea)':'');const m=r?.querySelector('.mH+.muted b');const T=WX?.T[wrGet()?.type];if(m&&T)m.textContent=(T.s.find(x=>x[0]===WS.slot)||[])[1]||''}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.wc===undefined)return;const W=wrGet();if(!W)return;W.checks={...(W.checks||{}),[t.dataset.wc]:t.checked};wrSet(W);if(WX.checks.every((_,i)=>W.checks[i])){use(WX===WXE?'writedone':WX.feat+'done')}sPaint()});
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy blocked. Select the text and copy it.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r],[data-w]');if(!b||mode==='loading')return;
   if(b.dataset.e){if(b.dataset.e===etab)return;rdStop();etab=b.dataset.e;SD.rd=null;SD.edit=null;bump('views',['etab',etab]);use(etab==='spell'?'spell':etab==='read'?'read':'write');return sPaint()}
@@ -1113,17 +1122,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r
     if(r==='copy'){const qs=R.qs||[];return copyText([...(qs.length?['Questions:',...qs.map((q,i)=>`${i+1}. ${q}`),'']:[]),'My notes:',...(R.recaps||[]).map((x,i)=>`${i+1}. ${x}`)].join('\n'),'Notes copied.')}
     return}
   const w=b.dataset.w,W=wrGet();if(w!=='reset')WS.del=false;
-  if(w==='pick'){for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k];wrSet({type:b.dataset.t,step:'dump',dump:'',plan:{},draft:{},checks:{},part:0});WS.slot=null;WS.stuck=null;use('write');sPaint();spFocusSel('#wDump');return}
+  if(w==='pick'){for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k];wrSet({type:b.dataset.t,step:'dump',dump:'',plan:{},draft:{},checks:{},part:0});WS.slot=null;WS.stuck=null;use(WX.feat);sPaint();spFocusSel('#wDump');return}
   if(!W)return;
   if(w==='reset'){if(!WS.del){WS.del=true;return sPaint()}WS.del=false;wrSet(null);return sPaint()}
   if(w==='step'){W.step=b.dataset.t;if(W.step==='draft')W.part=W.part||0;wrSet(W);WS.stuck=null;sPaint();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
-  if(w==='part'){const T=WT[W.type];W.part=Math.max(0,Math.min(T.s.length-1,(W.part||0)+Number(b.dataset.d)));wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]');return}
+  if(w==='part'){const T=WX.T[W.type];W.part=Math.max(0,Math.min(T.s.length-1,(W.part||0)+Number(b.dataset.d)));wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]');return}
   if(w==='stuck'){WS.stuck=WS.stuck===b.dataset.t?null:b.dataset.t;if(WS.stuck)use('stuckwrite');return sPaint()}
   if(w==='starter'){const k=b.dataset.t,v=b.dataset.v.replace(/…$/,' ');W.draft={...(W.draft||{}),[k]:((W.draft||{})[k]||'').replace(/\s*$/,m=>((W.draft||{})[k]?' ':''))+v};wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]',true);return}
   if(w==='idea'){if(!WS.slot)return toast('Tap a part of the plan first.');const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean),x=ideas[Number(b.dataset.i)];if(!x)return;
     const cur=(W.plan||{})[WS.slot]||'';W.plan={...(W.plan||{}),[WS.slot]:cur?cur+'; '+x:x};wrSet(W);return sPaint()}
-  if(w==='say'){const T=WT[W.type];say(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'));return}
-  if(w==='copy'){const T=WT[W.type];copyText(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),'Writing copied. Paste it into your assignment.');return}
+  if(w==='say'){const T=WX.T[W.type];say(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'));return}
+  if(w==='copy'){const T=WX.T[W.type];copyText(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),'Writing copied. Paste it into your assignment.');return}
 });
 function spFocusSel(sel,end){setTimeout(()=>{const r=SD.dlg?$('#sDlgIn'):$('#main'),el=r&&r.querySelector(sel);if(el){el.focus({preventScroll:true});if(end&&el.setSelectionRange){const n=el.value.length;el.setSelectionRange(n,n)}}},60)}
 document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['spNewF','spCheckF','spFixF','rdNewF','rdRecapF'].includes(id))return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
@@ -1138,6 +1147,95 @@ document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['spNewF','s
     R.recaps=[...(R.recaps||[])];R.recaps[R.i]=v.slice(0,200);R.i++;lsSet(rdKey(),R);if(R.i>=chunkText(R.text,R.size).length)use('readdone');sPaint();
     if(!SD.dlg)$('#main .grid2')?.scrollIntoView({block:'start'});spFocusSel('#rdRecap');return}
 },true);
+/* ---------- Science: write-ups (claim, evidence, reasoning), process maps, science words ----------
+   Write-ups reuse the Writing planner with science templates (device-only, hq1sci.<kid>).
+   Process maps are kept on this device only (hq1map.<subject>.<kid>). Science words become a Study deck, so they sync and pay like Study. */
+const SC=[['slab','Write-ups'],['smap','Process maps'],['sword','Science words']];
+let stab='slab';
+const SCT={
+ cer:{n:'Lab report (claim, evidence, reasoning)',g:'Grades 3 and up',how:'Question, prediction, what you did, what happened, then claim, evidence and reasoning.',
+  s:[['q','Question: what we tested',['We wanted to find out…','Our question was…','Does … change …?']],['h','Prediction: I think… because…',['I predicted that…','I thought … would happen because…','My hypothesis was…']],['m','What we did (the steps)',['First we…','Then we…','We measured…']],['d','What happened (observations and numbers)',['We observed that…','The results showed…','After … minutes, …']],['c','Claim: the answer to the question',['My claim is that…','The answer is…','This shows that…']],['e','Evidence: the data that shows it',['The evidence is…','For example, when…','Our data showed…']],['r','Reasoning: the science idea that explains it',['This happens because…','The science idea is…','This supports my claim because…']]]},
+ race:{n:'Answer a question (RACE)',g:'Grades 3 and up',how:'Restate the question, Answer it, Cite evidence, Explain how the evidence shows it.',
+  s:[['r','Restate the question',['The question asks…','… is …','The reason … is…']],['a','Answer it',['The answer is…','I think…','… because…']],['c','Cite evidence from the text, lab or diagram',['The text says…','In the diagram,…','According to…']],['e','Explain how the evidence supports the answer',['This shows that…','This means…','So,…']]]},
+ how:{n:'Explain how something works',g:'All grades',how:'What it is, the steps in order, why it matters.',
+  s:[['t','What it is',['… is…','This is about how…','… happens when…']],['s1','First',['First,…','It starts when…','At the beginning,…']],['s2','Next',['Next,…','Then,…','After that,…']],['s3','Last',['Finally,…','At the end,…','Last,…']],['w','Why it matters',['This matters because…','Without it,…','This is important because…']]]},
+ cmp:{n:'Compare two things',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
+  s:[['a','Thing 1: facts',['… has…','… is…','One fact about … is…']],['b','Thing 2: facts',['… has…','… is…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
+const SCCHECK=['My claim or answer matches the question','I used observations or numbers as evidence','My reasoning uses a science idea or science word','Every sentence starts with a capital letter and ends with punctuation','I heard it read aloud and it makes sense'];
+const WXS={key:'hq1sci.',T:SCT,checks:SCCHECK,def:'cer',feat:'scilab',title:'Science write-ups',
+  intro:`<p class="sTip"><b>Claim, evidence, reasoning.</b> Say what you found, show the data that proves it, then explain the science idea behind it.</p>
+   <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what happened in the lab or what you read.</p>
+   <p class="sTip"><b>Use numbers.</b> "It grew 4 cm in 3 days" is stronger evidence than "it grew a lot".</p>`};
+function vScience(){const h=hidden(),v=SC.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===stab))stab=v[0][0];
+  const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Science sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-sc="${id}" aria-pressed="${stab===id}">${l}</button>`).join('')}</div>`:'';
+  return bar+(stab==='smap'?vMap(MXS):stab==='sword'?vWords('Science'):vWriter(WXS))}
+
+/* ---- maps: steps in order, a cycle, cause and effect, or a timeline; one map per subject on this device ---- */
+const MKIND={steps:['Steps in order','Things that happen one after another, like how a seed grows.'],cycle:['A cycle','Steps that loop back to the start, like the water cycle.'],
+  cause:['Cause and effect','What made something happen, and what happened because of it.'],time:['Timeline','Dates or times and what happened, in order.']};
+const MXS={key:'hq1map.sci.',kinds:['steps','cycle','cause'],feat:'scimap',ex:{steps:'How a seed grows',cycle:'The water cycle',cause:'Why ice melts'}};
+let MX_=MXS;const MP={view:false,del:false};
+const mpKey=k=>MX_.key+(k||sKid());
+const mpGet=()=>lsGet(mpKey()),mpSet=v=>lsSet(mpKey(),v);
+const two=k=>k==='cause'||k==='time';
+const mLab=k=>k==='cause'?['Cause','Effect']:k==='time'?['When','What happened']:['Step',''];
+function vMap(ctx){MX_=ctx;const M=mpGet();
+  if(!M)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Maps</h2><p class="muted" style="margin:4px 0 8px">Draw how ideas connect before you write about them or study them.</p>
+    <p class="sTip"><b>See it, then say it.</b> A picture of the steps or causes is easier to remember than a paragraph.</p>
+    <p class="sTip"><b>Short boxes.</b> A few words in each box. Details go in your write-up.</p>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">Maps stay on this iPad only and are cleared after ${KEEPD} days without changes.</p></div></div>
+   <div><div class="card"><h3 class="mH">What kind of map?</h3><div class="mList">${ctx.kinds.map(k=>`<button class="mItem" data-mp="new" data-k="${k}"><b>${MKIND[k][0]}</b><span>${esc(MKIND[k][1])}</span></button>`).join('')}</div></div></div></div>`;
+  const L=mLab(M.kind),items=M.items||[];
+  const tools=`<div class="row" style="margin:0 0 10px"><b style="flex:1 1 auto;font-size:20px">${esc(MKIND[M.kind][0])}${M.title?': '+esc(M.title):''}</b><button data-mp="view" style="flex:0 0 auto">${MP.view?'Change it':'Draw my map'}</button><button class="ghost" data-mp="reset" style="flex:0 0 auto">${MP.del?'Tap again to clear it':'Start over'}</button></div>`;
+  if(MP.view){const box=(it,i)=>`<div class="mpBox">${two(M.kind)?`<small>${esc(it.a)}</small><b>${esc(it.b)}</b>`:`<small>${i+1}</small><b>${esc(it.a)}</b>`}</div>`;
+    const arrow=M.kind==='cause'?'<span class="mpAr" aria-hidden="true">→</span>':'<span class="mpAr" aria-hidden="true">→</span>';
+    const fl=items.filter(x=>(x.a||'').trim()||(x.b||'').trim());
+    return tools+`<div class="card"><div class="mpFlow" role="list">${M.kind==='cause'?fl.map(it=>`<div class="mpPair" role="listitem"><div class="mpBox"><small>Cause</small><b>${esc(it.a)}</b></div>${arrow}<div class="mpBox eff"><small>Effect</small><b>${esc(it.b)}</b></div></div>`).join('')
+      :fl.map((it,i)=>`<div class="mpStep" role="listitem">${box(it,i)}${i<fl.length-1||M.kind==='cycle'?arrow:''}</div>`).join('')+(M.kind==='cycle'&&fl.length?'<div class="mpStep mpBack" role="listitem"><div class="mpBox"><small>back to</small><b>1</b></div></div>':'')}</div>
+     <div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-mp="say">Read my map aloud</button>':''}<button data-mp="copy">Copy my map</button><button class="ghost" data-mp="cards">Make study cards from it</button></div></div>`}
+  return tools+`<div class="card"><label style="font-weight:800">Title<input data-mf="title" value="${esc(M.title||'')}" maxlength="60" placeholder="Like: ${esc(ctx.ex?.[M.kind]||'')}"></label>
+   <div style="margin-top:10px">${items.map((it,i)=>`<div class="row mpRow" style="margin:6px 0;flex-wrap:nowrap"><span class="muted" style="flex:0 0 28px;text-align:right">${i+1}</span>
+     ${two(M.kind)?`<input data-mi="${i}" data-mf="a" value="${esc(it.a||'')}" maxlength="${M.kind==='time'?30:120}" placeholder="${L[0]}" aria-label="${L[0]} ${i+1}" style="flex:${M.kind==='time'?'0 1 140px':'1 1 0'}"><input data-mi="${i}" data-mf="b" value="${esc(it.b||'')}" maxlength="120" placeholder="${L[1]}" aria-label="${L[1]} ${i+1}" style="flex:1 1 0">`
+       :`<input data-mi="${i}" data-mf="a" value="${esc(it.a||'')}" maxlength="120" placeholder="${M.kind==='cycle'?'What happens':'Step'} ${i+1}" aria-label="Step ${i+1}" style="flex:1 1 0">`}
+     <button class="ghost" data-mp="up" data-i="${i}" aria-label="Move ${i+1} up" style="flex:0 0 44px;padding:0" ${i?'':'disabled'}>↑</button><button class="ghost" data-mp="del" data-i="${i}" aria-label="Remove ${i+1}" style="flex:0 0 44px;padding:0">✕</button></div>`).join('')}</div>
+   <div class="row" style="margin-top:8px">${items.length<12?`<button data-mp="add">Add a ${two(M.kind)?'row':'step'}</button>`:''}<button class="go" data-mp="view">Draw my map</button></div></div>`}
+const mpText=M=>[(M.title||MKIND[M.kind][0]),...(M.items||[]).filter(x=>(x.a||'').trim()||(x.b||'').trim()).map((x,i)=>M.kind==='cause'?`${x.a} → ${x.b}`:M.kind==='time'?`${x.a}: ${x.b}`:`${i+1}. ${x.a}`),...(M.kind==='cycle'?['(then back to 1)']:[])].join('\n');
+let mpT=null;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.mf===undefined)return;const M=mpGet();if(!M)return;
+  if(t.dataset.mf==='title')M.title=t.value.slice(0,60);else{const i=Number(t.dataset.mi);if(!M.items[i])return;M.items[i]={...M.items[i],[t.dataset.mf]:t.value.slice(0,120)}}
+  clearTimeout(mpT);mpT=setTimeout(()=>mpSet(M),250)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mp],[data-sc]');if(!b||mode==='loading')return;
+  if(b.dataset.sc){if(b.dataset.sc===stab)return;stab=b.dataset.sc;MP.view=false;bump('views',['stab',stab]);return sPaint()}
+  const a=b.dataset.mp;clearTimeout(mpT);if(a!=='reset')MP.del=false;
+  if(a==='new'){mpSet({kind:b.dataset.k,title:'',items:[{a:'',b:''},{a:'',b:''},{a:'',b:''}]});MP.view=false;use(MX_.feat);sPaint();spFocusSel('input[data-mf=title]');return}
+  const M=(()=>{const x=mpGet();if(!x)return null;const r=(SD.dlg?$('#sDlgIn'):$('#main'));r?.querySelectorAll('input[data-mf]').forEach(el=>{if(el.dataset.mf==='title')x.title=el.value.slice(0,60);else if(x.items[Number(el.dataset.mi)])x.items[Number(el.dataset.mi)][el.dataset.mf]=el.value.slice(0,120)});return x})();if(!M)return;
+  if(a==='reset'){if(!MP.del){MP.del=true;return sPaint()}MP.del=false;MP.view=false;mpSet(null);return sPaint()}
+  if(a==='add'){M.items.push({a:'',b:''});mpSet(M);sPaint();spFocusSel(`input[data-mi="${M.items.length-1}"]`);return}
+  if(a==='del'){M.items.splice(Number(b.dataset.i),1);if(!M.items.length)M.items.push({a:'',b:''});mpSet(M);return sPaint()}
+  if(a==='up'){const i=Number(b.dataset.i);if(i>0)[M.items[i-1],M.items[i]]=[M.items[i],M.items[i-1]];mpSet(M);return sPaint()}
+  if(a==='view'){mpSet(M);MP.view=!MP.view;return sPaint()}
+  if(a==='say')return say(mpText(M).replace(/→/g,', so ').replace(/\n/g,'. '));
+  if(a==='copy')return copyText(mpText(M),'Map copied.');
+  if(a==='cards'){const fl=M.items.filter(x=>(x.a||'').trim()&&(M.kind==='steps'||M.kind==='cycle'?true:(x.b||'').trim()));if(fl.length<2)return toast('Fill in at least 2 rows first.');
+    const cs=M.kind==='cause'?fl.map(x=>({f:`What happens because ${x.a.trim()}?`,b:x.b.trim()})):M.kind==='time'?fl.map(x=>({f:`What happened: ${x.a.trim()}?`,b:x.b.trim()})):fl.map((x,i)=>({f:`${M.title||MKIND[M.kind][0]}: what comes after "${x.a.trim()}"?`,b:(fl[i+1]||(M.kind==='cycle'?fl[0]:null))?.a.trim()||'That is the last step.'}));
+    use('deck');newDeck(M.title||MKIND[M.kind][0],sKid(),'kid',cs);toast(`${cs.length} study cards made. Find them in Study.`);return}
+});
+
+/* ---- subject words: a quick way to make a Study deck for a subject's vocabulary ---- */
+function vWords(subj){const ds=myDecks(sKid()).filter(d=>d.subj===subj);
+  return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">${subj} words</h2><p class="muted" style="margin:4px 0 8px">Turn this unit's words into study cards. They show up in Study, and rounds pay like any study round.</p>
+    <p class="sTip"><b>Meaning in your own words.</b> Write what the word means the way you'd explain it to a friend.</p>
+    <p class="sTip"><b>Picture it.</b> Add a quick picture idea after the meaning, like "photosynthesis = plants make food from light (picture: a leaf eating sunshine)".</p></div></div>
+   <div><div class="card"><form id="swF" class="add" data-subj="${esc(subj)}"><input id="swN" placeholder="Unit name, like ${subj==='Science'?'Plants unit':'Chapter 4: the colonies'}" maxlength="40" required aria-label="Deck name">
+    <textarea id="swC" class="sTa" rows="6" placeholder="One word per line: word = meaning&#10;${subj==='Science'?'evaporate = water turns into gas':'colony = a place ruled by another country'}" aria-label="Words, one per line"></textarea>
+    <button class="go">Make study cards</button></form></div>
+   ${ds.length?`<div class="card"><h3 class="mH">My ${subj.toLowerCase()} decks</h3>${ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${d.cards?.length||0} cards · ${dueN(d)} due today</span></span><button class="ghost" data-gostudy="${esc(d.id)}" style="flex:none">Study it</button></div>`).join('')}</div>`:''}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gostudy]');if(!b)return;const d=deckOf(b.dataset.gostudy);if(!d)return;
+  if(SD.dlg){SD.view='study';startRound(d.id,!dueN(d));return}htab='study';bump('views',['htab','study']);startRound(d.id,!dueN(d))});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='swF')return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
+  const n=f.querySelector('#swN').value.trim(),cs=parseCards(f.querySelector('#swC').value);if(!n)return;if(!cs.length)return toast('No words found. Put a = between the word and its meaning.');
+  pend=false;clearDrafts(f);document.activeElement.blur?.();const subj=f.dataset.subj;use(subj==='Science'?'sciwords':'sswords');const d=newDeck(n,sKid(),'kid',cs);saveDeck({...deckOf(d.id),subj});toast(`${cs.length} cards made. Tap Study it to start.`)},true);
+const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;
 const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
 function render(){
   const m=$('#main');const a=document.activeElement;
@@ -1155,7 +1253,7 @@ $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener(
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;rdStop();for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;rdStop();MP.view=false;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -1168,7 +1266,7 @@ function startTimer(kind,qid,mins){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -1189,6 +1287,7 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='tscience'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'science');return}
   if(b.id==='tenglish'){const q=dayOf(today()).quests.find(x=>x.id===T.qid),k=q?kidOf(q):cid(),sub=q?.subject||'',v=ens(k).map(x=>x[0]);
     const want=/spell|vocab|word|phonics/i.test(sub)?'spell':/writ|essay|journal|composition/i.test(sub)?'write':'read';sOpenDlg(k,'english',v.includes(want)?want:v[0]);return}
   if(b.id==='tstudy'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid());return}
@@ -1220,7 +1319,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
     S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
-    const hide=[...SUBJ,...EN].map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(!SUBJ.some(([id])=>!hide.includes(id)&&(id!=='english'||EN.some(([x])=>!hide.includes(x)))))return toast('Leave at least one subject on.');
+    const hide=[...SUBJ,...Object.values(SECS()).flat()].map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(!SUBJ.some(([id])=>!hide.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!hide.includes(x)))))return toast('Leave at least one subject on.');
     const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})};
     use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
     if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,updatedAt:Date.now()}:k));toast(`Homework help saved for ${kname(curKid())}.`)}

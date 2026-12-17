@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 (Homework help, part 3: Science)
+- Homework help has a fourth sub tab, Science, with three sections: Write-ups, Process maps and Science words.
+- Write-ups use the same 4-step writer as English (talk it out, plan, write one part at a time, check) with science templates: Claim, evidence, reasoning (lab conclusions), RACE (answer a question), Explain how it works, and Compare two things. Each has science sentence starters and a science checklist.
+- Process maps: pick Steps, Cycle, Cause and effect or Timeline, type one box at a time, and see the boxes joined by arrows (a cycle loops back to 1). Maps can be read aloud, copied, or turned into Study cards ("what comes after...?").
+- Science words: paste words with meanings (word = meaning) to make a Study deck tagged Science, then practice it right away. These decks pay like Study rounds and share the daily cap.
+- Write-ups and maps stay on the device only and are cleared after 14 days without changes; they pay no points of their own (the sprint pays).
+- The sprint timer shows a Science help button for quests whose subject looks like science (science, lab, biology, chemistry, physics, earth science and similar).
+- Parent > Kids & rewards: Science and each of its sections can be hidden per kid.
+
 ## 2026-12-17 (Homework help, part 2: English)
 - Homework help has a third sub tab, English, with three sections: Spelling & words, Reading and Writing.
 - Spelling & words: word lists (one word per line, an optional meaning after =, and re+play+ing to show a word's parts). Practice is look, say, cover, write, check: the kid types the word and the app checks every letter. A wrong spelling shows the letters to fix and must be typed once correctly while looking. Spelling test mode reads the word aloud instead of showing it. Lists use the same spaced review and points as Study rounds and share the daily cap.
