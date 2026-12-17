@@ -183,7 +183,9 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .sBig{flex:1 1 200px;min-height:60px;font-size:20px}
 .hSub button{flex:1 1 120px}
 .gWrap{display:grid;grid-template-columns:minmax(240px,1fr) 2.2fr;gap:12px;align-items:start}@media (max-width:820px){.gWrap{grid-template-columns:1fr}.gBoard{order:-1}}
-.gBoard{background:#cfe6f5;border-radius:16px;padding:4px;overflow:hidden}.gMap{display:block;width:100%;height:auto;max-height:64vh;touch-action:manipulation}
+.gBoard{position:relative;background:#cfe6f5;border-radius:16px;padding:4px;overflow:hidden}.gMap{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;user-select:none;-webkit-user-select:none}
+.gZoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.gZoom button{width:48px;height:48px;min-height:48px;padding:0;font-size:24px;line-height:1;background:#fff;border:2px solid var(--line);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.gZoomLvl{position:absolute;left:12px;bottom:10px;font-weight:800;color:#1d3c5a;font-size:14px}
 .gSea{fill:#cfe6f5}.gP{fill:#f6f0dd;stroke:#6f7d8a;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:pointer}.gOut{fill:#e4e4e4}.gT{fill:#ebe8e0}.gDz{fill:url(#gHatch)}
 .gDot,.gOc{fill:rgba(29,60,90,.08);stroke:#1d3c5a;stroke-width:1.2px;vector-effect:non-scaling-stroke;cursor:pointer}
 .gMap .gGoal{fill:#ffc83d;animation:gPulse .9s ease-in-out infinite alternate}.gMap .gOk{fill:#3fae5a}.gMap .gBad{fill:#e2574c}.gMap .gHi{fill:#ffc83d}
@@ -1328,7 +1330,7 @@ function gSvg(set){const M=gMap(set),v=gView(set),z=M.w/v[2],w=set.startsWith('u
     if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>${esc(s.n)}</title></circle>`);
     return s.d?`<path class="${cls.join(' ')}" data-g="${esc(s.id)}" d="${s.d}"></path>`:''}).join('');
   const oc=set==='ocean'?GEO.world.oceans.map((o,i)=>`<circle class="gOc" data-o="o${i}" cx="${o.c[0]}" cy="${o.c[1]}" r="${(v[2]/45).toFixed(1)}"></circle>`).join(''):'';
-  return `<svg class="gMap" viewBox="${v.join(' ')}" role="img" aria-label="Map: ${esc(gSetName(set)||'')}" preserveAspectRatio="xMidYMid meet">
+  return `<svg class="gMap" viewBox="${v.join(' ')}" data-vb0="${v.join(' ')}" role="img" aria-label="Map: ${esc(gSetName(set)||'')}" preserveAspectRatio="xMidYMid meet">
     <defs><pattern id="gHatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#e9e3d3"/><rect width="2" height="4" fill="#c9bfa6"/></pattern></defs>
     ${w?`<path class="gSea" d="${w.sphere}"></path>`:''}<g>${body}</g><g>${dots.join('')}${oc}</g><g id="gLabG"></g></svg>`}
 /* paint the round's colors onto the map */
@@ -1374,7 +1376,7 @@ function vGeoQuiz(){const r=GG.rd;
      ${miss.length?`<p>Practice these again: <b>${miss.map(esc).join(', ')}</b></p>`:''}
      <div class="row"><button class="go" data-gq="again">Another round</button><button class="ghost" data-gq="pick">Pick another map</button></div></div>`}
   return `<div class="row" style="margin:0 0 8px;justify-content:space-between"><b style="font-size:18px">${esc(gSetName(r.set))} · ${esc((GMODES.find(m=>m[0]===r.mode)||[])[1])}</b><button class="ghost" data-gq="stop" style="flex:none">Stop round</button></div>
-   <div class="gWrap"><div class="gSide card"><div id="gPrompt">${gPromptHtml()}</div><div id="gChoices">${gChoicesHtml()}</div></div><div class="gBoard">${gSvg(r.set)}</div></div>`}
+   <div class="gWrap"><div class="gSide card"><div id="gPrompt">${gPromptHtml()}</div><div id="gChoices">${gChoicesHtml()}</div></div><div class="gBoard">${gSvg(r.set)}${gZoomBtns}<span class="gZoomLvl"></span></div></div>`}
 function gInfo(){const e=GG.ex;if(!e.pick)return '<p class="muted">Tap any place on the map to see its name.</p>';
   if(e.pick[0]==='o'&&e.set==='ocean'){const o=GEO.world.oceans[Number(e.pick.slice(1))];return o?`<h3 style="margin:0">${esc(o.n)}</h3>`:''}
   const s=gMap(e.set).shapes.find(x=>x.id===e.pick);if(!s)return '';
@@ -1383,7 +1385,7 @@ function gInfo(){const e=GG.ex;if(!e.pick)return '<p class="muted">Tap any place
     ${'speechSynthesis' in window?`<button class="ghost" data-gq="sayx" style="margin-top:8px">Read aloud</button>`:''}`}
 function vGeoExplore(){const e=GG.ex;
   return `<div class="row" style="margin:0 0 8px;justify-content:space-between"><b style="font-size:18px">Explore: ${esc(gSetName(e.set))}</b><button class="ghost" data-gq="pick" style="flex:none">Done exploring</button></div>
-   <div class="gWrap"><div class="gSide card" id="gInfo">${gInfo()}</div><div class="gBoard">${gSvg(e.set)}</div></div>`}
+   <div class="gWrap"><div class="gSide card" id="gInfo">${gInfo()}</div><div class="gBoard">${gSvg(e.set)}${gZoomBtns}<span class="gZoomLvl"></span></div></div>`}
 function vGeoPick(){const lv=GLV.find(l=>l[0]===GG.lvl);
   if(!lv)return `<div class="card"><h2 style="font-size:26px">Map quizzes</h2><p class="muted" style="margin:4px 0 12px">Learn where places are by finding them on the map. Pick your grade to start at the right level. You can change it any time.</p>
     <div class="mList">${GLV.map(l=>`<button class="mItem" data-glv="${l[0]}"><b>Grades ${l[1]}</b><span>${esc(l[2])}</span></button>`).join('')}</div></div>`;
@@ -1396,7 +1398,7 @@ function vGeoPick(){const lv=GLV.find(l=>l[0]===GG.lvl);
    <div><div class="card"><h3 class="mH">How do you want to practice?</h3><div class="mList">${GMODES.filter(m=>gModesFor(GG.set).includes(m[0])).map(m=>`<button class="mItem" data-gmode="${m[0]}" aria-pressed="${GG.mode===m[0]}"><b>${m[1]}</b><span>${esc(m[2])}</span></button>`).join('')}</div>
      <button class="go" data-gq="start" style="margin-top:12px;width:100%">Start: ${esc(gSetName(GG.set))} (${Math.min(ROUND,pool)} questions)</button>
      <div class="row" style="margin-top:8px"><button class="ghost" data-gq="explore">Explore this map</button>${GG.set!=='cont'&&GG.set!=='ocean'?`<button class="ghost" data-gq="cards">Make study cards</button>`:''}</div>
-     <p class="muted" style="font-size:14px;margin:10px 0 0">A finished round pays like a study round and counts toward the same daily limit. Missed places come back later in the round and first next time.</p></div></div></div>`}
+     <p class="muted" style="font-size:14px;margin:10px 0 0">A finished round pays like a study round and counts toward the same daily limit. Missed places come back later in the round and first next time. Pinch or use + and − to zoom the map, and drag to move it.</p></div></div></div>`}
 function vGeoMaps(){if(GG.kid!==sKid()){GG.kid=sKid();GG.lvl=null;GG.set=null;GG.rd=null;GG.ex=null}if(!window.GEO){geoLoad();return GG.load===3?`<div class="card"><p>The maps couldn't load. Open the app once while online so it can save them for offline use.</p><button data-gq="retry">Try again</button></div>`:'<div class="card"><p class="muted">Loading maps…</p></div>'}
   if(GG.lvl==null){try{GG.lvl=localStorage.getItem(gKey()+'.lvl')||''}catch(e){GG.lvl=''}}
   return GG.rd?vGeoQuiz():GG.ex?vGeoExplore():vGeoPick()}
@@ -1426,6 +1428,35 @@ document.addEventListener('click',e=>{if(mode==='loading')return;
   if(a==='cards'){const pool=gPool(GG.set,'cap');if(pool.length<2)return;const name=GG.set.startsWith('us')?(GG.set==='us-all'?'State capitals':`State capitals: the ${GG.set.slice(3)}`):`Capitals: ${GG.set==='w-all'?'every country':CTN[GG.set.slice(2)]}`;
     const cs=pool.map(p=>({f:`What is the capital of ${p.n}?`,b:p.cap+(p.cn?` (${p.cn})`:'')}));use('gcards');const d=newDeck(name,sKid(),'kid',cs.slice(0,CMAX));saveDeck({...deckOf(d.id),subj:'Geography'});toast(`${Math.min(cs.length,CMAX)} study cards made. Find them in Study.`);return}
 });
+/* ---- map zoom and pan: pinch or + / − to zoom, drag to move; a drag never counts as a tap ---- */
+const GZ={pts:new Map(),drag:false,start:null};
+const gZoomBtns='<div class="gZoom" role="group" aria-label="Zoom the map"><button data-gz="in" aria-label="Zoom in">+</button><button data-gz="out" aria-label="Zoom out">−</button><button data-gz="reset" aria-label="Show the whole map">⤢</button></div>';
+const vbGet=svg=>svg.getAttribute('viewBox').split(' ').map(Number);
+function vbSet(svg,v){const b=svg.dataset.vb0.split(' ').map(Number);let [x,y,w,h]=v;
+  const minW=b[2]/12;if(w>b[2]){w=b[2];h=b[3]}if(w<minW){h=h*minW/w;w=minW}
+  x=Math.max(b[0]-w*0.25,Math.min(b[0]+b[2]-w*0.75,x));y=Math.max(b[1]-h*0.25,Math.min(b[1]+b[3]-h*0.75,y));if(w>=b[2]){x=b[0];y=b[1]}
+  svg.setAttribute('viewBox',[x,y,w,h].map(n=>Math.round(n*100)/100).join(' '));
+  svg.style.touchAction=w<b[2]?'none':'pan-y';  const r=(w/70).toFixed(2),ro=(w/45).toFixed(2);svg.querySelectorAll('.gDot').forEach(c=>c.setAttribute('r',r));svg.querySelectorAll('.gOc').forEach(c=>c.setAttribute('r',ro));
+  const z=svg.closest('.gBoard')?.querySelector('.gZoomLvl');if(z)z.textContent=w<b[2]?`${Math.round(b[2]/w*10)/10}×`:''}
+const svgPt=(svg,cx,cy)=>{const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse())};
+function vbZoom(svg,f,cx,cy){const v=vbGet(svg),r=svg.getBoundingClientRect();const p=cx==null?{x:v[0]+v[2]/2,y:v[1]+v[3]/2}:svgPt(svg,cx,cy);
+  const w=v[2]/f,h=v[3]/f;vbSet(svg,[p.x-(p.x-v[0])/f,p.y-(p.y-v[1])/f,w,h])}
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest('.gMap');if(!svg)return;GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  GZ.svg=svg;GZ.drag=false;GZ.start={vb:vbGet(svg),pts:new Map([...GZ.pts].map(([k,p])=>[k,{...p}]))}});
+document.addEventListener('pointermove',e=>{if(!GZ.pts.has(e.pointerId)||!GZ.svg)return;GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const svg=GZ.svg,s=GZ.start,ps=[...GZ.pts.values()],ss=[...s.pts.values()];if(!ss.length)return;
+  const r=svg.getBoundingClientRect(),k=s.vb[2]/r.width;
+  if(ps.length===1&&ss.length===1){const dx=ps[0].x-ss[0].x,dy=ps[0].y-ss[0].y;if(!GZ.drag&&Math.hypot(dx,dy)<8)return;GZ.drag=true;
+    if(s.vb[2]>=svg.dataset.vb0.split(' ').map(Number)[2])return;vbSet(svg,[s.vb[0]-dx*k,s.vb[1]-dy*k,s.vb[2],s.vb[3]]);e.preventDefault()}
+  else if(ps.length>=2&&ss.length>=2){GZ.drag=true;const d0=Math.hypot(ss[0].x-ss[1].x,ss[0].y-ss[1].y)||1,d1=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)||1,f=d1/d0;
+    const m0={x:(ss[0].x+ss[1].x)/2,y:(ss[0].y+ss[1].y)/2},m1={x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};
+    const ax=s.vb[0]+(m0.x-r.left)*k,ay=s.vb[1]+(m0.y-r.top)*k,w=s.vb[2]/f,h=s.vb[3]/f;vbSet(svg,[ax-(m1.x-r.left)*k/f,ay-(m1.y-r.top)*k/f,w,h]);e.preventDefault()}},{passive:false});
+const gzEnd=e=>{if(!GZ.pts.has(e.pointerId))return;GZ.pts.delete(e.pointerId);if(GZ.svg)GZ.start={vb:vbGet(GZ.svg),pts:new Map([...GZ.pts].map(([k,p])=>[k,{...p}]))};if(!GZ.pts.size){GZ.svg=null;setTimeout(()=>{GZ.drag=false},0)}};
+document.addEventListener('pointerup',gzEnd);document.addEventListener('pointercancel',gzEnd);
+document.addEventListener('click',e=>{if(GZ.drag&&e.target.closest('.gMap')){e.stopPropagation();e.preventDefault();GZ.drag=false}},true);
+document.addEventListener('wheel',e=>{const svg=e.target.closest('.gMap');if(!svg)return;e.preventDefault();vbZoom(svg,e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;const svg=b.closest('.gBoard')?.querySelector('.gMap');if(!svg)return;
+  const a=b.dataset.gz;if(a==='reset')vbSet(svg,svg.dataset.vb0.split(' ').map(Number));else vbZoom(svg,a==='in'?1.6:1/1.6)});
 window.__geo={GG,gItem,gMap,gPool,gNewQ,gMark};/* read by tests/geography-test.js */
 const GEORE=/geograph|\bmaps?\b|countr|capitals?\b|continent|\bgeo\b/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;

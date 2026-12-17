@@ -5,6 +5,7 @@
 - Map quizzes: pick your grade the first time (K–2 starts on continents and oceans, 3–5 on US states, 6–8 on countries by continent, 9–12 on every country with capitals). Maps: all 50 states, the 4 US regions, the 7 continents, the 5 oceans, the countries of each continent, or every country.
 - Modes: Find it (tap the place), Name it (pick from 4), Capitals (pick from 4) and Flags. Rounds are 10 places with instant feedback. After 2 misses the answer lights up and must be tapped. Missed places come back at the end of the round and first in the next round.
 - Points: a finished round pays like a Study round and counts toward the same daily limit, plus the fix bonus for a place missed on an earlier day and now right first try.
+- The map zooms and moves on its own: pinch or + and − to zoom (up to 12×), drag to move, ⤢ to see the whole map. A drag never counts as an answer, and tap circles for tiny countries stay the same size on screen.
 - Explore: tap any place to see its name, capital and continent. "Make study cards" turns a map's capitals into a Study deck.
 - 197 countries: all 193 UN members, Vatican City, and the partly recognized Taiwan, Kosovo and Palestine with a neutral note. Disputed areas (Western Sahara, Northern Cyprus, Somaliland, Siachen Glacier) are shown with stripes and a note, and are not quiz answers. Places with no single agreed capital (Israel, Palestine, Equatorial Guinea, Nauru) are left out of the Capitals quiz and explained in Explore.
 - Words: paste words with meanings to make a Geography Study deck.
