@@ -17,7 +17,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
  const items=p=>p.$$eval('#mRes .mItem',e=>e.map(x=>x.dataset.id));
 
  for(const dark of [false,true]){const tag=dark?'dark':'light';const {c,p}=await dev({dark});
-  await p.click('#tabs button[data-t=math]');await p.waitForTimeout(200);
+  await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await p.waitForTimeout(200);
   check(`[${tag}] Math help tab opens with search`,await p.isVisible('#mSearch'));
   const all=await p.$$eval('#mRes details.mStrand .mItem',e=>e.length);
   const NC=await p.evaluate(()=>HWQMath.CARDS.length),NS=await p.evaluate(()=>Object.keys(HWQMath.STRANDS).length);
@@ -58,19 +58,19 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
     check('every guide renders on iPad with no overflow, "undefined" or "NaN"',!bad.length,bad)}
   await open(p,'proportion-missing');await p.waitForTimeout(100);await p.screenshot({path:`/tmp/hwq-math-guide-${tag}.png`,fullPage:true});
   await p.click('[data-m=home]');await p.screenshot({path:`/tmp/hwq-math-home-${tag}.png`});
-  await p.reload();await p.waitForTimeout(600);await p.click('#tabs button[data-t=math]');
+  await p.reload();await p.waitForTimeout(600);await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');
   check(`[${tag}] grade filter and recents kept after reload`,/Opened lately/.test(await p.textContent('#mRes')));
   check(`[${tag}] no console errors`,!p.errs.length,p.errs);await c.close()}
 
  // ===== quests, pins, sprint dialog, usage (fake clock)
  {const {c,p}=await dev({clock:true});const t=ms=>p.clock.runFor(ms);
   await p.fill('#fSub','Math');await p.fill('#fTask','Worksheet 4, ratios');await p.click('#addF button.go');await t(300);
-  await p.click('#tabs button[data-t=math]');await t(100);await open(p,'proportion-missing');await t(100);
+  await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await t(100);await open(p,'proportion-missing');await t(100);
   const qid=await p.$eval('.mLinkQ option:nth-child(2)',o=>o.value);await p.selectOption('.mLinkQ',qid);await t(400);
   await p.click('#tabs button[data-t=quests]');await t(200);
   check('linked guide shows on the quest',/Math guide: Solve a proportion/.test(await p.textContent('#main')));
   await p.click('button[data-a=mguide]');await t(200);
-  check('quest button opens the guide in Math help',/Solve a proportion/.test(await p.textContent('#main h2'))&&await p.getAttribute('#tabs [data-t=math]','aria-selected')==='true');
+  check('quest button opens the guide in Math help',/Solve a proportion/.test(await p.textContent('#main h2'))&&await p.getAttribute('#tabs [data-t=help]','aria-selected')==='true'&&await p.getAttribute('.hSub [data-h=math]','aria-selected')==='true');
   await p.click('#tabs button[data-t=quests]');await t(200);await p.click('button[data-a=sprint]');await t(1000);
   check('sprint screen has a Math guide button',await p.isVisible('#tguide'));
   const tt0=await p.textContent('#tt');await p.click('#tguide');await t(3000);
@@ -87,7 +87,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   const sp=await p.$$('button[data-a=sprint]');await sp[sp.length-1].click();await t(500);check('no Math guide button on a non-math quest',!(await p.$('#tguide')));await p.click('#tx');await t(200);
   // parent pin
   await p.click('#tabs button[data-t=parent]');await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await t(300);
-  await p.click('#tabs button[data-t=math]');await t(100);await open(p,'slope-intercept');await t(100);await p.click('[data-m=pin]');await t(300);
+  await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await t(100);await open(p,'slope-intercept');await t(100);await p.click('[data-m=pin]');await t(300);
   await p.click('button[data-a=lock]').catch(()=>{});
   await p.click('[data-m=home]');await t(100);
   check('pinned guide shows at the top for the student',/Pinned by a parent[\s\S]*Slope-intercept|Pinned by a parent[\s\S]*y = mx/i.test(await p.textContent('#mRes')),(await p.textContent('#mRes')).slice(0,200));
@@ -100,7 +100,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
 
  // ===== symbol bar, "I'm stuck", smart search (real model, on device)
  {const {c,p}=await dev({sw:true});const ext=[];p.on('request',r=>{if(!r.url().startsWith(URL))ext.push(r.url())});
-  await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+  await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await p.waitForTimeout(150);
   await p.click('#mSearch');await p.keyboard.type('3');await p.click('.mSym [data-v="÷"]');await p.keyboard.type('4');
   check('symbol bar types into search and keeps focus',(await p.inputValue('#mSearch'))==='3÷4'&&await p.evaluate(()=>document.activeElement.id==='mSearch'),await p.inputValue('#mSearch'));
   check('symbol search is recognised',(await items(p))[0]==='div-fractions'||(await items(p)).includes('div-fractions'),await items(p));
@@ -128,7 +128,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   check('area now finds the area guides',(await ask('how do I find the area of a triangle')).slice(0,3).includes('area-triangle'),await items(p));
   await ask('how do I graph an ellipse');check('an uncovered topic says so instead of pretending',/isn't in Math help yet/.test(await p.textContent('#mRes')));
   await p.screenshot({path:'/tmp/hwq-math-smart.png'});
-  await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');
+  await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');
   await p.waitForFunction(()=>HWQMath.sem.state==='ready'||HWQMath.sem.state==='error',null,{timeout:120000});
   check('smart search works offline after the first download',(await ask('how steep is the line')).slice(0,3).includes('slope-rate'),await p.evaluate(()=>HWQMath.sem.error));
   await p.click('[data-m=stuck]');await p.screenshot({path:'/tmp/hwq-math-stuck.png'});
@@ -136,7 +136,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
 
  // ===== tappable math words and "where you'll use this"
  for(const dark of [false,true]){const tag=dark?'dark':'light';const {c,p}=await dev({dark});
-  await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+  await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await p.waitForTimeout(150);
   await open(p,'long-div');await p.waitForTimeout(150);
   check(`[${tag}] guide shows where you'll use it`,/Where you'll use this:/.test(await p.textContent('#main .card')));
   const marks=await p.$$eval('#main .mTerm',e=>e.map(x=>x.dataset.w));
@@ -169,7 +169,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   check(`[${tag}] no console errors (math words)`,!p.errs.length,p.errs);await c.close()}
 
  // ===== worked examples: at least 3 per guide, in different forms, and more on request
- {const {c,p}=await dev();await p.click('#tabs button[data-t=math]');await p.waitForTimeout(150);
+ {const {c,p}=await dev();await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await p.waitForTimeout(150);
   await open(p,'long-div');await p.waitForTimeout(150);
   check('worked examples show 3 example tabs',(await p.$$('.mEx [data-m=exPick]')).length===3);
   const qs=[],forms=[];for(let i=0;i<3;i++){await p.click(`.mEx [data-m=exPick][data-i="${i}"]`);qs.push(await p.textContent('.mEx .mQ'));forms.push(await p.textContent('.mEx .mExForm'))}
@@ -192,11 +192,11 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   const SWC=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const C='([^']+)'/)[1];
   const cached=await p.evaluate(async C=>{const k=await caches.keys();const ch=await caches.open(C);return{k,e:!!(await ch.match('math/engine.js')),l:!!(await ch.match('math/library.js'))&&!!(await ch.match('math/glossary.js'))&&!!(await ch.match('math/uses.js'))&&!!(await ch.match('math/examples.js'))}},SWC);
   check('service worker caches the math files ('+SWC+')',cached.e&&cached.l&&cached.k.includes(SWC),cached);
-  await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=math]');await p.fill('#mSearch','slope');await p.waitForTimeout(100);
+  await c.setOffline(true);await p.reload();await p.waitForTimeout(800);await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await p.fill('#mSearch','slope');await p.waitForTimeout(100);
   check('Math help works offline',(await items(p)).length>0);await c.close()}
 
  // ===== scripts fail to load: app still works, Math tab explains
- {block='math/';const {c,p}=await dev();await p.click('#tabs button[data-t=math]');
+ {block='math/';const {c,p}=await dev();await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');
   check('missing math files show a friendly message',/did not load/.test(await p.textContent('#main')));
   await p.click('#tabs button[data-t=quests]');check('rest of the app still works without them',await p.isVisible('#addF'));
   check('no app errors when math files are missing',!p.errs.filter(e=>!/HWQMath/.test(e)).length,p.errs);block=null;await c.close()}
