@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 (Homework help, part 4: Social studies)
+- Homework help has a fifth sub tab, Social studies, with three sections: Write-ups, Timelines & causes and Words.
+- Write-ups use the same 4-step writer with social studies templates: Answer a question (RACE), Read a source (who made it, when, why, what it says, can we trust it, what it tells us), Explain causes and effects, Argue with evidence (document question) and Compare. Each has sentence starters and a checklist that asks where the evidence comes from.
+- Timelines & causes: Timeline, Cause and effect, or Steps (like how a bill becomes a law). A timeline turns into Study cards that ask what happened on each date.
+- Words: paste words with meanings to make a Study deck tagged Social studies; rounds pay like Study.
+- Write-ups and maps stay on the device only, apart from Science and English, and are cleared after 14 days without changes.
+- The sprint timer shows a Social studies help button for quests whose subject looks like social studies (history, civics, geography, government, economics and similar).
+- Parent > Kids & rewards: Social studies and each section can be hidden per kid.
+- The finished-writing card now reads "My writing: <template>".
+
 ## 2026-12-17 (Homework help, part 3: Science)
 - Homework help has a fourth sub tab, Science, with three sections: Write-ups, Process maps and Science words.
 - Write-ups use the same 4-step writer as English (talk it out, plan, write one part at a time, check) with science templates: Claim, evidence, reasoning (lab conclusions), RACE (answer a question), Explain how it works, and Compare two things. Each has science sentence starters and a science checklist.
