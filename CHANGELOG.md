@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 (Homework help, Geography part G3: full place cards, batch 1)
+- Tap a place on the globe and choose "Open the full card". Civilizations and peoples have four tabs (Overview, Timeline, Neighbors, Why it matters), people have three (Who, What they did, Where), and disputed areas have What it is, Each side, Timeline and Why it matters. Each tab has at most 4 short bullets and a Read aloud button.
+- Two reading levels: grades 3–5 wording, or grades 6–12 with "More detail". The level follows the kid's map-quiz grade (6–8 and 9–12 get the detailed wording) and can be switched on each card.
+- Names with their own card are underlined (solid) and open that card; geography words are dotted and show a small meaning bubble with an example. A breadcrumb shows the path, and after 3 hops a "Jump back?" nudge appears.
+- "Make a study card" adds the place or word to a "Geography cards" deck in Study. "Show on the globe" and Neighbors' "See it on the globe" turn the globe to the place and year. Timeline's "Show its whole life" plays the border maps from start to end.
+- Hard history: cards about slavery, genocide or mass killing are tagged. A per-kid Parent setting (Kids & rewards > Homework help) chooses Show, Show with a talk-to-a-grown-up note (the default) or Ask a parent first (parent PIN). Opened cards appear under "Hard history read" in Parent > Today with a "new" badge; this is family data, encrypted like the rest, and never shows in the kid's log or points.
+- Dispute cards report each side's claims, the treaties and the facts, and say plainly that they don't take a side. First four: Western Sahara, Northern Cyprus, Somaliland and Siachen Glacier (checked December 2026).
+- Batch 1 content: 85 cards (41 civilizations, 14 peoples, 26 people, 4 disputed areas) and 49 geography words. Cards are written in tools/cards/ and built into geo/cards.js (116 KB, saved for offline use) by tools/build-cards.js, which checks links, map names, the 4-bullet limit and both reading levels. More batches follow.
+
 ## 2026-12-17 (Homework help, Geography part G2: globe and border timeline)
 - Geography now opens on a Globe section (before Map quizzes and Words; the parent can hide it per kid).
 - The globe uses NASA's Blue Marble Earth image. Drag to turn it, pinch or use + and − to zoom (up to 20×), and use ⤢ to reset. A Flat map button switches to a flat world map.

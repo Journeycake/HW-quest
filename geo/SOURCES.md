@@ -10,3 +10,12 @@
 | geo/earth-4096.jpg, geo/earth-2048.jpg | NASA Blue Marble (Visible Earth), taken from the copy in the three-globe 2.45.7 npm package (example/img/earth-blue-marble.jpg) because eoimages.gsfc.nasa.gov couldn't be reached from the build machine | Public domain (NASA) |
 | geo/lib/d3-array.min.js, d3-geo.min.js | d3 (Mike Bostock) 3.2.5 / 3.1.2 | ISC |
 | geo/lib/topojson-client.min.js | topojson-client 3.1.0 | ISC |
+| geo/cards.js | Place cards and geography words written for HW-quest by Claude from the reference works listed on each card (built by tools/build-cards.js from tools/cards/) | GPL-3.0 (this repo) |
+
+## How the place cards are written
+
+- Each bullet has two reading levels: grades 3–5 and grades 6–12. K–2 gets the 3–5 wording with read-aloud.
+- Each card lists its sources. They are standard references (Britannica, UNESCO, the Smithsonian, major museums and university teaching sites, and a few well-known books). Batch 1 was written from those references as general knowledge; it has not yet had a separate line-by-line check of every fact against two sources. The dispute cards were checked against current news and UN records in December 2026.
+- Dates long ago are estimates. Cards say "about" before 500 BC and where historians disagree.
+- Hard-history cards (field `hh`) use plain, accurate words and no violent pictures.
+- Dispute cards report each side's claims and the facts behind them, and do not take a side.

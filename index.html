@@ -230,6 +230,21 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #burst{position:fixed;inset:0;pointer-events:none;z-index:30}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,380px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0008}
+#gcDlg{max-width:min(96vw,760px);width:96vw;max-height:90vh;overflow:auto}
+.gcHead h2{font-size:30px;margin:2px 0 0}
+.gcHHtag{background:var(--coral)}
+.gcHH{border-left:6px solid var(--coral);margin:10px 0}
+.gcTabs{margin:12px 0 4px;flex-wrap:wrap}
+.gcList{margin:8px 0;padding-left:22px}.gcList li,.gcTl li{margin:10px 0;line-height:1.55;font-size:18px}
+.gcTl{list-style:none;padding:0 0 0 14px;border-left:3px solid var(--line);margin:8px 0}
+.gcRel{background:var(--sea2);font-size:12px;margin:0}
+nav.gcCrumbs{position:static;display:block;background:none;border:0;padding:0;overflow:visible;font-size:14px;color:var(--mute);margin:0 0 8px}
+nav.gcCrumbs button.linkBtn{color:light-dark(#16507a,#9fd3ff);padding:0;font-size:14px}
+.gcSrc{font-size:13px;margin:12px 0 0}
+.gcTip{background:var(--soft);margin:10px 0}
+button.gcName{all:unset;cursor:pointer;font-weight:800;color:light-dark(#16507a,#9fd3ff);border-bottom:2px solid currentColor;-webkit-tap-highlight-color:transparent}
+button.gcWord{all:unset;cursor:pointer;font-weight:700;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
+button.gcName:focus-visible,button.gcWord:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
@@ -341,7 +356,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],
-  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline']];
+  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline'],
+  ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -465,7 +481,7 @@ function vProgress(){
   </div><div>
    <div class="card"><h2 style="font-size:26px">Turned in</h2><b style="font:800 40px 'Baloo 2'">${conf.length?Math.round(yes/conf.length*100)+'%':'–'}</b><p class="muted" style="margin:0">${conf.length?`${yes} of ${conf.length} confirmed assignments in the last 14 days`:'No turn-in checks yet. A parent confirms these in the Parent tab.'}</p></div>
    <div class="card"><h2 style="font-size:26px;margin-bottom:10px">Levels</h2><div class="ladder">${NAMES.map((n,i)=>`<span class="${i+1===L.n?'on':''}">${i+1} ${n}</span>`).join('')}</div></div>
-   <div class="card log"><h2 style="font-size:26px">Today's log</h2>${evs(d).length?evs(d).slice().reverse().map(e=>`<div class="rw"><span>${esc(e.label)}</span><span class="${e.pts>0?'plus':'minus'}">${e.pts>0?'+':''}${e.pts}</span></div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div>
+   <div class="card log"><h2 style="font-size:26px">Today's log</h2>${evs(d).filter(e=>e.kind!=='hh').length?evs(d).filter(e=>e.kind!=='hh').slice().reverse().map(e=>`<div class="rw"><span>${esc(e.label)}</span><span class="${e.pts>0?'plus':'minus'}">${e.pts>0?'+':''}${e.pts}</span></div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div>
   </div></div>`;
 }
 
@@ -485,10 +501,11 @@ function vParent(){
   const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
   const nT=checks.length+open.length;
   const SUB=[['today','Today'],['kids','Kids & rewards'],['settings','Settings'],['family','Family & data']];
-  const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}</button>`).join('')}</div>`;
+  const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}${k==='today'&&hhNew()?` <span class="n hhN" aria-label="${hhNew()} new hard history reads">${hhNew()}</span>`:''}</button>`).join('')}</div>`;
   const body={
   today:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
    ${multi?vKidsAll(d):''}
+   ${vHHParent()}
    <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
   </div><div>
    <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
@@ -937,6 +954,9 @@ function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())
      <label>Each missed card now right<input id="hFix" type="number" min="0" max="20" value="${p.fix}"></label>
      <label>Paid rounds a day<input id="hCap" type="number" min="0" max="20" value="${p.cap}"></label></div>
     <p class="muted" style="font-size:14px;margin:0">Rounds need ${MINPAY} or more cards to pay. A missed card pays its bonus only when it's answered right on a later day. Wrong answers never cost points.</p>
+    <p style="margin:10px 0 0;font-weight:800">Hard history cards in Geography</p>
+    <label>Cards about slavery, genocide or mass killing<select id="hHH">${HHM.map(([v,l])=>`<option value="${v}" ${hhMode()===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <p class="muted" style="font-size:14px;margin:0">The wording is accurate but plain, with no violent pictures. Cards ${multi?who+' opens':'your kid opens'} show up under Hard history read in Today.</p>
     <button class="go">Save homework help${multi?' for '+who:''}</button></form></div>
   <div class="card"><h2 style="font-size:24px">${multi?who+"'s study decks":'Study decks'}</h2>
    ${ds.length?ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${isSpell(d)?'spelling list · ':''}${d.cards?.length||0} ${isSpell(d)?'words':'cards'} · ${dueN(d)} due today · ${d.by==='parent'?'made by a parent':'made by the kid'}</span></span><button class="ghost" data-a="pdEdit" data-d="${esc(d.id)}" style="flex:none">Open</button></div>`).join(''):`<p class="muted">No decks yet.</p>`}
@@ -1546,9 +1566,10 @@ async function gbSetYear(y,fromSlider){const key=snapFor(y);GB.year=y;if(!fromSl
 function gbLabel(){const y=GB.year??9999,k=snapFor(y);return `<b>${esc(decName(y))}</b>${k==='today'?' <span class="muted">· today\'s countries</span>':` <span class="muted">· showing borders from ${esc(yName(k))}</span>`}`}
 function gbInfoHtml(){const f=GB.sel;if(!f)return `<p class="muted" style="margin:0">Tap a place on the globe to learn about it. Drag to turn the globe, pinch or use + and − to zoom, and slide through time below.</p>`;
   if(GB.snap==='today'){const s=gbTodayShape(f);if(!s)return '';
-    return `<h3 style="margin:0">${esc(s.n)}</h3>${s.cap?`<p style="margin:6px 0 0">Capital: <b>${esc(s.cap)}</b></p>`:''}${s.ct?`<p class="muted" style="margin:4px 0 0">${s.ct.map(k=>CTN[k]).join(' and ')}</p>`:''}${s.pn?`<p style="margin:6px 0 0;font-size:15px">${esc(s.pn)}</p>`:''}${s.dz?`<p style="margin:6px 0 0;font-size:15px"><b>Disputed area.</b> ${esc(s.dz.replace(/^[^:]*:\s*/,''))}</p>`:''}${s.t&&!s.dz?`<p class="muted" style="margin:6px 0 0;font-size:15px">A territory, not a country of its own.</p>`:''}${gbSayBtn()}`}
+    return `<h3 style="margin:0">${esc(s.n)}</h3>${s.cap?`<p style="margin:6px 0 0">Capital: <b>${esc(s.cap)}</b></p>`:''}${s.ct?`<p class="muted" style="margin:4px 0 0">${s.ct.map(k=>CTN[k]).join(' and ')}</p>`:''}${s.pn?`<p style="margin:6px 0 0;font-size:15px">${esc(s.pn)}</p>`:''}${s.dz?`<p style="margin:6px 0 0;font-size:15px"><b>Disputed area.</b> ${esc(s.dz.replace(/^[^:]*:\s*/,''))}</p>`:''}${s.t&&!s.dz?`<p class="muted" style="margin:6px 0 0;font-size:15px">A territory, not a country of its own.</p>`:''}${gbCardBtn(s.n,'today')}${gbSayBtn()}`}
   const p=f.properties,now=GB.here?`<p style="margin:6px 0 0">Today this spot is in <b>${esc(GB.here)}</b>.</p>`:'';
-  return `<h3 style="margin:0">${esc(p.n)}</h3>${p.s?`<p style="margin:6px 0 0">Part of <b>${esc(p.s)}</b></p>`:''}<p class="muted" style="margin:4px 0 0">Map from ${esc(yName(GB.snap))}. ${esc(PREC[p.p]||PREC[1])}</p>${now}${gbSayBtn()}`}
+  return `<h3 style="margin:0">${esc(p.n)}</h3>${p.s?`<p style="margin:6px 0 0">Part of <b>${esc(p.s)}</b></p>`:''}<p class="muted" style="margin:4px 0 0">Map from ${esc(yName(GB.snap))}. ${esc(PREC[p.p]||PREC[1])}</p>${now}${gbCardBtn(p.n,GB.snap)}${gbSayBtn()}`}
+const gbCardBtn=(n,snap)=>{const id=gcFor(n,snap);return id?`<button class="go" data-gc="open" data-id="${esc(id)}" style="margin:8px 8px 0 0">Open the full card</button>`:''};
 const gbSayBtn=()=>'speechSynthesis' in window?'<button class="ghost" data-gbx="say" style="margin-top:8px">Read aloud</button>':'';
 async function gbTap(cx,cy){const ov=$('#gbOver');if(!ov)return;const r=ov.getBoundingClientRect(),P=gbProj(),ll=P.invert([cx-r.left,cy-r.top]);
   if(!ll||!isFinite(ll[0])||(!GB.flat&&d3.geoDistance(ll,[-GB.rot[0],-GB.rot[1]])>Math.PI/2)){GB.sel=null}
@@ -1559,6 +1580,7 @@ function vGlobe(){if(GB.libs===3)return `<div class="card"><p>The globe couldn't
   if(!window.GEO){geoLoad();return '<div class="card"><p class="muted">Loading the globe…</p></div>'}
   if(!window.d3||!window.topojson){gbLibs(()=>sPaint());return '<div class="card"><p class="muted">Loading the globe…</p></div>'}
   if(GB.year==null){GB.year=9999;GB.t=1000}
+  if(!window.GEOCARDS)cardsLoad(()=>{const i=$('#gbInfo');if(i)i.innerHTML=gbInfoHtml()});
   setTimeout(()=>{gbSetYear(GB.year);gbDraw()},0);
   return `<div class="gbTop"><div id="gbYear" class="gbYear" aria-live="polite">${gbLabel()}</div>
      <div class="row" style="flex:none;gap:6px"><button class="ghost" data-gbx="play" aria-pressed="${!!GB.play}">${GB.play?'Pause':'Play'}</button><button class="ghost" data-gbx="flat" aria-pressed="${GB.flat}">${GB.flat?'Globe':'Flat map'}</button></div></div>
@@ -1599,7 +1621,107 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gbx],[data
     (async()=>{for(const k of all){try{await fetch(k==='today'?'geo/today.json':`geo/hist/${k}.json`)}catch(x){}n++;b.textContent=`Saving… ${n} of ${all.length}`}b.textContent='Every era is saved on this device.';use('gbsave')})();return}
 });
 window.addEventListener('resize',()=>{if($('#gbOver'))gbDraw()});
-window.__geo={GG,GB,gItem,gMap,gPool,gNewQ,gMark,gYear,gT,snapFor,gbProj,gbTap};/* read by tests/geography-test.js */
+/* ---------- Geography G3: full place cards ----------
+   Content is geo/cards.js (window.GEOCARDS), loaded the first time a card is needed and kept offline by the service worker.
+   Markup in card text: [[id]] or [[id|label]] = a name with its own card (solid underline); {word} or {word|text} = a geography word (dotted underline, meaning bubble).
+   Each bullet is [grades 3–5 wording, grades 6–12 wording]; K–2 gets the 3–5 wording plus read-aloud. The level comes from the kid's map-quiz grade, and the kid can switch it.
+   Hard-history cards (field hh) follow a per-kid parent setting: show, show with a talk-to-a-grown-up note (default), or ask a parent first (parent PIN).
+   Opening one logs a 0-point 'hh' event, so the Parent tab can list "Hard history read" (family data, encrypted like the rest; never shown in the kid's log). */
+const GC={load:0,wait:null,stack:[],tab:null,lvl:null,lv:0,tip:null,ok:new Set(),idx:null};
+function cardsLoad(cb){if(window.GEOCARDS)return cb&&cb();(GC.wait=GC.wait||[]).push(cb);if(GC.load===1)return;GC.load=1;
+  const s=document.createElement('script');s.src='geo/cards.js';s.onload=()=>{GC.load=2;GC.idx=null;const w=GC.wait||[];GC.wait=null;w.forEach(f=>f&&f())};
+  s.onerror=()=>{GC.load=0;GC.wait=null;s.remove();toast('The place cards could not load. Try again when online.')};document.head.appendChild(s)}
+const gcAll=()=>window.GEOCARDS?.C||{};
+function gcIndex(){if(GC.idx)return GC.idx;const ix=new Map();for(const [id,c] of Object.entries(gcAll()))for(const n of (c.m||[])){if(!ix.has(n))ix.set(n,[]);ix.get(n).push(id)}return GC.idx=ix}
+/* the card for a map shape: today's map matches disputed areas, old maps match cards whose years cover the snapshot */
+function gcFor(name,snap){if(!window.GEOCARDS||!name)return null;const ids=gcIndex().get(name)||[],C=gcAll();
+  if(snap==='today')return ids.find(id=>C[id].k==='dispute')||null;
+  return ids.find(id=>{const c=C[id];if(c.k==='dispute'||c.k==='person')return false;const y=c.y;return !y||(snap>=y[0]-150&&snap<=y[1]+60)})||null}
+const HHM=[['show','Show them'],['note','Show them with a talk-to-a-grown-up note'],['ask','Ask a parent first (parent PIN)']];
+function hhMode(k){const lk=liveKids(),s=S.settings||{};let v=s.hh;if(lk.length>1){const kd=lk.find(x=>x.id===(k||cid()));if(kd?.hh)v=kd.hh}return HHM.some(m=>m[0]===v)?v:'note'}
+const GCT={civ:[['ov','Overview'],['tl','Timeline'],['nb','Neighbors'],['why','Why it matters']],person:[['who','Who'],['did','What they did'],['where','Where']],dispute:[['ov','What it is'],['sides','Each side'],['tl','Timeline'],['why','Why it matters']]};
+GCT.people=GCT.civ;
+const GCK={civ:'Civilization',people:'People',person:'Person',dispute:'Disputed area'};
+const GREL={ally:'Ally',rival:'Rival',trade:'Trade',ruled:'Ruled by',rules:'Ruled',people:'Peoples nearby',later:'Came after',earlier:'Came before'};
+const gy=y=>y<0?`${-y} BC`:y<1000?`AD ${y}`:String(y);
+const gyA=(y,a)=>(a||y<-500?'About ':'')+gy(y);
+const gcL=b=>Array.isArray(b)?(b[GC.lv]??b[0]):String(b??'');
+function gcLvl(){let l='';try{l=localStorage.getItem(gKey()+'.lvl')||''}catch(e){}return l==='g68'||l==='g912'?1:0}
+function gcTxt(t){const C=gcAll(),W=window.GEOCARDS?.W||{};
+  return esc(t).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,l)=>{const c=C[id],lab=l||c?.s||c?.n||id;return c?`<button class="gcName" data-gc="go" data-id="${id}">${lab}</button>`:lab})
+    .replace(/\{([^}|]+)(?:\|([^}]+))?\}/g,(_,w,l)=>{const k=w.toLowerCase();return W[k]?`<button class="gcWord" data-gc="word" data-w="${esc(k)}">${l||w}</button>`:(l||w)})}
+const gcPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([\w-]+)\]\]/g,(_,id)=>gcAll()[id]?.s||gcAll()[id]?.n||id).replace(/\{[^}|]+\|([^}]+)\}/g,'$1').replace(/\{([^}]+)\}/g,'$1');
+const gcCur=()=>gcAll()[GC.stack[GC.stack.length-1]];
+const gcLocked=(id,c)=>!!(c.hh&&hhMode(sKid())==='ask'&&!parent&&!GC.ok.has(id));
+function gcTabText(c,t){if(t==='tl')return (c.tl||[]).slice(0,4).map(([y,x,a])=>`${gyA(y,a)}: ${gcPlain(gcL(x))}`);
+  if(t==='nb')return (c.nb||[]).slice(0,4).map(([y,r,rel,x])=>`${GREL[rel]||''}, ${gy(y)}: ${gcPlain(gcL(x))}`);
+  if(t==='sides')return (c.sides||[]).slice(0,4).map(([p,x])=>`${p}: ${gcPlain(gcL(x))}`);
+  return (c[t]||[]).slice(0,4).map(x=>gcPlain(gcL(x)))}
+function gcView(){const id=GC.stack[GC.stack.length-1],c=gcAll()[id];if(!c)return '<p>That card is missing.</p><button data-gc="close">Close</button>';
+  GC.lv=GC.lvl??gcLvl();const tabs=GCT[c.k]||GCT.civ;if(!tabs.some(t=>t[0]===GC.tab))GC.tab=tabs[0][0];const t=GC.tab,W=window.GEOCARDS?.W||{};
+  const crumbs=GC.stack.length>1?`<nav class="gcCrumbs" aria-label="Cards you opened">${GC.stack.map((x,i)=>i<GC.stack.length-1?`<button class="linkBtn" data-gc="back" data-i="${i}">${esc(gcAll()[x]?.n||x)}</button> › `:`<b>${esc(c.n)}</b>`).join('')}</nav>`:'';
+  const nudge=GC.stack.length>3?`<p class="sTip">You've hopped ${GC.stack.length-1} cards away from <b>${esc(gcAll()[GC.stack[0]]?.n||'')}</b>. <button class="linkBtn" data-gc="back" data-i="0">Jump back?</button></p>`:'';
+  const mode=hhMode(sKid()),locked=gcLocked(id,c);
+  const head=`<div class="gcHead"><span class="tag">${esc(c.kl||GCK[c.k]||'')}</span>${c.hh?' <span class="tag gcHHtag">Hard history</span>':''}<h2>${esc(c.n)}</h2>${c.w?`<p class="muted" style="margin:2px 0 0">${esc(c.w)}</p>`:''}</div>`;
+  const shut='<button class="ghost" data-gc="close" style="flex:none">Close</button>';
+  if(locked)return `${crumbs}${head}<div class="card gcHH"><p style="margin:0"><b>Ask a parent first.</b> This card is about ${esc(c.hh)}. A parent has asked to look at cards like this with you, so they need to enter the parent PIN to open it.</p></div><div class="row"><button class="go" data-gc="ask">Ask a parent</button>${GC.stack.length>1?`<button class="ghost" data-gc="back" data-i="${GC.stack.length-2}">Back</button>`:''}${shut}</div>`;
+  const hh=c.hh&&mode==='note'&&!parent?`<div class="card gcHH"><p style="margin:0"><b>Hard history.</b> This card is about ${esc(c.hh)}. These things really happened to real people, and they can be upsetting to read. It's OK to stop, and it's a good idea to talk about it with a grown-up.</p></div>`:'';
+  const tw=GC.tip&&W[GC.tip],tip=tw?`<div class="card gcTip" role="note"><b>${esc(GC.tip)}</b><p style="margin:4px 0">${esc(tw[GC.lv]||tw[0])}</p>${tw[2]?`<p class="muted" style="margin:4px 0">Example: ${esc(tw[2])}</p>`:''}
+     <div class="row" style="margin-top:6px">${'speechSynthesis' in window?'<button class="ghost" data-gc="tipsay">Read aloud</button>':''}<button class="ghost" data-gc="tipstudy">Make a study card</button><button class="ghost" data-gc="tipx">Close</button></div></div>`:'';
+  const bar=`<div class="sub gcTabs" role="tablist" aria-label="Card sections">${tabs.map(([k,l])=>`<button role="tab" data-gc="tab" data-t="${k}" aria-selected="${t===k}">${l}</button>`).join('')}</div>`;
+  let body;
+  if(t==='tl'){const tl=(c.tl||[]).slice(0,4);body=`<ol class="gcTl">${tl.map(([y,x,a])=>`<li><b>${gyA(y,a)}</b> ${gcTxt(gcL(x))}</li>`).join('')}</ol>${c.y&&c.k!=='dispute'?'<button class="ghost" data-gc="life">Show its whole life on the globe</button>':''}`}
+  else if(t==='nb'){body=`<ul class="gcList">${(c.nb||[]).slice(0,4).map(([y,r,rel,x])=>`<li><span class="tag gcRel">${esc(GREL[rel]||rel)}</span> <b>${gyA(y)}</b> · ${gcTxt(gcL(x))} <button class="linkBtn" data-gc="globe" data-y="${y}" data-id="${esc(gcAll()[r]?r:id)}">See it on the globe</button></li>`).join('')}</ul>`}
+  else if(t==='sides'){body=`<ul class="gcList">${(c.sides||[]).slice(0,4).map(([p,x])=>`<li><b>${esc(p)}:</b> ${gcTxt(gcL(x))}</li>`).join('')}</ul><p class="muted" style="font-size:14px">This card lists what each side says and the facts behind it. It doesn't take a side: you can make up your own mind.</p>`}
+  else body=`<ul class="gcList">${(c[t]||[]).slice(0,4).map(x=>`<li>${gcTxt(gcL(x))}</li>`).join('')}</ul>${t==='where'&&c.c?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}`;
+  const tools=`<div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-gc="say">Read this aloud</button>':''}<button class="ghost" data-gc="lvl">${GC.lv?'Simpler words':'More detail'}</button><button class="ghost" data-gc="study">Make a study card</button>${c.c&&t!=='where'?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}${shut}</div>`;
+  const src=c.src?.length?`<p class="muted gcSrc">Sources: ${c.src.map(esc).join('; ')}. ${c.k==='dispute'?'Facts checked on the date shown; disputes can change.':'Dates long ago are estimates, and historians sometimes disagree.'}</p>`:'';
+  return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+tools+src}
+function gcPaint(){const el=$('#gcDlgIn');if(el)el.innerHTML=gcView()}
+function gcDlg(){let dl=$('#gcDlg');if(!dl){dl=document.createElement('dialog');dl.id='gcDlg';dl.setAttribute('aria-label','Place card');dl.innerHTML='<div id="gcDlgIn"></div>';document.body.appendChild(dl);
+  dl.addEventListener('close',()=>{GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}
+function gcOpen(id){cardsLoad(()=>{if(!gcAll()[id])return;GC.stack=[id];GC.tab=null;GC.tip=null;GC.lvl=null;const dl=gcDlg();gcPaint();if(!dl.open)dl.showModal();$('#gcDlgIn')?.scrollIntoView?.();use('gcard');gcLog(id)})}
+function gcLog(id){const c=gcAll()[id];if(!c?.hh||parent)return;const k=sKid();if(gcLocked(id,c))return;const d=dayOf(today());
+  if((d.events||[]).some(e=>e.kind==='hh'&&e.card===id&&(e.kid||K0)===k))return;d.events.push({id:uid(),at:Date.now(),kind:'hh',label:c.n,pts:0,qid:null,kid:k,card:id});saveDay(d)}
+function gcStudy(f,b){const k=sKid();b=String(b||'').trim();if(!b)return;let d=myDecks(k).find(x=>x.subj==='Geography'&&x.name==='Geography cards');
+  if(d&&(d.cards||[]).some(x=>x.f===f))return toast('That card is already in your Geography cards deck.');
+  if(d&&(d.cards||[]).length>=CMAX)return toast('That deck is full. Make a new deck in Study.');
+  if(!d){const n=newDeck('Geography cards',k,'kid',[{f,b}]);saveDeck({...deckOf(n.id),subj:'Geography'})}
+  else{const now=Date.now();saveDeck({...d,cards:[...(d.cards||[]),{id:'c'+uid(),f,b,c:now,u:now}]})}
+  use('gcstudy');toast('Added to your Geography cards deck in Study.')}
+function gcGlobe(y,id){const c=gcAll()[id];$('#gcDlg')?.close();gbStop();if(c?.c&&!GB.flat){GB.rot=[-c.c[0],-c.c[1]];GB.k=Math.max(GB.k,1.6)}
+  if(!$('#gbOver')){gtab='gglobe';GB.year=y;GB.t=gT(y);return sPaint()}gbSetYear(y);gbDraw()}
+function gcLife(id){const c=gcAll()[id];if(!c?.y)return;gcGlobe(c.y[0],id);use('gclife');const ks=HYEARS.filter(y=>y>c.y[0]&&y<=c.y[1]);let i=0;
+  GB.play=setInterval(()=>{if(!$('#gbOver')||i>=ks.length)return gbStop();gbSetYear(ks[i++])},1600);const b=document.querySelector('[data-gbx=play]');if(b){b.textContent='Pause';b.setAttribute('aria-pressed','true')}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]');if(!b||mode==='loading')return;const a=b.dataset.gc,c=gcCur(),id=GC.stack[GC.stack.length-1];
+  const top=()=>{const dl=$('#gcDlg');if(dl)dl.scrollTop=0};
+  if(a==='open')return gcOpen(b.dataset.id);
+  if(a==='close')return $('#gcDlg')?.close();
+  if(a==='go'){const n=b.dataset.id;if(!gcAll()[n])return;GC.stack.push(n);GC.tab=null;GC.tip=null;gcPaint();top();gcLog(n);return use('gcname')}
+  if(a==='back'){GC.stack=GC.stack.slice(0,Number(b.dataset.i)+1);GC.tab=null;GC.tip=null;gcPaint();return top()}
+  if(a==='tab'){GC.tab=b.dataset.t;GC.tip=null;return gcPaint()}
+  if(a==='word'){GC.tip=GC.tip===b.dataset.w?null:b.dataset.w;if(GC.tip)use('gcword');gcPaint();return $('#gcDlgIn .gcTip')?.scrollIntoView?.({block:'nearest'})}
+  if(a==='tipx'){GC.tip=null;return gcPaint()}
+  const tw=GC.tip&&window.GEOCARDS?.W?.[GC.tip];
+  if(a==='tipsay'&&tw)return say(`${GC.tip}. ${tw[GC.lv]||tw[0]}${tw[2]?'. For example: '+tw[2]:''}`);
+  if(a==='tipstudy'&&tw)return gcStudy(`What does "${GC.tip}" mean?`,tw[GC.lv]||tw[0]);
+  if(!c)return;
+  if(a==='lvl'){GC.lvl=GC.lv?0:1;return gcPaint()}
+  if(a==='say'){const tabs=GCT[c.k]||GCT.civ,tl=(tabs.find(x=>x[0]===GC.tab)||tabs[0])[1];return say([c.n,tl,...gcTabText(c,GC.tab)].join('. '))}
+  if(a==='study'){const first=c.k==='person'?c.who?.[0]:c.ov?.[0];return gcStudy(c.k==='person'?`Who was ${c.n}?`:c.k==='dispute'?`What is the dispute over ${c.n}?`:`What was ${c.n}?`,gcPlain(gcL(first)))}
+  if(a==='globe')return gcGlobe(Number(b.dataset.y),b.dataset.id||id);
+  if(a==='life')return gcLife(id);
+  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this card.')){GC.ok.add(id);gcLog(id);gcPaint()}else toast('Wrong PIN.')}
+});
+/* Parent tab: hard-history cards the kids opened, newest first; "new" is remembered on this device */
+function hhReads(){const out=[];for(const d of Object.values(S.days||{}))for(const e of (d.events||[]))if(e.kind==='hh'&&!(S.gone||[]).includes(e.id))out.push(e);return out.sort((a,b)=>b.at-a.at)}
+const hhSeen=()=>{try{return Number(localStorage.getItem('hq1hhseen'))||0}catch(e){return 0}};
+const hhNew=()=>{const s=hhSeen();return hhReads().filter(e=>e.at>s).length};
+function vHHParent(){const r=hhReads().slice(0,12);if(!r.length)return '';const s=hhSeen(),ks=kids(),multi=ks.length>1;
+  return `<div class="card"><h2 style="font-size:24px">Hard history read</h2><p class="muted" style="margin:4px 0 8px">Geography cards about slavery, genocide or mass killing that ${multi?'your kids':'your kid'} opened. A good time to ask what they think and how they feel about it.</p>
+   ${r.map(e=>`<div class="rw"><span>${e.at>s?'<span class="n" aria-label="new">new</span> ':''}${multi?`<b>${esc(kname(ks.find(k=>k.id===(e.kid||K0))||{id:e.kid}))}</b> · `:''}${esc(e.label)} <span class="muted">· ${new Date(e.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span></span></div>`).join('')}
+   ${hhNew()?'<button class="ghost" data-a="hhseen" style="margin-top:8px">Mark these as seen</button>':''}</div>`}
+window.__geo={GG,GB,GC,gItem,gMap,gPool,gNewQ,gMark,gYear,gT,snapFor,gbProj,gbTap,gcFor,gcOpen,hhMode};/* read by tests/geography-test.js */
 const GEORE=/geograph|\bmaps?\b|countr|capitals?\b|continent|\bgeo\b/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;
 const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
@@ -1688,10 +1810,10 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
     const hide=[...SUBJ,...Object.values(SECS()).flat()].map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(!SUBJ.some(([id])=>!hide.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!hide.includes(x)))))return toast('Leave at least one subject on.');
-    const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})};
+    const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})},hh=HHM.some(m=>m[0]===$('#hHH')?.value)?$('#hHH').value:'note';
     use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
-    if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,updatedAt:Date.now()}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
-    else{const ns={...(S.settings||{}),hide,pts};if(r===null)delete ns.pts.round;saveSettings(ns);toast('Homework help saved.')}return}
+    if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,hh,updatedAt:Date.now()}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
+    else{const ns={...(S.settings||{}),hide,pts,hh};if(r===null)delete ns.pts.round;saveSettings(ns);toast('Homework help saved.')}return}
   if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
@@ -1713,6 +1835,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
+  if(a==='hhseen'){try{localStorage.setItem('hq1hhseen',String(Date.now()))}catch(x){}return render()}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(!parent)return;
