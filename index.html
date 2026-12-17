@@ -324,7 +324,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
-  ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint']];
+  ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
+  ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -531,7 +532,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -743,15 +744,15 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 /* ---------- Homework help: sub tabs, one per subject ----------
    Study comes first and opens by default. English, Science and Social studies join in later parts.
    A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
-const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science']];
-const SECS=()=>({english:EN,science:SC});
+const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies']];
+const SECS=()=>({english:EN,science:SC,social:SS});
 let htab='study';
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
 const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
 function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab)}
 function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
   const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():vStudy()}</div>`}
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():htab==='social'?vSocial():vStudy()}</div>`}
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab);MP.view=false;
   document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
 
@@ -870,7 +871,7 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
 function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='study'?'studysprint':SD.view+'sprint')}
 function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
 $('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
@@ -1099,7 +1100,7 @@ function vWriter(ctx){WX=ctx;const W=wrGet();
      ${WX.checks.map((c,i)=>`<label class="chk"><input type="checkbox" data-wc="${i}" ${ck[i]?'checked':''}> ${esc(c)}</label>`).join('')}
      <div class="row" style="margin-top:10px">${'speechSynthesis' in window?'<button data-w="say">Read my writing aloud</button>':''}<button class="${all?'go':''}" data-w="copy">Copy my writing</button></div>
      ${all?'<p class="mMsg ok">All checked. Copy it into your assignment.</p>':''}</div></div>
-     <div><div class="card"><h3 class="mH">My ${esc(T.n.toLowerCase())}</h3><p style="white-space:pre-wrap;margin:0">${esc(full)||'<span class="muted">Nothing written yet.</span>'}</p><p class="muted" style="font-size:14px">${full.split(/\s+/).filter(Boolean).length} words</p></div></div></div>`}
+     <div><div class="card"><h3 class="mH">My writing: ${esc(T.n)}</h3><p style="white-space:pre-wrap;margin:0">${esc(full)||'<span class="muted">Nothing written yet.</span>'}</p><p class="muted" style="font-size:14px">${full.split(/\s+/).filter(Boolean).length} words</p></div></div></div>`}
   return nav+body}
 function wrPaint(){sPaint()}
 document.addEventListener('input',e=>{const t=e.target;if(!WX||!(t.dataset?.wf||t.dataset?.wp||t.dataset?.wd))return;const W=wrGet();if(!W)return;
@@ -1235,6 +1236,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gostudy]')
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='swF')return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
   const n=f.querySelector('#swN').value.trim(),cs=parseCards(f.querySelector('#swC').value);if(!n)return;if(!cs.length)return toast('No words found. Put a = between the word and its meaning.');
   pend=false;clearDrafts(f);document.activeElement.blur?.();const subj=f.dataset.subj;use(subj==='Science'?'sciwords':'sswords');const d=newDeck(n,sKid(),'kid',cs);saveDeck({...deckOf(d.id),subj});toast(`${cs.length} cards made. Tap Study it to start.`)},true);
+/* ---------- Social studies: write-ups (RACE, read a source, causes, argue with evidence, compare), timelines and cause maps, words ---------- */
+const SS=[['sswrite','Write-ups'],['ssmap','Timelines & causes'],['ssword','Words']];
+let sstab='sswrite';
+const SST={
+ race:{n:'Answer a question (RACE)',g:'Grades 3 and up',how:'Restate the question, Answer it, Cite evidence from the text or map, Explain how it shows the answer.',
+  s:[['r','Restate the question',['The question asks…','… happened because…','The reason … is…']],['a','Answer it',['The answer is…','I think…','… because…']],['c','Cite evidence from the text, map or source',['The text says…','According to the map,…','On page …, it says…']],['e','Explain how the evidence supports the answer',['This shows that…','This means…','So,…']]]},
+ src:{n:'Read a source (who, when, why)',g:'Grades 4 and up',how:'Before you trust a source, ask who made it, when, and why. Then say what it tells you.',
+  s:[['who','Who made it?',['It was made by…','The author was…','The person who wrote this was…']],['when','When and where was it made?',['It was made in…','This was written during…','It comes from…']],['why','Why was it made, and for whom?',['It was made to…','The audience was…','The author wanted people to…']],['what','What does it say? (main idea)',['The main idea is…','It says that…','It shows…']],['trust','Can we trust it? What is missing?',['The author might think this because…','One side not shown is…','I trust it because…']],['ans','What does it tell us about the question?',['This source shows that…','This helps answer the question because…','From this source I learned…']]]},
+ cause:{n:'Explain causes and effects',g:'Grades 3 and up',how:'Name the event, give the causes, give the effects, say why it matters.',
+  s:[['ev','The event',['… happened in …','The event was…','In …, …']],['c1','Cause 1',['One cause was…','It started when…','First,…']],['c2','Cause 2',['Another cause was…','Also,…','This got worse when…']],['ef','Effects: what happened because of it',['As a result,…','Because of this,…','This led to…']],['w','Why it matters today',['This matters because…','Today,…','We still see this when…']]]},
+ arg:{n:'Argue with evidence (document question)',g:'Grades 6 and up',how:'Make a claim, back it with two pieces of evidence and explain each, answer the other side, sum it up.',
+  s:[['cl','Claim: your answer',['I believe that…','The main reason … is…','… was mostly because…']],['e1','Evidence 1 (name the document or page)',['Document A shows…','According to…','For example,…']],['x1','Explain evidence 1',['This shows that…','This supports my claim because…','This means…']],['e2','Evidence 2',['Document B shows…','Another example is…','Also,…']],['x2','Explain evidence 2',['This proves…','This is important because…','So,…']],['cc','The other side, and why your claim is stronger',['Some people think…, but…','It is true that…; however,…','Even though…,']],['end','Sum it up',['In conclusion,…','Overall,…','This is why…']]]},
+ cmp:{n:'Compare two places, times or groups',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
+  s:[['a','Thing 1: facts',['… had…','… was…','One fact about … is…']],['b','Thing 2: facts',['… had…','… was…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
+const SSCHECK=['My answer matches the question','I named where my evidence comes from (text, page, map or document)','I explained how the evidence supports my answer','Names, places and dates are spelled right and start with capitals','I heard it read aloud and it makes sense'];
+const WXSS={key:'hq1ss.',T:SST,checks:SSCHECK,def:'race',feat:'sswrite',title:'Social studies write-ups',
+  intro:`<p class="sTip"><b>Answer, then prove it.</b> Say your answer, show where it comes from (a page, a map or a document), then explain how it proves your answer.</p>
+   <p class="sTip"><b>Ask who made it.</b> Before you trust a source, check who made it, when, and why.</p>
+   <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what you remember from the chapter.</p>`};
+const MXSS={key:'hq1map.ss.',kinds:['time','cause','steps'],feat:'ssmap',ex:{time:'The road to the American Revolution',cause:'Why the colonists protested',steps:'How a bill becomes a law'}};
+function vSocial(){const h=hidden(),v=SS.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===sstab))sstab=v[0][0];
+  const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Social studies sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-ss="${id}" aria-pressed="${sstab===id}">${l}</button>`).join('')}</div>`:'';
+  return bar+(sstab==='ssmap'?vMap(MXSS):sstab==='ssword'?vWords('Social studies'):vWriter(WXSS))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b||mode==='loading')return;if(b.dataset.ss===sstab)return;sstab=b.dataset.ss;MP.view=false;MP.del=false;bump('views',['sstab',sstab]);sPaint()});
+const SSRE=/social|histor|civic|geograph|govern|econom|\bss\b|world stud|current event|\bus stud/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;
 const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
 function render(){
@@ -1266,7 +1292,7 @@ function startTimer(kind,qid,mins){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -1287,6 +1313,7 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='tsocial'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'social');return}
   if(b.id==='tscience'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'science');return}
   if(b.id==='tenglish'){const q=dayOf(today()).quests.find(x=>x.id===T.qid),k=q?kidOf(q):cid(),sub=q?.subject||'',v=ens(k).map(x=>x[0]);
     const want=/spell|vocab|word|phonics/i.test(sub)?'spell':/writ|essay|journal|composition/i.test(sub)?'write':'read';sOpenDlg(k,'english',v.includes(want)?want:v[0]);return}
