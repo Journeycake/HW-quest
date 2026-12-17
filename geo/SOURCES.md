@@ -15,7 +15,7 @@
 ## How the place cards are written
 
 - Each bullet has two reading levels: grades 3–5 and grades 6–12. K–2 gets the 3–5 wording with read-aloud.
-- Each card lists its sources. They are standard references (Britannica, UNESCO, the Smithsonian, major museums and university teaching sites, and a few well-known books). Batch 1 was written from those references as general knowledge; it has not yet had a separate line-by-line check of every fact against two sources. The dispute cards were checked against current news and UN records in December 2026.
+- Each card lists its sources. They are standard references (Britannica, UNESCO, the Smithsonian, major museums and university teaching sites, and a few well-known books). Batch 1 was written from those references as general knowledge; it has not yet had a separate line-by-line check of every fact against two sources. The dispute cards were checked against current news and UN records in December 2026. In batch 2 the key numbers on the hard-history cards (Trail of Tears, Wounded Knee, the Armenian genocide, Roman slavery) were checked against a second source (National Park Service, Smithsonian, US Holocaust Memorial Museum, Scheidel's research on Roman slavery); the Roman slavery figure was corrected.
 - Dates long ago are estimates. Cards say "about" before 500 BC and where historians disagree.
 - Hard-history cards (field `hh`) use plain, accurate words and no violent pictures.
 - Dispute cards report each side's claims and the facts behind them, and do not take a side.
