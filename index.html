@@ -182,6 +182,15 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .sProg{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.sProg i{display:block;height:100%;background:var(--gold)}
 .sBig{flex:1 1 200px;min-height:60px;font-size:20px}
 .hSub button{flex:1 1 120px}
+.gWrap{display:grid;grid-template-columns:minmax(240px,1fr) 2.2fr;gap:12px;align-items:start}@media (max-width:820px){.gWrap{grid-template-columns:1fr}.gBoard{order:-1}}
+.gBoard{background:#cfe6f5;border-radius:16px;padding:4px;overflow:hidden}.gMap{display:block;width:100%;height:auto;max-height:64vh;touch-action:manipulation}
+.gSea{fill:#cfe6f5}.gP{fill:#f6f0dd;stroke:#6f7d8a;stroke-width:.6px;vector-effect:non-scaling-stroke;cursor:pointer}.gOut{fill:#e4e4e4}.gT{fill:#ebe8e0}.gDz{fill:url(#gHatch)}
+.gDot,.gOc{fill:rgba(29,60,90,.08);stroke:#1d3c5a;stroke-width:1.2px;vector-effect:non-scaling-stroke;cursor:pointer}
+.gMap .gGoal{fill:#ffc83d;animation:gPulse .9s ease-in-out infinite alternate}.gMap .gOk{fill:#3fae5a}.gMap .gBad{fill:#e2574c}.gMap .gHi{fill:#ffc83d}
+@keyframes gPulse{from{opacity:1}to{opacity:.55}}@media (prefers-reduced-motion:reduce){.gMap .gGoal{animation:none}}
+.gFb{font-weight:800;margin:8px 0 0}.gFb.ok{color:#1f7a37}.gFb.bad{color:#b3261e}.gFlag{margin:10px 0 0;max-width:240px;border:1px solid #ccc;line-height:0}.gFlag svg{width:100%;height:auto}
+.gChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.gChoices button{min-height:56px}.gChoices .gcOk{background:#3fae5a;color:#fff}.gChoices .gcBad{background:#f6d3cf;color:#7a1d16}
+.gSets{display:flex;flex-wrap:wrap;gap:8px}.gSets button{flex:0 1 auto}.gSets button[aria-pressed=true],.mItem[aria-pressed=true]{outline:3px solid #ffc83d}.linkBtn{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .mpFlow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mpStep,.mpPair{display:flex;align-items:center;gap:8px}.mpPair{flex:1 1 100%}
 .mpBox{background:var(--bg);border:3px solid var(--sea2);border-radius:14px;padding:8px 12px;min-width:120px;max-width:260px;display:grid;gap:2px}.mpBox small{color:var(--mute);font-weight:800}.mpBox b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.mpBox.eff{border-color:var(--gold2)}.mpBack .mpBox{border-style:dashed;min-width:0}
 .mpAr{font:800 28px/1 Nunito,sans-serif;color:var(--sea2)}
@@ -325,7 +334,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
-  ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint']];
+  ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
+  ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -532,7 +542,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies',geography:'Geography'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -744,15 +754,15 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 /* ---------- Homework help: sub tabs, one per subject ----------
    Study comes first and opens by default. English, Science and Social studies join in later parts.
    A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
-const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies']];
-const SECS=()=>({english:EN,science:SC,social:SS});
+const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies'],['geography','Geography']];
+const SECS=()=>({english:EN,science:SC,social:SS,geography:GE});
 let htab='study';
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
 const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
 function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab)}
 function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
   const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():htab==='social'?vSocial():vStudy()}</div>`}
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():htab==='social'?vSocial():htab==='geography'?vGeography():vStudy()}</div>`}
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab);MP.view=false;
   document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
 
@@ -871,7 +881,7 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':SD.view==='geography'?'Geography help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():SD.view==='geography'?vGeography():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
 function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='study'?'studysprint':SD.view+'sprint')}
 function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
 $('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
@@ -1227,15 +1237,15 @@ function vWords(subj){const ds=myDecks(sKid()).filter(d=>d.subj===subj);
   return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">${subj} words</h2><p class="muted" style="margin:4px 0 8px">Turn this unit's words into study cards. They show up in Study, and rounds pay like any study round.</p>
     <p class="sTip"><b>Meaning in your own words.</b> Write what the word means the way you'd explain it to a friend.</p>
     <p class="sTip"><b>Picture it.</b> Add a quick picture idea after the meaning, like "photosynthesis = plants make food from light (picture: a leaf eating sunshine)".</p></div></div>
-   <div><div class="card"><form id="swF" class="add" data-subj="${esc(subj)}"><input id="swN" placeholder="Unit name, like ${subj==='Science'?'Plants unit':'Chapter 4: the colonies'}" maxlength="40" required aria-label="Deck name">
-    <textarea id="swC" class="sTa" rows="6" placeholder="One word per line: word = meaning&#10;${subj==='Science'?'evaporate = water turns into gas':'colony = a place ruled by another country'}" aria-label="Words, one per line"></textarea>
+   <div><div class="card"><form id="swF" class="add" data-subj="${esc(subj)}"><input id="swN" placeholder="Unit name, like ${{Science:'Plants unit',Geography:'Landforms unit'}[subj]||'Chapter 4: the colonies'}" maxlength="40" required aria-label="Deck name">
+    <textarea id="swC" class="sTa" rows="6" placeholder="One word per line: word = meaning&#10;${{Science:'evaporate = water turns into gas',Geography:'peninsula = land with water on three sides'}[subj]||'colony = a place ruled by another country'}" aria-label="Words, one per line"></textarea>
     <button class="go">Make study cards</button></form></div>
    ${ds.length?`<div class="card"><h3 class="mH">My ${subj.toLowerCase()} decks</h3>${ds.map(d=>`<div class="rw"><span><b>${esc(d.name)}</b> <span class="muted">· ${d.cards?.length||0} cards · ${dueN(d)} due today</span></span><button class="ghost" data-gostudy="${esc(d.id)}" style="flex:none">Study it</button></div>`).join('')}</div>`:''}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gostudy]');if(!b)return;const d=deckOf(b.dataset.gostudy);if(!d)return;
   if(SD.dlg){SD.view='study';startRound(d.id,!dueN(d));return}htab='study';bump('views',['htab','study']);startRound(d.id,!dueN(d))});
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='swF')return;e.preventDefault();e.stopPropagation();if(mode==='loading')return;
   const n=f.querySelector('#swN').value.trim(),cs=parseCards(f.querySelector('#swC').value);if(!n)return;if(!cs.length)return toast('No words found. Put a = between the word and its meaning.');
-  pend=false;clearDrafts(f);document.activeElement.blur?.();const subj=f.dataset.subj;use(subj==='Science'?'sciwords':'sswords');const d=newDeck(n,sKid(),'kid',cs);saveDeck({...deckOf(d.id),subj});toast(`${cs.length} cards made. Tap Study it to start.`)},true);
+  pend=false;clearDrafts(f);document.activeElement.blur?.();const subj=f.dataset.subj;use({Science:'sciwords',Geography:'gwords'}[subj]||'sswords');const d=newDeck(n,sKid(),'kid',cs);saveDeck({...deckOf(d.id),subj});toast(`${cs.length} cards made. Tap Study it to start.`)},true);
 /* ---------- Social studies: write-ups (RACE, read a source, causes, argue with evidence, compare), timelines and cause maps, words ---------- */
 const SS=[['sswrite','Write-ups'],['ssmap','Timelines & causes'],['ssword','Words']];
 let sstab='sswrite';
@@ -1260,7 +1270,164 @@ function vSocial(){const h=hidden(),v=SS.filter(([id])=>!h.includes(id));if(!v.l
   const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Social studies sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-ss="${id}" aria-pressed="${sstab===id}">${l}</button>`).join('')}</div>`:'';
   return bar+(sstab==='ssmap'?vMap(MXSS):sstab==='ssword'?vWords('Social studies'):vWriter(WXSS))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ss]');if(!b||mode==='loading')return;if(b.dataset.ss===sstab)return;sstab=b.dataset.ss;MP.view=false;MP.del=false;bump('views',['sstab',sstab]);sPaint()});
-const SSRE=/social|histor|civic|geograph|govern|econom|\bss\b|world stud|current event|\bus stud/i;
+const SSRE=/social|histor|civic|govern|econom|\bss\b|world stud|current event|\bus stud/i;
+/* ---------- Geography (part G1): map quizzes on a flat map, and Words ----------
+   Map data loads only when Geography opens (geo/maps.js, geo/flags.js; built by tools/build-geo.js).
+   Quiz rounds: up to 10 places, instant feedback, missed places come back later in the round and first in the next round.
+   Points: a finished round pays like a Study round (shares the paid-rounds cap), plus the fix bonus for a place missed on an earlier day and now right first try.
+   Device only: the kid's grade level and missed places (localStorage hq1geo.<kid>). */
+const GE=[['gmap','Map quizzes'],['gword','Words']];
+let gtab='gmap';
+const GG={set:null,mode:null,rd:null,ex:null,lvl:null,load:0};
+const GLV=[['k2','K–2','Continents and oceans','cont','find'],['g35','3–5','US states','us-all','find'],['g68','6–8','Countries by continent','w-NA','find'],['g912','9–12','All countries and capitals','w-all','cap']];
+const CTN={AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania',AN:'Antarctica'};
+const URN={Northeast:'Northeast',Midwest:'Midwest',South:'South',West:'West'};
+const GSETS=()=>[['us-all','All 50 states','us'],...Object.keys(URN).map(k=>['us-'+k,`The ${k}`,'us']),['cont','The 7 continents','world'],['ocean','The 5 oceans','world'],...Object.keys(CTN).filter(k=>k!=='AN').map(k=>['w-'+k,`Countries of ${CTN[k]}`,'world']),['w-all','Every country','world']];
+const GMODES=[['find','Find it','Tap the place on the map.'],['name','Name it','Pick its name from 4.'],['cap','Capitals','Pick the capital from 4.'],['flag','Flags','Pick the country for the flag.']];
+const gModesFor=s=>s==='ocean'?['name']:s==='cont'?['find','name']:s.startsWith('us')?['find','name','cap']:['find','name','cap','flag'];
+const gKey=k=>'hq1geo.'+(k||sKid());
+const gStore=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')||{}}catch(e){return {}}};
+const gSave=o=>{try{localStorage.setItem(gKey(),JSON.stringify(o))}catch(e){}};
+function geoLoad(){if(window.GEO||GG.load===1)return;GG.load=1;const s=document.createElement('script');s.src='geo/maps.js';
+  s.onload=()=>{GG.load=2;sPaint()};s.onerror=()=>{GG.load=3;sPaint()};document.head.appendChild(s)}
+function flagsLoad(cb){if(window.GEOFLAGS)return cb();const s=document.createElement('script');s.src='geo/flags.js';s.onload=cb;s.onerror=()=>toast('Flags could not load. Try again when online.');document.head.appendChild(s)}
+const gMap=set=>set.startsWith('us')?GEO.us:GEO.world;
+/* the places a set quizzes on: [{id,n,...}] (for continents: one item per continent; oceans: one per ocean) */
+function gPool(set,mode){const M=gMap(set);
+  if(set==='cont')return Object.keys(CTN).map(k=>({id:'c'+k,n:CTN[k],ct:k}));
+  if(set==='ocean')return GEO.world.oceans.map((o,i)=>({id:'o'+i,n:o.n,c:o.c}));
+  let p=M.shapes.filter(s=>s.q);
+  if(set.startsWith('us-')&&set!=='us-all')p=p.filter(s=>s.rg===set.slice(3));
+  if(set.startsWith('w-')&&set!=='w-all')p=p.filter(s=>s.ct.includes(set.slice(2)));
+  if(mode==='cap')p=p.filter(s=>!s.nocap);
+  return p}
+const gView=set=>{const M=gMap(set);if(set.startsWith('w-')&&set!=='w-all'){const v=GEO.world.views[set.slice(2)];if(v)return v}return [0,0,M.w,M.h]};
+const gSetName=set=>(GSETS().find(x=>x[0]===set)||[])[1]||'';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gStart(){const set=GG.set,mode=GG.mode,pool=gPool(set,mode);if(!pool.length)return;
+  const st=gStore(),miss=(st.miss||{})[set+'.'+mode]||{};
+  const old=shuffle(pool.filter(p=>miss[p.id])),rest=shuffle(pool.filter(p=>!miss[p.id]));
+  const qs=[...old,...rest].slice(0,Math.min(ROUND,pool.length)).map(p=>p.id);
+  GG.rd={set,mode,qs,i:0,first:new Set(qs),missed:[],back:[],right1:0,tries:0,wrong:[],done:null,choices:null,shown:false,fixed:[]};GG.ex=null;
+  use('gquiz');if(mode==='flag')flagsLoad(()=>{gNewQ();sPaint()});else{gNewQ();sPaint()}}
+const gItem=id=>{const r=GG.rd||{};const set=r.set||GG.set;return gPool(set,'name').find(p=>p.id===id)||gPool(set,'cap').find(p=>p.id===id)};
+function gNewQ(){const r=GG.rd;r.tries=0;r.wrong=[];r.shown=false;r.ok=false;const it=gItem(r.qs[r.i]);if(!it)return;
+  if(r.mode!=='find'){const pool=gPool(r.set,r.mode).filter(p=>p.id!==it.id);const lab=p=>r.mode==='cap'?p.cap:p.n;
+    const seen=new Set([lab(it)]),opts=[];for(const p of shuffle(pool.slice())){if(opts.length>=3)break;if(!seen.has(lab(p))){seen.add(lab(p));opts.push(p)}}
+    r.choices=shuffle([it,...opts]).map(p=>({id:p.id,t:lab(p)}))}else r.choices=null;
+  if(GG.lvl==='k2'&&'speechSynthesis' in window)setTimeout(()=>say(gAsk(it,true)),250)}
+function gAsk(it,plain){const r=GG.rd,b=s=>plain?s:`<b>${esc(s)}</b>`;
+  if(r.mode==='find')return `Tap ${b(it.n)}${r.set==='cont'?'':' on the map'}.`;
+  if(r.mode==='name')return r.set==='ocean'?'Which ocean is marked?':r.set==='cont'?'Which continent is lit up?':`What is the name of the place lit up in yellow?`;
+  if(r.mode==='cap')return `What is the capital of ${b(it.n)}?`;
+  return 'Which country has this flag?'}
+/* the SVG map for a set; classes are updated in place during a round (gMark) so the big map isn't redrawn on every tap */
+function gSvg(set){const M=gMap(set),v=gView(set),z=M.w/v[2],w=set.startsWith('us')?null:GEO.world;
+  const inSet=set==='cont'||set==='ocean'||set==='w-all'?null:new Set(gPool(set,'name').map(p=>p.id));
+  const dots=[];const body=M.shapes.map(s=>{const cls=['gP'];if(s.t)cls.push('gT');if(s.dz)cls.push('gDz');if(inSet&&!inSet.has(s.id))cls.push('gOut');
+    if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>${esc(s.n)}</title></circle>`);
+    return s.d?`<path class="${cls.join(' ')}" data-g="${esc(s.id)}" d="${s.d}"></path>`:''}).join('');
+  const oc=set==='ocean'?GEO.world.oceans.map((o,i)=>`<circle class="gOc" data-o="o${i}" cx="${o.c[0]}" cy="${o.c[1]}" r="${(v[2]/45).toFixed(1)}"></circle>`).join(''):'';
+  return `<svg class="gMap" viewBox="${v.join(' ')}" role="img" aria-label="Map: ${esc(gSetName(set)||'')}" preserveAspectRatio="xMidYMid meet">
+    <defs><pattern id="gHatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#e9e3d3"/><rect width="2" height="4" fill="#c9bfa6"/></pattern></defs>
+    ${w?`<path class="gSea" d="${w.sphere}"></path>`:''}<g>${body}</g><g>${dots.join('')}${oc}</g><g id="gLabG"></g></svg>`}
+/* paint the round's colors onto the map */
+function gMark(){const r=GG.rd;if(!r)return;const root=SD.dlg?$('#sDlgIn'):$('#main');if(!root)return;const it=gItem(r.qs[r.i]);
+  const set=r.set,targ=set==='cont'?new Set(GEO.world.shapes.filter(s=>s.ct.includes(it?.ct)).map(s=>s.id)):new Set([it?.id]);
+  const lit=r.mode!=='find'||r.shown||r.ok;
+  root.querySelectorAll('.gMap [data-g]').forEach(el=>{const id=el.dataset.g;el.classList.toggle('gGoal',lit&&targ.has(id)&&!r.ok);el.classList.toggle('gOk',r.ok&&targ.has(id));el.classList.toggle('gBad',r.wrong.includes(id))});
+  root.querySelectorAll('.gMap [data-o]').forEach(el=>{el.classList.toggle('gGoal',el.dataset.o===it?.id&&!r.ok);el.classList.toggle('gOk',el.dataset.o===it?.id&&r.ok)});
+  const p=root.querySelector('#gPrompt');if(p)p.innerHTML=gPromptHtml();const c=root.querySelector('#gChoices');if(c)c.innerHTML=gChoicesHtml()}
+function gPromptHtml(){const r=GG.rd,it=gItem(r.qs[r.i]);if(!it)return '';
+  const flag=r.mode==='flag'&&window.GEOFLAGS?`<div class="gFlag" aria-label="A flag">${GEOFLAGS[it.id]||''}</div>`:'';
+  const note=(r.ok||r.shown)?[it.cn&&r.mode==='cap'?it.cn:'',it.pn||''].filter(Boolean).map(x=>`<p class="muted" style="margin:6px 0 0;font-size:15px">${esc(x)}</p>`).join(''):'';
+  let fb='';if(r.ok)fb=`<p class="gFb ok">${r.tries?'Got it':'Yes!'} ${esc(r.mode==='cap'?`${it.cap} is the capital of ${it.n}.`:it.n+'.')}</p>`;
+  else if(r.shown)fb=`<p class="gFb">${r.mode==='find'?`Here it is. Tap ${esc(it.n)} to go on.`:`The answer is ${esc(r.mode==='cap'?it.cap:it.n)}.`}</p>`;
+  else if(r.wrong.length&&r.mode==='find'){const w=gItem(r.wrong[r.wrong.length-1])||gMap(r.set).shapes.find(s=>s.id===r.wrong[r.wrong.length-1]);fb=`<p class="gFb bad">That's ${esc(w?.n||'another place')}. Try again.</p>`}
+  else if(r.wrong.length)fb=`<p class="gFb bad">Not that one. Try again.</p>`;
+  return `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><span class="muted">${r.i+1} of ${r.qs.length}${r.i>=r.first.size?' · coming back':''}</span>${'speechSynthesis' in window?`<button class="ghost" data-gq="say" style="flex:none" aria-label="Read it aloud">Read aloud</button>`:''}</div>
+    <p style="font-size:22px;margin:6px 0 0">${gAsk(it)}</p>${flag}${fb}${note}
+    ${r.ok||(r.shown&&r.mode!=='find')?`<button class="go" data-gq="next" style="margin-top:10px">${r.i+1<r.qs.length?'Next':'Finish'}</button>`:''}`}
+function gChoicesHtml(){const r=GG.rd;if(!r.choices)return '';const it=gItem(r.qs[r.i]);
+  return `<div class="gChoices">${r.choices.map(c=>{const bad=r.wrong.includes(c.id),good=(r.ok||r.shown)&&c.id===it.id;
+    return `<button data-gc="${esc(c.id)}" class="${good?'gcOk':bad?'gcBad':''}" ${bad||r.ok||r.shown?'disabled':''}>${esc(c.t)}</button>`}).join('')}</div>`}
+function gAnswer(id){const r=GG.rd;if(!r||r.ok||r.done)return;const it=gItem(r.qs[r.i]);
+  const right=r.set==='cont'&&r.mode==='find'?(GEO.world.shapes.find(s=>s.id===id)?.ct||[]).includes(it.ct):id===it.id;
+  if(r.shown){if(right){r.ok=true;gMark()}return}
+  if(right){r.ok=true;const first=!r.tries&&!r.back.includes(it.id);if(first&&r.i<r.first.size){r.right1++;const st=gStore(),k=r.set+'.'+r.mode,m=(st.miss||{})[k]||{};if(m[it.id]&&m[it.id]<today())r.fixed.push(it.id);if(m[it.id]){delete m[it.id];st.miss={...(st.miss||{}),[k]:m};gSave(st)}}
+    gMark();if(r.mode==='find')setTimeout(()=>{if(GG.rd===r&&r.ok)gNext()},900);return}
+  r.tries++;if(!r.wrong.includes(id))r.wrong.push(id);
+  if(r.tries>=2){r.shown=true;if(!r.back.includes(it.id)&&r.i<r.first.size){r.back.push(it.id);r.qs.push(it.id);r.missed.push(it.id);const st=gStore(),k=r.set+'.'+r.mode;st.miss={...(st.miss||{}),[k]:{...((st.miss||{})[k]||{}),[it.id]:today()}};gSave(st)}}
+  gMark()}
+function gNext(){const r=GG.rd;if(!r)return;if(r.i+1<r.qs.length){r.i++;gNewQ();gMark();return}gFinish()}
+function gFinish(){const r=GG.rd,kid=sKid(),p=kpts(kid),day=dayOf(today()),n=r.first.size;
+  const paid=n>=MINPAY&&roundsToday(kid)<p.cap&&p.round>0,fix=r.fixed.length*p.fix;
+  if(paid)add(day,'study',`Geography: ${gSetName(r.set)} (${(GMODES.find(m=>m[0]===r.mode)||[])[1]}) round`,p.round,null,kid);
+  if(fix>0)add(day,'studyfix',`Geography: ${r.fixed.length} missed place${r.fixed.length>1?'s':''} now right`,fix,null,kid);
+  r.done={pts:(paid?p.round:0)+fix,paid,fix,n,why:n<MINPAY?'small':!paid&&p.round>0?'cap':''};use('gquizdone');
+  if(paid||fix>0){commit(day,null,kid);if(!SD.dlg)burst();chime(true)}
+  sPaint()}
+function vGeoQuiz(){const r=GG.rd;
+  if(r.done){const o=r.done,miss=r.missed.map(id=>gItem(id)?.n).filter(Boolean);
+    return `<div class="card"><h2 style="font-size:26px">Round done</h2><p style="font-size:20px">${r.right1} of ${o.n} right the first time.</p>
+     <p class="muted">${o.pts?`+${o.pts} point${o.pts>1?'s':''}${o.fix?` (including ${o.fix} for places you missed before and now know)`:''}.`:o.why==='small'?`Rounds of ${MINPAY} or more places earn points.`:o.why==='cap'?"You've earned study points for today. Keep practicing!":''}</p>
+     ${miss.length?`<p>Practice these again: <b>${miss.map(esc).join(', ')}</b></p>`:''}
+     <div class="row"><button class="go" data-gq="again">Another round</button><button class="ghost" data-gq="pick">Pick another map</button></div></div>`}
+  return `<div class="row" style="margin:0 0 8px;justify-content:space-between"><b style="font-size:18px">${esc(gSetName(r.set))} · ${esc((GMODES.find(m=>m[0]===r.mode)||[])[1])}</b><button class="ghost" data-gq="stop" style="flex:none">Stop round</button></div>
+   <div class="gWrap"><div class="gSide card"><div id="gPrompt">${gPromptHtml()}</div><div id="gChoices">${gChoicesHtml()}</div></div><div class="gBoard">${gSvg(r.set)}</div></div>`}
+function gInfo(){const e=GG.ex;if(!e.pick)return '<p class="muted">Tap any place on the map to see its name.</p>';
+  if(e.pick[0]==='o'&&e.set==='ocean'){const o=GEO.world.oceans[Number(e.pick.slice(1))];return o?`<h3 style="margin:0">${esc(o.n)}</h3>`:''}
+  const s=gMap(e.set).shapes.find(x=>x.id===e.pick);if(!s)return '';
+  return `<h3 style="margin:0">${esc(s.n)}</h3>${s.cap?`<p style="margin:6px 0 0">Capital: <b>${esc(s.cap)}</b></p>`:''}${s.cn?`<p class="muted" style="margin:4px 0 0;font-size:15px">${esc(s.cn)}</p>`:''}
+    ${s.ct?`<p class="muted" style="margin:4px 0 0">${s.ct.map(k=>CTN[k]).join(' and ')}</p>`:s.rg?`<p class="muted" style="margin:4px 0 0">The ${esc(s.rg)}</p>`:''}${s.pn?`<p style="margin:6px 0 0;font-size:15px">${esc(s.pn)}</p>`:''}${s.dz?`<p style="margin:6px 0 0;font-size:15px"><b>Disputed area.</b> ${esc(s.dz.replace(/^[^:]*:\s*/,''))}</p>`:''}${s.t&&!s.dz?`<p class="muted" style="margin:6px 0 0;font-size:15px">A territory, not a country of its own.</p>`:''}
+    ${'speechSynthesis' in window?`<button class="ghost" data-gq="sayx" style="margin-top:8px">Read aloud</button>`:''}`}
+function vGeoExplore(){const e=GG.ex;
+  return `<div class="row" style="margin:0 0 8px;justify-content:space-between"><b style="font-size:18px">Explore: ${esc(gSetName(e.set))}</b><button class="ghost" data-gq="pick" style="flex:none">Done exploring</button></div>
+   <div class="gWrap"><div class="gSide card" id="gInfo">${gInfo()}</div><div class="gBoard">${gSvg(e.set)}</div></div>`}
+function vGeoPick(){const lv=GLV.find(l=>l[0]===GG.lvl);
+  if(!lv)return `<div class="card"><h2 style="font-size:26px">Map quizzes</h2><p class="muted" style="margin:4px 0 12px">Learn where places are by finding them on the map. Pick your grade to start at the right level. You can change it any time.</p>
+    <div class="mList">${GLV.map(l=>`<button class="mItem" data-glv="${l[0]}"><b>Grades ${l[1]}</b><span>${esc(l[2])}</span></button>`).join('')}</div></div>`;
+  if(!GG.set){GG.set=lv[3];GG.mode=lv[4]}if(!gModesFor(GG.set).includes(GG.mode))GG.mode=gModesFor(GG.set)[0];
+  const grp=(t,f)=>`<h3 class="mH" style="margin-top:12px">${t}</h3><div class="mBands gSets">${GSETS().filter(f).map(([id,l])=>`<button data-gset="${id}" aria-pressed="${GG.set===id}">${esc(l)}${id===lv[3]?' <small>(your level)</small>':''}</button>`).join('')}</div>`;
+  const pool=gPool(GG.set,GG.mode).length;
+  return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Map quizzes</h2>
+     <p class="muted" style="margin:4px 0 0">Grades ${esc(lv[1])} · <button class="linkBtn" data-gq="lvl">change grade</button></p>
+     ${lv[3].startsWith('us')?grp('United States',x=>x[2]==='us')+grp('World',x=>x[2]==='world'):grp('World',x=>x[2]==='world')+grp('United States',x=>x[2]==='us')}</div></div>
+   <div><div class="card"><h3 class="mH">How do you want to practice?</h3><div class="mList">${GMODES.filter(m=>gModesFor(GG.set).includes(m[0])).map(m=>`<button class="mItem" data-gmode="${m[0]}" aria-pressed="${GG.mode===m[0]}"><b>${m[1]}</b><span>${esc(m[2])}</span></button>`).join('')}</div>
+     <button class="go" data-gq="start" style="margin-top:12px;width:100%">Start: ${esc(gSetName(GG.set))} (${Math.min(ROUND,pool)} questions)</button>
+     <div class="row" style="margin-top:8px"><button class="ghost" data-gq="explore">Explore this map</button>${GG.set!=='cont'&&GG.set!=='ocean'?`<button class="ghost" data-gq="cards">Make study cards</button>`:''}</div>
+     <p class="muted" style="font-size:14px;margin:10px 0 0">A finished round pays like a study round and counts toward the same daily limit. Missed places come back later in the round and first next time.</p></div></div></div>`}
+function vGeoMaps(){if(GG.kid!==sKid()){GG.kid=sKid();GG.lvl=null;GG.set=null;GG.rd=null;GG.ex=null}if(!window.GEO){geoLoad();return GG.load===3?`<div class="card"><p>The maps couldn't load. Open the app once while online so it can save them for offline use.</p><button data-gq="retry">Try again</button></div>`:'<div class="card"><p class="muted">Loading maps…</p></div>'}
+  if(GG.lvl==null){try{GG.lvl=localStorage.getItem(gKey()+'.lvl')||''}catch(e){GG.lvl=''}}
+  return GG.rd?vGeoQuiz():GG.ex?vGeoExplore():vGeoPick()}
+function vGeography(){const h=hidden(),v=GE.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===gtab))gtab=v[0][0];
+  const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Geography sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-gt="${id}" aria-pressed="${gtab===id}">${l}</button>`).join('')}</div>`:'';
+  return bar+(gtab==='gword'?vWords('Geography'):vGeoMaps())}
+document.addEventListener('click',e=>{if(mode==='loading')return;
+  const t=e.target.closest('[data-gt],[data-glv],[data-gset],[data-gmode],[data-gq],[data-gc],.gMap [data-g],.gMap [data-o]');if(!t)return;
+  if(t.dataset.gt){if(t.dataset.gt===gtab)return;gtab=t.dataset.gt;bump('views',['gtab',gtab]);return sPaint()}
+  if(t.dataset.glv){GG.lvl=t.dataset.glv;GG.set=null;try{localStorage.setItem(gKey()+'.lvl',GG.lvl)}catch(x){}return sPaint()}
+  if(t.dataset.gset){GG.set=t.dataset.gset;return sPaint()}
+  if(t.dataset.gmode){GG.mode=t.dataset.gmode;return sPaint()}
+  if(t.dataset.gc)return gAnswer(t.dataset.gc);
+  if(t.dataset.g||t.dataset.o){const id=t.dataset.g||t.dataset.o;
+    if(GG.ex){GG.ex.pick=id;const root=SD.dlg?$('#sDlgIn'):$('#main');root.querySelectorAll('.gMap [data-g],.gMap [data-o]').forEach(x=>x.classList.toggle('gHi',(x.dataset.g||x.dataset.o)===id));
+      const el=root.querySelector('#gInfo');if(el)el.innerHTML=gInfo();if(GG.lvl==='k2'){const s=gMap(GG.ex.set).shapes.find(x=>x.id===id);if(s)say(s.n)}return}
+    if(GG.rd&&GG.rd.mode==='find')gAnswer(id);return}
+  const a=t.dataset.gq;
+  if(a==='retry'){GG.load=0;return sPaint()}
+  if(a==='lvl'){GG.lvl='';GG.set=null;try{localStorage.removeItem(gKey()+'.lvl')}catch(x){}return sPaint()}
+  if(a==='start'||a==='again'){if(a==='again'){GG.set=GG.rd.set;GG.mode=GG.rd.mode}return gStart()}
+  if(a==='stop'||a==='pick'){GG.rd=null;GG.ex=null;return sPaint()}
+  if(a==='next')return gNext();
+  if(a==='say'){const it=gItem(GG.rd.qs[GG.rd.i]);return say(GG.rd.ok||GG.rd.shown?(GG.rd.mode==='cap'?`${it.cap} is the capital of ${it.n}.`:it.n):gAsk(it,true))}
+  if(a==='sayx'){const s=gMap(GG.ex.set).shapes.find(x=>x.id===GG.ex.pick);if(s)say([s.n,s.cap?'Capital: '+s.cap:'',s.pn||'',s.dz?s.dz.replace(/^[^:]*:\s*/,''):''].filter(Boolean).join('. '));return}
+  if(a==='explore'){GG.ex={set:GG.set,pick:null};use('gexplore');return sPaint()}
+  if(a==='cards'){const pool=gPool(GG.set,'cap');if(pool.length<2)return;const name=GG.set.startsWith('us')?(GG.set==='us-all'?'State capitals':`State capitals: the ${GG.set.slice(3)}`):`Capitals: ${GG.set==='w-all'?'every country':CTN[GG.set.slice(2)]}`;
+    const cs=pool.map(p=>({f:`What is the capital of ${p.n}?`,b:p.cap+(p.cn?` (${p.cn})`:'')}));use('gcards');const d=newDeck(name,sKid(),'kid',cs.slice(0,CMAX));saveDeck({...deckOf(d.id),subj:'Geography'});toast(`${Math.min(cs.length,CMAX)} study cards made. Find them in Study.`);return}
+});
+window.__geo={GG,gItem,gMap,gPool,gNewQ,gMark};/* read by tests/geography-test.js */
+const GEORE=/geograph|\bmaps?\b|countr|capitals?\b|continent|\bgeo\b/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;
 const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
 function render(){
@@ -1292,7 +1459,7 @@ function startTimer(kind,qid,mins){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -1313,6 +1480,7 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='tgeo'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'geography');return}
   if(b.id==='tsocial'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'social');return}
   if(b.id==='tscience'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'science');return}
   if(b.id==='tenglish'){const q=dayOf(today()).quests.find(x=>x.id===T.qid),k=q?kidOf(q):cid(),sub=q?.subject||'',v=ens(k).map(x=>x[0]);

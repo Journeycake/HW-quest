@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Builds geo/maps.js: SVG paths for the Geography map quizzes.
    Data: us-atlas@3.0.1 (US Census Bureau cartographic boundaries 2017, public domain; packaging ISC)
-         world-atlas@2.0.2 (Natural Earth 1:110m, public domain; packaging ISC).
-   Run: npm i --no-save us-atlas@3.0.1 world-atlas@2.0.2 topojson-client@3 d3-geo@3 && node tools/build-geo.js */
+         world-atlas@2.0.2 (Natural Earth 1:50m, public domain; packaging ISC), flag-icons@7.9.0 (MIT),
+         world-countries@5 (ODbL; only to look up ISO codes and cross-check capitals, nothing copied).
+   Run: npm i --no-save us-atlas@3.0.1 world-atlas@2.0.2 topojson-client@3 topojson-simplify@3 d3-geo@3 flag-icons@7.9.0 world-countries@5 && node tools/build-geo.js */
 const fs=require('fs'),path=require('path');
 const topo=require('topojson-client'),d3=require('d3-geo');
 const r1=s=>s.replace(/-?\d+\.\d+/g,x=>(Math.round(+x*10)/10).toString());
@@ -21,44 +22,48 @@ const usShapes=usF.map(f=>{const n=f.properties.name,id=AB[n];if(!id)throw new E
   return {id,n,d:r1(usp(f)),c:c.map(v=>Math.round(v)),b:b.flat().map(v=>Math.round(v)),small:a<400,q:id!=='DC',cap:CAP[id]||'',rg:Object.keys(UREG).find(k=>UREG[k].split(' ').includes(id))}}).sort((x,y)=>x.n.localeCompare(y.n));
 if(usShapes.filter(s=>s.q).length!==50)throw new Error('expected 50 states');
 
-/* ---------- World (Natural Earth projection, 960 x 500) ---------- */
+/* ---------- World (Natural Earth 1:50m, Natural Earth projection, 960 x 500) ---------- */
 const W=960,H=500;
-const wa=require('world-atlas/countries-110m.json');
-const wF=topo.feature(wa,wa.objects.countries).features;
+const ROWS=require('./geo-countries.js'),{OTHER,DISPUTED,PNOTE}=ROWS;
+const REF=require('world-countries');/* used only to look up ISO codes for flags and to cross-check capitals */
+const wa0=require('world-atlas/countries-50m.json');
+/* Simplify to about 450 KB; places that would vanish keep their full shape. */
+const TS=require('topojson-simplify');const wa=TS.simplify(TS.presimplify(JSON.parse(JSON.stringify(wa0)),TS.sphericalTriangleArea),1e-6);
+const wF0=topo.feature(wa0,wa0.objects.countries).features;
+const wF=topo.feature(wa,wa.objects.countries).features.map((f,i)=>{const p=d3.geoPath(d3.geoNaturalEarth1().fitSize([960,500],{type:'Sphere'}));return p.area(f)>0.02?f:wF0[i]});
 const proj=d3.geoNaturalEarth1().fitSize([W,H],{type:'Sphere'});const wp=d3.geoPath(proj);
-/* Full names for Natural Earth's short labels. */
-const FULL={'Dem. Rep. Congo':'Democratic Republic of the Congo','Central African Rep.':'Central African Republic','Dominican Rep.':'Dominican Republic','Eq. Guinea':'Equatorial Guinea','Solomon Is.':'Solomon Islands','Bosnia and Herz.':'Bosnia and Herzegovina',Macedonia:'North Macedonia','S. Sudan':'South Sudan',eSwatini:'Eswatini','United States of America':'United States','Falkland Is.':'Falkland Islands','Fr. S. Antarctic Lands':'French Southern Lands','W. Sahara':'Western Sahara','N. Cyprus':'Northern Cyprus'};
-/* Drawn but not quizzed: territories, disputed areas and Antarctica. Quizzes ask only about UN member states. */
-const NOQ=new Set(['W. Sahara','Falkland Is.','Fr. S. Antarctic Lands','Greenland','Puerto Rico','New Caledonia','Palestine','Taiwan','N. Cyprus','Somaliland','Kosovo','Antarctica']);
-/* Continents (7-continent model taught in US schools). Countries that span two continents are listed in both. */
-const CT={
- AF:'Algeria Angola Benin Botswana Burkina_Faso Burundi Cameroon Central_African_Rep. Chad Congo Côte_d\'Ivoire Dem._Rep._Congo Djibouti Egypt Eq._Guinea Eritrea eSwatini Ethiopia Gabon Gambia Ghana Guinea Guinea-Bissau Kenya Lesotho Liberia Libya Madagascar Malawi Mali Mauritania Morocco Mozambique Namibia Niger Nigeria Rwanda Senegal Sierra_Leone Somalia South_Africa S._Sudan Sudan Tanzania Togo Tunisia Uganda Zambia Zimbabwe W._Sahara Somaliland',
- AS:'Afghanistan Armenia Azerbaijan Bangladesh Bhutan Brunei Cambodia China Cyprus Georgia India Indonesia Iran Iraq Israel Japan Jordan Kazakhstan Kuwait Kyrgyzstan Laos Lebanon Malaysia Mongolia Myanmar Nepal North_Korea Oman Pakistan Philippines Qatar Russia Saudi_Arabia South_Korea Sri_Lanka Syria Tajikistan Thailand Timor-Leste Turkey Turkmenistan United_Arab_Emirates Uzbekistan Vietnam Yemen Palestine Taiwan N._Cyprus',
- EU:'Albania Austria Belarus Belgium Bosnia_and_Herz. Bulgaria Croatia Cyprus Czechia Denmark Estonia Finland France Germany Greece Hungary Iceland Ireland Italy Latvia Lithuania Luxembourg Macedonia Moldova Montenegro Netherlands Norway Poland Portugal Romania Russia Serbia Slovakia Slovenia Spain Sweden Switzerland Turkey Ukraine United_Kingdom Kosovo',
- NA:'Bahamas Belize Canada Costa_Rica Cuba Dominican_Rep. El_Salvador Guatemala Haiti Honduras Jamaica Mexico Nicaragua Panama Trinidad_and_Tobago United_States_of_America Greenland Puerto_Rico',
- SA:'Argentina Bolivia Brazil Chile Colombia Ecuador Guyana Paraguay Peru Suriname Uruguay Venezuela Falkland_Is.',
- OC:'Australia Fiji New_Zealand Papua_New_Guinea Solomon_Is. Vanuatu New_Caledonia',
- AN:'Antarctica Fr._S._Antarctic_Lands'};
-const ctOf={};for(const [k,v] of Object.entries(CT))for(const n of v.split(' ').map(x=>x.replace(/_/g,' ')))(ctOf[n]=ctOf[n]||[]).push(k);
-const wShapes=wF.map((f,i)=>{const nm=f.properties.name;if(!ctOf[nm])throw new Error('no continent '+nm);
-  const a=wp.area(f),c=wp.centroid(f);
-  /* Russia and Fiji cross the date line: use the biggest piece for the label point. */
-  let cc=c;if(f.geometry.type==='MultiPolygon'){const big=f.geometry.coordinates.map(p=>({type:'Polygon',coordinates:p})).sort((x,y)=>wp.area(y)-wp.area(x))[0];cc=wp.centroid(big)}
-  return {id:f.id||('x'+i),n:FULL[nm]||nm,d:r1(wp(f)),c:cc.map(v=>Math.round(v)),a:Math.round(a),small:a<60,q:!NOQ.has(nm),ct:ctOf[nm]}}).sort((x,y)=>x.n.localeCompare(y.n));
-for(const n of Object.keys(ctOf))if(!wF.some(f=>f.properties.name===n))throw new Error('unknown name in continents: '+n);
-/* Region views: project a lon/lat box and take its extent on the map, plus a margin. */
+const row=Object.fromEntries(ROWS.map(r=>[r.ne,r]));const oct={};for(const [k,v] of Object.entries(OTHER))for(const n of v.split('|'))oct[n]=[k];
+const iso2=(id,ne)=>ne==='Kosovo'?'XK':ne==='Tuvalu'?'TV':(REF.find(x=>x.ccn3===id)||{}).cca2||'';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/gi,'').toLowerCase();
+const report=[];
+const wShapes=wF.map((f,i)=>{const nm=f.properties.name,r=row[nm];if(!r&&!oct[nm])throw new Error('no row '+nm);
+  const a=wp.area(f);let cc=wp.centroid(f);
+  if(f.geometry.type==='MultiPolygon'){const big=f.geometry.coordinates.map(p=>({type:'Polygon',coordinates:p})).sort((x,y)=>wp.area(y)-wp.area(x))[0];cc=wp.centroid(big)}
+  const o={id:r?iso2(f.id,nm)||('x'+i):'o'+i,n:r?r.n:(nm.replace(/ Is\.$/,' Islands').replace(/^N\. /,'Northern ').replace(/^W\. /,'Western ').replace(/^Br\. /,'British ').replace(/^Fr\. /,'French ').replace(/^S\. Geo\. and the Is\./,'South Georgia and the South Sandwich Islands').replace(/^St-/,'Saint-').replace(/^St\. /,'Saint ').replace(/ I\. and /,' Island and ').replace(/^U\.S\. /,'U.S. ').replace('Ter.','Territory')),d:r1(wp(f)),c:cc.map(v=>Math.round(v)),a:Math.round(a*10)/10,ct:r?r.ct:oct[nm]};
+  if(r){o.q=1;o.cap=r.cap;if(r.note)o.cn=r.note;if(r.x)o.nocap=1;if(r.p){o.pn=PNOTE[nm]}
+    const ref=REF.find(x=>x.ccn3===f.id)||REF.find(x=>x.cca2===o.id);if(ref&&!(ref.capital||[]).some(k=>norm(k)===norm(r.cap)))report.push(`${r.n}: ${r.cap} (reference lists ${(ref.capital||[]).join(' / ')})`)}
+  else{o.t=1;if(DISPUTED[nm]){o.dz=DISPUTED[nm]}}
+  return o});
+/* Tuvalu is too small for the 1:50m map: a point at Funafuti. */
+for(const r of ROWS)if(!wF.some(f=>f.properties.name===r.ne)){const ll={Tuvalu:[179.19,-8.52]}[r.ne];if(!ll)throw new Error('no shape or point for '+r.ne);
+  const c=proj(ll).map(v=>Math.round(v*10)/10);wShapes.push({id:iso2(null,r.ne),n:r.n,d:'',pt:c,c:c.map(Math.round),a:0,ct:r.ct,q:1,cap:r.cap,...(r.note?{cn:r.note}:{})})}
+wShapes.sort((x,y)=>x.n.localeCompare(y.n));
+if(wShapes.filter(s=>s.q).length!==197)throw new Error('expected 197 quiz countries');
 const box=(x0,y0,x1,y1)=>{const pts=[];for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)pts.push(proj([x0+(x1-x0)*i/20,y0+(y1-y0)*j/20]));
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=8;const a=Math.max(0,Math.min(...xs)-m),b=Math.max(0,Math.min(...ys)-m);return [a,b,Math.min(W,Math.max(...xs)+m)-a,Math.min(H,Math.max(...ys)+m)-b].map(Math.round)};
 const VIEW={AF:box(-20,-36,53,38),AS:box(25,-11,180,78),EU:box(-25,34,45,71),NA:box(-170,5,-50,75),SA:box(-83,-57,-33,14),OC:box(110,-48,180,0)};
-/* Oceans: a label point in each (Name it mode only). */
 const OCEAN=[['Pacific Ocean',[-140,0]],['Atlantic Ocean',[-35,15]],['Indian Ocean',[80,-25]],['Arctic Ocean',[0,84]],['Southern Ocean',[60,-62]]].map(([n,ll])=>({n,c:proj(ll).map(Math.round)}));
 const sphere=r1(wp({type:'Sphere'}));
 
+/* ---------- Flags (flag-icons, MIT): one small SVG per quiz country ---------- */
+const flags={};for(const s of wShapes.filter(s=>s.q)){const f=path.join(path.dirname(require.resolve('flag-icons/package.json')),'flags','4x3',s.id.toLowerCase()+'.svg');
+  if(!fs.existsSync(f))throw new Error('no flag for '+s.n);flags[s.id]=fs.readFileSync(f,'utf8').replace(/<\?xml[^>]*>/,'').replace(/<!--[\s\S]*?-->/g,'').replace(/\s+/g,' ').replace(/> </g,'><').trim()}
+fs.writeFileSync(path.join(__dirname,'..','geo','flags.js'),`/* Generated by tools/build-geo.js. Flags from flag-icons 7.9.0 (MIT License, Copyright (c) 2013 Panayiotis Lipiridis). */\nwindow.GEOFLAGS=${JSON.stringify(flags)};\n`);
 const out=`/* Generated by tools/build-geo.js. Do not edit by hand.
    US map: US Census Bureau cartographic boundaries (2017), public domain, via us-atlas@3.0.1 (ISC).
-   World map: Natural Earth 1:110m (public domain), via world-atlas@2.0.2 (ISC). */
+   World map: Natural Earth 1:50m (public domain), via world-atlas@2.0.2 (ISC). Countries, continents and capitals: tools/geo-countries.js. */
 window.GEO=${JSON.stringify({us:{w:975,h:610,shapes:usShapes,regions:Object.fromEntries(Object.entries(UREG).map(([k,v])=>[k,v.split(' ')]))},world:{w:W,h:H,sphere,shapes:wShapes,views:VIEW,oceans:OCEAN}})};
 `;
 fs.mkdirSync(path.join(__dirname,'..','geo'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'..','geo','maps.js'),out);
-console.log('geo/maps.js',(out.length/1024).toFixed(0)+' KB','states',usShapes.length,'countries',wShapes.length,'quizzed',wShapes.filter(s=>s.q).length,'small US',usShapes.filter(s=>s.small).map(s=>s.id).join(','),'small world',wShapes.filter(s=>s.small).length);
+console.log('Capital cross-check differences:\n  '+report.join('\n  '));console.log('geo/maps.js',(out.length/1024).toFixed(0)+' KB','states',usShapes.length,'places',wShapes.length,'quiz countries',wShapes.filter(s=>s.q).length,'small US',usShapes.filter(s=>s.small).map(s=>s.id).join(','));

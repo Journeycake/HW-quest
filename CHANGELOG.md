@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17 (Homework help, Geography part G1: map quizzes)
+- Homework help has a sixth sub tab, Geography, with Map quizzes and Words. The globe and border timeline come in part G2.
+- Map quizzes: pick your grade the first time (K–2 starts on continents and oceans, 3–5 on US states, 6–8 on countries by continent, 9–12 on every country with capitals). Maps: all 50 states, the 4 US regions, the 7 continents, the 5 oceans, the countries of each continent, or every country.
+- Modes: Find it (tap the place), Name it (pick from 4), Capitals (pick from 4) and Flags. Rounds are 10 places with instant feedback. After 2 misses the answer lights up and must be tapped. Missed places come back at the end of the round and first in the next round.
+- Points: a finished round pays like a Study round and counts toward the same daily limit, plus the fix bonus for a place missed on an earlier day and now right first try.
+- Explore: tap any place to see its name, capital and continent. "Make study cards" turns a map's capitals into a Study deck.
+- 197 countries: all 193 UN members, Vatican City, and the partly recognized Taiwan, Kosovo and Palestine with a neutral note. Disputed areas (Western Sahara, Northern Cyprus, Somaliland, Siachen Glacier) are shown with stripes and a note, and are not quiz answers. Places with no single agreed capital (Israel, Palestine, Equatorial Guinea, Nauru) are left out of the Capitals quiz and explained in Explore.
+- Words: paste words with meanings to make a Geography Study deck.
+- The sprint timer shows a Geography help button for subjects like geography, maps, countries or capitals.
+- Map data (about 0.6 MB) and flags (about 1.3 MB) load only when Geography opens and are saved for offline use. Sources: US Census Bureau and Natural Earth (public domain), flag-icons (MIT). tools/build-geo.js rebuilds them.
+
 ## 2026-12-17 (Homework help, part 4: Social studies)
 - Homework help has a fifth sub tab, Social studies, with three sections: Write-ups, Timelines & causes and Words.
 - Write-ups use the same 4-step writer with social studies templates: Answer a question (RACE), Read a source (who made it, when, why, what it says, can we trust it, what it tells us), Explain causes and effects, Argue with evidence (document question) and Compare. Each has sentence starters and a checklist that asks where the evidence comes from.
