@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 (Homework help, Geography part G2: globe and border timeline)
+- Geography now opens on a Globe section (before Map quizzes and Words; the parent can hide it per kid).
+- The globe uses NASA's Blue Marble Earth image. Drag to turn it, pinch or use + and − to zoom (up to 20×), and use ⤢ to reset. A Flat map button switches to a flat world map.
+- Border timeline: the slider runs from 3000 BC to today in decade steps, with more room for recent centuries. Old borders come from 49 maps (historical-basemaps), so the label says which map is showing, for example "1950s · showing borders from 1945". Era buttons jump to Ancient Egypt, Ancient Greece and Persia, the Roman Empire, the Middle Ages, the Age of Exploration, the 1800s, World War I, World War II, the Cold War and Today. Play steps through the maps.
+- Tap a place for its Overview card. Old maps show the name, the empire it was part of, how exact its borders are, and which country that spot is in today. Today shows the capital and continent, plus the notes for partly recognized countries and disputed areas.
+- Disputed areas are striped on today's map.
+- Each era's map downloads the first time it is shown (about 5 MB for all of them) and then works offline. "Save every era for offline use" downloads them all at once.
+- Sources: historical-basemaps by A. Ourednik (GPL-3.0), NASA Blue Marble (public domain, from the image bundled in the three-globe package because NASA's own server couldn't be reached), d3-geo and topojson-client (ISC). tools/build-hist.js rebuilds the border files.
+
 ## 2026-12-17 (Homework help, Geography part G1: map quizzes)
 - Homework help has a sixth sub tab, Geography, with Map quizzes and Words. The globe and border timeline come in part G2.
 - Map quizzes: pick your grade the first time (K–2 starts on continents and oceans, 3–5 on US states, 6–8 on countries by continent, 9–12 on every country with capitals). Maps: all 50 states, the 4 US regions, the 7 continents, the 5 oceans, the countries of each continent, or every country.

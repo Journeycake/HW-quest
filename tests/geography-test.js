@@ -26,7 +26,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const unlock=async p=>{await p.click('#tabs button[data-t=parent]');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await w(p,250)}};
  const psub=async(p,k)=>{await p.click(`.sub button[data-p=${k}]`);await w(p,200)};
  const text=p=>p.textContent('#main');
- const geo=async(p,sec)=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=geography]');await w(p,900);if(sec&&await p.$(`[data-gt=${sec}]`)){await p.click(`[data-gt=${sec}]`);await w(p)}};
+ const geo=async(p,sec)=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=geography]');await w(p,900);await p.click('[data-gt=gmap]');await w(p,900);if(sec&&await p.$(`[data-gt=${sec}]`)){await p.click(`[data-gt=${sec}]`);await w(p)}};
  const cur=p=>p.evaluate(()=>{const {GG}=__geo;const r=GG.rd;return r&&!r.done?{id:r.qs[r.i],i:r.i,n:r.qs.length,mode:r.mode,set:r.set}:null});
  const tapId=async(p,id)=>{await p.evaluate(id=>{const el=[...document.querySelectorAll('.gMap [data-g],.gMap [data-o]')].find(e=>(e.dataset.g||e.dataset.o)===id);el.dispatchEvent(new MouseEvent('click',{bubbles:true}))},id);await w(p,120)};
  const rightNow=async p=>{const c=await cur(p);if(c.mode==='find'){if(c.set==='cont'){const id=await p.evaluate(()=>{const {GG,gItem}=__geo;const ct=gItem(GG.rd.qs[GG.rd.i]).ct;return GEO.world.shapes.find(s=>s.ct.includes(ct)&&s.d).id});await tapId(p,id)}else await tapId(p,c.id);await w(p,1000)}
@@ -36,7 +36,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const A=await dev(BASE);await A.click('#tabs button[data-t=help]');await w(A);
  check('six subject sub tabs, Geography last',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography');
  await geo(A);
- check('Geography opens on Map quizzes with two sections',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Map quizzes|Words');
+ check('Geography has Globe, Map quizzes and Words',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Globe|Map quizzes|Words');
  check('first visit asks for the grade (4 levels)',(await A.$$('[data-glv]')).length===4);
  check('maps loaded: 50 states and 197 countries',await A.evaluate(()=>GEO.us.shapes.filter(s=>s.q).length===50&&GEO.world.shapes.filter(s=>s.q).length===197));
  check('partly recognized countries are quiz answers, disputed zones are not',await A.evaluate(()=>['TW','XK','PS'].every(id=>GEO.world.shapes.find(s=>s.id===id&&s.q&&s.pn))&&GEO.world.shapes.filter(s=>s.dz).every(s=>!s.q)&&GEO.world.shapes.filter(s=>s.dz).length===4));
@@ -108,13 +108,13 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const Q=await dev({...BASE,days:{[T]:{key:T,quests:[{id:'q1',c:1,subject:'Geography',task:'map of Europe',chunks:1,done:0,packed:false,sprints:[],kid:'k0'}],events:[]}}});
  await Q.click('button[data-a=sprint][data-q=q1]');await w(Q);
  check('Geography sprint has Geography help (not Social studies)',await has(Q,'#tgeo')&&!(await has(Q,'#tsocial')));
- await Q.click('#tgeo');await w(Q,900);check('Geography help opens over the timer',/Geography help/.test(await Q.textContent('#sDlgIn'))&&await has(Q,'#sDlgIn [data-glv]'));
+ await Q.click('#tgeo');await w(Q,900);await Q.click('#sDlgIn [data-gt=gmap]');await w(Q,900);check('Geography help opens over the timer',/Geography help/.test(await Q.textContent('#sDlgIn'))&&await has(Q,'#sDlgIn [data-glv]'));
  await Q.click('#sDlgIn [data-glv=k2]');await w(Q);check('K–2 starts on the 7 continents',await Q.getAttribute('#sDlgIn [data-gset=cont]','aria-pressed')==='true');
  await Q.click('#sDlgIn [data-s=dlgx]');await w(Q);
  const P=await dev(BASE);await unlock(P);await psub(P,'kids');
  check('parent can hide Geography and each section',await has(P,'input[name=hs][value=geography]')&&await has(P,'input[name=hs][value=gmap]')&&await has(P,'input[name=hs][value=gword]'));
  await P.uncheck('input[name=hs][value=gword]');await P.click('#hhF button.go');await w(P,250);
- await geo(P);check('only Map quizzes left: no section row',!(await has(P,'.eSec'))&&await has(P,'[data-glv]'));
+ await P.uncheck('input[name=hs][value=gglobe]');await P.click('#hhF button.go');await w(P,250);await P.click('#tabs button[data-t=help]');await w(P);await P.click('.hSub [data-h=geography]');await w(P,900);check('only Map quizzes left: no section row',!(await has(P,'.eSec'))&&await has(P,'[data-glv]'));
  await A.waitForTimeout(3300);
  const u=await A.evaluate(()=>{const u=JSON.parse(localStorage.hq1).usage||{};const o={};for(const d of Object.values(u))for(const s of Object.values(d))for(const [k,v] of Object.entries(s.feat||{}))o[k]=(o[k]||0)+v;return o});
  check('usage counts geography features',u.geography>=1&&u.gquiz>=1&&u.gquizdone>=1&&u.gexplore>=1&&u.gcards>=1&&u.gwords>=1,u);

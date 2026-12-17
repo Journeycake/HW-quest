@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const root=path.resolve(__dirname,'..');const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(8833);
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://localhost:8833/');await p.waitForTimeout(800);
-await p.tap('#tabs button[data-t=help]');await p.waitForTimeout(200);await p.tap('.hSub [data-h=geography]');await p.waitForTimeout(900);await p.tap('[data-glv=g35]');await p.waitForTimeout(200);await p.tap('[data-gq=start]');await p.waitForTimeout(400);
+await p.tap('#tabs button[data-t=help]');await p.waitForTimeout(200);await p.tap('.hSub [data-h=geography]');await p.waitForTimeout(900);await p.tap('[data-gt=gmap]');await p.waitForTimeout(900);await p.tap('[data-glv=g35]');await p.waitForTimeout(200);await p.tap('[data-gq=start]');await p.waitForTimeout(400);
 const cdp=await ctx.newCDPSession(p);const r=await p.$eval('.gMap',e=>{const b=e.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}});
 const vb=()=>p.evaluate(()=>document.querySelector('.gMap').getAttribute('viewBox'));const v0=await vb();
 const T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:i}))});
