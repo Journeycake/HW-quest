@@ -1,5 +1,5 @@
-const C='hq-v18';
-const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','math/engine.js','math/library.js','math/library2.js','math/glossary.js','math/uses.js','math/examples.js','math/semantic.js','math/embeddings.json'];
+const C='hq-v19';
+const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','math/engine.js','math/library.js','math/library2.js','math/glossary.js','math/uses.js','math/examples.js','math/semantic.js','math/embeddings.json','geo/maps.js','geo/flags.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
