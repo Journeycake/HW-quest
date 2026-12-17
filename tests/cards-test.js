@@ -1,0 +1,110 @@
+// Homework help > Geography G3: full place cards, tappable names and words, hard-history setting, dispute cards.
+const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..');const PORT=8841;
+const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+const vault={};const sha=t=>crypto.createHash('sha256').update(t,'utf8').digest('hex');
+function rpc(fn,a){const v=vault[a.p_fid];
+ if(fn==='hwq_get')return v&&v.h===sha(a.p_token)?[{blob:v.blob,version:v.version}]:[];
+ if(fn==='hwq_put'){if(!v){if(a.p_version!==0)return -1;vault[a.p_fid]={h:sha(a.p_token),blob:a.p_blob,version:1};return 1}
+  if(v.h!==sha(a.p_token))throw 'access denied';if(v.version!==a.p_version)return -1;v.blob=a.p_blob;v.version++;return v.version}}
+let pass=0,fail=0;const R_=[];function check(name,ok,info){R_.push((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++}
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const T=dk(new Date()),Y=dk(new Date(Date.now()-86400000)),TM=dk(new Date(Date.now()+86400000));
+const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:{}};
+(async()=>{const b=await chromium.launch();const pages=[];
+ async function dev(seed){const c=await b.newContext({...devices['iPad Pro 11']});
+  await c.route('https://tjzxrhsruhgssqzztpfk.supabase.co/**',async r=>{const fn=r.request().url().split('/').pop();try{await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rpc(fn,JSON.parse(r.request().postData())))})}catch(e){await r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:String(e)})})}});
+  await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
+  await c.addInitScript(sd=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(sd&&!localStorage.getItem('hq1seeded')){localStorage.setItem('hq1',JSON.stringify(sd));localStorage.setItem('hq1seeded','1')}},seed||null);
+  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(700);pages.push(p);return p}
+ const w=(p,ms)=>p.waitForTimeout(ms||150);
+ const has=async(p,s)=>!!(await p.$(s));
+ const L=p=>p.evaluate(()=>JSON.parse(localStorage.hq1));
+ const coins=p=>p.textContent('#coins').then(Number);
+ const eng=async(p,sec)=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=english]');await w(p);if(sec&&await p.$(`[data-e=${sec}]`)){await p.click(`[data-e=${sec}]`);await w(p)}};
+ const unlock=async p=>{await p.click('#tabs button[data-t=parent]');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await w(p,250)}};
+ const G=(p,f,a)=>p.evaluate(f,a);
+ const geo=async p=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=geography]');await w(p,2500)};
+ const A=await dev(BASE);await geo(A);
+ check('Geography opens on Globe with three sections',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Globe|Map quizzes|Words'&&await has(A,'#gbOver'));
+ check('starts on Today with today\'s countries',/Today/.test(await A.textContent('#gbYear'))&&await G(A,()=>__geo.GB.snap==='today'&&__geo.GB.data.today.length>200));
+ check('slider runs 3000 BC to today, stretched toward recent times',await G(A,()=>{const {gYear}=__geo;return gYear(0)===-3000&&gYear(250)===-500&&gYear(500)===1000&&gYear(750)===1800&&gYear(1000)===9999&&gYear(990)>2010-10}));
+ check('every slider stop is a whole decade',await G(A,()=>{for(let t=0;t<1000;t++){const y=__geo.gYear(t);if(y%10)return false}return true}));
+ check('shows the latest map at or before the decade',await G(A,()=>{const {snapFor}=__geo;return snapFor(1950)===1945&&snapFor(1940)===1938&&snapFor(-2600)===-3000&&snapFor(2010)===2010&&snapFor(2020)==='today'&&snapFor(1490)===1400}));
+ await A.evaluate(()=>{const s=document.querySelector('#gbSlider');s.value=String(__geo.gT(1950));s.dispatchEvent(new Event('input',{bubbles:true}))});await w(A,1500);
+ check('label reads "1950s · showing borders from 1945"',/1950s/.test(await A.textContent('#gbYear'))&&/showing borders from 1945/.test(await A.textContent('#gbYear'))&&await G(A,()=>__geo.GB.snap===1945));
+ await A.click('[data-gbera="1914"]');await w(A,1500);
+ check('era button jumps to World War I borders',await G(A,()=>__geo.GB.snap===1914)&&/borders from 1914/.test(await A.textContent('#gbYear')));
+ check('no border shape covers the whole globe',await G(A,()=>Object.values(__geo.GB.data).every(fs=>fs.every(f=>d3.geoArea(f)<2*Math.PI))));
+ const tapAt=async(p,ll)=>{const xy=await G(p,ll=>{const P=__geo.gbProj(),q=P(ll),r=document.querySelector('#gbOver').getBoundingClientRect();return [r.left+q[0],r.top+q[1]]},ll);await p.mouse.click(xy[0],xy[1]);await w(p,600)};
+ const {execFileSync}=require('child_process');
+ let built=true;try{execFileSync('node',[path.join(root,'tools/build-cards.js')],{stdio:'pipe'})}catch(e){built=false}
+ check('card build script passes its checks (links, map names, 4-bullet limit, two levels)',built);
+ const open=async(p,id)=>{await G(p,id=>__geo.gcOpen(id),id);await w(p,500)};
+ const dlg=p=>p.textContent('#gcDlgIn');
+ /* tap a place on an old map, open its full card */
+ await A.evaluate(()=>{const s=document.querySelector('#gbSlider');s.value=String(__geo.gT(-1500));s.dispatchEvent(new Event('input',{bubbles:true}))});await w(A,1500);
+ await G(A,()=>{__geo.GB.rot=[-31,-27]});await tapAt(A,[31.2,27.5]);
+ check('an old-map place with a card offers "Open the full card"',await has(A,'#gbInfo [data-gc=open][data-id=egypt]'),await A.textContent('#gbInfo'));
+ await A.click('#gbInfo [data-gc=open]');await w(A,500);
+ check('the full card opens with four tabs',await G(A,()=>document.querySelector('#gcDlg').open)&&(await A.$$eval('#gcDlgIn [role=tab]',x=>x.map(e=>e.textContent))).join('|')==='Overview|Timeline|Neighbors|Why it matters');
+ check('Overview has at most 4 bullets',await A.$$eval('#gcDlgIn .gcList li',x=>x.length)<=4);
+ check('3–5 wording by default (grade not set)',/A great civilization along the Nile/.test(await dlg(A)));
+ await A.click('#gcDlgIn [data-gc=lvl]');await w(A);
+ check('More detail switches to the 6–12 wording',/One of the world's first civilizations/.test(await dlg(A)));
+ await A.click('#gcDlgIn [data-gc=lvl]');await w(A);
+ await A.click('#gcDlgIn [data-gc=word][data-w=civilization]');await w(A);
+ check('tapping a dotted word shows its meaning',/cities, leaders, jobs/.test(await A.textContent('#gcDlgIn .gcTip')));
+ await A.click('#gcDlgIn [data-gc=tipstudy]');await w(A,300);
+ check('a word becomes a Geography study card',await G(A,()=>JSON.parse(localStorage.hq1).decks.some(d=>d.name==='Geography cards'&&d.subj==='Geography'&&d.cards.some(c=>/civilization/.test(c.f)))));
+ await A.click('#gcDlgIn [data-t=tl]');await w(A);
+ check('Timeline shows years and "Show its whole life"',/3100 BC/.test(await dlg(A))&&await has(A,'#gcDlgIn [data-gc=life]')&&await A.$$eval('#gcDlgIn .gcTl li',x=>x.length)<=4);
+ await A.click('#gcDlgIn [data-gc=go][data-id=ramesses]');await w(A);
+ check('tapping a name opens that card with Who / What they did / Where',(await A.$$eval('#gcDlgIn [role=tab]',x=>x.map(e=>e.textContent))).join('|')==='Who|What they did|Where'&&/Ramesses II/.test(await dlg(A)));
+ check('a breadcrumb leads back',/Ancient Egypt/.test(await A.textContent('#gcDlgIn .gcCrumbs')));
+ await A.click('#gcDlgIn [data-t=did]');await w(A);await A.click('#gcDlgIn [data-gc=go][data-id=hittites]');await w(A);
+ await A.click('#gcDlgIn [data-t=tl]');await w(A);await A.click('#gcDlgIn [data-gc=go][data-id=babylon]');await w(A);
+ check('after 3 hops a "Jump back?" nudge appears',/Jump back\?/.test(await dlg(A)));
+ await A.click('#gcDlgIn .sTip [data-gc=back]');await w(A);
+ check('Jump back returns to the first card',await G(A,()=>__geo.GC.stack.length===1&&__geo.GC.stack[0]==='egypt'));
+ await A.click('#gcDlgIn [data-t=nb]');await w(A);
+ check('Neighbors have year labels and globe jumps',/Rival/.test(await dlg(A))&&await has(A,'#gcDlgIn [data-gc=globe]'));
+ await A.click('#gcDlgIn [data-gc=life]').catch(()=>{});await A.click('#gcDlgIn [data-t=tl]');await w(A);await A.click('#gcDlgIn [data-gc=life]');await w(A,800);
+ check('"Show its whole life" closes the card and plays the globe from its start',await G(A,()=>!document.querySelector('#gcDlg').open&&!!__geo.GB.play&&__geo.GB.year<=-1000));
+ await A.click('[data-gbx=play]');await w(A,300);
+ /* hard history: default note, logged for the parent, hidden from the kid's log */
+ await open(A,'rome');
+ check('hard-history card shows the talk-to-a-grown-up note by default',/Hard history\./.test(await dlg(A))&&/talk about it with a grown-up/.test(await dlg(A)));
+ await A.click('#gcDlgIn [data-gc=close]');await w(A);await open(A,'rome');await A.click('#gcDlgIn [data-gc=close]');
+ check('opening it logs one 0-point read for the parent',await G(A,()=>Object.values(JSON.parse(localStorage.hq1).days).flatMap(d=>d.events).filter(e=>e.kind==='hh'&&e.card==='rome'&&e.pts===0).length===1));
+ await A.click('#tabs button[data-t=progress]');await w(A,300);
+ check("the read doesn't show in the kid's own log",await has(A,'.log')&&!/Roman Empire/.test(await A.textContent('.log')),await A.textContent('.log').catch(()=>null));
+ await unlock(A);await w(A,300);
+ check('Parent Today lists "Hard history read" with a new badge',/Hard history read/.test(await A.textContent('#main'))&&/Roman Empire/.test(await A.textContent('#main'))&&await has(A,'.sub .hhN'));
+ await A.click('[data-a=hhseen]');await w(A);
+ check('"Mark these as seen" clears the badge',!(await has(A,'.sub .hhN')));
+ await A.click('.sub button[data-p=kids]');await w(A,200);
+ check('Parent has a per-kid hard history setting (default: note)',await A.$eval('#hHH',e=>e.value)==='note');
+ await A.selectOption('#hHH','ask');await A.click('#hhF button.go');await w(A,300);
+ check('setting saved',await G(A,()=>JSON.parse(localStorage.hq1).settings.hh==='ask'));
+ await A.reload();await w(A,900);await geo(A);
+ await open(A,'mongol');
+ check('"Ask a parent first" locks the card until the PIN',/Ask a parent first/.test(await dlg(A))&&!(await has(A,'#gcDlgIn [role=tab]')));
+ await A.click('#gcDlgIn [data-gc=ask]');await A.fill('#pinIn','1234');await A.click('#pinOk');await w(A,300);
+ check('the parent PIN opens it',await has(A,'#gcDlgIn [role=tab]')&&/largest contiguous|largest land/.test(await dlg(A)));
+ await A.click('#gcDlgIn [data-gc=close]');await w(A);
+ /* today's map: disputed area cards */
+ await A.click('[data-gbera="9999"]');await w(A,1500);await G(A,()=>{__geo.GB.rot=[12.9,-24.2]});await tapAt(A,[-12.9,24.2]);
+ check("today's disputed area offers its card",await has(A,'#gbInfo [data-gc=open][data-id=wsahara]'),await A.textContent('#gbInfo'));
+ await A.click('#gbInfo [data-gc=open]');await w(A,400);
+ check('dispute card tabs: What it is / Each side / Timeline / Why it matters',(await A.$$eval('#gcDlgIn [role=tab]',x=>x.map(e=>e.textContent))).join('|')==='What it is|Each side|Timeline|Why it matters');
+ await A.click('#gcDlgIn [data-t=sides]');await w(A);
+ check('Each side lists both sides and says it takes no side',/Morocco:/.test(await dlg(A))&&/Polisario Front/.test(await dlg(A))&&/doesn't take a side/.test(await dlg(A)));
+ await A.click('#gcDlgIn [data-gc=globe]');await w(A,600);
+ check('"Show on the globe" closes the card and turns the globe to it',await G(A,()=>!document.querySelector('#gcDlg').open&&Math.abs(__geo.GB.rot[0]-12.9)<0.5));
+ await A.waitForTimeout(3300);
+ const u=await A.evaluate(()=>{const u=JSON.parse(localStorage.hq1).usage||{};const o={};for(const d of Object.values(u))for(const s of Object.values(d))for(const [k,v] of Object.entries(s.feat||{}))o[k]=(o[k]||0)+v;return o});
+ check('usage counts card features',u.gcard>=1&&u.gcname>=1&&u.gcword>=1&&u.gcstudy>=1&&u.gclife>=1,u);
+ check('no page errors',pages.every(p=>!p.errs.length),pages.map(p=>p.errs));
+ console.log(R_.join('\n'));console.log(`${pass} passed, ${fail} failed`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.log(R_.join('\n'));console.log('CRASH',e);process.exit(1)});
