@@ -3,7 +3,7 @@
    Data: us-atlas@3.0.1 (US Census Bureau cartographic boundaries 2017, public domain; packaging ISC)
          world-atlas@2.0.2 (Natural Earth 1:50m, public domain; packaging ISC), flag-icons@7.9.0 (MIT),
          world-countries@5 (ODbL; only to look up ISO codes and cross-check capitals, nothing copied).
-   Run: npm i --no-save us-atlas@3.0.1 world-atlas@2.0.2 topojson-client@3 topojson-simplify@3 d3-geo@3 flag-icons@7.9.0 world-countries@5 && node tools/build-geo.js */
+   Run: npm i --no-save us-atlas@3.0.1 world-atlas@2.0.2 topojson-client@3 topojson-simplify@3 topojson-server@3 d3-geo@3 flag-icons@7.9.0 world-countries@5 && node tools/build-geo.js */
 const fs=require('fs'),path=require('path');
 const topo=require('topojson-client'),d3=require('d3-geo');
 const r1=s=>s.replace(/-?\d+\.\d+/g,x=>(Math.round(+x*10)/10).toString());
@@ -35,7 +35,7 @@ const proj=d3.geoNaturalEarth1().fitSize([W,H],{type:'Sphere'});const wp=d3.geoP
 const row=Object.fromEntries(ROWS.map(r=>[r.ne,r]));const oct={};for(const [k,v] of Object.entries(OTHER))for(const n of v.split('|'))oct[n]=[k];
 const iso2=(id,ne)=>ne==='Kosovo'?'XK':ne==='Tuvalu'?'TV':(REF.find(x=>x.ccn3===id)||{}).cca2||'';
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/gi,'').toLowerCase();
-const report=[];
+const report=[],todayF=[];
 const wShapes=wF.map((f,i)=>{const nm=f.properties.name,r=row[nm];if(!r&&!oct[nm])throw new Error('no row '+nm);
   const a=wp.area(f);let cc=wp.centroid(f);
   if(f.geometry.type==='MultiPolygon'){const big=f.geometry.coordinates.map(p=>({type:'Polygon',coordinates:p})).sort((x,y)=>wp.area(y)-wp.area(x))[0];cc=wp.centroid(big)}
@@ -43,6 +43,7 @@ const wShapes=wF.map((f,i)=>{const nm=f.properties.name,r=row[nm];if(!r&&!oct[nm
   if(r){o.q=1;o.cap=r.cap;if(r.note)o.cn=r.note;if(r.x)o.nocap=1;if(r.p){o.pn=PNOTE[nm]}
     const ref=REF.find(x=>x.ccn3===f.id)||REF.find(x=>x.cca2===o.id);if(ref&&!(ref.capital||[]).some(k=>norm(k)===norm(r.cap)))report.push(`${r.n}: ${r.cap} (reference lists ${(ref.capital||[]).join(' / ')})`)}
   else{o.t=1;if(DISPUTED[nm]){o.dz=DISPUTED[nm]}}
+  todayF.push({type:'Feature',geometry:f.geometry,properties:{id:o.id}});
   return o});
 /* Tuvalu is too small for the 1:50m map: a point at Funafuti. */
 for(const r of ROWS)if(!wF.some(f=>f.properties.name===r.ne)){const ll={Tuvalu:[179.19,-8.52]}[r.ne];if(!ll)throw new Error('no shape or point for '+r.ne);
@@ -55,6 +56,8 @@ const VIEW={AF:box(-20,-36,53,38),AS:box(25,-11,180,78),EU:box(-25,34,45,71),NA:
 const OCEAN=[['Pacific Ocean',[-140,0]],['Atlantic Ocean',[-35,15]],['Indian Ocean',[80,-25]],['Arctic Ocean',[0,84]],['Southern Ocean',[60,-62]]].map(([n,ll])=>({n,c:proj(ll).map(Math.round)}));
 const sphere=r1(wp({type:'Sphere'}));
 
+/* Today's borders in longitude/latitude for the globe (same ids as the quiz map). */
+{const TSV=require('topojson-server');const t=topo.quantize(TSV.topology({b:{type:'FeatureCollection',features:todayF}}),1e4);fs.writeFileSync(path.join(__dirname,'..','geo','today.json'),JSON.stringify(t))}
 /* ---------- Flags (flag-icons, MIT): one small SVG per quiz country ---------- */
 const flags={};for(const s of wShapes.filter(s=>s.q)){const f=path.join(path.dirname(require.resolve('flag-icons/package.json')),'flags','4x3',s.id.toLowerCase()+'.svg');
   if(!fs.existsSync(f))throw new Error('no flag for '+s.n);flags[s.id]=fs.readFileSync(f,'utf8').replace(/<\?xml[^>]*>/,'').replace(/<!--[\s\S]*?-->/g,'').replace(/\s+/g,' ').replace(/> </g,'><').trim()}
