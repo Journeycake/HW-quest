@@ -54,6 +54,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  await P.click('#tabs button[data-t=quests]');await P.click('#tabs button[data-t=parent]');await P.waitForTimeout(200);
  check('PIN hides again after leaving the Parent tab',await ps()==='disc');
  await P.click('button[data-a=eye][data-for=sPin]');await P.fill('#sPin','5678');await P.click('#setF button.go');await P.waitForTimeout(300);
+ check('a new PIN shows a one-time recovery code',await P.$eval('#recDlg',d=>d.open)&&!!(await P.$('.recCode')));await P.click('#recDlg button[data-rc=close]');
  check('saving settings hides the PIN again and keeps the new PIN',await ps()==='disc'&&await P.evaluate(()=>JSON.parse(localStorage.hq1).settings.pin)==='5678',await P.evaluate(()=>JSON.parse(localStorage.hq1).settings));
  await P.click('button[data-a=eye][data-for=sPin]');await P.click('button[data-a=lock]');await P.click('button[data-a=unlock]');await P.fill('#pinIn','5678');await P.click('#pinOk');await P.waitForTimeout(300);
  check('new PIN unlocks, and PIN is hidden after locking and unlocking',await ps()==='disc');

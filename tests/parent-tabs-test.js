@@ -52,8 +52,11 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  await sub(A,'today');await A.click('button[data-a=tin]');await A.waitForTimeout(250);
  check('badge gone once nothing is waiting',!(await has(A,'.sub .n')));
  // other main tabs and back keeps the sub tab; locking resets to Today
- await sub(A,'kids');await A.click('#tabs button[data-t=quests]');await A.click('#tabs button[data-t=parent]');await A.waitForTimeout(150);
- check('sub tab kept while unlocked',await sel(A)==='kids');
+ await sub(A,'kids');await A.click('#tabs button[data-t=help]');await A.click('#tabs button[data-t=parent]');await A.waitForTimeout(150);
+ check('sub tab kept while unlocked (trip to Homework help)',await sel(A)==='kids');
+ // going to Quests locks the panel (part 1 lock-down); unlocking opens on Today
+ await A.click('#tabs button[data-t=quests]');await A.click('#tabs button[data-t=parent]');await A.waitForTimeout(150);
+ check('a trip to Quests locks the panel',await has(A,'button[data-a=unlock]'));await unlock(A);
  await A.click('button[data-a=lock]');await unlock(A);check('lock then unlock opens on Today',await sel(A)==='today');
  // Shop's "Parent: add rewards" lands on Kids & rewards after the PIN
  const E=await dev({settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:{}});
@@ -70,7 +73,7 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  await sub(A,'family');await A.waitForTimeout(3300);
  const pt=await A.evaluate(()=>{const u=JSON.parse(localStorage.hq1).usage||{};const o={};for(const d of Object.values(u))for(const s of Object.values(d))for(const [k,v] of Object.entries(s.ptab||{}))o[k]=(o[k]||0)+v;return o});
  check('usage stats count parent sub tabs',pt.settings>=2&&pt.family>=2&&pt.kids>=1,pt);
- await A.click('#tabs button[data-t=quests]');await A.click('#tabs button[data-t=parent]');await A.waitForTimeout(200);
+ await A.click('#tabs button[data-t=quests]');await unlock(A);await A.waitForTimeout(200);await sub(A,'family');
  check('usage card lists parent sections opened',/Parent sections opened/.test(await A.textContent('#main')));
  check('no page errors',!A.errs.length&&!E.errs.length,[A.errs,E.errs]);
  // screenshots for review
