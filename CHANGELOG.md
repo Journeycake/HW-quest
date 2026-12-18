@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18 (History lessons batch 3)
+- Four new History lessons: the Haitian Revolution, the Scramble for Africa (incl. Congo Free State and the Herero and Nama genocide), the Opium Wars and China's hard century, and the Partition of India. 15 lessons total.
+- Card check round: 8 more place cards two-source verified (Vijayanagara, Maratha, Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, Liao).
+
 ## 2026-12-18 (Barbary and slavery numbers recheck)
 - Barbary slave trade card: European estimate now shows Davis's method (back-calculated from about 35,000 held at a time) and his critics; new line on non-European captives (a few hundred Americans 1785–1815; about a million Black Africans brought across the Sahara to Morocco, Algiers, Tunis and Tripoli 1700–1880 by one estimate), with no made-up combined total; a scale line comparing the Atlantic, trans-Saharan and Red Sea / Indian Ocean trades; Toledano's critique of European-only sources.
 - Trans-Saharan card: Lovejoy's 7.4 million figure, Moulay Ismail's enslaved army (about 150,000), and the trade lingering into the 1900s.

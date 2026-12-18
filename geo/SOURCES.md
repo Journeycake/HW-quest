@@ -35,3 +35,9 @@ Batch 2 (malil, ottomanl, abbasidl, silkroadl, mughall): sources listed in each 
 - Not supported: calling the Barbary trade one of the very largest. By the estimates above it was smaller than the Atlantic, trans-Saharan and Red Sea/Indian Ocean trades, and of a similar order to the Black Sea trade into the Ottoman Empire (~2.5M, 1450–1700).
 - Kafala: Council on Foreign Relations, What Is the Kafala System? (updated 2022); Walk Free, Life under the kafala system; Amnesty International, Lebanon (2019): about 250,000 migrant domestic workers, "You have to work for the US$3,000 we paid." Editorial choice (Dave, Dec 18): the lesson's own plain test of slavery is used, not the ILO/UN definitions.
 - Kafala prevalence (Dec 18): Qatar University SESRI survey via The Peninsula (Jan 2013): 86% of 721 workers' passports held by employers (91% in 2011); HRW 2020: 59 of 93 workers unpaid or delayed. 'Not every sponsored worker' hedge removed at Dave's direction.
+
+## History lessons batch 3 (Dec 18)
+- haitil: Dubois, Avengers of the New World; C. L. R. James, The Black Jacobins; NYT "The Ransom" (2022) for the 1825 indemnity; population figures for 1789 (about 465,000 enslaved) follow Dubois.
+- scramblel: Pakenham, The Scramble for Africa; Hochschild, King Leopold's Ghost (Congo estimate shown as a debated range); German–Namibian joint declaration (2021) for the genocide recognition.
+- opiuml: Lovell, The Opium War; Spence, The Search for Modern China; Platt on the Taiping death toll (20–30 million estimate).
+- partitionl: Yasmin Khan, The Great Partition; Talbot and Singh; death toll shown as the usual 200,000–2 million range.
