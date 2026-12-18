@@ -37,7 +37,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const tabs=await A.$$eval('#tabs button',x=>x.map(e=>e.textContent));
  check('main bar keeps 5 tabs with Homework help in Math help\'s place',tabs.join('|')==="Tonight's quests|Homework help|Reward shop|Progress|Parent",tabs);
  await help(A);
- check('sub tabs Study, Math, English, Science, Social studies, Geography',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography');
+ check('sub tabs Study, Math, English, Science, Social studies, Geography, History',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography|History');
  check('Study opens by default',await A.getAttribute('.hSub [data-h=study]','aria-selected')==='true'&&await has(A,'#sNewF'));
  await A.click('.hSub [data-h=math]');await w(A);
  check('Math sub tab shows the math guides',await has(A,'#mSearch')&&await A.getAttribute('.hSub [data-h=math]','aria-selected')==='true');
@@ -119,11 +119,11 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('kid sees the parent deck labeled, without a Change cards button',pdCard.some(t=>/From a parent/.test(t)&&/Chapter 3 words/.test(t)&&!/Change cards|Add cards/.test(t)),pdCard);
  // hide Math
  await unlock(C);await psub(C,'kids');
- await C.uncheck('input[name=hs][value=math]');await C.uncheck('input[name=hs][value=english]');await C.uncheck('input[name=hs][value=science]');await C.uncheck('input[name=hs][value=social]');await C.uncheck('input[name=hs][value=geography]');await C.click('#hhF button.go');await w(C,250);
+ await C.uncheck('input[name=hs][value=math]');await C.uncheck('input[name=hs][value=english]');await C.uncheck('input[name=hs][value=science]');await C.uncheck('input[name=hs][value=social]');await C.uncheck('input[name=hs][value=geography]');await C.uncheck('input[name=hs][value=history]');await C.click('#hhF button.go');await w(C,250);
  await help(C);check('with Math and English hidden there is no sub-tab row and Study shows',!(await has(C,'.hSub'))&&await has(C,'#sNewF'));
  await unlock(C);await psub(C,'kids');await C.uncheck('input[name=hs][value=study]');await C.click('#hhF button.go');await w(C,250);
- check('cannot hide every subject',JSON.stringify((await L(C)).settings.hide)==='["math","english","science","social","geography"]',(await L(C)).settings.hide);
- await C.check('input[name=hs][value=study]');await C.check('input[name=hs][value=english]');await C.check('input[name=hs][value=science]');await C.check('input[name=hs][value=social]');await C.check('input[name=hs][value=geography]');await C.check('input[name=hs][value=math]');await C.fill('#hRound','6');await C.fill('#hFix','2');await C.fill('#hCap','1');await C.click('#hhF button.go');await w(C,250);
+ check('cannot hide every subject',JSON.stringify((await L(C)).settings.hide)==='["math","english","science","social","geography","history"]',(await L(C)).settings.hide);
+ await C.check('input[name=hs][value=study]');await C.check('input[name=hs][value=english]');await C.check('input[name=hs][value=science]');await C.check('input[name=hs][value=social]');await C.check('input[name=hs][value=geography]');await C.check('input[name=hs][value=history]');await C.check('input[name=hs][value=math]');await C.fill('#hRound','6');await C.fill('#hFix','2');await C.fill('#hCap','1');await C.click('#hhF button.go');await w(C,250);
  const cs=(await L(C)).settings;
  check('one kid: subjects and study points saved in settings',JSON.stringify(cs.hide)==='[]'&&cs.pts.round===6&&cs.pts.fix===2&&cs.pts.cap===1,cs);
  // two kids: per-kid points

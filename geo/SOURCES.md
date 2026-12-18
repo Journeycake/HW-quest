@@ -20,3 +20,6 @@
 - Dates long ago are estimates. Cards say "about" before 500 BC and where historians disagree.
 - Hard-history cards (field `hh`) use plain, accurate words and no violent pictures.
 - Dispute cards report each side's claims and the facts behind them, and do not take a side.
+
+## History lessons (history/lessons.js)
+- Written for kids by Claude at two reading levels from the sources listed on each lesson (SlaveVoyages database, Royal Museums Greenwich, NPS, the State Department Office of the Historian, UNESCO, major museums and standard histories). Key numbers were checked against those references; December 18, 2026 web checks: Iceland 1627 (about 400 captured per most accounts, nearly 500 in some) and US tribute to Algiers (about a fifth of the federal budget in some years, kept as "by one estimate"). Lessons join the hourly card-verification rounds for a full two-source check.
