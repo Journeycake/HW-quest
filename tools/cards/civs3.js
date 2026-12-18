@@ -66,7 +66,7 @@ aztec:{n:'Aztec Empire',k:'civ',kl:'Empire',m:['Aztec Empire'],y:[1428,1521],c:[
  src:['Britannica: Aztec','Templo Mayor Museum (INAH)','Camilla Townsend, Fifth Sun (2019)']},
 inca:{n:'Inca Empire',k:'civ',kl:'Empire',m:['Inca Empire'],y:[1438,1533],pad:0,c:[-72,-13.5],at:1500,hh:'a violent conquest',w:'About 1438 – 1533',
  ov:[["The biggest {empire} in the Americas, along the Andes mountains in South America.","The largest {empire} in the pre-Columbian Americas, stretching about 4,000 km along the Andes."],
-  ["It had 40,000 km of roads and rope bridges, but no wheels or horses.","It built about 40,000 km of roads with rope bridges and relay runners, without wheeled vehicles."],
+  ["It had about 30,000 km of roads and rope bridges, but no wheels or horses.","It built a road network of about 30,000 km or more (estimates run up to 40,000 km), with rope bridges and relay runners, without wheeled vehicles."],
   ["They kept records with knotted strings called khipu.","Records were kept on knotted cords called khipu."]],
  tl:[[1438,["[[pachacuti]] starts to build the {empire}.","[[pachacuti]] begins rapid expansion."]],[1450,["Machu Picchu is built.","Machu Picchu is built as a royal estate (about 1450)."]],[1532,["Spanish soldiers capture the emperor [[atahualpa|Atahualpa]].","[[pizarro|Francisco Pizarro]] captures [[atahualpa|Atahualpa]], later killing him in 1533."]]],
  nb:[[1500,'chimu','rival',["The Chimú kingdom.","Conquered the Chimú."]],[1533,'spain','ruled',["[[spain]].","Conquered by [[spain]]."]]],
