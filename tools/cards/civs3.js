@@ -61,7 +61,7 @@ aztec:{n:'Aztec Empire',k:'civ',kl:'Empire',m:['Aztec Empire'],y:[1428,1521],c:[
   ["Their religion included killing people as offerings to the gods.","Their religion included large-scale human sacrifice, mostly of war captives."],
   ["Spanish soldiers and native allies conquered it in 1521. Disease killed many people.","[[cortes]] and tens of thousands of Indigenous allies conquered it in 1521; smallpox killed huge numbers."]],
  tl:[[1325,["Tenochtitlan is founded.","The Mexica found Tenochtitlan."]],[1428,["The Triple Alliance forms.","Tenochtitlan, Texcoco and Tlacopan form the Triple Alliance."]],[1519,["[[cortes]] arrives.","[[cortes]] meets [[moctezuma]]."]],[1521,["Tenochtitlan falls.","Tenochtitlan falls after a long siege."]]],
- nb:[[1500,'tlaxcala','rival',["Tlaxcala, an enemy city that helped Spain.","Tlaxcala, never conquered, allied with Spain."]],[1521,'spain','ruled',["[[spain]].","Conquered by [[spain]]."]]],
+ nb:[[1500,'','rival',["Tlaxcala, an enemy city that helped Spain.","Tlaxcala, never conquered, allied with Spain."]],[1521,'spain','ruled',["[[spain]].","Conquered by [[spain]]."]]],
  why:[["Mexico City, chocolate and many words come from the Aztecs.","Nahuatl words like chocolate, tomato and avocado entered English; Mexico takes its name from the Mexica."]],
  src:['Britannica: Aztec','Templo Mayor Museum (INAH)','Camilla Townsend, Fifth Sun (2019)']},
 inca:{n:'Inca Empire',k:'civ',kl:'Empire',m:['Inca Empire'],y:[1438,1533],pad:0,c:[-72,-13.5],at:1500,hh:'a violent conquest',w:'About 1438 – 1533',

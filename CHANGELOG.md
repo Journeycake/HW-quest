@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 (Geography place cards, batch 2)
+- 53 new cards, for 138 in all (66 civilizations and states, 22 peoples, 46 people, 4 disputed areas). Every name that showed as plain text in batch 1 now has a card (Britain, Portugal, Japan, Parthia, the Sasanians, the Safavids, Tibet, Champa, Teotihuacan, Chimú, the Swahili coast, New France, the Khoisan, the Cheyenne), plus the Delhi Sultanate, Srivijaya, the Cholas, Korea, Russia, Venice, Ethiopia, Kongo, the Zulu Kingdom, the Moche, the Toltecs, the Scythians, the Comanche, the Apache, the Ainu, the Sámi, Aboriginal Australians, France and the United States.
+- New people include Cleopatra, Hannibal, Attila, Saladin, Timur, Leif Erikson, Vasco da Gama, Magellan, Tokugawa Ieyasu, Peter the Great, Catherine the Great, Napoleon, Shaka, Queen Nzinga, Simón Bolívar, Toussaint Louverture, Sitting Bull, Sequoyah, Tecumseh and Elizabeth I.
+- Second-source check of the key numbers on the hard-history cards; the Roman slavery estimate is now "roughly 1 in 6 to 1 in 4 people in Roman Italy".
+- Service worker cache hq-v22, so iPads pick up the new cards.
+
 ## 2026-12-17 (Homework help, Geography part G3: full place cards, batch 1)
 - Tap a place on the globe and choose "Open the full card". Civilizations and peoples have four tabs (Overview, Timeline, Neighbors, Why it matters), people have three (Who, What they did, Where), and disputed areas have What it is, Each side, Timeline and Why it matters. Each tab has at most 4 short bullets and a Read aloud button.
 - Two reading levels: grades 3–5 wording, or grades 6–12 with "More detail". The level follows the kid's map-quiz grade (6–8 and 9–12 get the detailed wording) and can be switched on each card.
