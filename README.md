@@ -27,6 +27,14 @@ Parent > Kids adds a kid. With two or more, tap a name at the top of the screen 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+### Parent lock-down
+- The Parent panel locks itself after 2 idle minutes (1–15 in Parent > Settings), when the app is closed or hidden, and when you go to Quests, Shop or Progress. Homework help keeps it open (parent tools live there) and shows a Lock bar.
+- 5 wrong PINs start a wait on that device: 1 minute, then 2, 4, 8 and at most 15. It never locks for good.
+- Parent > Today asks you to replace PIN 1234. Every new PIN comes with a one-time recovery code (12 characters, shown once; only a salted hash is kept). It works without internet.
+- Forgot the PIN? Change it on another unlocked family device (it syncs), use the recovery code, or as a last resort start a 24-hour reset of the parent settings (PIN back to 1234, point values, costs and limit back to defaults; kids' points, quests and rewards stay). Every family device shows a notice during the 24 hours and any parent can cancel it.
+- Clock check: if the device's clock is set back, a day is dated in the future, or the clock is 10+ minutes off the sync server, that day is flagged in Parent > Today and earns no streak (it doesn't break one either) until a parent taps Count it.
+- Tests: `node tests/lockdown-test.js`.
+
 ## Math help
 
 The Math help tab has 183 offline guides, from counting to Algebra 2, covering 273 of the 274 K–8 and Algebra 1 Common Core standards. Search by topic, or type the problem itself. Each guide has steps, a worked example, common mistakes and practice problems that are checked as you answer. You can link a guide to a quest, and it then opens from the sprint timer. Coverage and gaps are listed in [math/COVERAGE.md](math/COVERAGE.md). The symbol bar and the "I'm stuck" picker help students who can't type or name the problem. Optional smart search (turned on in Math help) runs a small sentence model on the device itself. It is a one-time download of about 38 MB from this site. Its third-party licenses are in [math/ai/LICENSES.md](math/ai/LICENSES.md). After changing guides, rebuild `math/embeddings.json` with `tools/build-embeddings.js` and the coverage report with `node tools/standards-audit.js --md`.
