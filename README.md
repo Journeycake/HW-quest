@@ -27,6 +27,10 @@ Parent > Kids adds a kid. With two or more, tap a name at the top of the screen 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+## School report card
+
+Off by default, per kid. In Parent > Kids & rewards > School check-in, turn on a daily report card with up to 3 school goals and points for each. After school, mark each goal Yes or Not today in Parent > Today (today or up to 6 days back), with an optional note from school. Yes pays the goal's points; Not today pays 0 and never takes points away; an unmarked day counts as neither. The kid sees the week's marks in Progress. Teacher marking comes in a later part. Tests: `node tests/report-card-test.js`.
+
 ## Math help
 
 The Math help tab has 183 offline guides, from counting to Algebra 2, covering 273 of the 274 K–8 and Algebra 1 Common Core standards. Search by topic, or type the problem itself. Each guide has steps, a worked example, common mistakes and practice problems that are checked as you answer. You can link a guide to a quest, and it then opens from the sprint timer. Coverage and gaps are listed in [math/COVERAGE.md](math/COVERAGE.md). The symbol bar and the "I'm stuck" picker help students who can't type or name the problem. Optional smart search (turned on in Math help) runs a small sentence model on the device itself. It is a one-time download of about 38 MB from this site. Its third-party licenses are in [math/ai/LICENSES.md](math/ai/LICENSES.md). After changing guides, rebuild `math/embeddings.json` with `tools/build-embeddings.js` and the coverage report with `node tools/standards-audit.js --md`.
