@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 (Barbary and slavery numbers recheck)
+- Barbary slave trade card: European estimate now shows Davis's method (back-calculated from about 35,000 held at a time) and his critics; new line on non-European captives (a few hundred Americans 1785–1815; about a million Black Africans brought across the Sahara to Morocco, Algiers, Tunis and Tripoli 1700–1880 by one estimate), with no made-up combined total; a scale line comparing the Atlantic, trans-Saharan and Red Sea / Indian Ocean trades; Toledano's critique of European-only sources.
+- Trans-Saharan card: Lovejoy's 7.4 million figure, Moulay Ismail's enslaved army (about 150,000), and the trade lingering into the 1900s.
+- New "Slavery today" topic card: ILO/Walk Free/IOM 2021 estimate (50 million), Mauritania (abolished 1981, crime 2007), ISIS and the Yazidis (UN genocide finding 2016), Libya migrant sales (2017). Linked from the Barbary, trans-Saharan and other slave-trade cards.
+- Barbary lesson viewpoint updated to match.
+- Service worker cache hq-v28.
+
 ## 2026-12-18 (History part 2: world timeline)
 - History now has a Lessons / World timeline switch. The timeline puts the Lessons and seven regions of the world (Africa, Europe, Middle East & Central Asia, South Asia, East Asia, Southeast Asia & Pacific, the Americas) side by side, with time running left to right.
 - Six spans from 3000 BC to today. Bars come from the place cards' and lessons' own dates; people, places and lessons have different colors, hard-history items a dashed edge. Names stay visible while scrolling.
