@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 (School check-in, part 1: parent-marked report card)
+- New, off by default, per kid: Parent > Kids & rewards > School check-in. Turn on a daily report card with up to 3 school goals and points for each (0–10, default 2). While it's off, nothing about it shows.
+- Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
+- Progress shows the kid the last week's marks, the notes, and the points earned. Marks and notes sync with family sync, and changes or clears carry across devices.
+- Teacher marking (a private per-kid code and page) is the next part.
+- Service worker cache hq-v27. Tests: tests/report-card-test.js.
+
 ## 2026-12-18 (History lessons, batch 2)
 - Five new deep-dive lessons beyond Europe and the US: Mali and the gold of West Africa, the Ottoman Empire (rise and fall), Baghdad and the Islamic Golden Age, the Silk Roads, and the Mughal Empire. 10 lessons in all.
 - Each was checked for key dates and numbers before shipping and is added to the hourly two-source verification log.
