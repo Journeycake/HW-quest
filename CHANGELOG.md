@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-18 (Geography place cards: fact check of all 189 cards)
+- Every card was reviewed line by line at both reading levels; 22 facts were corrected or reworded (list in geo/SOURCES.md). Biggest fixes: enslaved Africans brought to Spanish America (more than 2 million, not hundreds of thousands), the 1544 Bay of Naples raid (about 7,000 captives), and the Armenian genocide range (600,000 to 1.5 million).
+
 ## 2026-12-17 (Geography place cards, batch 3: the wider world)
 - 51 new cards, for 189 in all (109 civilizations and states, 25 peoples, 46 people, 5 history topics, 4 disputed areas), reaching well beyond the usual US school list.
 - New "History topic" cards for things that aren't one place, with tabs What it was / Timeline / Places involved / Why it matters: the Barbary slave trade, the Atlantic slave trade, the trans-Saharan slave trade, the Indian Ocean slave trade and the Crimean–Nogai slave raids. Place cards can now show a "Related" line that links to them.
