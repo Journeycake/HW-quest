@@ -25,3 +25,19 @@
 
 Batch 2 (malil, ottomanl, abbasidl, silkroadl, mughall): sources listed in each lesson's src line (UNESCO, Metropolitan Museum of Art essays, EBSCO Research Starters, USHMM, British Library, Library of Congress). Contested points are written as debates in the viewpoints (Abu Bakr II voyage, Ottoman decline, naming 1915, the "golden age" label, Marco Polo, Aurangzeb, British drain).
 - Written for kids by Claude at two reading levels from the sources listed on each lesson (SlaveVoyages database, Royal Museums Greenwich, NPS, the State Department Office of the Historian, UNESCO, major museums and standard histories). Key numbers were checked against those references; December 18, 2026 web checks: Iceland 1627 (about 400 captured per most accounts, nearly 500 in some) and US tribute to Algiers (about a fifth of the federal budget in some years, kept as "by one estimate"). Lessons join the hourly card-verification rounds for a full two-source check.
+
+## Barbary and slavery recheck (Dec 18, at Dave's request)
+- Europeans enslaved in Barbary: Robert Davis, Christian Slaves, Muslim Masters (2003), 1–1.25 million 1530–1780 (Ohio State summary, 2004: back-calculated from ~35,000 held, ~25% yearly replacement); Peter Earle (raids peaked 1580–1680, Davis likely high); Ehud Toledano, J. African History 2006 (no Ottoman sources). Wikipedia: Barbary slave trade (overview).
+- Americans: Digital History (University of Houston), US State Dept Office of the Historian: a few hundred, incl. 307 crew of USS Philadelphia (1803).
+- Black Africans to North Africa: Raëd Bader estimates via Wikipedia: Trans-Saharan slave trade (Libya ~400,000, Morocco ~515,000, Tunisia ~100,000, Algeria ~65,000, 1700–1880); single estimate, labeled "by one estimate". Moulay Ismail's army: Chouki El Hamel, Black Morocco (2013); Wikipedia: Black Guard (~150,000 at peak).
+- Scale: SlaveVoyages 12.5M Atlantic 1501–1875; Lovejoy 7.42M trans-Saharan 650–1900; 3.3–4.0M Red Sea/East Africa 800–1896 (Boston University African Studies Center tables).
+- Slavery today: ILO/Walk Free/IOM 2022 report (50M in 2021); CFR 2016 and Global Slavery Index 2018 on Mauritania; UN Commission of Inquiry 2016 on Yazidis; IOM and UN statements on Libya (Nov 2017).
+- Not supported: calling the Barbary trade one of the very largest. By the estimates above it was smaller than the Atlantic, trans-Saharan and Red Sea/Indian Ocean trades, and of a similar order to the Black Sea trade into the Ottoman Empire (~2.5M, 1450–1700).
+- Kafala: Council on Foreign Relations, What Is the Kafala System? (updated 2022); Walk Free, Life under the kafala system; Amnesty International, Lebanon (2019): about 250,000 migrant domestic workers, "You have to work for the US$3,000 we paid." Editorial choice (Dave, Dec 18): the lesson's own plain test of slavery is used, not the ILO/UN definitions.
+- Kafala prevalence (Dec 18): Qatar University SESRI survey via The Peninsula (Jan 2013): 86% of 721 workers' passports held by employers (91% in 2011); HRW 2020: 59 of 93 workers unpaid or delayed. 'Not every sponsored worker' hedge removed at Dave's direction.
+
+## History lessons batch 3 (Dec 18)
+- haitil: Dubois, Avengers of the New World; C. L. R. James, The Black Jacobins; NYT "The Ransom" (2022) for the 1825 indemnity; population figures for 1789 (about 465,000 enslaved) follow Dubois.
+- scramblel: Pakenham, The Scramble for Africa; Hochschild, King Leopold's Ghost (Congo estimate shown as a debated range); German–Namibian joint declaration (2021) for the genocide recognition.
+- opiuml: Lovell, The Opium War; Spence, The Search for Modern China; Platt on the Taiping death toll (20–30 million estimate).
+- partitionl: Yasmin Khan, The Great Partition; Talbot and Singh; death toll shown as the usual 200,000–2 million range.

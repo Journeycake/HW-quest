@@ -97,7 +97,7 @@ ottoman:{n:'Ottoman Empire',k:'civ',kl:'Empire',m:['Ottoman Empire','Ottoman Sul
 carolingian:{n:'Carolingian Empire',k:'civ',kl:'Empire',m:['Carolingian Empire','Frankish Kingdom','Franks'],y:[481,888],c:[6.1,50.8],at:800,w:'About AD 481 (Frankish kingdom) – 888',
  ov:[["The kingdom of the Franks, which grew into an {empire} under [[charlemagne]].","The realm of the Franks, which [[charlemagne]] expanded across much of western Europe."],
   ["Charlemagne's schools copied old books by hand.","The Carolingian Renaissance revived learning and created a clear handwriting that our lowercase letters come from."]],
- tl:[[496,["King Clovis becomes Christian.","Clovis converts to Christianity (about 496)."]],[800,["[[charlemagne]] is crowned emperor.","The pope crowns [[charlemagne]] emperor."]],[843,["His grandsons split the {empire} in three.","The Treaty of Verdun divides the empire."]]],
+ tl:[[496,["King Clovis becomes Christian.","Clovis converts to Christianity (about 496)."]],[751,["Pepin, [[charlemagne]]'s father, becomes king.","Pepin the Short becomes king of the Franks, starting the Carolingian dynasty."]],[800,["[[charlemagne]] is crowned emperor.","The pope crowns [[charlemagne]] emperor."]],[843,["His grandsons split the {empire} in three.","The Treaty of Verdun divides the empire."]]],
  nb:[[778,'umayyad','rival',["Muslim Spain to the south.","Fought the emirate in Spain."]],[800,'hre','later',["The [[hre|Holy Roman Empire]] came later.","Its eastern part led to the [[hre|Holy Roman Empire]]."]]],
  why:[["France and Germany both grew out of it.","The split of 843 laid the ground for France and Germany."]],
  src:['Britannica: Carolingian dynasty','Metropolitan Museum of Art: Carolingian art']},

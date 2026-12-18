@@ -69,13 +69,13 @@ mapuche:{n:'Mapuche',k:'people',kl:'People',m:['Mapuche','Wallmapu (Mapuche)'],y
   ["They stopped the [[inca|Incas]] and held off Spain for about 300 years.","They resisted the [[inca|Incas]] and kept independence from [[spain]] for about three centuries."]],
  tl:[[1598,["They defeat the Spanish at Curalaba.","Victory at Curalaba."]],[1641,["Spain signs a {treaty} recognizing a border.","The Parliament of Quilín sets a frontier."]],[1883,["Chile and Argentina take their land.","Chile and Argentina conquer their lands."]]],
  nb:[[1600,'spain','rival',["[[spain]].","Resisted [[spain]]."]]],
- why:[["About 1.7 million people in Chile say they are Mapuche.","They are Chile's largest Indigenous people, and land claims remain important."]],
+ why:[["About 1.6 million people in Chile say they are Mapuche.","Recent censuses count about 1.6 to 1.7 million Mapuche in Chile, its largest Indigenous people, and land claims remain important."]],
  src:['Britannica: Mapuche','Memoria Chilena (National Library of Chile)']},
 muisca:{n:'Muisca',k:'people',kl:'Confederation',m:['Muisca'],y:[600,1540],c:[-74.07,4.71],at:1492,w:'About AD 600 – 1540',
  ov:[["A people in the highlands of today's Colombia, around Bogotá.","A confederation in Colombia's eastern highlands around Bogotá."],
   ["A gold ceremony at a lake gave rise to the legend of El Dorado.","A ruler covered in gold dust offering gold at Lake Guatavita inspired the El Dorado legend."]],
- tl:[[1537,["Spanish soldiers arrive.","Gonzalo Jiménez de Quesada invades."]],[1540,["Spain conquers them.","Spanish conquest completed."]]],
+ tl:[[1537,["Spanish soldiers arrive.","Gonzalo Jiménez de Quesada invades."]],[1540,["Spain conquers them.","The last Muisca rulers are executed (1539–1540); the last resistance is put down by 1542."]]],
  nb:[[1537,'spain','ruled',["[[spain]].","Conquered by [[spain]]."]]],
- why:[["Their gold art fills Bogotá's Gold Museum.","Their goldwork is displayed in Bogotá's Museo del Oro."]],
+ why:[["Their gold art is in Bogotá's Gold Museum.","Their goldwork, including a famous gold raft showing the El Dorado ceremony, is displayed in Bogotá's Museo del Oro."]],
  src:['Britannica: Chibcha','Banco de la República: Museo del Oro']}
 };
