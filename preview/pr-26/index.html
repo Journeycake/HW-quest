@@ -212,7 +212,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 26 (b672363). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 26 (5ffd646). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -246,6 +246,17 @@ nav.gcCrumbs button.linkBtn{color:light-dark(#16507a,#9fd3ff);padding:0;font-siz
 button.gcName{all:unset;cursor:pointer;font-weight:800;color:light-dark(#16507a,#9fd3ff);border-bottom:2px solid currentColor;-webkit-tap-highlight-color:transparent}
 button.gcWord{all:unset;cursor:pointer;font-weight:700;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
 button.gcName:focus-visible,button.gcWord:focus-visible{outline:3px solid var(--sea);outline-offset:1px}
+
+.hiSearch{width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);box-sizing:border-box}
+.hiEras{margin-top:8px;flex-wrap:wrap;gap:6px}.hiEras button{flex:none}.hiEras button[aria-pressed=true]{background:var(--sea);color:#fff}
+.hiList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:10px 0}
+button.hiTile{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0}
+button.hiTile b{font-size:20px}
+.hiBar{height:8px;border-radius:8px;background:var(--line);margin-top:8px;overflow:hidden}.hiBar i{display:block;height:100%;background:var(--sea)}
+.hiQ{font-size:20px;line-height:1.5}.hiBody{font-size:18px;line-height:1.55}
+.hiView{margin:8px 0;border-left:5px solid var(--sea)}
+.hiWords dt{font-weight:800;margin-top:10px}.hiWords dd{margin:2px 0 0 0}
+.hiCheck li{margin:12px 0}.hiAns{background:var(--soft);border-radius:10px;padding:8px;margin:4px 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
@@ -358,7 +369,8 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],
   ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline'],
-  ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe']];
+  ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe'],
+  ['history','Open History'],['histlesson','Open a History lesson'],['histdone','Finish a History lesson'],['histstudy','Make study cards from a History lesson'],['histdeeper','Go deeper in History from a place card']];
 const use=f=>bump('uses',['feat',f]);
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
@@ -566,7 +578,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies',geography:'Geography'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies',geography:'Geography',history:'History'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -778,7 +790,7 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 /* ---------- Homework help: sub tabs, one per subject ----------
    Study comes first and opens by default. English, Science and Social studies join in later parts.
    A parent can hide subjects per kid ("My subjects"); a hidden subject's button is gone, its data stays. */
-const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies'],['geography','Geography']];
+const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies'],['geography','Geography'],['history','History']];
 const SECS=()=>({english:EN,science:SC,social:SS,geography:GE});
 let htab='study';
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
@@ -786,7 +798,7 @@ const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(!SECS(
 function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab)}
 function vHelp(){const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];
   const bar=v.length>1?`<div class="sub hSub" role="tablist" aria-label="Subjects">${v.map(([id,l])=>`<button role="tab" data-h="${id}" aria-selected="${htab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():htab==='social'?vSocial():htab==='geography'?vGeography():vStudy()}</div>`}
+  return bar+`<div role="tabpanel" aria-label="${esc((SUBJ.find(x=>x[0]===htab)||[])[1]||'')}">${htab==='math'?vMath():htab==='english'?vEnglish():htab==='science'?vScience():htab==='social'?vSocial():htab==='geography'?vGeography():htab==='history'?vHistory():vStudy()}</div>`}
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.hSub button[data-h]');if(!b||b.dataset.h===htab)return;htab=b.dataset.h;rdStop();SD.rd=null;SD.edit=null;bump('views',['htab',htab]);use(htab);MP.view=false;
   document.activeElement.blur?.();pend=false;render();$('.hSub')?.scrollIntoView({block:'nearest'})});
 
@@ -905,7 +917,7 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':SD.view==='geography'?'Geography help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():SD.view==='geography'?vGeography():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':SD.view==='geography'?'Geography help':SD.view==='history'?'History help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():SD.view==='geography'?vGeography():SD.view==='history'?vHistory():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
 function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='study'?'studysprint':SD.view+'sprint')}
 function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
 $('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
@@ -1675,7 +1687,8 @@ function gcView(){const id=GC.stack[GC.stack.length-1],c=gcAll()[id];if(!c)retur
   else if(t==='nb'){body=`<ul class="gcList">${(c.nb||[]).slice(0,4).map(([y,r,rel,x])=>`<li><span class="tag gcRel">${esc(GREL[rel]||rel)}</span> <b>${gyA(y)}</b> · ${gcTxt(gcL(x))} <button class="linkBtn" data-gc="globe" data-y="${y}" data-id="${esc(gcAll()[r]?r:id)}">See it on the globe</button></li>`).join('')}</ul>`}
   else if(t==='sides'){body=`<ul class="gcList">${(c.sides||[]).slice(0,4).map(([p,x])=>`<li><b>${esc(p)}:</b> ${gcTxt(gcL(x))}</li>`).join('')}</ul><p class="muted" style="font-size:14px">This card lists what each side says and the facts behind it. It doesn't take a side: you can make up your own mind.</p>`}
   else body=`<ul class="gcList">${(c[t]||[]).slice(0,4).map(x=>`<li>${gcTxt(gcL(x))}</li>`).join('')}</ul>${t==='where'&&c.c?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}`;
-  const tools=`<div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-gc="say">Read this aloud</button>':''}<button class="ghost" data-gc="lvl">${GC.lv?'Simpler words':'More detail'}</button><button class="ghost" data-gc="study">Make a study card</button>${c.c&&t!=='where'?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}${shut}</div>`;
+  const hl=window.HISTORY?hiFor(id):[],deeper=hl.length?`<button class="go" data-gc="deeper" data-l="${hl[0]}">Go deeper in History</button>`:'';if(!window.HISTORY&&HI.load===0)hisLoad(()=>{if($('#gcDlg')?.open)gcPaint()});
+  const tools=`<div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-gc="say">Read this aloud</button>':''}<button class="ghost" data-gc="lvl">${GC.lv?'Simpler words':'More detail'}</button><button class="ghost" data-gc="study">Make a study card</button>${deeper}${c.c&&t!=='where'?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}${shut}</div>`;
   const src=c.src?.length?`<p class="muted gcSrc">Sources: ${c.src.map(esc).join('; ')}. ${c.k==='dispute'?'Facts checked on the date shown; disputes can change.':'Dates long ago are estimates, and historians sometimes disagree.'}</p>`:'';
   const rel=(c.rel||[]).filter(r=>gcAll()[r]);const relH=rel.length?`<p class="gcRelated"><b>Related:</b> ${rel.map(r=>`<button class="gcName" data-gc="go" data-id="${r}">${esc(gcAll()[r].n)}</button>`).join(', ')}</p>`:'';
   return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+relH+tools+src}
@@ -1698,6 +1711,7 @@ function gcLife(id){const c=gcAll()[id];if(!c?.y)return;gcGlobe(c.y[0],id);use('
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]');if(!b||mode==='loading')return;const a=b.dataset.gc,c=gcCur(),id=GC.stack[GC.stack.length-1];
   const top=()=>{const dl=$('#gcDlg');if(dl)dl.scrollTop=0};
   if(a==='open')return gcOpen(b.dataset.id);
+  if(a==='deeper'){use('histdeeper');return hiOpen(b.dataset.l)}
   if(a==='close')return $('#gcDlg')?.close();
   if(a==='go'){const n=b.dataset.id;if(!gcAll()[n])return;GC.stack.push(n);GC.tab=null;GC.tip=null;gcPaint();top();gcLog(n);return use('gcname')}
   if(a==='back'){GC.stack=GC.stack.slice(0,Number(b.dataset.i)+1);GC.tab=null;GC.tip=null;gcPaint();return top()}
@@ -1720,9 +1734,97 @@ function hhReads(){const out=[];for(const d of Object.values(S.days||{}))for(con
 const hhSeen=()=>{try{return Number(localStorage.getItem('pr26-hq1hhseen'))||0}catch(e){return 0}};
 const hhNew=()=>{const s=hhSeen();return hhReads().filter(e=>e.at>s).length};
 function vHHParent(){const r=hhReads().slice(0,12);if(!r.length)return '';const s=hhSeen(),ks=kids(),multi=ks.length>1;
-  return `<div class="card"><h2 style="font-size:24px">Hard history read</h2><p class="muted" style="margin:4px 0 8px">Geography cards about slavery, genocide or mass killing that ${multi?'your kids':'your kid'} opened. A good time to ask what they think and how they feel about it.</p>
+  return `<div class="card"><h2 style="font-size:24px">Hard history read</h2><p class="muted" style="margin:4px 0 8px">Geography cards and History lessons about slavery, genocide or mass killing that ${multi?'your kids':'your kid'} opened. A good time to ask what they think and how they feel about it.</p>
    ${r.map(e=>`<div class="rw"><span>${e.at>s?'<span class="n" aria-label="new">new</span> ':''}${multi?`<b>${esc(kname(ks.find(k=>k.id===(e.kid||K0))||{id:e.kid}))}</b> · `:''}${esc(e.label)} <span class="muted">· ${new Date(e.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span></span></div>`).join('')}
    ${hhNew()?'<button class="ghost" data-a="hhseen" style="margin-top:8px">Mark these as seen</button>':''}</div>`}
+/* ---------- History: deep-dive lessons that go further than the Geography place cards ----------
+   Content is history/lessons.js (window.HISTORY), loaded the first time History opens and kept offline by the service worker.
+   Each lesson walks step by step: the big question, 3–6 steps, a timeline, different points of view, words, and a check-yourself.
+   Bullets are [grades 3–5, grades 6–12], picked like the place cards (map-quiz grade), and the kid can switch.
+   [[cardId]] names open the Geography place card. Hard-history lessons follow the same per-kid parent setting as the cards,
+   and opening one logs a 0-point 'hh' event (shown in the Parent tab's "Hard history read" list).
+   Progress (how far, finished) stays on this device: localStorage hq1hist.<kid>. Lessons pay no points; sprints and Study rounds do. */
+const HI={load:0,wait:null,id:null,pg:0,lvl:null,lv:0,era:'',q:'',show:new Set(),ok:new Set()};
+const HERAS=['Ancient','Medieval','Early modern','Modern'];
+function hisLoad(cb){if(window.HISTORY)return cb&&cb();(HI.wait=HI.wait||[]).push(cb);if(HI.load===1)return;HI.load=1;
+  const s=document.createElement('script');s.src='history/lessons.js';s.onload=()=>{HI.load=2;const w=HI.wait||[];HI.wait=null;w.forEach(f=>f&&f())};
+  s.onerror=()=>{HI.load=0;HI.wait=null;s.remove();toast('The History lessons could not load. Try again when online.');sPaint()};document.head.appendChild(s)}
+const hiAll=()=>window.HISTORY?.L||{};
+const hiKey=k=>'pr26-hq1hist.'+(k||sKid());
+function hiProg(k){try{return JSON.parse(localStorage.getItem(hiKey(k))||'{}')||{}}catch(e){return {}}}
+function hiSave(id,pg,done){const p=hiProg();const o=p[id]||{};p[id]={p:Math.max(o.p||0,pg),d:o.d||(done?1:0),at:Date.now()};try{localStorage.setItem(hiKey(),JSON.stringify(p))}catch(e){}}
+const hiL=b=>Array.isArray(b)?(b[HI.lv]??b[0]):String(b??'');
+function hiTxt(t){const C=gcAll();return esc(t).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,l)=>{const c=C[id],lab=l||c?.s||c?.n||id;return c?`<button class="gcName" data-gc="open" data-id="${id}">${lab}</button>`:lab})}
+const hiPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([\w-]+)\]\]/g,(_,id)=>gcAll()[id]?.s||gcAll()[id]?.n||id);
+/* the pages of a lesson, in order */
+function hiPages(l){return [['intro','The big question'],...l.steps.map((s,i)=>['s'+i,s.t]),['tl','Timeline'],['views','Different points of view'],...(l.words?.length?[['words','Words to know']]:[]),['check','Check yourself'],['end','Finished']]}
+const hiFor=cardId=>Object.entries(hiAll()).filter(([,l])=>(l.cards||[]).includes(cardId)).map(([id])=>id);
+const hiLocked=(id,l)=>!!(l.hh&&hhMode(sKid())==='ask'&&!parent&&!HI.ok.has(id));
+function hiLog(id){const l=hiAll()[id];if(!l?.hh||parent||hiLocked(id,l))return;const k=sKid(),d=dayOf(today()),card='h:'+id;
+  if((d.events||[]).some(e=>e.kind==='hh'&&e.card===card&&(e.kid||K0)===k))return;d.events.push({id:uid(),at:Date.now(),kind:'hh',label:'History lesson: '+l.n,pts:0,qid:null,kid:k,card});saveDay(d)}
+function vHistory(){if(!window.HISTORY||!window.GEOCARDS){cardsLoad(()=>hisLoad(()=>sPaint()));return '<div class="card"><p style="margin:0">Loading the History lessons…</p></div>'}
+  HI.lv=HI.lvl??gcLvl();const L=hiAll();if(HI.id&&L[HI.id])return hiView(HI.id,L[HI.id]);HI.id=null;
+  const pr=hiProg(),q=HI.q.trim().toLowerCase();
+  const list=Object.entries(L).filter(([,l])=>(!HI.era||l.era===HI.era)&&(!q||(l.n+' '+l.reg+' '+(l.cards||[]).map(c=>gcAll()[c]?.n||'').join(' ')).toLowerCase().includes(q))).sort((a,b)=>a[1].y[0]-b[1].y[0]);
+  const eras=`<div class="row hiEras" role="group" aria-label="Pick an era"><button data-hi="era" data-e="" aria-pressed="${!HI.era}">All</button>${HERAS.map(e=>`<button data-hi="era" data-e="${e}" aria-pressed="${HI.era===e}">${e}</button>`).join('')}</div>`;
+  const tiles=list.map(([id,l])=>{const p=pr[id],n=hiPages(l).length-1,pct=p?.d?100:Math.round(100*Math.min(p?.p||0,n)/n);
+    return `<button class="card hiTile" data-hi="open" data-id="${id}"><span class="muted">${esc(l.era)} · ${esc(l.w)} · ${esc(l.reg)}</span><b>${esc(l.n)}</b><span>${esc(hiL(l.q))}</span>
+      <span class="row" style="gap:6px;margin-top:4px">${p?.d?'<span class="tag">Finished ✓</span>':p?`<span class="tag">${pct}% read</span>`:''}${l.hh?'<span class="tag gcHHtag">Hard history</span>':''}</span></button>`}).join('');
+  return `<div class="card"><h2 style="margin:0 0 4px">History</h2><p class="muted" style="margin:0 0 10px">Lessons that go deeper than the place cards: why things happened, who was there, and how people saw it differently.</p>
+    <input class="hiSearch" type="search" placeholder="Search lessons, places or people" aria-label="Search lessons" value="${esc(HI.q)}" data-hi="q">${eras}</div>
+    <div class="hiList">${tiles||'<p class="muted">No lessons match. Try All or a different word.</p>'}</div>
+    <p class="muted" style="font-size:14px">More lessons are being added. Tap any underlined name to open its place card.</p>`}
+function hiView(id,l){const P=hiPages(l);HI.pg=Math.max(0,Math.min(HI.pg,P.length-1));const [k,title]=P[HI.pg];
+  const head=`<div class="row" style="justify-content:space-between;align-items:center"><button class="ghost" data-hi="list" style="flex:none">← All lessons</button><span class="muted">${HI.pg+1} of ${P.length}</span></div>
+    <div class="hiBar" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="${P.length}" aria-valuenow="${HI.pg+1}"><i style="width:${Math.round(100*(HI.pg+1)/P.length)}%"></i></div>
+    <p class="muted" style="margin:8px 0 0">${esc(l.era)} · ${esc(l.w)} · ${esc(l.reg)}${l.hh?' <span class="tag gcHHtag">Hard history</span>':''}</p><h2 style="margin:2px 0 6px">${esc(l.n)}</h2>`;
+  if(hiLocked(id,l))return `<div class="card hiLesson">${head}<div class="card gcHH"><p style="margin:0"><b>Ask a parent first.</b> This lesson is about ${esc(l.hh)}. A parent has asked to look at lessons like this with you, so they need to enter the parent PIN to open it.</p></div><div class="row"><button class="go" data-hi="ask">Ask a parent</button></div></div>`;
+  const note=l.hh&&HI.pg===0&&hhMode(sKid())==='note'&&!parent?`<div class="card gcHH"><p style="margin:0"><b>Hard history.</b> This lesson is about ${esc(l.hh)}. These things really happened to real people, and they can be upsetting to read. It's OK to stop, and it's a good idea to talk about it with a grown-up.</p></div>`:'';
+  let body='';
+  if(k==='intro')body=`<p class="hiQ"><b>Big question:</b> ${hiTxt(hiL(l.q))}</p><p>In this lesson you'll go through ${l.steps.length} short steps, a timeline, different points of view${l.words?.length?', some words to know':''}, and a few questions to check yourself.</p>
+    <p><b>Place cards for this lesson:</b> ${(l.cards||[]).filter(c=>gcAll()[c]).map(c=>`<button class="gcName" data-gc="open" data-id="${c}">${esc(gcAll()[c].n)}</button>`).join(', ')}</p>`;
+  else if(k[0]==='s'&&k!=='end'){const s=l.steps[+k.slice(1)];body=`<h3 style="margin:6px 0">${esc(s.t)}</h3><ul class="gcList">${s.b.map(b=>`<li>${hiTxt(hiL(b))}</li>`).join('')}</ul>`}
+  else if(k==='tl')body=`<h3 style="margin:6px 0">${title}</h3><ol class="gcTl">${l.tl.map(([y,x,a])=>`<li><b>${gyA(y,a)}</b> ${hiTxt(hiL(x))}</li>`).join('')}</ol>`;
+  else if(k==='views')body=`<h3 style="margin:6px 0">${title}</h3><p class="muted" style="margin:0 0 6px">People at the time, and historians today, saw this in different ways. Think about which facts each view rests on.</p>${l.views.map(([v,x])=>`<div class="card hiView"><b>${esc(v)}</b><p style="margin:4px 0 0">${hiTxt(hiL(x))}</p></div>`).join('')}`;
+  else if(k==='words')body=`<h3 style="margin:6px 0">${title}</h3><dl class="hiWords">${l.words.map(([w,x])=>`<dt>${esc(w)}</dt><dd>${hiTxt(hiL(x))}</dd>`).join('')}</dl><button class="ghost" data-hi="wstudy">Make study cards from these words</button>`;
+  else if(k==='check')body=`<h3 style="margin:6px 0">${title}</h3><p class="muted" style="margin:0 0 6px">Say or think your answer first, then tap to see it.</p><ol class="hiCheck">${l.check.map(([q,a],i)=>`<li><p style="margin:0 0 4px"><b>${hiTxt(hiL(q))}</b></p>${HI.show.has(i)?`<p class="hiAns">${hiTxt(hiL(a))}</p>`:`<button class="ghost" data-hi="reveal" data-i="${i}">Show the answer</button>`}</li>`).join('')}</ol><button class="ghost" data-hi="cstudy">Make study cards from these questions</button>`;
+  else body=`<h3 style="margin:6px 0">Nice work: you finished this lesson.</h3><p>Look back at the big question: <i>${hiTxt(hiL(l.q))}</i> Can you answer it in your own words?</p>
+    <p class="muted gcSrc">Sources: ${l.src.map(esc).join('; ')}. Dates long ago are estimates, and historians sometimes disagree.</p>${l.more?.length?`<p class="muted gcSrc">To see real documents from the time: ${l.more.map(esc).join('; ')}.</p>`:''}`;
+  const nav=`<div class="row" style="margin-top:12px">${HI.pg?'<button class="ghost" data-hi="prev">Back</button>':''}${HI.pg<P.length-1?`<button class="go" data-hi="next">${HI.pg===P.length-2?'Finish':'Next: '+esc(P[HI.pg+1][1])}</button>`:'<button class="go" data-hi="list">Pick another lesson</button>'}</div>`;
+  const tools=`<div class="row" style="margin-top:8px">${'speechSynthesis' in window?'<button class="ghost" data-hi="say">Read this aloud</button>':''}<button class="ghost" data-hi="lvl">${HI.lv?'Simpler words':'More detail'}</button></div>`;
+  return `<div class="card hiLesson">${head}${note}<div class="hiBody">${body}</div>${nav}${tools}</div>`}
+function hiSayText(l){const P=hiPages(l),[k,title]=P[HI.pg];const T=x=>hiPlain(hiL(x));
+  if(k==='intro')return `${l.n}. Big question: ${T(l.q)}`;
+  if(k[0]==='s'&&k!=='end'){const s=l.steps[+k.slice(1)];return [s.t,...s.b.map(T)].join('. ')}
+  if(k==='tl')return [title,...l.tl.map(([y,x,a])=>gyA(y,a)+': '+T(x))].join('. ');
+  if(k==='views')return [title,...l.views.map(([v,x])=>v+': '+T(x))].join('. ');
+  if(k==='words')return [title,...l.words.map(([w,x])=>w+': '+T(x))].join('. ');
+  if(k==='check')return [title,...l.check.map(([q,a],i)=>T(q)+(HI.show.has(i)?' Answer: '+T(a):''))].join('. ');
+  return `You finished ${l.n}. Can you answer the big question? ${T(l.q)}`}
+function hiStudy(pairs){const k=sKid();let d=myDecks(k).find(x=>x.subj==='History'&&x.name==='History cards');let n=0;
+  for(const [f,b] of pairs){if(d&&(d.cards||[]).some(x=>x.f===f))continue;if(d&&(d.cards||[]).length>=CMAX){toast('That deck is full. Make a new deck in Study.');break}
+    if(!d){const nd=newDeck('History cards',k,'kid',[{f,b}]);saveDeck({...deckOf(nd.id),subj:'History'});d=deckOf(nd.id)}
+    else{const now=Date.now();saveDeck({...d,cards:[...(d.cards||[]),{id:'c'+uid(),f,b,c:now,u:now}]});d=deckOf(d.id)}n++}
+  if(n){use('histstudy');toast(`Added ${n} card${n>1?'s':''} to your History cards deck in Study.`)}else toast('Those are already in your History cards deck.')}
+function hiOpen(id){hisLoad(()=>cardsLoad(()=>{if(!hiAll()[id])return;$('#gcDlg')?.close();HI.id=id;HI.show=new Set();HI.lvl=null;const p=hiProg()[id];HI.pg=p&&!p.d?Math.min(p.p||0,hiPages(hiAll()[id]).length-1):0;
+  use('histlesson');hiLog(id);if(!SD.dlg){htab='history';tab='help'}sPaint();($('#sDlgIn')||$('#main'))?.querySelector('.hiLesson')?.scrollIntoView?.({block:'start'})}))}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hi]');if(!b||mode==='loading'||b.dataset.hi==='q')return;const a=b.dataset.hi,L=hiAll(),l=L[HI.id];
+  const top=()=>{const el=($('#sDlg')?.open?$('#sDlgIn'):null)?.querySelector('.hiLesson')||$('.hiLesson');el?.scrollIntoView?.({block:'start'})};
+  try{speechSynthesis.cancel()}catch(x){}
+  if(a==='era'){HI.era=b.dataset.e;return sPaint()}
+  if(a==='open'){HI.id=b.dataset.id;HI.show=new Set();HI.lvl=null;const p=hiProg()[HI.id];HI.pg=p&&!p.d?Math.min(p.p||0,hiPages(L[HI.id]).length-1):0;use('histlesson');hiLog(HI.id);sPaint();return top()}
+  if(a==='list'){HI.id=null;return sPaint()}
+  if(!l)return;
+  if(a==='next'){const P=hiPages(l);HI.pg=Math.min(HI.pg+1,P.length-1);hiSave(HI.id,HI.pg,HI.pg===P.length-1);if(HI.pg===P.length-1)use('histdone');sPaint();return top()}
+  if(a==='prev'){HI.pg=Math.max(0,HI.pg-1);sPaint();return top()}
+  if(a==='lvl'){HI.lvl=HI.lv?0:1;return sPaint()}
+  if(a==='say')return say(hiSayText(l));
+  if(a==='reveal'){HI.show.add(+b.dataset.i);return sPaint()}
+  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this lesson.')){HI.ok.add(HI.id);hiLog(HI.id);sPaint()}else toast('Wrong PIN.');return}
+  if(a==='cstudy')return hiStudy(l.check.map(([q,x])=>[hiPlain(hiL(q)),hiPlain(hiL(x))]));
+  if(a==='wstudy')return hiStudy(l.words.map(([w,x])=>[`What does "${w}" mean?`,hiPlain(hiL(x))]))});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-hi=q]');if(!t)return;HI.q=t.value;const pos=t.selectionStart;sPaint();const n=document.querySelector('[data-hi=q]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
+window.__hist={HI,hiAll,hiOpen,hiFor,hiProg};/* read by tests/history-test.js */
 window.__geo={GG,GB,GC,gItem,gMap,gPool,gNewQ,gMark,gYear,gT,snapFor,gbProj,gbTap,gcFor,gcOpen,hhMode};/* read by tests/geography-test.js */
 const GEORE=/geograph|\bmaps?\b|countr|capitals?\b|continent|\bgeo\b/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;

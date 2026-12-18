@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18 (Homework help: History, part 1)
+- New History sub tab after Geography (hideable per kid like the other subjects). It holds deep-dive lessons that go further than the place cards: a big question, 5–6 short steps, a timeline, different points of view, words to know, and a check-yourself with tap-to-show answers.
+- First five lessons: the Atlantic slave trade, Rome from republic to fall, the Mongol Empire, the Spanish conquest of the Aztecs and Incas, and the Barbary corsairs.
+- Two reading levels (grades 3–5 and 6–12, picked by the map-quiz grade, switchable), read-aloud, search and era filter, and progress kept on the device.
+- Check questions and words can become a "History cards" deck in Study. Names open their Geography place cards, and place cards with a lesson get a "Go deeper in History" button.
+- Hard-history lessons follow the same per-kid parent setting as the place cards and show in the Parent tab's "Hard history read" list.
+- Fixes: 1834 end of slavery in British colonies now notes "apprenticeship" until 1838; the 1627 Iceland raid now says about 400 (some counts nearly 500).
+- Service worker cache hq-v25. Tests: tests/history-test.js.
+
 ## 2026-12-18 (Geography place cards, batch 4: people from around the world)
 - 41 new people cards, for 230 cards in all (87 people). They include Khufu, Piye, Ashurbanipal, Nebuchadnezzar II, Darius I, Chandragupta Maurya, Vercingetorix, Kanishka, Ezana, Wu Zetian, al-Khwarizmi, Ibn Sina, Murasaki Shikibu, Anawrahta, Suryavarman II, Ibn Rushd, Trần Hưng Đạo, Ulugh Beg, Sejong the Great, Ewuare, Mehmed II, Ivan III, Sunni Ali, Askia Muhammad, Babur, Afonso I of Kongo, Hayreddin Barbarossa, Lapulapu, Atahualpa, Francisco Pizarro, Shah Jahan, Shah Abbas I, Osei Tutu, Shivaji, Usman dan Fodio, Ranjit Singh, Radama I, Geronimo, Quanah Parker, Menelik II and Haile Selassie.
 - Names of these people on older cards are now tappable (79 new links).
