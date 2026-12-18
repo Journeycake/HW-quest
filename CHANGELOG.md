@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 (Geography place cards, batch 4: people from around the world)
+- 41 new people cards, for 230 cards in all (87 people). They include Khufu, Piye, Ashurbanipal, Nebuchadnezzar II, Darius I, Chandragupta Maurya, Vercingetorix, Kanishka, Ezana, Wu Zetian, al-Khwarizmi, Ibn Sina, Murasaki Shikibu, Anawrahta, Suryavarman II, Ibn Rushd, Trần Hưng Đạo, Ulugh Beg, Sejong the Great, Ewuare, Mehmed II, Ivan III, Sunni Ali, Askia Muhammad, Babur, Afonso I of Kongo, Hayreddin Barbarossa, Lapulapu, Atahualpa, Francisco Pizarro, Shah Jahan, Shah Abbas I, Osei Tutu, Shivaji, Usman dan Fodio, Ranjit Singh, Radama I, Geronimo, Quanah Parker, Menelik II and Haile Selassie.
+- Names of these people on older cards are now tappable (79 new links).
+- Service worker cache hq-v24.
+
 ## 2026-12-18 (Geography place cards: fact check of all 189 cards)
 - Every card was reviewed line by line at both reading levels; 22 facts were corrected or reworded (list in geo/SOURCES.md). Biggest fixes: enslaved Africans brought to Spanish America (more than 2 million, not hundreds of thousands), the 1544 Bay of Naples raid (about 7,000 captives), and the Armenian genocide range (600,000 to 1.5 million).
 
