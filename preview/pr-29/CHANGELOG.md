@@ -5,7 +5,13 @@
 - Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
 - Progress shows the kid the last week's marks, the notes, and the points earned. Marks and notes sync with family sync, and changes or clears carry across devices.
 - Teacher marking (a private per-kid code and page) is the next part.
-- Service worker cache hq-v27. Tests: tests/report-card-test.js.
+- Service worker cache hq-v28. Tests: tests/report-card-test.js.
+
+## 2026-12-18 (History part 2: world timeline)
+- History now has a Lessons / World timeline switch. The timeline puts the Lessons and seven regions of the world (Africa, Europe, Middle East & Central Asia, South Asia, East Asia, Southeast Asia & Pacific, the Americas) side by side, with time running left to right.
+- Six spans from 3000 BC to today. Bars come from the place cards' and lessons' own dates; people, places and lessons have different colors, hard-history items a dashed edge. Names stay visible while scrolling.
+- Tap the years strip to drop a line and see an "Around [year]" list of everything happening at that time, grouped by region. Tap any bar or name to open its card or lesson.
+- Service worker cache hq-v27. Tests: tests/timeline-test.js. New usage feature: Open the world timeline.
 
 ## 2026-12-18 (History lessons, batch 2)
 - Five new deep-dive lessons beyond Europe and the US: Mali and the gold of West Africa, the Ottoman Empire (rise and fall), Baghdad and the Islamic Golden Age, the Silk Roads, and the Mughal Empire. 10 lessons in all.
