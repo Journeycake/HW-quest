@@ -33,4 +33,4 @@ Batch 2 (malil, ottomanl, abbasidl, silkroadl, mughall): sources listed in each 
 - Scale: SlaveVoyages 12.5M Atlantic 1501–1875; Lovejoy 7.42M trans-Saharan 650–1900; 3.3–4.0M Red Sea/East Africa 800–1896 (Boston University African Studies Center tables).
 - Slavery today: ILO/Walk Free/IOM 2022 report (50M in 2021); CFR 2016 and Global Slavery Index 2018 on Mauritania; UN Commission of Inquiry 2016 on Yazidis; IOM and UN statements on Libya (Nov 2017).
 - Not supported: calling the Barbary trade one of the very largest. By the estimates above it was smaller than the Atlantic, trans-Saharan and Red Sea/Indian Ocean trades, and of a similar order to the Black Sea trade into the Ottoman Empire (~2.5M, 1450–1700).
-
+- Kafala: Council on Foreign Relations, What Is the Kafala System? (updated 2022); Walk Free, Life under the kafala system; Amnesty International, Lebanon (2019): about 250,000 migrant domestic workers, "You have to work for the US$3,000 we paid." Editorial choice (Dave, Dec 18): the lesson's own plain test of slavery is used, not the ILO/UN definitions.
