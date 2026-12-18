@@ -22,4 +22,6 @@
 - Dispute cards report each side's claims and the facts behind them, and do not take a side.
 
 ## History lessons (history/lessons.js)
+
+Batch 2 (malil, ottomanl, abbasidl, silkroadl, mughall): sources listed in each lesson's src line (UNESCO, Metropolitan Museum of Art essays, EBSCO Research Starters, USHMM, British Library, Library of Congress). Contested points are written as debates in the viewpoints (Abu Bakr II voyage, Ottoman decline, naming 1915, the "golden age" label, Marco Polo, Aurangzeb, British drain).
 - Written for kids by Claude at two reading levels from the sources listed on each lesson (SlaveVoyages database, Royal Museums Greenwich, NPS, the State Department Office of the Historian, UNESCO, major museums and standard histories). Key numbers were checked against those references; December 18, 2026 web checks: Iceland 1627 (about 400 captured per most accounts, nearly 500 in some) and US tribute to Algiers (about a fifth of the federal budget in some years, kept as "by one estimate"). Lessons join the hourly card-verification rounds for a full two-source check.

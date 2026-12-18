@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 (History lessons, batch 2)
+- Five new deep-dive lessons beyond Europe and the US: Mali and the gold of West Africa, the Ottoman Empire (rise and fall), Baghdad and the Islamic Golden Age, the Silk Roads, and the Mughal Empire. 10 lessons in all.
+- Each was checked for key dates and numbers before shipping and is added to the hourly two-source verification log.
+- Service worker cache hq-v26.
+
 ## 2026-12-18 (Homework help: History, part 1)
 - New History sub tab after Geography (hideable per kid like the other subjects). It holds deep-dive lessons that go further than the place cards: a big question, 5–6 short steps, a timeline, different points of view, words to know, and a check-yourself with tap-to-show answers.
 - First five lessons: the Atlantic slave trade, Rome from republic to fall, the Mongol Empire, the Spanish conquest of the Aztecs and Incas, and the Barbary corsairs.

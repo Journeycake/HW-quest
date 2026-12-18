@@ -29,9 +29,9 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('lessons sorted oldest first',await A.$$eval('.hiTile',x=>x.map(e=>e.dataset.id)).then(a=>a[0]==='romel'));
  check('hard-history lessons are tagged',(await A.$$eval('.hiTile',x=>x.filter(e=>/Hard history/.test(e.textContent)).length))>=1);
  await A.click('[data-hi=era][data-e=Medieval]');await w(A);
- check('era filter',(await A.$$eval('.hiTile',x=>x.map(e=>e.dataset.id))).join()==='mongolsl');
+ check('era filter',(await A.$$eval('.hiTile',x=>x.map(e=>e.dataset.id))).sort().join()==='abbasidl,malil,mongolsl,silkroadl');
  await A.click('[data-hi=era][data-e=""]');await w(A);
- await A.fill('[data-hi=q]','barbary');await w(A,300);
+ await A.fill('[data-hi=q]','corsair');await w(A,300);
  check('search finds by name and keeps focus',(await A.$$eval('.hiTile',x=>x.map(e=>e.dataset.id))).join()==='barbaryl'&&await A.evaluate(()=>document.activeElement?.dataset?.hi==='q'));
  await A.fill('[data-hi=q]','');await w(A,300);
  await A.click('.hiTile[data-id=mongolsl]');await w(A,300);
