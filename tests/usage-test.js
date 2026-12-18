@@ -44,7 +44,7 @@ const MIN=60000;
   await p.click('.sub button[data-p=family]');await t(200);const card=await p.textContent('#main');check('usage card shown in parent panel',/How the app is used/.test(card)&&/Sprints started \/ finished\s*2 \/ 1/.test(card),card.slice(0,0));
   check('features card ranks most used first',await p.$$eval('.fr span',e=>e[0].textContent)==='Start a sprint',await p.$$eval('.fr span',e=>e.map(x=>x.textContent)));
   check('unused features listed at the bottom, greyed',await p.$$eval('.fr',e=>e[e.length-1].classList.contains('zero')));
-  check('heatmap has 8 week columns per feature',await p.$$eval('.hm [role=cell]',e=>e.length)===8*76,await p.$$eval('.hm [role=cell]',e=>e.length));
+  check('heatmap has 8 week columns per feature',await p.$$eval('.hm [role=cell]',e=>e.length)===8*77,await p.$$eval('.hm [role=cell]',e=>e.length));
   await p.click('.hm [role=cell].hb5');check('busiest square is colored',await p.$eval('.hm [role=cell].hb5',e=>getComputedStyle(e).backgroundColor)==='rgb(14, 61, 126)',await p.$eval('.hm [role=cell].hb5',e=>getComputedStyle(e).backgroundColor));check('tapping a square shows its count',/Start a sprint, week of .*: 2 uses/.test(await p.textContent('#hmTip')),await p.textContent('#hmTip'));
   await p.screenshot({path:'/tmp/hwq-usage-light.png',fullPage:true});
   // pause
