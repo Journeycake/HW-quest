@@ -30,7 +30,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const clearMap=async p=>{await p.click('[data-mp=reset]');await w(p);await p.click('[data-mp=reset]');await w(p)};
  /* ---- tab and write-ups ---- */
  const A=await dev(BASE);await A.click('#tabs button[data-t=help]');await w(A);
- check('subject sub tabs in order',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography');
+ check('subject sub tabs in order',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography|History');
  await soc(A);
  check('Social studies opens on Write-ups with three sections',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Write-ups|Timelines & causes|Words'&&/Answer, then prove it/.test(await text(A)));
  check('five social studies templates',(await A.$$('[data-w=pick]')).length===5&&/Read a source/.test(await text(A))&&/document question/.test(await text(A)));
