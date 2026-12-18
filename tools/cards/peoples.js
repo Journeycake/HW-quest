@@ -68,7 +68,7 @@ celts:{n:'Celts',k:'people',kl:'Peoples',m:['Celts','Celtic kingdoms','Celtiberi
   ["Irish, Welsh and Scottish Gaelic are Celtic languages still spoken.","Celtic languages survive in Irish, Scottish Gaelic, Welsh and Breton."]],
  tl:[[-390,["Celts attack [[rome]].","Gauls sack Rome."]],[-52,["Julius [[caesar]] defeats the Gauls.","[[caesar]] defeats Vercingetorix at Alesia."]]],
  nb:[[-52,'rome','ruled',["[[rome]].","Conquered by [[rome]] in Gaul and Britain."]]],
- why:[["Many place names in Europe come from Celtic words.","Names like London, Paris (from the Parisii) and Bohemia have Celtic roots."]],
+ why:[["Many place names in Europe come from Celtic words.","Names like Paris (from the Parisii), Bohemia (from the Boii) and the Rhine have Celtic roots."]],
  src:['Britannica: Celt','British Museum: Celts']},
 huns:{n:'Huns',k:'people',kl:'People',m:['Hunnic Empire','Huns'],y:[370,470],c:[19,47],at:400,w:'About AD 370 – 470',
  ov:[["{nomad|Nomads} on horseback who came into Europe from Asia.","Horse-riding {nomad|nomads} from the Eurasian {steppe} who built a short-lived empire in central Europe."],

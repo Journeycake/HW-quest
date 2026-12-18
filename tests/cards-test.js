@@ -103,6 +103,14 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('Each side lists both sides and says it takes no side',/Morocco:/.test(await dlg(A))&&/Polisario Front/.test(await dlg(A))&&/doesn't take a side/.test(await dlg(A)));
  await A.click('#gcDlgIn [data-gc=globe]');await w(A,600);
  check('"Show on the globe" closes the card and turns the globe to it',await G(A,()=>!document.querySelector('#gcDlg').open&&Math.abs(__geo.GB.rot[0]-12.9)<0.5));
+ const pin=async()=>{await A.click('#gcDlgIn [data-gc=ask]');await A.fill('#pinIn','1234');await A.click('#pinOk');await w(A,300)};
+ await open(A,'barbary');await pin();
+ check('Barbary states card is tagged hard history and links its topic',/Barbary states/.test(await dlg(A))&&await has(A,'#gcDlgIn .gcRelated [data-id=barbaryslave]'));
+ await A.click('#gcDlgIn .gcRelated [data-id=barbaryslave]');await w(A);
+ await pin();
+ check('history topic card: What it was / Timeline / Places involved / Why it matters',(await A.$$eval('#gcDlgIn [role=tab]',x=>x.map(e=>e.textContent))).join('|')==='What it was|Timeline|Places involved|Why it matters'&&/History topic/.test(await dlg(A)));
+ check('topic cards never match a map shape',await G(A,()=>Object.entries(GEOCARDS.C).filter(([,c])=>c.k==='topic').every(([id])=>!Object.values(__geo.GB.data).some(fs=>fs.some(f=>__geo.gcFor(f.properties.n,1715)===id)))));
+ await A.click('#gcDlgIn [data-gc=close]');await w(A);
  await A.waitForTimeout(3300);
  const u=await A.evaluate(()=>{const u=JSON.parse(localStorage.hq1).usage||{};const o={};for(const d of Object.values(u))for(const s of Object.values(d))for(const [k,v] of Object.entries(s.feat||{}))o[k]=(o[k]||0)+v;return o});
  check('usage counts card features',u.gcard>=1&&u.gcname>=1&&u.gcword>=1&&u.gcstudy>=1&&u.gclife>=1,u);

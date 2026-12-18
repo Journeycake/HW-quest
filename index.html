@@ -241,6 +241,7 @@ dialog::backdrop{background:#0008}
 nav.gcCrumbs{position:static;display:block;background:none;border:0;padding:0;overflow:visible;font-size:14px;color:var(--mute);margin:0 0 8px}
 nav.gcCrumbs button.linkBtn{color:light-dark(#16507a,#9fd3ff);padding:0;font-size:14px}
 .gcSrc{font-size:13px;margin:12px 0 0}
+.gcRelated{margin:10px 0 0;font-size:16px}
 .gcTip{background:var(--soft);margin:10px 0}
 button.gcName{all:unset;cursor:pointer;font-weight:800;color:light-dark(#16507a,#9fd3ff);border-bottom:2px solid currentColor;-webkit-tap-highlight-color:transparent}
 button.gcWord{all:unset;cursor:pointer;font-weight:700;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
@@ -1636,12 +1637,12 @@ function gcIndex(){if(GC.idx)return GC.idx;const ix=new Map();for(const [id,c] o
 /* the card for a map shape: today's map matches disputed areas, old maps match cards whose years cover the snapshot */
 function gcFor(name,snap){if(!window.GEOCARDS||!name)return null;const ids=gcIndex().get(name)||[],C=gcAll();
   if(snap==='today')return ids.find(id=>C[id].k==='dispute')||null;
-  return ids.find(id=>{const c=C[id];if(c.k==='dispute'||c.k==='person')return false;const y=c.y;return !y||(snap>=y[0]-150&&snap<=y[1]+60)})||null}
+  return ids.find(id=>{const c=C[id];if(c.k==='dispute'||c.k==='person'||c.k==='topic')return false;const y=c.y;return !y||(snap>=y[0]-150&&snap<=y[1]+60)})||null}
 const HHM=[['show','Show them'],['note','Show them with a talk-to-a-grown-up note'],['ask','Ask a parent first (parent PIN)']];
 function hhMode(k){const lk=liveKids(),s=S.settings||{};let v=s.hh;if(lk.length>1){const kd=lk.find(x=>x.id===(k||cid()));if(kd?.hh)v=kd.hh}return HHM.some(m=>m[0]===v)?v:'note'}
 const GCT={civ:[['ov','Overview'],['tl','Timeline'],['nb','Neighbors'],['why','Why it matters']],person:[['who','Who'],['did','What they did'],['where','Where']],dispute:[['ov','What it is'],['sides','Each side'],['tl','Timeline'],['why','Why it matters']]};
-GCT.people=GCT.civ;
-const GCK={civ:'Civilization',people:'People',person:'Person',dispute:'Disputed area'};
+GCT.people=GCT.civ;GCT.topic=[['ov','What it was'],['tl','Timeline'],['nb','Places involved'],['why','Why it matters']];
+const GCK={civ:'Civilization',people:'People',person:'Person',dispute:'Disputed area',topic:'History topic'};
 const GREL={ally:'Ally',rival:'Rival',trade:'Trade',ruled:'Ruled by',rules:'Ruled',people:'Peoples nearby',later:'Came after',earlier:'Came before'};
 const gy=y=>y<0?`${-y} BC`:y<1000?`AD ${y}`:String(y);
 const gyA=(y,a)=>(a||y<-500?'About ':'')+gy(y);
@@ -1676,7 +1677,8 @@ function gcView(){const id=GC.stack[GC.stack.length-1],c=gcAll()[id];if(!c)retur
   else body=`<ul class="gcList">${(c[t]||[]).slice(0,4).map(x=>`<li>${gcTxt(gcL(x))}</li>`).join('')}</ul>${t==='where'&&c.c?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}`;
   const tools=`<div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-gc="say">Read this aloud</button>':''}<button class="ghost" data-gc="lvl">${GC.lv?'Simpler words':'More detail'}</button><button class="ghost" data-gc="study">Make a study card</button>${c.c&&t!=='where'?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}${shut}</div>`;
   const src=c.src?.length?`<p class="muted gcSrc">Sources: ${c.src.map(esc).join('; ')}. ${c.k==='dispute'?'Facts checked on the date shown; disputes can change.':'Dates long ago are estimates, and historians sometimes disagree.'}</p>`:'';
-  return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+tools+src}
+  const rel=(c.rel||[]).filter(r=>gcAll()[r]);const relH=rel.length?`<p class="gcRelated"><b>Related:</b> ${rel.map(r=>`<button class="gcName" data-gc="go" data-id="${r}">${esc(gcAll()[r].n)}</button>`).join(', ')}</p>`:'';
+  return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+relH+tools+src}
 function gcPaint(){const el=$('#gcDlgIn');if(el)el.innerHTML=gcView()}
 function gcDlg(){let dl=$('#gcDlg');if(!dl){dl=document.createElement('dialog');dl.id='gcDlg';dl.setAttribute('aria-label','Place card');dl.innerHTML='<div id="gcDlgIn"></div>';document.body.appendChild(dl);
   dl.addEventListener('close',()=>{GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}

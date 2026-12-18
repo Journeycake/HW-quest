@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-18 (Geography place cards: fact check of all 189 cards)
+- Every card was reviewed line by line at both reading levels; 22 facts were corrected or reworded (list in geo/SOURCES.md). Biggest fixes: enslaved Africans brought to Spanish America (more than 2 million, not hundreds of thousands), the 1544 Bay of Naples raid (about 7,000 captives), and the Armenian genocide range (600,000 to 1.5 million).
+
+## 2026-12-17 (Geography place cards, batch 3: the wider world)
+- 51 new cards, for 189 in all (109 civilizations and states, 25 peoples, 46 people, 5 history topics, 4 disputed areas), reaching well beyond the usual US school list.
+- New "History topic" cards for things that aren't one place, with tabs What it was / Timeline / Places involved / Why it matters: the Barbary slave trade, the Atlantic slave trade, the trans-Saharan slave trade, the Indian Ocean slave trade and the Crimean–Nogai slave raids. Place cards can now show a "Related" line that links to them.
+- The Barbary states (Algiers, Tunis, Tripoli) and the Moroccan sultanate, with the Barbary Wars and the fact that captive-taking in the Mediterranean ran both ways.
+- Africa: Dahomey, Kanem-Bornu, the Hausa states, the Sokoto Caliphate, Oyo, Asante, the Luba and Lunda kingdoms, Buganda, Merina, Mutapa, the Funj Sultanate, the Mamluks, the Fatimids and the Almohads.
+- Asia and the steppe: Vijayanagara, the Marathas, the Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, the Liao (Khitan), Western Xia, the Khazars, the Uyghur Khaganate, the Samanids, the Seljuks, the Ghaznavids, the Timurids, the Kushans, Gojoseon, the Magyars and Elam.
+- The early Americas: Norte Chico (Caral), Chavín, Nazca, Tiwanaku, Wari, Hopewell, Hohokam, the Zapotec, the Mixtec, the Mapuche and the Muisca.
+- Where historians disagree about numbers (for example, how many people the Barbary corsairs enslaved), the card says so and gives the range.
+- Service worker cache hq-v23.
+
 ## 2026-12-17 (Geography place cards, batch 2)
 - 53 new cards, for 138 in all (66 civilizations and states, 22 peoples, 46 people, 4 disputed areas). Every name that showed as plain text in batch 1 now has a card (Britain, Portugal, Japan, Parthia, the Sasanians, the Safavids, Tibet, Champa, Teotihuacan, Chimú, the Swahili coast, New France, the Khoisan, the Cheyenne), plus the Delhi Sultanate, Srivijaya, the Cholas, Korea, Russia, Venice, Ethiopia, Kongo, the Zulu Kingdom, the Moche, the Toltecs, the Scythians, the Comanche, the Apache, the Ainu, the Sámi, Aboriginal Australians, France and the United States.
 - New people include Cleopatra, Hannibal, Attila, Saladin, Timur, Leif Erikson, Vasco da Gama, Magellan, Tokugawa Ieyasu, Peter the Great, Catherine the Great, Napoleon, Shaka, Queen Nzinga, Simón Bolívar, Toussaint Louverture, Sitting Bull, Sequoyah, Tecumseh and Elizabeth I.
