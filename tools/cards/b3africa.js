@@ -40,7 +40,7 @@ asante:{n:'Asante Empire',k:'civ',kl:'Empire',m:['Asante'],y:[1701,1901],c:[-1.6
  ov:[["A rich {empire} in today's Ghana, famous for gold.","An Akan empire in today's Ghana, rich in gold, ruled from Kumasi."],
   ["Its Golden Stool is a symbol of the whole nation.","The Golden Stool symbolizes the unity and soul of the Asante nation."],
   ["It also sold captives to European slave traders.","It took part in the Atlantic slave trade as a supplier of captives."]],
- tl:[[1701,["[[oseitutu|Osei Tutu]] founds the {empire}.","[[oseitutu|Osei Tutu]] unites the Asante."]],[1900,["Queen Mother Yaa Asantewaa leads a war against Britain.","The War of the Golden Stool."]],[1901,["Britain takes control.","Annexed by [[britain]]."]]],
+ tl:[[1701,["[[oseitutu|Osei Tutu]] founds the {empire}.","[[oseitutu|Osei Tutu]] unites the Asante."]],[1900,["Queen Mother Yaa Asantewaa leads a war against Britain.","The War of the Golden Stool."]],[1901,["Britain takes control.","[[britain|Britain]] annexes it (in force in 1902)."]]],
  nb:[[1900,'britain','rival',["[[britain]].","Fought [[britain]] several times."]]],
  why:[["The Asante king still has an important role in Ghana.","The Asantehene remains an influential traditional ruler."]],
  src:['Britannica: Asante empire']},
