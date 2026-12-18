@@ -5,6 +5,7 @@
 - Trans-Saharan card: Lovejoy's 7.4 million figure, Moulay Ismail's enslaved army (about 150,000), and the trade lingering into the 1900s.
 - New "Slavery today" topic card: ILO/Walk Free/IOM 2021 estimate (50 million), Mauritania (abolished 1981, crime 2007), ISIS and the Yazidis (UN genocide finding 2016), Libya migrant sales (2017). Linked from the Barbary, trans-Saharan and other slave-trade cards.
 - Barbary lesson viewpoint updated to match.
+- Kafala (Dave's ask): "Slavery today" card and a new History lesson, "Slavery and forced labor today" (11 lessons). The lesson uses a plain test, being controlled like property (can't leave or refuse, papers or pay held, told you were bought or paid for), and calls cases that meet it slavery. Covers Mauritania, kafala in Gulf states, Jordan and Lebanon (Amnesty 2019 testimony; Qatar 2020 and Saudi 2021 reforms), ISIS and the Yazidis, and Libya. The 50 million figure is described as one count using narrower rules.
 - Service worker cache hq-v28.
 
 ## 2026-12-18 (History part 2: world timeline)
