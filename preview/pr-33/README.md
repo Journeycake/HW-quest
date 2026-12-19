@@ -1,0 +1,83 @@
+# HW-quest
+Homework task gamification
+
+A points-and-rewards homework tracker for students with ADHD. Assignments from the
+planner become quests split into short timed work sprints. Each step pays points right
+away, points build levels and streaks, and a parent approves trades in a reward shop.
+
+## Install on an iPad
+1. Open the GitHub Pages address for this repo in Safari.
+2. Tap Share, then Add to Home Screen, then Add.
+3. Always open it from the new icon. After the first launch it works offline.
+
+## More than one kid
+Parent > Kids adds a kid. With two or more, tap a name at the top of the screen to switch. Each kid has their own quests, points, level and streak, and each device remembers which kid uses it. Each kid has their own reward shop: in Parent > Rewards, pick whether a reward is for one kid or all kids. Data from before kids were added belongs to the first kid. Each kid also has their own sprint length, break, daily goal and alarm sound. The Parent tab shows all kids at a glance, and self-checks and turn-ins for every kid. Tests: `node tests/kids-test.js`, `node tests/kids-rewards-test.js` and `node tests/kids-parent-test.js`.
+
+## How points are earned (defaults, editable in the Parent tab)
+| Step | Points |
+| --- | --- |
+| Write down an assignment | 2 |
+| Teacher initialed it | +1 |
+| Finish a work sprint | 3 |
+| Finish the assignment | +3 |
+| Packed in bag | 2 |
+| Parent agrees with focus self-rating | +1 |
+| Parent confirms it was turned in | 3 |
+| 5-day goal streak | +10 |
+
+Starting parent PIN: 1234. Change it in Parent > Settings.
+
+### Parent lock-down
+- The Parent panel locks itself after 2 idle minutes (1–15 in Parent > Settings), when the app is closed or hidden, and when you go to Quests, Shop or Progress. Homework help keeps it open (parent tools live there) and shows a Lock bar.
+- 5 wrong PINs start a wait on that device: 1 minute, then 2, 4, 8 and at most 15. It never locks for good.
+- Parent > Today asks you to replace PIN 1234. Every new PIN comes with a one-time recovery code (12 characters, shown once; only a salted hash is kept). It works without internet.
+- Forgot the PIN? Change it on another unlocked family device (it syncs), use the recovery code, or as a last resort start a 24-hour reset of the parent settings (PIN back to 1234, point values, costs and limit back to defaults; kids' points, quests and rewards stay). Every family device shows a notice during the 24 hours and any parent can cancel it.
+- Clock check: if the device's clock is set back, a day is dated in the future, or the clock is 10+ minutes off the sync server, that day is flagged in Parent > Today and earns no streak (it doesn't break one either) until a parent taps Count it.
+- Tests: `node tests/lockdown-test.js`.
+## School report card
+
+Off by default, per kid. In Parent > Kids & rewards > School check-in, turn on a daily report card with up to 3 school goals and points for each. After school, mark each goal Yes or Not today in Parent > Today (today or up to 6 days back), with an optional note from school. Yes pays the goal's points; Not today pays 0 and never takes points away; an unmarked day counts as neither. The kid sees the week's marks in Progress. Teacher marking comes in a later part. Tests: `node tests/report-card-test.js`.
+
+## Math help
+
+The Math help tab has 183 offline guides, from counting to Algebra 2, covering 273 of the 274 K–8 and Algebra 1 Common Core standards. Search by topic, or type the problem itself. Each guide has steps, a worked example, common mistakes and practice problems that are checked as you answer. You can link a guide to a quest, and it then opens from the sprint timer. Coverage and gaps are listed in [math/COVERAGE.md](math/COVERAGE.md). The symbol bar and the "I'm stuck" picker help students who can't type or name the problem. Optional smart search (turned on in Math help) runs a small sentence model on the device itself. It is a one-time download of about 38 MB from this site. Its third-party licenses are in [math/ai/LICENSES.md](math/ai/LICENSES.md). After changing guides, rebuild `math/embeddings.json` with `tools/build-embeddings.js` and the coverage report with `node tools/standards-audit.js --md`.
+
+Tests: `node tests/math-test.js` checks the content and engine, and `node tests/math-ui-test.js` runs the tab in a browser on an iPad screen size.
+
+## Sprint alarm
+- While a sprint or break is running, the app keeps the iPad screen on (needs iPadOS 18.4 or later and the home-screen app). On older iPads, set Settings > Display & Brightness > Auto-Lock to Never during homework.
+- When time is up, the timer screen flashes and the alarm repeats every 4 seconds for up to a minute, until someone taps.
+- Parent > Settings > Sprint alarm picks the sound: a bright chime for younger kids, a soft tone for older kids and teens, or flash only. A heads-up 1 minute before the end can be turned off there.
+- Limit: if someone presses the lock button, the app can't make a sound while it is locked. The flashing alarm screen shows as soon as the app is opened again. If the iPad is muted, only the flash shows.
+
+## Privacy and family sync
+By default all data stays on the device it was entered on.
+
+Optional family sync (Parent tab > Family sync) shares data between a family's devices:
+- Data is encrypted on the device (AES-GCM, 256-bit) before upload. The server stores only ciphertext.
+- The family code holds the encryption key. It never leaves the family's devices except in the backup code.
+- Anyone with the family code can read and change that family's data, so keep it private.
+- Parents can download all family data or delete it from the server at any time.
+
+### Usage stats
+Parent > How the app is used and Features used show how the app gets used: days and minutes in the app, times opened, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked and week by week.
+- Counts only. No assignment text, subjects, names, focus ratings or health information are recorded.
+- They live in the family's own data: on each device, and inside the encrypted blob when family sync is on. Nothing is sent to the app maker or to any analytics service, and no new data goes to the server.
+- Each device keeps its own counters, so syncing adds devices together without double counting.
+- Kept for 60 days. A parent can pause them or clear them on every family device (PIN required).
+- They are included in "Download all family data" and in backup codes.
+
+### One-time server setup (Supabase)
+1. In the Supabase project, open SQL Editor > New query.
+2. Paste the contents of `supabase/setup.sql` and click Run.
+
+The app uses the project URL and publishable key in `index.html`. Both are meant to be public.
+Never put the secret (`sb_secret_...`) or service_role key in this repo.
+
+### Before other families use it
+- Move the Supabase project to a paid plan (free projects pause after a week of low activity).
+- Add a privacy policy, a data retention and deletion policy, and parental notice and consent.
+- Have a lawyer confirm what the children's privacy rule (COPPA) requires.
+
+## License
+GPL-3.0. See LICENSE.
