@@ -18,7 +18,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
   const p=require('./parent-subtabs.js')(await c.newPage());p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(700);return p}
  const unlock=async p=>{await p.click('#tabs button[data-t=parent]');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(250)}};
  const coins=p=>p.textContent('#coins').then(Number);
- const sub=async(p,k)=>{await p.click('#tabs button[data-t=parent]');await p.click(`.sub button[data-p=${k}]`);await p.waitForTimeout(150)};
+ const sub=async(p,k)=>{await unlock(p);await p.click(`.sub button[data-p=${k}]`);await p.waitForTimeout(150)};
  const pick=async(p,n)=>{await p.click(`#kidBar button:text-is("${n}")`);await p.waitForTimeout(250)};
  const mark=async(p,goal,m)=>{await sub(p,'today');await p.click(`.rcCard button[aria-label="${goal}: ${m==='y'?'yes':'not today'}"]`);await p.waitForTimeout(250)};
  const progress=async p=>{await p.click('#tabs button[data-t=progress]');await p.waitForTimeout(150);return (await p.$('.rcKid'))?p.textContent('.rcKid'):null};

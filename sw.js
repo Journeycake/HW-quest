@@ -1,4 +1,4 @@
-const C='hq-v30';
+const C='hq-v31';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','math/engine.js','math/library.js','math/library2.js','math/glossary.js','math/uses.js','math/examples.js','math/semantic.js','math/embeddings.json','geo/maps.js','geo/flags.js','geo/today.json','geo/cards.js','history/lessons.js','geo/earth-4096.jpg','geo/lib/d3-array.min.js','geo/lib/d3-geo.min.js','geo/lib/topojson-client.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});

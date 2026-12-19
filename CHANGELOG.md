@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 (Points accountability, part 1: parent lock-down)
+- Parent panel auto-locks after 2 idle minutes (setting 1–15), when the app is hidden, and when leaving for Quests, Shop or Progress. A "Parent mode is on · Lock" bar shows in Homework help.
+- Wrong-PIN wait: every 5 wrong PINs wait 1, 2, 4, 8, then at most 15 minutes. A right PIN, an hour without wrong PINs, or a new PIN from another family device clears it. Applies to every PIN prompt (unlock, approving trades, etc.).
+- PIN recovery: "Forgot the PIN?" lists 1) change it on another unlocked family device, 2) a one-time recovery code made with each new PIN, 3) a 24-hour parent-settings reset with a notice on every device, cancelable by any parent; kids' points are kept.
+- Parent > Today asks to replace PIN 1234 and offers a recovery code if there is none.
+- Clock check: days with a clock set back, a future date, or a clock 10+ minutes off the sync server are flagged in Parent > Today ("Clock changes"), earn no streak or streak bonus, and can be counted again by a parent. Includes a Screen Time tip for locking the iPad's date.
+- Service worker cache hq-v31. Tests: tests/lockdown-test.js.
+
 ## 2026-12-18 (History lessons batch 3)
 - Four new History lessons: the Haitian Revolution, the Scramble for Africa (incl. Congo Free State and the Herero and Nama genocide), the Opium Wars and China's hard century, and the Partition of India. 15 lessons total.
 - Card check round: 8 more place cards two-source verified (Vijayanagara, Maratha, Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, Liao).

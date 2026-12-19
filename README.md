@@ -27,6 +27,13 @@ Parent > Kids adds a kid. With two or more, tap a name at the top of the screen 
 
 Starting parent PIN: 1234. Change it in Parent > Settings.
 
+### Parent lock-down
+- The Parent panel locks itself after 2 idle minutes (1–15 in Parent > Settings), when the app is closed or hidden, and when you go to Quests, Shop or Progress. Homework help keeps it open (parent tools live there) and shows a Lock bar.
+- 5 wrong PINs start a wait on that device: 1 minute, then 2, 4, 8 and at most 15. It never locks for good.
+- Parent > Today asks you to replace PIN 1234. Every new PIN comes with a one-time recovery code (12 characters, shown once; only a salted hash is kept). It works without internet.
+- Forgot the PIN? Change it on another unlocked family device (it syncs), use the recovery code, or as a last resort start a 24-hour reset of the parent settings (PIN back to 1234, point values, costs and limit back to defaults; kids' points, quests and rewards stay). Every family device shows a notice during the 24 hours and any parent can cancel it.
+- Clock check: if the device's clock is set back, a day is dated in the future, or the clock is 10+ minutes off the sync server, that day is flagged in Parent > Today and earns no streak (it doesn't break one either) until a parent taps Count it.
+- Tests: `node tests/lockdown-test.js`.
 ## School report card
 
 Off by default, per kid. In Parent > Kids & rewards > School check-in, turn on a daily report card with up to 3 school goals and points for each. After school, mark each goal Yes or Not today in Parent > Today (today or up to 6 days back), with an optional note from school. Yes pays the goal's points; Not today pays 0 and never takes points away; an unmarked day counts as neither. The kid sees the week's marks in Progress. Teacher marking comes in a later part. Tests: `node tests/report-card-test.js`.

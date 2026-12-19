@@ -94,7 +94,8 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   await t(4000);const u=await feat(p);
   check('usage counts the Math features',u.f.math>=1&&u.f.mathguide>=3&&u.f.mathsprint>=2,u.f);
   check('usage counts guide opens per guide',u.mc['proportion-missing']>=2,u.mc);
-  await p.click('#tabs button[data-t=parent]');await t(300);await p.click('.sub button[data-p=family]');await t(200);
+  await p.click('#tabs button[data-t=parent]');await t(300);if(await p.$('#main button[data-a=unlock]')){await p.click('#main button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await t(250)} // the panel locks on leaving for Quests
+  await p.click('.sub button[data-p=family]');await t(200);
   check('parent usage card lists most-opened math guides',/Most-opened math guides/.test(await p.textContent('#main')));
   check('no console errors (quests + sprint)',!p.errs.length,p.errs);await c.close()}
 
