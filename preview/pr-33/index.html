@@ -213,7 +213,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 33 (4483fac). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 33 (522f36e). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -1989,19 +1989,22 @@ function vHiTl(){const [lab,a,b]=HTR[HI.tr],span=b-a,W=2200,px=W/span,X=y=>Math.
    ${rowsH}${yl}</div></div>${now}
   <p class="muted" style="font-size:14px">Dates are approximate, especially for very old places. Bars marked ‹ or › go on past the edge of this span.</p>`}
 
+const hiNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ʻʼ'’`]/g,'').toLowerCase().trim();
 function vHistory(){if(!window.HISTORY||!window.GEOCARDS){cardsLoad(()=>hisLoad(()=>sPaint()));return '<div class="card"><p style="margin:0">Loading the History lessons…</p></div>'}
   HI.lv=HI.lvl??gcLvl();const L=hiAll();if(HI.id&&L[HI.id])return hiView(HI.id,L[HI.id]);HI.id=null;
   const vt=`<div class="row hiViews" role="group" aria-label="Lessons or timeline"><button data-hi="view" data-v="list" aria-pressed="${HI.view!=='tl'}">Lessons</button><button data-hi="view" data-v="tl" aria-pressed="${HI.view==='tl'}">World timeline</button></div>`;
   if(HI.view==='tl')return `<div class="card"><h2 style="margin:0 0 4px">History</h2>${vt}${vHiTl()}</div>`;
-  const pr=hiProg(),q=HI.q.trim().toLowerCase();
-  const list=Object.entries(L).filter(([,l])=>(!HI.era||l.era===HI.era)&&(!q||(l.n+' '+l.reg+' '+(l.cards||[]).map(c=>gcAll()[c]?.n||'').join(' ')).toLowerCase().includes(q))).sort((a,b)=>a[1].y[0]-b[1].y[0]);
+  const pr=hiProg(),q=hiNorm(HI.q);
+  const list=Object.entries(L).filter(([,l])=>(!HI.era||l.era===HI.era)&&(!q||hiNorm(l.n+' '+l.reg+' '+(l.cards||[]).map(c=>gcAll()[c]?.n||'').join(' ')).includes(q))).sort((a,b)=>a[1].y[0]-b[1].y[0]);
+  const CA=gcAll(),cm=q.length<2?[]:Object.entries(CA).filter(([,c])=>hiNorm(c.n+' '+(c.s||'')).includes(q)).sort((a,b)=>(hiNorm(a[1].n).startsWith(q)?0:1)-(hiNorm(b[1].n).startsWith(q)?0:1)||a[1].n.localeCompare(b[1].n)).slice(0,24);
+  const cards=cm.length?`<h3 style="margin:12px 0 6px">Places and people</h3><div class="row hiCards" style="flex-wrap:wrap;gap:8px">${cm.map(([id,c])=>`<button class="go hiCard" data-hi="tlcard" data-id="${esc(id)}">${esc(c.n)} <span class="muted" style="font-size:13px">· ${c.k==='person'?'Person':esc(c.kl||'')} · ${esc(c.w||'')}</span></button>`).join('')}</div>`:'';
   const eras=`<div class="row hiEras" role="group" aria-label="Pick an era"><button data-hi="era" data-e="" aria-pressed="${!HI.era}">All</button>${HERAS.map(e=>`<button data-hi="era" data-e="${e}" aria-pressed="${HI.era===e}">${e}</button>`).join('')}</div>`;
   const tiles=list.map(([id,l])=>{const p=pr[id],n=hiPages(l).length-1,pct=p?.d?100:Math.round(100*Math.min(p?.p||0,n)/n);
     return `<button class="card hiTile" data-hi="open" data-id="${id}"><span class="muted">${esc(l.era)} · ${esc(l.w)} · ${esc(l.reg)}</span><b>${esc(l.n)}</b><span>${esc(hiL(l.q))}</span>
       <span class="row" style="gap:6px;margin-top:4px">${p?.d?'<span class="tag">Finished ✓</span>':p?`<span class="tag">${pct}% read</span>`:''}${l.hh?'<span class="tag gcHHtag">Hard history</span>':''}</span></button>`}).join('');
   return `<div class="card"><h2 style="margin:0 0 4px">History</h2><p class="muted" style="margin:0 0 10px">Lessons that go deeper than the place cards: why things happened, who was there, and how people saw it differently.</p>${vt}
     <input class="hiSearch" type="search" placeholder="Search lessons, places or people" aria-label="Search lessons" value="${esc(HI.q)}" data-hi="q">${eras}</div>
-    <div class="hiList">${tiles||'<p class="muted">No lessons match. Try All or a different word.</p>'}</div>
+    ${cards}${q?'<h3 style="margin:12px 0 6px">Lessons</h3>':''}<div class="hiList">${tiles||(cm.length?'<p class="muted">No lessons yet for this search. Tap a name above to open its card.</p>':'<p class="muted">No lessons, places or people match. Try All or a different word.</p>')}</div>
     <p class="muted" style="font-size:14px">More lessons are being added. Tap any underlined name to open its place card.</p>`}
 function hiView(id,l){const P=hiPages(l);HI.pg=Math.max(0,Math.min(HI.pg,P.length-1));const [k,title]=P[HI.pg];
   const head=`<div class="row" style="justify-content:space-between;align-items:center"><button class="ghost" data-hi="list" style="flex:none">← All lessons</button><span class="muted">${HI.pg+1} of ${P.length}</span></div>
