@@ -11,6 +11,12 @@
 - Barbary lesson viewpoint updated to match.
 - Kafala (Dave's ask): "Slavery today" card and a new History lesson, "Slavery and forced labor today" (11 lessons). The lesson uses a plain test, being controlled like property (can't leave or refuse, papers or pay held, told you were bought or paid for), and calls cases that meet it slavery. Covers Mauritania, kafala in Gulf states, Jordan and Lebanon (Amnesty 2019 testimony; Qatar 2020 and Saudi 2021 reforms), ISIS and the Yazidis, and Libya. The 50 million figure is described as one count using narrower rules.
 - Service worker cache hq-v28.
+## 2026-12-18 (School check-in, part 1: parent-marked report card)
+- New, off by default, per kid: Parent > Kids & rewards > School check-in. Turn on a daily report card with up to 3 school goals and points for each (0–10, default 2). While it's off, nothing about it shows.
+- Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
+- Progress shows the kid the last week's marks, the notes, and the points earned. Marks and notes sync with family sync, and changes or clears carry across devices.
+- Teacher marking (a private per-kid code and page) is the next part.
+- Service worker cache hq-v28. Tests: tests/report-card-test.js.
 
 ## 2026-12-18 (History part 2: world timeline)
 - History now has a Lessons / World timeline switch. The timeline puts the Lessons and seven regions of the world (Africa, Europe, Middle East & Central Asia, South Asia, East Asia, Southeast Asia & Pacific, the Americas) side by side, with time running left to right.

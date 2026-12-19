@@ -6,11 +6,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PR 28 test">
+<meta name="apple-mobile-web-app-title" content="PR 31 test">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f3b5c">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>PR 28 test</title>
+<title>PR 31 test</title>
 <meta name="claude:search" content="A gamified homework tracker for a student, with optional end-to-end encrypted family sync between devices. Assignments from the planner become quests split into short timed work sprints that pay points, which build levels and streaks and can be traded in a reward shop a parent approves. It looks like a game dashboard with a deep blue header, gold coins and a sprint timer ring, plus a PIN-locked parent panel for settings, rewards and turned-in checks. Also called a token economy, reward chart or behavior points app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
@@ -212,7 +212,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 28 (a59e6ff). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 31 (ae5edb5). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -230,6 +230,10 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #burst{position:fixed;inset:0;pointer-events:none;z-index:30}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,380px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0008}
+.pinErr{min-height:1.3em;margin:8px 0 0;color:light-dark(#b3261e,#ff8a8e);font-weight:700}.pinErr:empty{display:none}
+#recDlg{max-width:min(94vw,460px)}#recDlg h4{margin:14px 0 4px}#recDlg input{width:100%}
+.recCode{font:800 26px/1.3 ui-monospace,monospace;letter-spacing:2px;text-align:center;background:var(--soft);border-radius:12px;padding:12px;margin:10px 0;user-select:all;-webkit-user-select:all}
+.lockBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-weight:700}
 #gcDlg{max-width:min(96vw,760px);width:96vw;max-height:90vh;overflow:auto}
 .gcHead h2{font-size:30px;margin:2px 0 0}
 .gcHHtag{background:var(--coral)}
@@ -283,8 +287,11 @@ button.hiTile b{font-size:20px}
 <dialog id="pinDlg"><form method="dialog" id="pinForm">
   <h3 id="pinTitle">Parent PIN</h3><p class="muted" id="pinMsg">A parent enters the PIN to approve.</p>
   <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+  <p id="pinErr" class="pinErr" role="alert" aria-live="assertive"></p>
   <div class="row" style="margin-top:12px"><button type="button" id="pinNo" class="ghost">Cancel</button><button class="go" id="pinOk">OK</button></div>
+  <p style="margin:10px 0 0"><button type="button" id="pinForgot" class="ghost" style="font-size:15px">Forgot the PIN?</button></p>
 </form></dialog>
+<dialog id="recDlg" aria-label="Parent PIN help"><div id="recIn"></div></dialog>
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
 <dialog id="sDlg" aria-label="Study cards"><div id="sDlgIn"></div></dialog>
 <dialog id="tDlg" aria-label="What this math word means"><div id="tDlgIn" class="mathv"></div></dialog>
@@ -331,7 +338,7 @@ const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals|
    Each kid has an id. Quests and point events carry the kid's id in "kid"; older ones without it belong to the first kid ("k0").
    Which kid is using this device is kept on the device only ("hq1kid"), since each child may have their own iPad. */
 const K0='k0';
-let KID=null;try{KID=localStorage.getItem('pr28-hq1kid')}catch(e){}
+let KID=null;try{KID=localStorage.getItem('pr31-hq1kid')}catch(e){}
 const kidList=()=>S.kids?.length?S.kids:(S.settings?.kids||[]);
 function liveKids(){const G=new Set(S.gone||[]);return kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1))}
 function kids(){const ks=liveKids();return ks.length?ks:[{id:K0,name:S.settings?.name||'',c:0}]}
@@ -352,7 +359,7 @@ const costToday=(d,k)=>evs(d,k).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts
 function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of evs(d,k)){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
-function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
+function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(clockBad(S.days[k]))continue;if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
 const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
 
 /* ---------- usage stats ----------
@@ -362,8 +369,8 @@ const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.
    so merging two devices takes the larger value per counter and never double-counts.
    Clearing bumps settings.uEpoch; counters from older epochs are dropped everywhere on merge. */
 const UKEEP=60;
-let DEVID=null;try{DEVID=localStorage.getItem('pr28-hq1dev')}catch(e){}
-if(!DEVID||!/^[a-z0-9]{4,12}$/.test(DEVID)){DEVID=uid();try{localStorage.setItem('pr28-hq1dev',DEVID)}catch(e){}}
+let DEVID=null;try{DEVID=localStorage.getItem('pr31-hq1dev')}catch(e){}
+if(!DEVID||!/^[a-z0-9]{4,12}$/.test(DEVID)){DEVID=uid();try{localStorage.setItem('pr31-hq1dev',DEVID)}catch(e){}}
 const uCut=()=>{const t=new Date();return dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-UKEEP+1))};
 const uEp=set=>Number(set?.uEpoch)||0;
 function mc(a,b){const o={...a};for(const [f,v] of Object.entries(b||{})){if(typeof v==='number'&&Number.isFinite(v))o[f]=Math.max(o[f]||0,v);else if(v&&typeof v==='object'&&!Array.isArray(v))o[f]=mc(o[f]||{},v)}return o}
@@ -395,11 +402,11 @@ const use=f=>bump('uses',['feat',f]);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const chains={};
 function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(()=>toast('Could not save. Check your connection and try again.'))}
-const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('pr28-hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
+const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('pr31-hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
   async get(k){const d=await this.open();if(!d)return undefined;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
   async set(k,v){const d=await this.open();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
 const HEALTH={ls:true,idb:null,ios:typeof navigator.standalone==='boolean',app:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
-function saveAll(){let ok=true;try{localStorage.setItem('pr28-hq1',JSON.stringify(S))}catch(e){ok=false}HEALTH.ls=ok;idb.set('pr28-hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
+function saveAll(){let ok=true;try{localStorage.setItem('pr31-hq1',JSON.stringify(S))}catch(e){ok=false}HEALTH.ls=ok;idb.set('pr31-hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
 function storeWarn(){const el=$('#warn');if(!el)return;let m='';
   if(HEALTH.ios&&!HEALTH.app)m="You're in Safari, not the installed app. Data saved here stays separate from the home-screen app. Close this and open Homework quest from its home-screen icon (or use Share, then Add to Home Screen).";
   else if(!HEALTH.ls&&HEALTH.idb===false)m="This device is blocking storage, so nothing will be kept when the app closes. On iPhone or iPad: Settings > Apps > Safari, turn off Block All Cookies, and don't use Private Browsing.";
@@ -411,7 +418,7 @@ function saveReward(r){r={...r,updatedAt:Date.now()};S.rewards=[...S.rewards.fil
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
 function saveKids(list){const now=Date.now();S.kids=list.map(k=>({...k,updatedAt:k.updatedAt||now}));S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
-function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('pr28-hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
+function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('pr31-hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
@@ -441,16 +448,127 @@ function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retur
 function commit(d,msg,kid){kid=kid||cid();
   const g=st(kid).goal,before=earned(S.days[d.key],kid),after=earned(d,kid);
   if(before<g&&after>=g){const keep=S.days[d.key];S.days[d.key]=d;const s=streak(kid);S.days[d.key]=keep;
-    if(s>0&&s%5===0&&!evs(d,kid).some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st(kid).vals.streak,null,kid);
+    if(s>0&&s%5===0&&!clockBad(d)&&!evs(d,kid).some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st(kid).vals.streak,null,kid);
     if(kid!==cid()){saveDay(d);toast(`${kname(kids().find(x=>x.id===kid))} reached the daily goal!`);return}
     saveDay(d);burst();chime(true);toast("Daily goal reached! Today's reward is unlocked.");return}
   saveDay(d);if(msg)toast(msg)
 }
-function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg');$('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;$('#pinIn').value='';
-  const ok=e=>{e.preventDefault();const v=$('#pinIn').value;dl.close();cleanup();res(v===String(st().pin))};
-  const no=()=>{dl.close();cleanup();res(false)};
-  const cleanup=()=>{$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no)};
-  $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.showModal();$('#pinIn').focus()})}
+/* ---------- parent lock-down ----------
+   Wrong PINs: counted on this device only (hq1pinlock). Every 5 wrong PINs start a wait of 1, 2, 4, 8, then at most 15 minutes. Never permanent:
+   a right PIN, an hour with no wrong PIN, or a new PIN set on any family device (settings.pinAt) starts the count fresh.
+   Auto-lock: after lockMin idle minutes (default 2), when the app is hidden, and on leaving for Quests, Shop or Progress
+   (Homework help keeps it open because parent tools live there too: math pins, hard-history unlocks, deck editing).
+   Recovery: change the PIN on another unlocked family device (it syncs), a one-time recovery code (settings.rec keeps only a salted SHA-256),
+   or, last resort, a 24-hour reset of the parent settings, shown on every family device and cancelable by any parent. Kids' points are never touched.
+   Clock: hq1clock keeps the latest time this device has seen. A clock set back, a day dated in the future, or a clock 10+ minutes off the sync
+   server flags that day: it earns no streak (and doesn't break one) until a parent taps "Count it". */
+const PLWAIT=[1,2,4,8,15],PL_KEY='pr31-hq1pinlock',CL_KEY='pr31-hq1clock',RESET_MS=24*3600000,SKEW=10*60000;
+const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}};
+const lsW=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+function plState(){let o=lsJ(PL_KEY);const pa=S.settings?.pinAt||0,now=Date.now();
+  if((o.pinAt||0)!==pa||(!o.until&&o.last&&Math.abs(now-o.last)>3600000)){o={pinAt:pa};lsW(PL_KEY,o)}
+  return o}
+function plLeft(){const o=plState();if(!o.until)return 0;const now=Date.now(),len=(o.len||1)*60000;
+  if(o.until-now>len){o.until=now+len;lsW(PL_KEY,o)}  /* clock set back: never longer than the wait itself */
+  const l=o.until-now;if(l<=0){delete o.until;o.last=now;lsW(PL_KEY,o);return 0}return l}
+const plNext=o=>PLWAIT[Math.min(o.lvl||0,PLWAIT.length-1)];
+function plWrong(){const o=plState();o.fails=(o.fails||0)+1;o.last=Date.now();
+  if(o.fails>=5){o.len=plNext(o);o.lvl=(o.lvl||0)+1;o.fails=0;o.until=Date.now()+o.len*60000}
+  lsW(PL_KEY,o);return o}
+const plRight=()=>lsW(PL_KEY,{pinAt:S.settings?.pinAt||0});
+const mins=ms=>{const m=Math.ceil(ms/60000);return m+' minute'+(m===1?'':'s')};
+function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg'),inp=$('#pinIn'),okB=$('#pinOk'),er=$('#pinErr');
+  $('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;inp.value='';er.textContent='';let waited=false;
+  const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;
+    if(l>0){waited=true;er.textContent=`Too many wrong PINs. Try again in ${fmt(l)}.`}
+    else if(waited){waited=false;er.textContent='You can try again now.';inp.focus()}};
+  const ok=e=>{e.preventDefault();if(plLeft()>0)return paint();const v=inp.value;
+    if(v===String(st().pin)){plRight();done(true);return}
+    const o=plWrong();inp.value='';
+    if(o.until)paint();else{const n=5-o.fails;er.textContent=`Wrong PIN. ${n} more ${n===1?'try':'tries'} before a ${plNext(o)}-minute wait.`;inp.focus()}};
+  const no=()=>done(false),esc_=e=>{e.preventDefault();done(false)},fg=()=>{done(false);recOpen()};
+  const iv=setInterval(paint,1000);
+  const done=v=>{clearInterval(iv);dl.close();$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no);dl.removeEventListener('cancel',esc_);$('#pinForgot').removeEventListener('click',fg);res(v)};
+  $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.addEventListener('cancel',esc_);$('#pinForgot').addEventListener('click',fg);
+  paint();dl.showModal();if(!inp.disabled)inp.focus()})}
+
+/* recovery code: 12 characters with no look-alikes (0/O, 1/I/L), shown once; only a salted hash is kept */
+const RC_AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function rcMake(){const out=[];while(out.length<12){for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&out.length<12)out.push(RC_AB[b%31])}return out.join('').replace(/(.{4})(?=.)/g,'$1-')}
+const rcNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function rcHash(code,salt){return hex(await crypto.subtle.digest('SHA-256',enc.encode('hwq-rec:'+salt+':'+rcNorm(code))))}
+async function rcNew(){const code=rcMake(),salt=hex(crypto.getRandomValues(new Uint8Array(8)));return{code,rec:{h:await rcHash(code,salt),salt,at:Date.now()}}}
+/* sync server time, when its reply shows a Date header: SRV.off = server minus device */
+const SRV={off:null,at:0};
+const fixedNow=()=>SRV.off!==null&&Date.now()-SRV.at<6*3600000?Date.now()+SRV.off:Date.now();
+const clockOff=()=>SRV.off!==null&&Date.now()-SRV.at<6*3600000&&Math.abs(SRV.off)>SKEW;
+const resetDue=r=>r&&!clockOff()&&fixedNow()-r.at>=RESET_MS;
+const when=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let RC={view:'menu',code:''};
+function recOpen(view,code){RC={view:view||'menu',code:code||''};recPaint();const dl=$('#recDlg');if(!dl.open)dl.showModal()}
+function recClose(){RC={view:'menu',code:''};$('#recDlg').close()}
+function recPaint(){const s=st(),r=S.settings?.reset,el=$('#recIn');let h='';
+  if(RC.view==='menu'){
+    h=`<h3 style="margin:0">Forgot the parent PIN?</h3><p class="muted" style="margin:4px 0 0">Try these in order. The kids' points, quests and rewards stay as they are.</p>
+    <h4>1. Use another family device</h4><p style="margin:0">${SY?'If the Parent tab is unlocked on another family device, change the PIN there in Parent &gt; Settings. The new PIN reaches this device when it syncs.':'Family sync is off on this device, so another device can\'t change its PIN. Skip to step 2.'}</p>
+    <h4>2. Use the recovery code</h4>${S.settings?.rec?`<form id="recF"><label for="recCodeIn">The 12-character code you wrote down when you chose the PIN</label><input id="recCodeIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="margin-top:6px"><p id="recErr" class="pinErr" role="alert"></p><button class="go" style="margin-top:8px">Unlock with the code</button></form>`:'<p class="muted" style="margin:0">No recovery code has been made for this family yet.</p>'}
+    <h4>3. Reset the parent settings (last resort)</h4>${r?`<p style="margin:0">A reset was asked for ${esc(when(r.at))}. ${resetDue(r)?'The waiting time is over.':clockOff()?'This device\'s clock doesn\'t match the sync server, so the reset can\'t finish here.':`It can finish after ${esc(when(r.at+RESET_MS))}.`}</p>${resetDue(r)?'<button class="hot" data-rc="finish" style="margin-top:8px">Finish the reset now</button>':''}`
+      :`<p style="margin:0">The PIN goes back to 1234, and point values, point costs, the daily cost limit and the recovery code go back to the starting settings. Kids' points, quests, rewards and names stay. It takes 24 hours, and every family device shows a notice the whole time, so any parent can cancel it.</p><button class="hot" data-rc="start" style="margin-top:8px">Start the 24-hour reset</button>`}
+    <div class="row" style="margin-top:14px"><button class="ghost" data-rc="close">Close</button></div>`}
+  if(RC.view==='newpin')h=`<h3 style="margin:0">Choose a new parent PIN</h3><p class="muted" style="margin:4px 0 0">4 to 8 digits. Not 1234, and not a birthday the kids know.</p>
+    <form id="npF"><label for="np1">New PIN</label><input id="np1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label for="np2" style="display:block;margin-top:8px">Type it again</label><input id="np2" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <p id="npErr" class="pinErr" role="alert"></p><div class="row" style="margin-top:12px">${RC.code==='must'?'':'<button type="button" class="ghost" data-rc="close">Not now</button>'}<button class="go">Save the PIN</button></div></form>`;
+  if(RC.view==='code')h=`<h3 style="margin:0">Your recovery code</h3><p style="margin:6px 0 0">Write it down or take a screenshot, and keep it where the kids can't see it. If you forget the PIN, it unlocks the Parent tab once, even without internet.</p>
+    <p class="recCode" aria-label="Recovery code">${esc(RC.code)}</p><p class="muted" style="font-size:14px;margin:0">It won't be shown again. You can make a new one any time in Parent &gt; Settings.</p>
+    <div class="row" style="margin-top:12px"><button class="go" data-rc="close">I saved it</button></div>`;
+  el.innerHTML=h;const f=el.querySelector('input');if(f)f.focus()}
+async function savePin(pin){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),pin,pinAt:Date.now(),rec});plRight();return code}
+async function rcMakeNew(){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),rec});return code}
+$('#recDlg').addEventListener('cancel',e=>{if(RC.view==='code'||RC.code==='must')e.preventDefault()});
+$('#recDlg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='recF'){const er=$('#recErr'),l=plLeft();if(l>0){er.textContent=`Too many wrong tries. Try again in ${fmt(l)}.`;return}
+    const rec=S.settings?.rec;if(!rec)return;const v=$('#recCodeIn').value;
+    if(rcNorm(v).length===12&&await rcHash(v,rec.salt)===rec.h){plRight();parent=true;LK.t=performance.now();tab='parent';ptab='settings';use('recover');render();recOpen('newpin','must');return}
+    const o=plWrong();$('#recCodeIn').value='';er.textContent=o.until?`Too many wrong tries. Try again in ${mins(o.len*60000)}.`:'That code doesn\'t match. Check for typos.'}
+  if(f.id==='npF'){const a=$('#np1').value.trim(),b=$('#np2').value.trim(),er=$('#npErr');
+    if(!/^\d{4,8}$/.test(a))return er.textContent='Use 4 to 8 digits.';if(a==='1234')return er.textContent='Pick something other than 1234.';if(a!==b)return er.textContent='The two PINs don\'t match.';
+    const code=await savePin(a);toast('New PIN saved.');recOpen('code',code)}});
+$('#recDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-rc]');if(!b)return;const a=b.dataset.rc;
+  if(a==='close')return recClose();
+  if(a==='start'){use('pinreset');saveSettings({...(S.settings||{}),reset:{id:uid(),at:fixedNow(),dev:DEVID}});toast('Reset started. Every family device will show a notice for 24 hours.');return recPaint()}
+  if(a==='finish'){const r=S.settings?.reset;if(!resetDue(r))return recPaint();
+    const ns={...(S.settings||{}),pin:DEF.pin,pinAt:Date.now(),vals:{...DEF.vals},costs:clone(DEF.costs),costCap:DEF.costCap,rec:null,reset:null,resetGone:[...(S.settings?.resetGone||[]),r.id].slice(-20)};delete ns.lockMin;
+    saveSettings(ns);plRight();parent=true;LK.t=performance.now();tab='parent';ptab='today';render();toast('Parent settings reset. The PIN is 1234 for now.');recOpen('newpin','must')}});
+
+/* auto-lock */
+const LK={t:performance.now()};
+const lockMins=()=>{const m=Number(S.settings?.lockMin);return Number.isFinite(m)&&m>=1&&m<=15?m:2};
+function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;if($('#recDlg').open&&RC.view!=='code'&&RC.code!=='must')recClose();
+  if($('#main').contains(document.activeElement))document.activeElement.blur?.();pend=false;render();if(msg)toast(msg)}
+for(const ev of ['pointerdown','keydown','input','wheel'])addEventListener(ev,()=>{LK.t=performance.now()},{capture:true,passive:true});
+setInterval(()=>{if(parent&&!$('#recDlg').open&&performance.now()-LK.t>lockMins()*60000)lockNow(`Parent panel locked after ${mins(lockMins()*60000)} with no taps.`)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lockNow()});
+
+/* clock check */
+const clockBad=d=>!!(d&&d.clock&&!d.clockOk);
+function clockCheck(){if(mode==='loading')return;const o=lsJ(CL_KEY),now=Date.now(),tk=today();let why=null;
+  if(o.max&&now<o.max-SKEW)why='back';
+  if(clockOff())why=SRV.off>0?'back':'ahead';
+  const fix=[];
+  if(why){const d=dayOf(tk);if(!d.clock&&!d.clockOk){d.clock={why,at:now};fix.push(d)}}
+  for(const k of Object.keys(S.days))if(k>tk){const d=dayOf(k);if(!d.clock&&!d.clockOk&&(d.events?.length||d.quests?.length)){d.clock={why:'future',at:now};fix.push(d)}}
+  lsW(CL_KEY,{max:why==='back'?now:Math.max(o.max||0,now)});
+  for(const d of fix)saveDay(d)}
+const CLWHY={back:'the clock was set back',ahead:'the clock was ahead of the real time',future:'this day was used before it came'};
+function vClock(){const t=new Date(),lo=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-30));
+  const bad=Object.values(S.days).filter(d=>d.key>=lo&&clockBad(d)).sort((a,b)=>a.key<b.key?1:-1);
+  if(!bad.length)return'';
+  return `<div class="card"><h2 style="font-size:24px">Clock changes</h2><p class="muted" style="margin:4px 0">On these days the device's date or time looked changed, so they don't count toward the streak. If it was an honest mistake, tap Count it. ${DATETIP}</p>
+   ${bad.map(d=>`<div class="rw"><span><b>${esc(pkey(d.key).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</b> <span class="muted">· ${esc(CLWHY[d.clock.why]||'clock changed')}</span></span><button class="ghost" data-a="clockOk" data-k="${esc(d.key)}" style="flex:none">Count it</button></div>`).join('')}</div>`}
+const DATETIP='To stop date changes on an iPad, turn on Screen Time with a passcode (Settings &gt; Screen Time &gt; Lock Screen Time Settings). Then check that Settings &gt; General &gt; Date &amp; Time &gt; Set Automatically is on and greyed out.';
+/* shown on every tab and every family device while a parent-settings reset waits */
+function resetNote(){const r=S.settings?.reset;if(!r)return'';
+  return `<div class="warn" role="status" style="margin:0 0 12px">Someone asked to reset the parent PIN and settings (${esc(when(r.at))}). It can finish after ${esc(when(r.at+RESET_MS))}. ${parent?'If no parent asked for this, cancel it.':'If a parent didn\'t ask for this, unlock the Parent tab and cancel it.'}${parent?' <button class="go" data-a="resetCancel" style="margin-left:6px">Cancel the reset</button>':''}</div>`}
 
 /* ---------- header ---------- */
 function hero(){
@@ -521,7 +639,7 @@ function vProgress(){
 let ptab='today';
 function vParent(){
   const s=st(),v=s.vals;
-  if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><button class="go" data-a="unlock">Unlock with PIN</button>${S.settings?'':'<p class="muted" style="font-size:14px">The starting PIN is 1234. Change it in settings.</p>'}</div>`;
+  if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><div class="row"><button class="go" data-a="unlock">Unlock with PIN</button><button class="ghost" data-a="forgot">Forgot the PIN?</button></div>${String(s.pin)===DEF.pin?'<p class="muted" style="font-size:14px">The starting PIN is 1234. You\'ll be asked to choose your own.</p>':''}</div>`;
   const d=dayOf(today());
   const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),KN=q=>multi?`<b>${esc(kname(ks.find(k=>k.id===kidOf(q))))}</b> · `:'';
   const checks=(multi?d.quests.filter(live):myQ(d)).flatMap(q=>(q.sprints||[]).map((sp,i)=>({q,sp,i}))).filter(x=>!x.sp.checked);
@@ -535,8 +653,9 @@ function vParent(){
   const SUB=[['today','Today'],['kids','Kids & rewards'],['settings','Settings'],['family','Family & data']];
   const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}${k==='today'&&hhNew()?` <span class="n hhN" aria-label="${hhNew()} new hard history reads">${hhNew()}</span>`:''}</button>`).join('')}</div>`;
   const body={
-  today:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
+  today:()=>`${String(s.pin)===DEF.pin?`<div class="warn" style="margin:0 0 12px">The PIN is still 1234, the first one kids try. <button class="go" data-a="newPin" style="margin-left:6px">Choose your own PIN</button></div>`:!S.settings?.rec?`<div class="card" style="margin:0 0 12px"><b>No recovery code yet.</b> <span class="muted">It lets you back in if the PIN is forgotten.</span> <button class="ghost" data-a="newRec" style="margin-left:6px">Make a recovery code</button></div>`:''}${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
    ${multi?vKidsAll(d):''}
+   ${vClock()}
    ${vHHParent()}
    <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
   </div><div>
@@ -562,7 +681,10 @@ function vParent(){
     <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
     <label class="chk"><input type="checkbox" id="aWarn" ${s.alarm.warn?'checked':''}> Heads-up 1 minute before the end</label>
     <div class="row"><button type="button" data-a="testAlarm">Test the alarm</button></div></div>
-    <div class="card"><h2 style="font-size:24px">${multi?'Whole family: PIN and limit':'PIN and limit'}</h2><p class="muted" style="font-size:14px;margin:0 0 4px">The daily cost limit caps how many points can be taken away in one day.</p><div class="vals"><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label></div></div>
+    <div class="card"><h2 style="font-size:24px">${multi?'Whole family: PIN and limit':'PIN and limit'}</h2><p class="muted" style="font-size:14px;margin:0 0 4px">The daily cost limit caps how many points can be taken away in one day.</p><div class="vals"><label>Daily cost limit<input id="sCap" type="number" min="0" max="50" value="${s.costCap}"></label><label>Parent PIN<span style="display:flex;gap:6px;align-items:center"><input id="sPin" ${maskAttr('sPin')} inputmode="numeric" maxlength="8" autocomplete="off" style="flex:1 1 auto;min-width:0" value="${esc(s.pin)}">${eyeBtn('sPin','parent PIN')}</span></label><label>Auto-lock after (minutes)<input id="sLock" type="number" min="1" max="15" value="${lockMins()}"></label></div>
+    <p class="muted" style="font-size:14px;margin:8px 0 4px">The panel also locks when the app is closed or you go to Quests, Shop or Progress. 5 wrong PINs start a short wait (1 minute, growing to 15 at most).</p>
+    <div class="rw"><span>Recovery code: <b>${S.settings?.rec?'made '+esc(new Date(S.settings.rec.at).toLocaleDateString()):'none yet'}</b></span><button type="button" class="ghost" data-a="newRec" style="flex:none">${S.settings?.rec?'Make a new code':'Make a recovery code'}</button></div>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">${DATETIP}</p></div>
    </div><div>
     <div class="card"><h2 style="font-size:24px">Points for each step</h2>
     <div class="vals">${[['record','Write down a quest'],['init','Teacher initialed'],['sprint','Finish a sprint'],['quest','Finish a quest'],['check','Self-check matches'],['pack','Packed in bag'],['turnin','Turned in'],['streak','5-day streak bonus']].map(([k,l])=>`<label>${l}<input id="v_${k}" type="number" min="0" max="100" value="${v[k]}"></label>`).join('')}</div></div>
@@ -639,11 +761,11 @@ function vFeatures(){
    A quest can carry q.guide (a card id) so the guide is one tap away in the quest and during its sprint. */
 const MX=window.HWQMath||null;
 const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,exI:0,exN:3,exList:null,exFor:null,tryN:0,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
-try{MS.smart=localStorage.getItem('pr28-hq1msmart')==='1'}catch(e){}
-try{const b=localStorage.getItem('pr28-hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
+try{MS.smart=localStorage.getItem('pr31-hq1msmart')==='1'}catch(e){}
+try{const b=localStorage.getItem('pr31-hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
 const mCard=id=>MX&&MX.CARDS.find(c=>c.id===id);
-const mRecent=()=>{try{return JSON.parse(localStorage.getItem('pr28-hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
-function mRemember(id){try{localStorage.setItem('pr28-hq1mrec',JSON.stringify([id,...mRecent().filter(x=>x!==id)].slice(0,8)))}catch(e){}}
+const mRecent=()=>{try{return JSON.parse(localStorage.getItem('pr31-hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
+function mRemember(id){try{localStorage.setItem('pr31-hq1mrec',JSON.stringify([id,...mRecent().filter(x=>x!==id)].slice(0,8)))}catch(e){}}
 const mPins=()=>(st().mathPins||[]).filter(mCard);
 const mRoot=()=>MS.dlg?$('#mDlgIn'):$('#main');
 const HINT={num:'Your answer',choice:'',expr:'Your answer, like 3(x + 2)',line:'y = …',pair:'(x, y)',set:'x = …, like 2, −5',ineq:'Like x > 3 or −2 < x ≤ 4',rem:'Like 12 R 3',sci:'Like 3.2 × 10^5'};
@@ -778,11 +900,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(m==='stuckPick'){const node=MX.STUCK[MS.stuck[MS.stuck.length-1]],o=node.o[Number(b.dataset.i)];if(!o)return;if(Array.isArray(o[2]))MS.leaf=o[2];else MS.stuck=[...MS.stuck,o[2]];mUpdate();mRoot().querySelector('#mRes')?.scrollIntoView({block:'nearest'});return}
   if(m==='stuckBack'){if(MS.leaf)MS.leaf=null;else MS.stuck=MS.stuck.slice(0,-1);return mUpdate()}
   if(m==='stuckX'){MS.stuck=null;MS.leaf=null;return mUpdate()}
-  if(m==='smartOn'){MS.smart=true;try{localStorage.setItem('pr28-hq1msmart','1')}catch(x){}use('mathsmart');mSmartPaint();MX.sem.start().catch(()=>{});return}
-  if(m==='smartOff'){MS.smart=false;try{localStorage.removeItem('pr28-hq1msmart')}catch(x){}return mSmartPaint()}
+  if(m==='smartOn'){MS.smart=true;try{localStorage.setItem('pr31-hq1msmart','1')}catch(x){}use('mathsmart');mSmartPaint();MX.sem.start().catch(()=>{});return}
+  if(m==='smartOff'){MS.smart=false;try{localStorage.removeItem('pr31-hq1msmart')}catch(x){}return mSmartPaint()}
   if(m==='home'){MS.id=null;return mPaint()}
   if(m==='dlgx')return mCloseDlg();
-  if(m==='band'){MS.band=b.dataset.b===''?null:Number(b.dataset.b);try{localStorage.setItem('pr28-hq1mband',MS.band??'')}catch(x){}
+  if(m==='band'){MS.band=b.dataset.b===''?null:Number(b.dataset.b);try{localStorage.setItem('pr31-hq1mband',MS.band??'')}catch(x){}
     r.querySelectorAll('[data-m=band]').forEach(x=>x.setAttribute('aria-pressed',x===b));mUpdate(r);return}
   if(!c)return;
   if(m==='meth'){MS.meth=Number(b.dataset.i)||0;r.querySelector('.mMeth').innerHTML=mSteps(c);return}
@@ -1067,7 +1189,7 @@ function spFix(v){delete DR.spIn;delete DR.spFixIn;const rd=SD.rd;if(!rd||!rd.sp
 function spNext(ok){const rd=SD.rd;rd.stage=rd.mode==='hear'?'write':'look';answer(ok);if(SD.rd&&!SD.rd.done){spFocus();spAuto()}}
 
 /* ---- Reading: one chunk at a time, read aloud with word highlighting, a one-line recap before the next chunk ---- */
-const rdKey=k=>'pr28-hq1read.'+(k||sKid());
+const rdKey=k=>'pr31-hq1read.'+(k||sKid());
 function lsGet(key){try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&x.at&&Date.now()-x.at>KEEPD*864e5){localStorage.removeItem(key);return null}return x}catch(e){return null}}
 function lsSet(key,v){try{if(v)localStorage.setItem(key,JSON.stringify({...v,at:Date.now()}));else localStorage.removeItem(key)}catch(e){}}
 const RS={say:null,word:-1};
@@ -1131,7 +1253,7 @@ const WS={stuck:null,show:false};
 function wrGet(){return lsGet(wrKey())}
 function wrSet(v){lsSet(wrKey(),v);if(!v)for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k]}
 let wrT=null;
-const WXE={key:'pr28-hq1write.',T:WT,checks:WCHECK,def:'opinion',feat:'write',title:'Writing',sub:'Say it first, plan it, then write one part at a time.',
+const WXE={key:'pr31-hq1write.',T:WT,checks:WCHECK,def:'opinion',feat:'write',title:'Writing',sub:'Say it first, plan it, then write one part at a time.',
   intro:`<p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say everything you know. Spelling and order don't matter yet.</p>
     <p class="sTip"><b>Plan with a map.</b> Sort your ideas into the parts of the piece before you write sentences.</p>
     <p class="sTip"><b>One part at a time.</b> Write one part, then move on. Fix things at the end with the checklist.</p>`};
@@ -1231,7 +1353,7 @@ const SCT={
  cmp:{n:'Compare two things',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
   s:[['a','Thing 1: facts',['… has…','… is…','One fact about … is…']],['b','Thing 2: facts',['… has…','… is…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
 const SCCHECK=['My claim or answer matches the question','I used observations or numbers as evidence','My reasoning uses a science idea or science word','Every sentence starts with a capital letter and ends with punctuation','I heard it read aloud and it makes sense'];
-const WXS={key:'pr28-hq1sci.',T:SCT,checks:SCCHECK,def:'cer',feat:'scilab',title:'Science write-ups',
+const WXS={key:'pr31-hq1sci.',T:SCT,checks:SCCHECK,def:'cer',feat:'scilab',title:'Science write-ups',
   intro:`<p class="sTip"><b>Claim, evidence, reasoning.</b> Say what you found, show the data that proves it, then explain the science idea behind it.</p>
    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what happened in the lab or what you read.</p>
    <p class="sTip"><b>Use numbers.</b> "It grew 4 cm in 3 days" is stronger evidence than "it grew a lot".</p>`};
@@ -1242,7 +1364,7 @@ function vScience(){const h=hidden(),v=SC.filter(([id])=>!h.includes(id));if(!v.
 /* ---- maps: steps in order, a cycle, cause and effect, or a timeline; one map per subject on this device ---- */
 const MKIND={steps:['Steps in order','Things that happen one after another, like how a seed grows.'],cycle:['A cycle','Steps that loop back to the start, like the water cycle.'],
   cause:['Cause and effect','What made something happen, and what happened because of it.'],time:['Timeline','Dates or times and what happened, in order.']};
-const MXS={key:'pr28-hq1map.sci.',kinds:['steps','cycle','cause'],feat:'scimap',ex:{steps:'How a seed grows',cycle:'The water cycle',cause:'Why ice melts'}};
+const MXS={key:'pr31-hq1map.sci.',kinds:['steps','cycle','cause'],feat:'scimap',ex:{steps:'How a seed grows',cycle:'The water cycle',cause:'Why ice melts'}};
 let MX_=MXS;const MP={view:false,del:false};
 const mpKey=k=>MX_.key+(k||sKid());
 const mpGet=()=>lsGet(mpKey()),mpSet=v=>lsSet(mpKey(),v);
@@ -1319,11 +1441,11 @@ const SST={
  cmp:{n:'Compare two places, times or groups',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
   s:[['a','Thing 1: facts',['… had…','… was…','One fact about … is…']],['b','Thing 2: facts',['… had…','… was…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
 const SSCHECK=['My answer matches the question','I named where my evidence comes from (text, page, map or document)','I explained how the evidence supports my answer','Names, places and dates are spelled right and start with capitals','I heard it read aloud and it makes sense'];
-const WXSS={key:'pr28-hq1ss.',T:SST,checks:SSCHECK,def:'race',feat:'sswrite',title:'Social studies write-ups',
+const WXSS={key:'pr31-hq1ss.',T:SST,checks:SSCHECK,def:'race',feat:'sswrite',title:'Social studies write-ups',
   intro:`<p class="sTip"><b>Answer, then prove it.</b> Say your answer, show where it comes from (a page, a map or a document), then explain how it proves your answer.</p>
    <p class="sTip"><b>Ask who made it.</b> Before you trust a source, check who made it, when, and why.</p>
    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what you remember from the chapter.</p>`};
-const MXSS={key:'pr28-hq1map.ss.',kinds:['time','cause','steps'],feat:'ssmap',ex:{time:'The road to the American Revolution',cause:'Why the colonists protested',steps:'How a bill becomes a law'}};
+const MXSS={key:'pr31-hq1map.ss.',kinds:['time','cause','steps'],feat:'ssmap',ex:{time:'The road to the American Revolution',cause:'Why the colonists protested',steps:'How a bill becomes a law'}};
 function vSocial(){const h=hidden(),v=SS.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===sstab))sstab=v[0][0];
   const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Social studies sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-ss="${id}" aria-pressed="${sstab===id}">${l}</button>`).join('')}</div>`:'';
   return bar+(sstab==='ssmap'?vMap(MXSS):sstab==='ssword'?vWords('Social studies'):vWriter(WXSS))}
@@ -1343,7 +1465,7 @@ const URN={Northeast:'Northeast',Midwest:'Midwest',South:'South',West:'West'};
 const GSETS=()=>[['us-all','All 50 states','us'],...Object.keys(URN).map(k=>['us-'+k,`The ${k}`,'us']),['cont','The 7 continents','world'],['ocean','The 5 oceans','world'],...Object.keys(CTN).filter(k=>k!=='AN').map(k=>['w-'+k,`Countries of ${CTN[k]}`,'world']),['w-all','Every country','world']];
 const GMODES=[['find','Find it','Tap the place on the map.'],['name','Name it','Pick its name from 4.'],['cap','Capitals','Pick the capital from 4.'],['flag','Flags','Pick the country for the flag.']];
 const gModesFor=s=>s==='ocean'?['name']:s==='cont'?['find','name']:s.startsWith('us')?['find','name','cap']:['find','name','cap','flag'];
-const gKey=k=>'pr28-hq1geo.'+(k||sKid());
+const gKey=k=>'pr31-hq1geo.'+(k||sKid());
 const gStore=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')||{}}catch(e){return {}}};
 const gSave=o=>{try{localStorage.setItem(gKey(),JSON.stringify(o))}catch(e){}};
 function geoLoad(){if(window.GEO||GG.load===1)return;GG.load=1;const s=document.createElement('script');s.src='geo/maps.js';
@@ -1383,7 +1505,7 @@ function gAsk(it,plain){const r=GG.rd,b=s=>plain?s:`<b>${esc(s)}</b>`;
 function gSvg(set){const M=gMap(set),v=gView(set),z=M.w/v[2],w=set.startsWith('us')?null:GEO.world;
   const inSet=set==='cont'||set==='ocean'||set==='w-all'?null:new Set(gPool(set,'name').map(p=>p.id));
   const dots=[];const body=M.shapes.map(s=>{const cls=['gP'];if(s.t)cls.push('gT');if(s.dz)cls.push('gDz');if(inSet&&!inSet.has(s.id))cls.push('gOut');
-    if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>PR 28 test</title></circle>`);
+    if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>PR 31 test</title></circle>`);
     return s.d?`<path class="${cls.join(' ')}" data-g="${esc(s.id)}" d="${s.d}"></path>`:''}).join('');
   const oc=set==='ocean'?GEO.world.oceans.map((o,i)=>`<circle class="gOc" data-o="o${i}" cx="${o.c[0]}" cy="${o.c[1]}" r="${(v[2]/45).toFixed(1)}"></circle>`).join(''):'';
   return `<svg class="gMap" viewBox="${v.join(' ')}" data-vb0="${v.join(' ')}" role="img" aria-label="Map: ${esc(gSetName(set)||'')}" preserveAspectRatio="xMidYMid meet">
@@ -1750,7 +1872,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]'
 });
 /* Parent tab: hard-history cards the kids opened, newest first; "new" is remembered on this device */
 function hhReads(){const out=[];for(const d of Object.values(S.days||{}))for(const e of (d.events||[]))if(e.kind==='hh'&&!(S.gone||[]).includes(e.id))out.push(e);return out.sort((a,b)=>b.at-a.at)}
-const hhSeen=()=>{try{return Number(localStorage.getItem('pr28-hq1hhseen'))||0}catch(e){return 0}};
+const hhSeen=()=>{try{return Number(localStorage.getItem('pr31-hq1hhseen'))||0}catch(e){return 0}};
 const hhNew=()=>{const s=hhSeen();return hhReads().filter(e=>e.at>s).length};
 function vHHParent(){const r=hhReads().slice(0,12);if(!r.length)return '';const s=hhSeen(),ks=kids(),multi=ks.length>1;
   return `<div class="card"><h2 style="font-size:24px">Hard history read</h2><p class="muted" style="margin:4px 0 8px">Geography cards and History lessons about slavery, genocide or mass killing that ${multi?'your kids':'your kid'} opened. A good time to ask what they think and how they feel about it.</p>
@@ -1769,7 +1891,7 @@ function hisLoad(cb){if(window.HISTORY)return cb&&cb();(HI.wait=HI.wait||[]).pus
   const s=document.createElement('script');s.src='history/lessons.js';s.onload=()=>{HI.load=2;const w=HI.wait||[];HI.wait=null;w.forEach(f=>f&&f())};
   s.onerror=()=>{HI.load=0;HI.wait=null;s.remove();toast('The History lessons could not load. Try again when online.');sPaint()};document.head.appendChild(s)}
 const hiAll=()=>window.HISTORY?.L||{};
-const hiKey=k=>'pr28-hq1hist.'+(k||sKid());
+const hiKey=k=>'pr31-hq1hist.'+(k||sKid());
 function hiProg(k){try{return JSON.parse(localStorage.getItem(hiKey(k))||'{}')||{}}catch(e){return {}}}
 function hiSave(id,pg,done){const p=hiProg();const o=p[id]||{};p[id]={p:Math.max(o.p||0,pg),d:o.d||(done?1:0),at:Date.now()};try{localStorage.setItem(hiKey(),JSON.stringify(p))}catch(e){}}
 const hiL=b=>Array.isArray(b)?(b[HI.lv]??b[0]):String(b??'');
@@ -1904,7 +2026,7 @@ function render(){
   pend=false;hero();
   if(mode==='loading'){m.innerHTML='<p class="muted">Loading your quests…</p>';return}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  m.innerHTML=({quests:vQuests,help:vHelp,shop:vShop,progress:vProgress,parent:vParent})[tab]();
+  m.innerHTML=resetNote()+(parent&&tab!=='parent'?'<div class="lockBar"><span>Parent mode is on.</span><button class="ghost" data-a="lock">Lock</button></div>':'')+({quests:vQuests,help:vHelp,shop:vShop,progress:vProgress,parent:vParent})[tab]();
   for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
 }
 /* unsaved entries survive every redraw until their form is submitted */
@@ -1914,7 +2036,7 @@ $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener(
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;rdStop();MP.view=false;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(parent&&!['parent','help'].includes(b.dataset.t))lockNow();tab=b.dataset.t;rdStop();MP.view=false;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -1993,9 +2115,10 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const pin=$('#sPin').value.trim()||s.pin;
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs};
+    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin);
     if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,set:{...own,alarm},updatedAt:Date.now()}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
-    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}}
+    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}
+    if(pinNew){plRight();rcMakeNew().then(c=>recOpen('code',c))}}
 });
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
@@ -2008,12 +2131,17 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
-  if(a==='hhseen'){try{localStorage.setItem('pr28-hq1hhseen',String(Date.now()))}catch(x){}return render()}
-  if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;use('parent');render()}else toast('Wrong PIN.')}
+  if(a==='hhseen'){try{localStorage.setItem('pr31-hq1hhseen',String(Date.now()))}catch(x){}return render()}
+  if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');render()}}
+  if(a==='forgot'){recOpen();return}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
+  if(a==='newPin'){recOpen('newpin');return}
+  if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;use('recover');recOpen('code',await rcMakeNew());return}
+  if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
+  if(a==='resetCancel'){const r=S.settings?.reset;saveSettings({...(S.settings||{}),reset:null,resetGone:[...(S.settings?.resetGone||[]),r?.id].filter(Boolean).slice(-20)});toast('Reset canceled on every family device.');return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
   if(a==='uToggle'){const on=st().track!==false;saveSettings({...st(),track:!on});toast(on?'Usage stats paused. Nothing new is counted.':'Usage stats on.');return}
   if(a==='uClear'){if(!(await ask('Clear usage stats','Enter the PIN to clear usage stats on every family device.')))return toast('Not cleared.');
@@ -2034,7 +2162,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
 
 /* ---------- family sync (end-to-end encrypted) ---------- */
 const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
-let SY=null;try{SY=JSON.parse(localStorage.getItem('pr28-hq1sync')||'null')}catch(e){}
+let SY=null;try{SY=JSON.parse(localStorage.getItem('pr31-hq1sync')||'null')}catch(e){}
 const SYS={busy:false,again:false,last:0,err:'',timer:null,show:false};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2047,6 +2175,7 @@ async function keys(sy){const p=parseCode(sy.code);const k=await crypto.subtle.i
 async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
 async function open_(k,s){const b=b64d(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}
 async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const dh=Date.parse(r.headers.get('date')||'');if(dh){SRV.off=dh-Date.now();SRV.at=Date.now()}
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:await open_(K.key,rows[0].blob),version:rows[0].version}}
 async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
@@ -2058,16 +2187,22 @@ function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.spr
     turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
 function merge(a,b){
   const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
-  const sa=a.settings,sb=b.settings,settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);
+  const sa=a.settings,sb=b.settings;let settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);
+  if(settings)settings=mreset(settings,sa,sb);
   const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id)){const o=rw.get(r.id);if(!o||(r.updatedAt||0)>=(o.updatedAt||0))rw.set(r.id,r)}
   const days={};for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
     const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
     for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
     for(const e of [...(x.events||[]),...(y.events||[])])if(e&&!G.has(e.id))em.set(e.id,e);
-    days[k]={key:k,quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
+    const cl=x.clock||y.clock,cok=x.clockOk||y.clockOk;
+    days[k]={key:k,...(cl?{clock:cl}:{}),...(cok?{clockOk:cok}:{}),quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);if(!o||(k.updatedAt||0)>(o.updatedAt||0))km.set(k.id,k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
   return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
+/* a parent-settings reset survives any settings merge until it is canceled or finished (its id then sits in resetGone on every device) */
+function mreset(w,sa,sb){const rg=[...new Set([...(sa?.resetGone||[]),...(sb?.resetGone||[])])].sort().slice(-20);
+  const rs=[sa?.reset,sb?.reset].filter(r=>r&&r.id&&!rg.includes(r.id)).sort((x,y)=>x.at-y.at);
+  if(!rg.length&&!rs.length&&!w.reset)return w;return{...w,reset:rs[0]||null,resetGone:rg}}
 /* study decks: deck name and kid newest-wins; cards merge one by one, text (u) and review state (r.at) each newest-wins */
 function mdeck(a,b,G){const top=(b.u||0)>(a.u||0)?b:a,cm=new Map();
   for(const c of [...(a.cards||[]),...(b.cards||[])]){if(!c||!c.id||G.has(c.id))continue;const o=cm.get(c.id);if(!o){cm.set(c.id,c);continue}
@@ -2092,8 +2227,8 @@ async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navig
       const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
     if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
   catch(e){SYS.err=String(e.message||e).slice(0,80)}
-  finally{SYS.busy=false;syncLine();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
-function saveSY(){try{if(SY)localStorage.setItem('pr28-hq1sync',JSON.stringify(SY));else localStorage.removeItem('pr28-hq1sync')}catch(e){}idb.set('pr28-hq1sync',SY?JSON.stringify(SY):'')}
+  finally{SYS.busy=false;syncLine();clockCheck();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
+function saveSY(){try{if(SY)localStorage.setItem('pr31-hq1sync',JSON.stringify(SY));else localStorage.removeItem('pr31-hq1sync')}catch(e){}idb.set('pr31-hq1sync',SY?JSON.stringify(SY):'')}
 function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
 function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari tab, not the installed app'):(HEALTH.app?'installed app':'browser tab');
   const keep=HEALTH.ls||HEALTH.idb?'saving works':'storage blocked';return`<p class="muted" style="font-size:14px;margin:2px 0 6px">This device: ${where}, ${keep}.</p>`}
@@ -2122,18 +2257,18 @@ async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That
   try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
   catch(e){toast('Could not join: '+String(e.message||e).slice(0,60))}}
 addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300)}else{hidAt=Date.now();saveAll()}});
-setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync()}syncLine()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300);clockCheck()}else{hidAt=Date.now();saveAll()}});
+setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();clockCheck()}syncLine()},60000);
 
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('pr28-hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
-  bump('opens');render();syncLine();storeWarn();recoverStore()}
+function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('pr31-hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
+  bump('opens');render();syncLine();storeWarn();recoverStore();clockCheck()}
 async function recoverStore(){
-  try{localStorage.setItem('pr28-hq1t','1');HEALTH.ls=localStorage.getItem('pr28-hq1t')==='1';localStorage.removeItem('pr28-hq1t')}catch(e){HEALTH.ls=false}
-  HEALTH.idb=await idb.set('pr28-hq1t','1');
-  const iS=await idb.get('pr28-hq1'),iSy=await idb.get('pr28-hq1sync');
-  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr28-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
-  else if(SY&&iSy===undefined)idb.set('pr28-hq1sync',JSON.stringify(SY));
+  try{localStorage.setItem('pr31-hq1t','1');HEALTH.ls=localStorage.getItem('pr31-hq1t')==='1';localStorage.removeItem('pr31-hq1t')}catch(e){HEALTH.ls=false}
+  HEALTH.idb=await idb.set('pr31-hq1t','1');
+  const iS=await idb.get('pr31-hq1'),iSy=await idb.get('pr31-hq1sync');
+  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr31-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
+  else if(SY&&iSy===undefined)idb.set('pr31-hq1sync',JSON.stringify(SY));
   if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{},kids:x.kids||[],decks:x.decks||[]})}catch(e){}}
   else saveAll();
   storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
@@ -2143,7 +2278,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{let x=null;try{x=await window.claude?.use?.('db')}catch(e){}
   if(mode!=='loading')return;if(!x){clearTimeout(wait);useLocal();return}
-  db=x;const ready=()=>{if(mode!=='loading')return;clearTimeout(wait);mode='db';try{S.usage=JSON.parse(localStorage.getItem('pr28-hq1')||'null')?.usage||{}}catch(e){}bump('opens');$('#sync').textContent='Synced across your devices';render()};
+  db=x;const ready=()=>{if(mode!=='loading')return;clearTimeout(wait);mode='db';try{S.usage=JSON.parse(localStorage.getItem('pr31-hq1')||'null')?.usage||{}}catch(e){}bump('opens');$('#sync').textContent='Synced across your devices';render()};
   const fail=()=>{if(mode==='loading'){db=null;clearTimeout(wait);useLocal()}};
   try{
     db.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:null;render()},()=>{});
