@@ -33,6 +33,15 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  await A.click('[data-hi=era][data-e=""]');await w(A);
  await A.fill('[data-hi=q]','corsair');await w(A,300);
  check('search finds by name and keeps focus',(await A.$$eval('.hiTile',x=>x.map(e=>e.dataset.id))).join()==='barbaryl'&&await A.evaluate(()=>document.activeElement?.dataset?.hi==='q'));
+ await A.fill('[data-hi=q]','tubman');await w(A,300);
+ check('search finds people cards by name',(await A.$$eval('.hiCard',x=>x.map(e=>e.dataset.id))).includes('tubman'));
+ await A.fill('[data-hi=q]','liliuokalani');await w(A,300);
+ check('search ignores accents and ʻokina',(await A.$$eval('.hiCard',x=>x.map(e=>e.dataset.id))).includes('liliuokalani'));
+ await A.fill('[data-hi=q]','mansa');await w(A,300);
+ check('search finds older people cards too',(await A.$$eval('.hiCard',x=>x.map(e=>e.dataset.id))).includes('mansamusa'));
+ await A.click('.hiCard[data-id=mansamusa]');await w(A,400);
+ check('tapping a result opens its card',await A.evaluate(()=>document.querySelector('#gcDlg')?.open&&/Mansa Musa/.test(document.querySelector('#gcDlg').textContent)));
+ await A.evaluate(()=>document.querySelector('#gcDlg').close());await w(A,200);
  await A.fill('[data-hi=q]','');await w(A,300);
  await A.click('.hiTile[data-id=mongolsl]');await w(A,300);
  check('lesson opens on the big question',/Big question/.test(await A.textContent('.hiBody'))&&/1 of/.test(await A.textContent('.hiLesson')));
