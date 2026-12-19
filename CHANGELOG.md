@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-18 (History lessons batch 3)
+- Four new History lessons: the Haitian Revolution, the Scramble for Africa (incl. Congo Free State and the Herero and Nama genocide), the Opium Wars and China's hard century, and the Partition of India. 15 lessons total.
+- Card check round: 8 more place cards two-source verified (Vijayanagara, Maratha, Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, Liao).
+
+## 2026-12-18 (Barbary and slavery numbers recheck)
+- Barbary slave trade card: European estimate now shows Davis's method (back-calculated from about 35,000 held at a time) and his critics; new line on non-European captives (a few hundred Americans 1785–1815; about a million Black Africans brought across the Sahara to Morocco, Algiers, Tunis and Tripoli 1700–1880 by one estimate), with no made-up combined total; a scale line comparing the Atlantic, trans-Saharan and Red Sea / Indian Ocean trades; Toledano's critique of European-only sources.
+- Trans-Saharan card: Lovejoy's 7.4 million figure, Moulay Ismail's enslaved army (about 150,000), and the trade lingering into the 1900s.
+- New "Slavery today" topic card: ILO/Walk Free/IOM 2021 estimate (50 million), Mauritania (abolished 1981, crime 2007), ISIS and the Yazidis (UN genocide finding 2016), Libya migrant sales (2017). Linked from the Barbary, trans-Saharan and other slave-trade cards.
+- Barbary lesson viewpoint updated to match.
+- Kafala (Dave's ask): "Slavery today" card and a new History lesson, "Slavery and forced labor today" (11 lessons). The lesson uses a plain test, being controlled like property (can't leave or refuse, papers or pay held, told you were bought or paid for), and calls cases that meet it slavery. Covers Mauritania, kafala in Gulf states, Jordan and Lebanon (Amnesty 2019 testimony; Qatar 2020 and Saudi 2021 reforms), ISIS and the Yazidis, and Libya. The 50 million figure is described as one count using narrower rules.
+- Service worker cache hq-v28.
 ## 2026-12-18 (School check-in, part 1: parent-marked report card)
 - New, off by default, per kid: Parent > Kids & rewards > School check-in. Turn on a daily report card with up to 3 school goals and points for each (0–10, default 2). While it's off, nothing about it shows.
 - Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
