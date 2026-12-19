@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 (People cards batch 6)
+- 12 fuller person cards (282 total), every fact checked against two online sources: Olaudah Equiano, Frederick Douglass, Harriet Tubman, Sacagawea, Liliʻuokalani, Túpac Amaru II, José Rizal, Mohandas Gandhi, Nelson Mandela, Yaa Asantewaa, Samori Touré, Emir Abdelkader.
+- SW cache hq-v33.
+
 ## 2026-12-19 (Geography cards batch 5)
 - 39 new cards (270 total): 25 peoples (Crow, Blackfoot, Pawnee, Osage, Shoshone, Ute, Kiowa, Arapaho, Caddo, Mi'kmaq, Kwakwaka'wakw, Iñupiat, Yup'ik, Beothuk, Arawaks, Shuar, Tohono O'odham, Guanches, Oromo, Lozi, Blemmyes, Papuans, Austronesians, Curonians, Innu) and 14 civilizations plus the Dorset people (Silla, Goguryeo, Baekje, Saba, Makuria, Alwa, Tuʻi Tonga, Aceh, Arakan, Darfur, Wadai, Papal States, Swiss Confederation, Dorset).
 - SW cache hq-v32.
