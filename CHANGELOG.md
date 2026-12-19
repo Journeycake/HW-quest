@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 (Geography cards batch 5)
+- 39 new cards (270 total): 25 peoples (Crow, Blackfoot, Pawnee, Osage, Shoshone, Ute, Kiowa, Arapaho, Caddo, Mi'kmaq, Kwakwaka'wakw, Iñupiat, Yup'ik, Beothuk, Arawaks, Shuar, Tohono O'odham, Guanches, Oromo, Lozi, Blemmyes, Papuans, Austronesians, Curonians, Innu) and 14 civilizations plus the Dorset people (Silla, Goguryeo, Baekje, Saba, Makuria, Alwa, Tuʻi Tonga, Aceh, Arakan, Darfur, Wadai, Papal States, Swiss Confederation, Dorset).
+- SW cache hq-v32.
+
 ## 2026-12-18 (Points accountability, part 1: parent lock-down)
 - Parent panel auto-locks after 2 idle minutes (setting 1–15), when the app is hidden, and when leaving for Quests, Shop or Progress. A "Parent mode is on · Lock" bar shows in Homework help.
 - Wrong-PIN wait: every 5 wrong PINs wait 1, 2, 4, 8, then at most 15 minutes. A right PIN, an hour without wrong PINs, or a new PIN from another family device clears it. Applies to every PIN prompt (unlock, approving trades, etc.).
