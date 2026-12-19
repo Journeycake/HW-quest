@@ -6,7 +6,14 @@
 - PIN recovery: "Forgot the PIN?" lists 1) change it on another unlocked family device, 2) a one-time recovery code made with each new PIN, 3) a 24-hour parent-settings reset with a notice on every device, cancelable by any parent; kids' points are kept.
 - Parent > Today asks to replace PIN 1234 and offers a recovery code if there is none.
 - Clock check: days with a clock set back, a future date, or a clock 10+ minutes off the sync server are flagged in Parent > Today ("Clock changes"), earn no streak or streak bonus, and can be counted again by a parent. Includes a Screen Time tip for locking the iPad's date.
-- Service worker cache hq-v28. Tests: tests/lockdown-test.js.
+- Service worker cache hq-v29. Tests: tests/lockdown-test.js.
+
+## 2026-12-18 (School check-in, part 1: parent-marked report card)
+- New, off by default, per kid: Parent > Kids & rewards > School check-in. Turn on a daily report card with up to 3 school goals and points for each (0–10, default 2). While it's off, nothing about it shows.
+- Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
+- Progress shows the kid the last week's marks, the notes, and the points earned. Marks and notes sync with family sync, and changes or clears carry across devices.
+- Teacher marking (a private per-kid code and page) is the next part.
+- Service worker cache hq-v28. Tests: tests/report-card-test.js.
 
 ## 2026-12-18 (History part 2: world timeline)
 - History now has a Lessons / World timeline switch. The timeline puts the Lessons and seven regions of the world (Africa, Europe, Middle East & Central Asia, South Asia, East Asia, Southeast Asia & Pacific, the Americas) side by side, with time running left to right.

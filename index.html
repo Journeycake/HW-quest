@@ -134,6 +134,7 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .days .t i.hit{background:var(--gold2)}
 .days .t s{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--coral);text-decoration:none}
 .log{font-size:14px}.log .rw{padding:6px 0}
+.rcG{flex-wrap:wrap}.rcG>span:first-child{flex:1 1 150px}.rcB{display:flex;gap:8px;flex:0 0 auto}.rcB button{flex:none;padding:0 16px}
 .plus{color:var(--gold2);font-weight:800}.minus{color:var(--coral);font-weight:800}
 .ladder{display:flex;flex-wrap:wrap;gap:8px}
 .ladder span{padding:6px 12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:14px}
@@ -360,6 +361,20 @@ function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
 function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(clockBad(S.days[k]))continue;if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
+/* ---------- school report card (stage 6c part 1: marked by a parent) ----------
+   Off by default, per kid: settings.rc (one kid) or kid.rc (2+ kids; the first kid falls back to settings.rc from before a second kid was added) = {on, goals:[{id,t,p}]}, up to RCMAX goals.
+   A mark is a point event on that school day: kind 'rc', g = goal id, m = 'y' (pays the goal's points) or 'n' (pays 0, never takes points).
+   Changing or clearing a mark retires the old event through S.gone, so the change syncs. A day with no mark counts as neither.
+   A note from school is kind 'rcn' (pts 0). Marks can be made for today or the 6 days before it. */
+const RCMAX=3,RCBACK=6;
+function rcfg(k){k=k||cid();const lk=liveKids(),s=S.settings||{},r=lk.length>1?(lk.find(x=>x.id===k)?.rc??(k===lk[0].id?s.rc:undefined)):s.rc;
+  return{on:!!r?.on,goals:(Array.isArray(r?.goals)?r.goals:[]).filter(g=>g&&g.id&&String(g.t||'').trim()).slice(0,RCMAX).map(g=>({id:g.id,t:String(g.t).trim(),p:Math.max(0,Math.min(10,Math.round(Number(g.p))||0))}))}}
+const rcOn=k=>{const c=rcfg(k);return c.on&&c.goals.length>0};
+const rcMark=(d,k,g)=>evs(d,k).filter(e=>e.kind==='rc'&&e.g===g).sort((a,b)=>b.at-a.at)[0];
+const rcNote=(d,k)=>evs(d,k).filter(e=>e.kind==='rcn').sort((a,b)=>b.at-a.at)[0];
+const rcDays=()=>{const t=new Date();return Array.from({length:RCBACK+1},(_,i)=>dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)))};
+let RCD=null;const rcDay=()=>rcDays().includes(RCD)?RCD:today();
+function rcRetire(d,e){if(!e)return;S.gone=[...(S.gone||[]),e.id];d.events=d.events.filter(x=>x.id!==e.id)}
 const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
 
 /* ---------- usage stats ----------
@@ -386,7 +401,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false)return;const k=toda
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
-  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],
+  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
@@ -619,6 +634,7 @@ function vShop(){
 }
 
 /* ---------- progress ---------- */
+const logEv=e=>e.kind!=='hh'&&e.kind!=='rcn'&&!(e.kind==='rc'&&!(e.pts>0));
 function vProgress(){
   const s=st(),{xp}=totals(),L=level(xp),t=new Date(),rows=[];
   for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt);rows.push({k,dt,e:earned(S.days[k]),n:myQ(S.days[k]).length})}
@@ -629,9 +645,10 @@ function vProgress(){
   return `<div class="grid2"><div>
    <div class="card"><h2 style="font-size:26px">Last 14 days</h2><p class="muted" style="margin:4px 0 8px">Points earned each day. The red line is the daily goal.</p><div class="days">${rows.map(r=>`<div class="d"><span>${r.dt.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</span><div class="t"><i class="${r.e>=s.goal?'hit':''}" style="width:${r.e/max*100}%"></i><s style="left:${gp}%"></s></div><b>${r.n||r.e?r.e:'–'}</b></div>`).join('')}</div></div>
   </div><div>
+   ${vRcKid()}
    <div class="card"><h2 style="font-size:26px">Turned in</h2><b style="font:800 40px 'Baloo 2'">${conf.length?Math.round(yes/conf.length*100)+'%':'–'}</b><p class="muted" style="margin:0">${conf.length?`${yes} of ${conf.length} confirmed assignments in the last 14 days`:'No turn-in checks yet. A parent confirms these in the Parent tab.'}</p></div>
    <div class="card"><h2 style="font-size:26px;margin-bottom:10px">Levels</h2><div class="ladder">${NAMES.map((n,i)=>`<span class="${i+1===L.n?'on':''}">${i+1} ${n}</span>`).join('')}</div></div>
-   <div class="card log"><h2 style="font-size:26px">Today's log</h2>${evs(d).filter(e=>e.kind!=='hh').length?evs(d).filter(e=>e.kind!=='hh').slice().reverse().map(e=>`<div class="rw"><span>${esc(e.label)}</span><span class="${e.pts>0?'plus':'minus'}">${e.pts>0?'+':''}${e.pts}</span></div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div>
+   <div class="card log"><h2 style="font-size:26px">Today's log</h2>${evs(d).filter(logEv).length?evs(d).filter(logEv).slice().reverse().map(e=>`<div class="rw"><span>${esc(e.label)}</span><span class="${e.pts>0?'plus':'minus'}">${e.pts>0?'+':''}${e.pts}</span></div>`).join(''):'<p class="muted">Nothing yet today.</p>'}</div>
   </div></div>`;
 }
 
@@ -657,6 +674,7 @@ function vParent(){
    ${multi?vKidsAll(d):''}
    ${vClock()}
    ${vHHParent()}
+   ${vRcParent()}
    <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
   </div><div>
    <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
@@ -671,7 +689,7 @@ function vParent(){
     ${myR().length?'':'<button class="go" data-a="starter" style="margin-bottom:10px">Add starter rewards</button>'}
     <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
-  </div></div>${vHelpParent()}`,
+  </div></div>${vRcSetup()}${vHelpParent()}`,
   settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
    <form id="setF" class="add setF"><div class="grid2"><div>
     <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
@@ -703,6 +721,31 @@ function vParent(){
   return `${bar}<div role="tabpanel" id="ptab-${ptab}">${(body[ptab]||body.today)()}</div>
    <button class="ghost" data-a="lock">Lock parent panel</button>`;
 }
+
+/* report card views: parent marks (Today), parent setup (Kids & rewards), kid view (Progress) */
+function rcRow(d,k,g){const m=rcMark(d,k,g.id)?.m,lab=esc(g.t);
+  return `<div class="rw rcG"><span>${lab} <span class="muted">· +${g.p}</span></span><span class="rcB"><button class="${m==='y'?'go':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="y" aria-pressed="${m==='y'}" aria-label="${lab}: yes">Yes</button><button class="${m==='n'?'hot':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="n" aria-pressed="${m==='n'}" aria-label="${lab}: not today">Not today</button></span></div>`}
+function vRcParent(){const ks=kids().filter(k=>rcOn(k.id));if(!ks.length)return'';const key=rcDay(),d=dayOf(key),multi=kids().length>1;
+  const dl=k=>{const dt=pkey(k);return k===today()?'Today':dt.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};
+  return `<div class="card rcCard"><h2 style="font-size:24px">School report card</h2><p class="muted" style="margin:4px 0">Mark each goal from what the teacher told you or wrote. "Not today" pays 0 and never takes points away. Tap a mark again to clear it.</p>
+   <label style="display:block;margin:6px 0">School day<select id="rcDay" style="margin-left:8px">${rcDays().map(k=>`<option value="${k}" ${k===key?'selected':''}>${dl(k)}</option>`).join('')}</select></label>
+   ${ks.map(k=>{const c=rcfg(k.id),n=rcNote(d,k.id),done=c.goals.filter(g=>rcMark(d,k.id,g.id)).length;
+    return `${multi?`<p style="margin:10px 0 0;font-weight:800">${esc(kname(k))} <span class="muted" style="font-weight:600">· ${done} of ${c.goals.length} marked</span></p>`:`<p class="muted" style="margin:4px 0">${done} of ${c.goals.length} marked</p>`}
+     ${c.goals.map(g=>rcRow(d,k.id,g)).join('')}
+     <form class="add rcNF" data-k="${esc(k.id)}" style="margin-top:6px"><div class="row"><input id="rcN_${esc(k.id)}" style="flex:1 1 220px" maxlength="120" value="${esc(n?.label||'')}" placeholder="Note from school (optional, one line)" aria-label="Note from school${multi?' for '+esc(kname(k)):''}"><button class="ghost" style="flex:0 0 auto">Save note</button></div></form>`}).join('')}</div>`}
+function vRcSetup(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),c=rcfg(),raw=(()=>{const lk=liveKids(),s=S.settings||{};return(lk.length>1?(lk.find(x=>x.id===cid())?.rc??(cid()===lk[0].id?s.rc:undefined)):s.rc)||{}})(),G=Array.isArray(raw.goals)?raw.goals:[];
+  const ex=['Turned in all homework','Followed directions the first time','Stayed on task during work time'];
+  return `<div class="card"><h2 style="font-size:24px">School check-in${multi?' for '+who:''}</h2><p class="muted" style="margin:4px 0 8px">A daily report card with up to ${RCMAX} goals for school. You mark each one after school from what the teacher tells you. Off by default. While it's off, nothing about school check-ins shows.</p>
+   <form id="rcF" class="add">
+    <label class="chk"><input type="checkbox" id="rcOn" ${c.on?'checked':''}> Use a daily school report card${multi?' for '+who:''}</label>
+    ${[0,1,2].map(i=>`<div class="row"><input id="rcT${i}" value="${esc(G[i]?.t||'')}" maxlength="60" placeholder="Goal ${i+1}, e.g. ${ex[i]}" aria-label="School goal ${i+1}"><input id="rcP${i}" type="number" min="0" max="10" value="${G[i]&&Number.isFinite(Number(G[i].p))?G[i].p:2}" style="flex:0 1 90px" aria-label="Points for goal ${i+1}"></div>`).join('')}
+    <p class="muted" style="font-size:14px;margin:0">Pick goals that are specific and stated as what to do, and start with ones your kid can meet most days. Who marks it: a parent. Teacher marking with a private code comes in a later update.</p>
+    <button class="go">Save school check-in${multi?' for '+who:''}</button></form></div>`}
+function vRcKid(){const k=cid();if(!rcOn(k))return'';const c=rcfg(k),rows=rcDays().map(key=>({key,d:S.days[key]})).filter(r=>r.key===today()||c.goals.some(g=>rcMark(r.d,k,g.id))),
+  wk=rows.flatMap(r=>c.goals.map(g=>rcMark(r.d,k,g.id)).filter(Boolean)),yes=wk.filter(e=>e.m==='y').length,pts=wk.filter(e=>e.m==='y').reduce((a,e)=>a+(e.pts||0),0);
+  const cell=e=>e?.m==='y'?'<b class="plus">Yes</b>':e?.m==='n'?'<span class="muted">Not yet</span>':'<span class="muted">–</span>';
+  return `<div class="card rcKid"><h2 style="font-size:26px">School report card</h2><p class="muted" style="margin:4px 0 8px">${wk.length?`Goals met in the last week: ${yes} of ${wk.length} marked · +${pts} points`:'A parent marks these after school.'}</p>
+   ${rows.map(r=>{const n=rcNote(r.d,k);return `<p style="margin:8px 0 2px;font-weight:800">${r.key===today()?'Today':pkey(r.key).toLocaleDateString(undefined,{weekday:'long'})}</p>${c.goals.map(g=>`<div class="rw"><span>${esc(g.t)}</span><span style="flex:none">${cell(rcMark(r.d,k,g.id))}</span></div>`).join('')}${n?`<p class="muted" style="margin:2px 0">Note from school: ${esc(n.label)}</p>`:''}`}).join('')}</div>`}
 
 function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
   return `<div class="card"><h2 style="font-size:24px">All kids today</h2>${kids().map(k=>{const g=st(k.id).goal,e=earned(d,k.id),L=level(totals(k.id).xp),sc=(d.quests||[]).filter(q=>kidOf(q)===k.id).flatMap(q=>q.sprints||[]).filter(x=>!x.checked).length,
@@ -922,6 +965,7 @@ document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.tar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
+document.addEventListener('change',e=>{if(e.target.id!=='rcDay')return;RCD=e.target.value;delete DR.rcDay;e.target.blur();pend=false;render()});
 document.addEventListener('change',e=>{if(e.target.id!=='costKid')return;CK=e.target.value;delete DR.costKid;e.target.blur();pend=false;render()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList?.contains('rKid')||!parent||t.value==='keep')return;const r=S.rewards.find(x=>x.id===t.dataset.r);if(!r)return;use('reward');
   const nr={...r};if(t.value)nr.kids=[t.value];else delete nr.kids;delete DR[t.id];saveReward(nr);toast(t.value?`${r.name}: now only for ${kname(kids().find(k=>k.id===t.value))}.`:`${r.name}: now for all kids.`)});
@@ -2103,6 +2147,15 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
     S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
+  if(f.classList?.contains('rcNF')){if(!parent)return;const k=kids().find(x=>x.id===f.dataset.k)?.id;if(!k||!rcOn(k))return;const inp=f.querySelector('input'),v=inp.value.trim().slice(0,120);
+    use('rc');pend=false;clearDrafts(f);document.activeElement.blur?.();const d=dayOf(rcDay()),old=rcNote(d,k);if((old?.label||'')===v)return;rcRetire(d,old);
+    if(v)d.events.push({id:uid(),at:Date.now(),kind:'rcn',label:v,pts:0,qid:null,kid:k});saveDay(d);toast(v?'Note saved.':'Note removed.');return}
+  if(f.id==='rcF'){if(!parent)return;const lk=liveKids(),s0=S.settings||{},me=cid(),old=(lk.length>1?(lk.find(x=>x.id===me)?.rc??(me===lk[0].id?s0.rc:undefined)):s0.rc)||{},og=Array.isArray(old.goals)?old.goals:[];
+    const goals=[0,1,2].map(i=>{const t=$('#rcT'+i).value.trim().slice(0,60),p=Math.max(0,Math.min(10,Math.round(Number($('#rcP'+i).value))||0));return t?{id:og[i]?.id||('g'+uid()),t,p}:null}).filter(Boolean);
+    const on=$('#rcOn').checked;if(on&&!goals.length)return toast('Add at least one goal to turn on the report card.');
+    use('rcset');pend=false;clearDrafts(f);document.activeElement.blur?.();const rc={on,goals};
+    if(lk.length>1){saveKids(lk.map(k=>k.id===me?{...k,rc,updatedAt:Date.now()}:k));toast(on?`School check-in on for ${kname(curKid())}.`:`School check-in saved (off) for ${kname(curKid())}.`)}
+    else{saveSettings({...s0,rc});toast(on?'School check-in is on.':'School check-in saved (off).')}return}
   if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
     const hide=[...SUBJ,...Object.values(SECS()).flat()].map(([id])=>id).filter(id=>!f.querySelector(`input[name=hs][value=${id}]`).checked);if(!SUBJ.some(([id])=>!hide.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!hide.includes(x)))))return toast('Leave at least one subject on.');
     const r=num('#hRound',0,100),pts={fix:num('#hFix',0,20)??1,cap:num('#hCap',0,20)??3,...(r===null?{}:{round:r})},hh=HHM.some(m=>m[0]===$('#hHH')?.value)?$('#hHH').value:'note';
@@ -2155,6 +2208,11 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;use('selfcheck');sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
+  if(a==='rc'){if(!parent)return;const k=kids().find(x=>x.id===b.dataset.k)?.id,m=b.dataset.m;if(!k||!['y','n'].includes(m))return;const goal=rcfg(k).goals.find(x=>x.id===b.dataset.g);if(!rcOn(k)||!goal)return;
+    use('rc');const d=dayOf(rcDay()),old=rcMark(d,k,goal.id);rcRetire(d,old);
+    if(old&&old.m===m){saveDay(d);toast('Mark cleared.');return}
+    d.events.push({id:uid(),at:Date.now(),kind:'rc',label:'School: '+goal.t,pts:m==='y'?goal.p:0,qid:null,kid:k,g:goal.id,m});
+    commit(d,m==='y'?(goal.p?`+${goal.p} for ${goal.t}.`:'Marked yes.'):'Marked not today. No points taken.',k);return}
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
   if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab=isSpell(d)?'english':'study';if(isSpell(d))etab='spell';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
   if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
