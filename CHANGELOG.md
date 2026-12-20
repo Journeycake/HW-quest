@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (Executive function check, piece 1: research and question bank)
+- New docs/executive-function/: current research on executive function and ADHD with sources and evidence grades, 11 skill areas mapped to the Barkley, Dawson & Guare, BRIEF-2 and Diamond frameworks, signs at each age band (K–2 to college/adult), original parent, teacher and kid question sets, scoring with severity levels (not normed), how to combine reporters, when to suggest a professional, and research-backed supports per area marked with what HW-quest already has.
+- Docs only. No app changes.
+
 ## 2026-12-20 (People cards batch 7)
 - 12 fuller person cards (294 total), every fact checked against two online sources: George Washington, Thomas Jefferson, Abraham Lincoln, Martin Luther King Jr., Pocahontas, Chief Joseph, Ida B. Wells, Nanny of the Maroons, Joan of Arc, Martin Luther, Isabella I of Castile, Queen Victoria.
 - SW cache hq-v34.

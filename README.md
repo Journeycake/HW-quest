@@ -50,6 +50,10 @@ Tests: `node tests/math-test.js` checks the content and engine, and `node tests/
 - Parent > Settings > Sprint alarm picks the sound: a bright chime for younger kids, a soft tone for older kids and teens, or flash only. A heads-up 1 minute before the end can be turned off there.
 - Limit: if someone presses the lock button, the app can't make a sound while it is locked. The flashing alarm screen shows as soon as the app is opened again. If the iPad is muted, only the flash shows.
 
+## Executive function check (planned)
+
+A per-kid starting check of executive function skills (working memory, getting started, staying on task, planning, organizing, time, emotions and more) is planned in five pieces. Piece 1, the research base and an original question bank for parents, teachers and kids at every age band, is in [docs/executive-function/](docs/executive-function/README.md). Nothing in the app uses it yet. It is a home screener that points to supports, not a diagnosis; its severity levels are not normed, and no items are copied from published scales.
+
 ## Privacy and family sync
 By default all data stays on the device it was entered on.
 
