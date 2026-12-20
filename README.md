@@ -50,9 +50,11 @@ Tests: `node tests/math-test.js` checks the content and engine, and `node tests/
 - Parent > Settings > Sprint alarm picks the sound: a bright chime for younger kids, a soft tone for older kids and teens, or flash only. A heads-up 1 minute before the end can be turned off there.
 - Limit: if someone presses the lock button, the app can't make a sound while it is locked. The flashing alarm screen shows as soon as the app is opened again. If the iPad is muted, only the flash shows.
 
-## Executive function check (planned)
+## Skills check (executive function check)
 
-A per-kid starting check of executive function skills (working memory, getting started, staying on task, planning, organizing, time, emotions and more) is planned in five pieces. Piece 1, the research base and an original question bank for parents, teachers and kids at every age band, is in [docs/executive-function/](docs/executive-function/README.md). Nothing in the app uses it yet. It is a home screener that points to supports, not a diagnosis; its severity levels are not normed, and no items are copied from published scales.
+Parent > Skills check runs a short home check of the everyday skills behind homework (remembering, getting started, staying on task, planning, keeping track of things and time, sticking with it, handling big feelings, checking work) for the kid selected at the top. Pick the kid's grade band; the check asks 11 quick questions, then 2 more plus "how much does it get in the way" only for areas answered Often, Very often or Can't tell, so it takes 11 to 44 questions. It can be paused and continued. Results show each area as Going OK, Watch, Needs support or Needs a lot of support, the top areas to start with, and a note suggesting a professional when answers are very high or the parent says mood, sleep, friendships or safety are affected. A recheck also asks the follow-ups for every area followed up last time. Checks are kept per kid in the family's data (encrypted when synced), included in backups, and can be deleted.
+
+It is a home screener that points to supports, not a diagnosis; its levels are not normed, and its questions are original (none copied from published scales). Research, question bank and scoring rules are in [docs/executive-function/](docs/executive-function/README.md). The app's questions in `ef/bank.js` are built from those docs with `node tools/build-ef-bank.js`. Kid and teacher versions and matching tools come in later parts. Tests: `node tests/ef-check-test.js`.
 
 ## Privacy and family sync
 By default all data stays on the device it was entered on.

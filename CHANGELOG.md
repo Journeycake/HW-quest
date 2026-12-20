@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-20 (Executive function check, piece 2: adaptive parent check per kid)
+- New Parent > Skills check sub tab. Per kid: pick a grade band, answer 11 quick questions, then follow-ups (2 questions + impact) only for areas answered Often, Very often or Can't tell; optional last question on mood, sleep, friendships or safety.
+- Results: 11 areas with levels (Going OK, Watch, Needs support, Needs a lot of support), "quick answer only" marks, top 3 areas, professional-help note (with 988 when the parent answers Yes to the last question). Past checks list with view and delete.
+- Pause and continue; Back changes answers and adds or removes follow-ups. Rechecks also follow up last time's areas.
+- Stored in S.ef (one record per check), merged by id across devices, encrypted in family sync, in backups and data download. Usage stats count only starts and finishes.
+- Questions generated into ef/bank.js from docs/executive-function/question-bank.md by tools/build-ef-bank.js. Docs updated with the adaptive flow (scoring.md section 2).
+- SW cache hq-v35. Tests: tests/ef-check-test.js; parent-tabs and usage tests updated for the new sub tab and features.
+
 ## 2026-12-20 (Executive function check, piece 1: research and question bank)
 - New docs/executive-function/: current research on executive function and ADHD with sources and evidence grades, 11 skill areas mapped to the Barkley, Dawson & Guare, BRIEF-2 and Diamond frameworks, signs at each age band (K–2 to college/adult), original parent, teacher and kid question sets, scoring with severity levels (not normed), how to combine reporters, when to suggest a professional, and research-backed supports per area marked with what HW-quest already has.
 - Docs only. No app changes.

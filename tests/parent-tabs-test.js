@@ -31,7 +31,7 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  const sel=p=>p.$eval('.sub button[aria-selected=true]',e=>e.dataset.p);
  const A=await dev(LEGACY);await unlock(A);
  check('opens on Today',await sel(A)==='today');
- check('four sub tabs with the chosen names',(await A.$$eval('.sub button',x=>x.map(e=>e.childNodes[0].textContent.trim()))).join('|')==='Today|Kids & rewards|Settings|Family & data');
+ check('five sub tabs with the chosen names',(await A.$$eval('.sub button',x=>x.map(e=>e.childNodes[0].textContent.trim()))).join('|')==='Today|Kids & rewards|Skills check|Settings|Family & data');
  check('badge counts the waiting turn-in from yesterday',(await A.textContent('.sub button[data-p=today] .n'))==='1');
  check('Today has self-checks, turn-ins and point cost only',await has(A,'h2:text-is("Self-checks to review")')&&await has(A,'h2:text-is("Turned in?")')&&await has(A,'h2:text-is("Point cost")')&&!(await has(A,'#setF'))&&!(await has(A,'#kidF'))&&!(await has(A,'#restIn')));
  check('lock button on Today',await has(A,'button[data-a=lock]'));
