@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 (People cards batch 7)
+- 12 fuller person cards (294 total), every fact checked against two online sources: George Washington, Thomas Jefferson, Abraham Lincoln, Martin Luther King Jr., Pocahontas, Chief Joseph, Ida B. Wells, Nanny of the Maroons, Joan of Arc, Martin Luther, Isabella I of Castile, Queen Victoria.
+- SW cache hq-v34.
+
 ## 2026-12-19 (People cards batch 6)
 - 12 fuller person cards (282 total), every fact checked against two online sources: Olaudah Equiano, Frederick Douglass, Harriet Tubman, Sacagawea, Liliʻuokalani, Túpac Amaru II, José Rizal, Mohandas Gandhi, Nelson Mandela, Yaa Asantewaa, Samori Touré, Emir Abdelkader.
 - History search now finds place and people cards by name (accents and ʻokina ignored), listed above the lessons; before this it matched only lessons and the cards they link.
