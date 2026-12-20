@@ -102,6 +102,10 @@ main{padding-bottom:60px}
 .sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:6px;border-radius:14px;background:var(--soft)}
 .sub button{flex:1 1 140px;background:transparent}
 .sub button[aria-selected=true]{background:var(--gold);color:#3a2700}
+.efTx{font-size:22px;line-height:1.35;margin:6px 0 12px}
+.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
+.efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
+.efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
 .sub .n{display:inline-block;min-width:24px;padding:0 7px;margin-left:4px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;line-height:24px}
 .setF .card{display:grid;gap:10px;align-content:start}.setF .card h2{margin:0}
 .saveBar{position:sticky;bottom:10px;z-index:2;margin-bottom:16px}.saveBar button{width:100%;box-shadow:0 4px 14px #0003}
@@ -213,7 +217,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 35 (782c1a0). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 35 (b6aabf8). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -304,6 +308,7 @@ button.hiTile b{font-size:20px}
 <script src="math/uses.js"></script>
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
+<script src="ef/bank.js"></script>
 
 <script>
 {
@@ -321,7 +326,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
-const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[]};
+const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[]};
 let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
 /* secret boxes (PIN, family code) show dots until a Show button is tapped */
@@ -377,6 +382,95 @@ let RCD=null;const rcDay=()=>rcDays().includes(RCD)?RCD:today();
 function rcRetire(d,e){if(!e)return;S.gone=[...(S.gone||[]),e.id];d.events=d.events.filter(x=>x.id!==e.id)}
 const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
 
+/* ---------- skills check (executive function check, piece 2: parent check per kid) ----------
+   Questions come from ef/bank.js, built from docs/executive-function/ by tools/build-ef-bank.js. Scoring follows docs/executive-function/scoring.md.
+   Adaptive: 11 quick questions (one per skill area), then that area's 2 other questions and its impact question only where the quick answer is
+   Often, Very often or Can't tell. A recheck also follows up every area that was followed up in the kid's last finished check.
+   One record per check in S.ef: {id, kid, band, form, at, u, done, a:{itemId: 0-3, or -1 for can't tell}, flag:'y'|'n'|'s', fu:[areas forced from last check]}.
+   Records merge by id (newest u wins); deleting puts the id in S.gone. Answers live only in the family's data (encrypted when synced).
+   This is a home screener, not a diagnosis. Levels are not normed. */
+const EFB=window.EFBANK||{areas:[],forms:{}};
+const EFBANDS=[['K2','Grades K–2','P-Y'],['35','Grades 3–5','P-Y'],['68','Grades 6–8','P-O'],['912','Grades 9–12','P-O']];
+const EFFREQ=['Rarely or never','Sometimes','Often','Very often'],EFIMP=['Not at all','A little','Quite a bit','A lot'];
+const EFLV=['Going OK','Watch','Needs support','Needs a lot of support'];
+const EFTIE=['WM','TI','SA','PL','OR','TM','GP','EC','IN','SM','FL'];
+const EFS={run:null,i:0,view:null};
+const efRecs=k=>(S.ef||[]).filter(r=>r&&r.id&&r.kid===(k||cid())).sort((a,b)=>(b.at||0)-(a.at||0));
+const efItems=r=>EFB.forms[r.form]||[];
+const efAns=(r,id)=>{const v=r.a?.[id];return Number.isInteger(v)&&v>=-1&&v<=3?v:undefined};
+/* areas followed up: quick answer Often / Very often / Can't tell, or followed up last time (rechecks compare like with like) */
+function efFollow(r){const it=efItems(r),f=new Set(r.fu||[]);
+  for(const x of it)if(x.k==='quick'){const v=efAns(r,x.id);if(v===-1||v>=2)f.add(x.a)}return f}
+/* the question order for this record right now: quick questions, then follow-ups (only once every quick question is answered), then the last question */
+function efSeq(r){const it=efItems(r),q=it.filter(x=>x.k==='quick');if(q.some(x=>efAns(r,x.id)===undefined))return q;
+  const f=efFollow(r),more=EFB.areas.flatMap(a=>f.has(a.c)?it.filter(x=>x.a===a.c&&(x.k==='item'||x.k==='imp')):[]);
+  return[...q,...more,{id:'FLAG',k:'flag'}]}
+const efAnswered=(r,x)=>x.k==='flag'?!!r.flag:efAns(r,x.id)!==undefined;
+function efFlv(m){return m<0.75?0:m<1.5?1:m<2.25?2:3}
+function efScore(r){const it=efItems(r),f=efFollow(r);
+  const areas=EFB.areas.map(a=>{const q=it.find(x=>x.a===a.c&&x.k==='quick'),qa=q?efAns(r,q.id):undefined;
+    if(!f.has(a.c)){if(qa===undefined||qa<0)return{a,lv:null,quick:true};return{a,lv:qa,quick:true}}
+    const vals=it.filter(x=>x.a===a.c&&(x.k==='quick'||x.k==='item')).map(x=>efAns(r,x.id)).filter(v=>v!==undefined&&v>=0);
+    const im=it.find(x=>x.a===a.c&&x.k==='imp'),iv=im?efAns(r,im.id):undefined,imp=iv!==undefined&&iv>=0?iv:null;
+    if(vals.length<2)return{a,lv:null,n:vals.length,imp};
+    let lv=efFlv(vals.reduce((s,v)=>s+v,0)/vals.length);
+    if(imp===0)lv=Math.max(0,lv-1);else if(imp>=2)lv=Math.min(3,lv+1);if(imp===3)lv=Math.max(lv,2);
+    return{a,lv,n:vals.length,imp}});
+  const top=areas.filter(x=>x.lv>=1).sort((p,q)=>(q.lv-p.lv)||((q.imp??-1)-(p.imp??-1))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))).slice(0,3);
+  const ec=areas.find(x=>x.a.c==='EC');
+  const pro=areas.filter(x=>x.lv===3).length>=3||(ec&&ec.lv===3&&ec.imp===3)||r.flag==='y';
+  return{areas,top,pro}}
+function saveEf(r){r={...r,u:Date.now()};S.ef=[...(S.ef||[]).filter(x=>x.id!==r.id),r];if(db)write('ef/'+r.id,()=>db.doc('ef/'+r.id).set(r));else keepLocal();return r}
+function delEf(id){S.ef=(S.ef||[]).filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];if(EFS.view===id)EFS.view=null;if(EFS.run===id)EFS.run=null;if(db)write('ef/'+id,()=>db.doc('ef/'+id).delete());else keepLocal()}
+const efBandName=b=>(EFBANDS.find(x=>x[0]===b)||[,''])[1];
+const efDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function vEf(){const k=curKid(),who=esc(kname(k)),rs=efRecs(k.id),draft=rs.find(r=>!r.done),done=rs.filter(r=>r.done);
+  const run=EFS.run&&rs.find(r=>r.id===EFS.run&&!r.done);if(run)return vEfQ(run,who);
+  const view=EFS.view&&done.find(r=>r.id===EFS.view)||done[0];
+  const band=(DR.efBand!==undefined?DR.efBand:null)||(rs[0]?.band)||'';
+  return`<div class="grid2"><div><div class="card efIntro"><h2 style="font-size:24px">Skills check for ${who}</h2>
+    <p style="margin:6px 0">A short home check of the everyday skills behind homework: remembering, getting started, staying on task, planning, keeping track of things and time, sticking with it, handling big feelings and checking work.</p>
+    <p class="muted" style="margin:6px 0">It starts with 11 quick questions, then asks a few more only where you see a problem, so it takes about 3 to 10 minutes. Think about the last month and compare ${who} with other kids the same age.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0">This is not a test or a diagnosis, and its levels are a starting point, not a comparison with other kids. Answers stay in your family's data on your devices, encrypted when family sync is on.</p>
+    ${draft?`<div class="warn" style="margin:10px 0">A check from ${esc(efDate(draft.at))} is not finished (${efSeq(draft).filter(x=>efAnswered(draft,x)).length} answered).
+      <div class="row" style="margin-top:8px"><button class="go" data-a="efCont" data-r="${esc(draft.id)}">Continue</button><button class="ghost" data-a="efDel" data-r="${esc(draft.id)}">Throw it away</button></div></div>`
+    :`<form id="efF" class="add" style="margin-top:10px"><label for="efBand" style="font-weight:600">${who}'s grade</label><select id="efBand" required><option value="">Pick a grade band</option>${EFBANDS.map(([b,n])=>`<option value="${b}" ${band===b?'selected':''}>${n}</option>`).join('')}</select>
+      <button class="go">${done.length?'Start a new check':'Start the check'}</button></form>
+      <p class="muted" style="font-size:14px;margin:6px 0 0">A college or adult self-check comes with the kid and adult part of this feature.</p>`}
+  </div>
+  ${done.length>1?`<div class="card"><h2 style="font-size:24px">Past checks</h2>${done.map(r=>{const sc=efScore(r);return`<div class="rw"><span><b>${esc(efDate(r.at))}</b> <span class="muted">· ${esc(efBandName(r.band))} · ${sc.top.length?esc(sc.top.map(x=>x.a.kn).join(', ')):'nothing stood out'}</span></span><span class="row" style="flex:none"><button class="ghost" data-a="efView" data-r="${esc(r.id)}" aria-pressed="${view?.id===r.id}">View</button><button class="ghost" data-a="efDel" data-r="${esc(r.id)}" aria-label="Delete the check from ${esc(efDate(r.at))}">Delete</button></span></div>`}).join('')}</div>`:''}
+  </div><div>${view?vEfRes(view,who,done.length===1):`<div class="card"><h2 style="font-size:24px">Results</h2><p class="muted">No finished check yet for ${who}.</p></div>`}</div></div>`}
+function vEfQ(r,who){const seq=efSeq(r),i=Math.max(0,Math.min(EFS.i,seq.length-1)),x=seq[i],nq=seq.filter(y=>y.k==='quick').length;
+  const a=x.k==='flag'?null:EFB.areas.find(z=>z.c===x.a),cur=x.k==='flag'?r.flag:efAns(r,x.id);
+  const step=x.k==='quick'?`Quick question ${i+1} of ${nq}`:x.k==='flag'?'Last question (optional)':`More about one area: ${i-nq+1} of ${seq.length-nq-1}`;
+  const opt=(v,l)=>`<button class="${cur===v?'go':''}" data-a="efAns" data-v="${v}" aria-pressed="${cur===v}">${esc(l)}</button>`;
+  const body=x.k==='flag'?`<h3 class="efTx">Is homework or school affecting ${who}'s mood, sleep, friendships or safety right now?</h3><div class="efOpts">${opt('y','Yes')}${opt('n','No')}${opt('s','Skip this question')}</div>`
+   :x.k==='imp'?`<span class="tag">${esc(a.kn)}</span><p class="muted" style="margin:2px 0 6px">${esc(a.n)}: ${esc(a.d)}</p><h3 class="efTx">How much does this get in the way of homework, school or home life?</h3><div class="efOpts">${EFIMP.map((l,v)=>opt(v,l)).join('')}</div>`
+   :`<span class="tag">${esc(a.kn)}</span><p class="muted" style="margin:2px 0 6px">In the last month, compared with other kids the same age, how often is this true of ${who}?</p><h3 class="efTx">${esc(x.t)}</h3><div class="efOpts">${EFFREQ.map((l,v)=>opt(v,l)).join('')}${opt(-1,"Can't tell")}</div>`;
+  return`<div class="card efQ" style="max-width:640px"><h2 style="font-size:22px">Skills check for ${who}</h2><p class="muted" style="margin:2px 0 10px">${esc(step)} · ${esc(efBandName(r.band))}</p>
+    <div class="efBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${seq.length}" aria-valuenow="${i}"><i style="width:${Math.round(100*i/Math.max(1,seq.length))}%"></i></div>
+    ${body}
+    <div class="row" style="margin-top:14px">${i>0?'<button class="ghost" data-a="efBack">Back</button>':''}<button class="ghost" data-a="efPause">Save and finish later</button></div></div>`}
+function vEfRes(r,who,only){const sc=efScore(r);
+  const row=x=>`<div class="rw efRow"><span><b>${esc(x.a.kn)}</b> <span class="muted">· ${esc(x.a.n)}</span><br><span class="muted" style="font-size:14px">${x.lv===null?'Not enough answers':x.quick?'Quick answer only':`${x.n} answers${x.imp!=null?` · gets in the way: ${esc(EFIMP[x.imp].toLowerCase())}`:''}`}</span></span><span class="efLv efL${x.lv??'n'}">${x.lv===null?'Not scored':esc(EFLV[x.lv])}</span></div>`;
+  return`<div class="card efRes"><h2 style="font-size:24px">${only?'Results':'Results from '+esc(efDate(r.at))}</h2><p class="muted" style="margin:4px 0">${esc(efDate(r.at))} · ${esc(efBandName(r.band))}. A starting point for choosing tools at home, not a diagnosis or a comparison with other kids.</p>
+    ${sc.top.length?`<p style="margin:10px 0 4px"><b>Start here:</b> ${sc.top.map(x=>`${esc(x.a.kn)} <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>`).join(', ')}</p>`:`<p style="margin:10px 0 4px"><b>No area stands out right now.</b></p>`}
+    ${sc.pro?`<div class="warn" style="margin:10px 0">These answers suggest homework is very hard right now. A pediatrician, school psychologist or counselor can look at the whole picture, including sleep, stress, learning and attention. HW-quest's tools can still help in the meantime.${r.flag==='y'?' If anyone is in danger or thinking about hurting themselves, call or text 988 (in the US) now.':''}</div>`:''}
+    ${[...sc.areas].sort((p,q)=>((q.lv??-1)-(p.lv??-1))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))).map(row).join('')}
+    <p class="muted" style="font-size:14px;margin:10px 0 0">Quick answer only: you answered Rarely or Sometimes on that area's first question, so no more were asked. Tools matched to each area come in a later update.</p></div>`}
+async function efAct(a,b){
+  if(a==='efCont'){EFS.run=b.dataset.r;const r=(S.ef||[]).find(x=>x.id===EFS.run);EFS.i=r?Math.max(0,efSeq(r).findIndex(x=>!efAnswered(r,x))):0;if(EFS.i<0)EFS.i=0;render();return}
+  if(a==='efView'){EFS.view=b.dataset.r;render();return}
+  if(a==='efDel'){const r=(S.ef||[]).find(x=>x.id===b.dataset.r);if(!r)return;if(!confirm(r.done?`Delete the skills check from ${efDate(r.at)}? This removes it on every family device.`:'Throw away the unfinished check?'))return;delEf(r.id);render();toast(r.done?'Check deleted.':'Unfinished check thrown away.');return}
+  const r=(S.ef||[]).find(x=>x.id===EFS.run&&!x.done);if(!r){EFS.run=null;render();return}
+  if(a==='efPause'){EFS.run=null;render();toast('Saved. Continue any time from Skills check.');return}
+  if(a==='efBack'){EFS.i=Math.max(0,EFS.i-1);render();return}
+  if(a==='efAns'){const seq=efSeq(r),x=seq[Math.min(EFS.i,seq.length-1)];if(!x)return;const nr={...r,a:{...(r.a||{})}};
+    if(x.k==='flag')nr.flag=b.dataset.v;else nr.a[x.id]=Number(b.dataset.v);
+    const ns=efSeq(nr);let ni=ns.findIndex(y=>y.id===x.id)+1;
+    if(ni>=ns.length){const keep=new Set(ns.map(y=>y.id));nr.a=Object.fromEntries(Object.entries(nr.a).filter(([id])=>keep.has(id)));nr.done=true;saveEf(nr);use('efdone');EFS.run=null;EFS.view=nr.id;render();toast('Check finished. Results are below.');return}
+    saveEf(nr);EFS.i=ni;render();return}}
+
 /* ---------- usage stats ----------
    Counts only (no assignment text, names, ratings or health notes), by day, for the last UKEEP days.
    They live in the family's own data: on the device, and inside the encrypted blob when family sync is on.
@@ -403,7 +497,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['kids','Add or change kids'],
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
@@ -667,7 +761,7 @@ function vParent(){
     return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
   const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
   const nT=checks.length+open.length;
-  const SUB=[['today','Today'],['kids','Kids & rewards'],['settings','Settings'],['family','Family & data']];
+  const SUB=[['today','Today'],['kids','Kids & rewards'],['skills','Skills check'],['settings','Settings'],['family','Family & data']];
   const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}${k==='today'&&hhNew()?` <span class="n hhN" aria-label="${hhNew()} new hard history reads">${hhNew()}</span>`:''}</button>`).join('')}</div>`;
   const body={
   today:()=>`${String(s.pin)===DEF.pin?`<div class="warn" style="margin:0 0 12px">The PIN is still 1234, the first one kids try. <button class="go" data-a="newPin" style="margin-left:6px">Choose your own PIN</button></div>`:!S.settings?.rec?`<div class="card" style="margin:0 0 12px"><b>No recovery code yet.</b> <span class="muted">It lets you back in if the PIN is forgotten.</span> <button class="ghost" data-a="newRec" style="margin-left:6px">Make a recovery code</button></div>`:''}${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
@@ -690,6 +784,7 @@ function vParent(){
     <form id="rwF" class="add" style="margin-top:10px"><input id="rName" placeholder="Reward the student picked" maxlength="60" required aria-label="Reward name"><div class="row"><input id="rCost" type="number" min="1" max="2000" placeholder="Cost" required aria-label="Cost in points"><select id="rTier" aria-label="Size"><option>Small</option><option>Medium</option><option>Big</option></select></div>${multi?`<label>For<select id="rFor"><option value="me">${who} only</option><option value="">All kids</option></select></label>`:''}<button>Add reward</button></form>
     <p class="muted" style="font-size:14px">Swap rewards every few weeks so they stay exciting.</p></div>
   </div></div>${vRcSetup()}${vHelpParent()}`,
+  skills:()=>`${multi?`<p class="muted" style="margin:0 0 10px">This check is for <b>${who}</b>: switch kids with the names at the top. Each kid has their own checks.</p>`:''}${vEf()}`,
   settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
    <form id="setF" class="add setF"><div class="grid2"><div>
     <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
@@ -2146,10 +2241,12 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:Date.now()}:k));toast('Name saved.')}
     else{const id='k'+uid();saveKids([...base,{id,name:n,c:Date.now(),updatedAt:Date.now()}]);toast(`${n} added. Tap a name at the top to switch kids.`)}return}
   if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
+  if(f.id==='efF'){if(!parent)return;const bd=EFBANDS.find(x=>x[0]===$('#efBand').value);if(!bd)return toast('Pick a grade band first.');pend=false;clearDrafts(f);document.activeElement.blur?.();
+    const last=efRecs().find(r=>r.done),r=saveEf({id:'ef'+uid(),kid:cid(),band:bd[0],form:bd[2],at:Date.now(),done:false,a:{},fu:last?[...efFollow(last)]:[]});use('efstart');EFS.run=r.id;EFS.i=0;render();return}
   if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     if(!x||x.v!==1||typeof x.days!=='object'||!Array.isArray(x.rewards))return toast('That is not a valid backup code.');
-    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
+    S.settings=x.settings||null;S.rewards=x.rewards;S.days=x.days;S.gone=x.gone||[];S.usage=x.usage||{};S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.ef=Array.isArray(x.ef)?x.ef:[];if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast('Backup restored.')}
   if(f.classList?.contains('rcNF')){if(!parent)return;const k=kids().find(x=>x.id===f.dataset.k)?.id;if(!k||!rcOn(k))return;const inp=f.querySelector('input'),v=inp.value.trim().slice(0,120);
     use('rc');pend=false;clearDrafts(f);document.activeElement.blur?.();const d=dayOf(rcDay()),old=rcNote(d,k);if((old?.label||'')===v)return;rcRetire(d,old);
     if(v)d.events.push({id:uid(),at:Date.now(),kind:'rcn',label:v,pts:0,qid:null,kid:k});saveDay(d);toast(v?'Note saved.':'Note removed.');return}
@@ -2192,7 +2289,8 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='forgot'){recOpen();return}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(!parent)return;
-  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a.startsWith('ef')){await efAct(a,b);return}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
   if(a==='newPin'){recOpen('newpin');return}
   if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;use('recover');recOpen('code',await rcMakeNew());return}
@@ -2240,7 +2338,7 @@ async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{m
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:await open_(K.key,rows[0].blob),version:rows[0].version}}
 async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
-const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks});
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef});
 function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
 function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.sprints||[])]){const o=sp.get(s.at);sp.set(s.at,o?{...o,checked:!!(o.checked||s.checked),rate:o.rate||s.rate}:{...s})}
   const sprints=[...sp.values()].sort((x,y)=>x.at-y.at);const chunks=Math.max(a.chunks||1,b.chunks||1);
@@ -2259,7 +2357,8 @@ function merge(a,b){
     days[k]={key:k,...(cl?{clock:cl}:{}),...(cok?{clockOk:cok}:{}),quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);if(!o||(k.updatedAt||0)>(o.updatedAt||0))km.set(k.id,k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
-  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
+  const fm=new Map();for(const r of [...(a.ef||[]),...(b.ef||[])]){if(!r||!r.id||G.has(r.id))continue;const o=fm.get(r.id);if(!o||(r.u||0)>(o.u||0))fm.set(r.id,r)}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
 /* a parent-settings reset survives any settings merge until it is canceled or finished (its id then sits in resetGone on every device) */
 function mreset(w,sa,sb){const rg=[...new Set([...(sa?.resetGone||[]),...(sb?.resetGone||[])])].sort().slice(-20);
   const rs=[sa?.reset,sb?.reset].filter(r=>r&&r.id&&!rg.includes(r.id)).sort((x,y)=>x.at-y.at);
@@ -2269,7 +2368,7 @@ function mdeck(a,b,G){const top=(b.u||0)>(a.u||0)?b:a,cm=new Map();
   for(const c of [...(a.cards||[]),...(b.cards||[])]){if(!c||!c.id||G.has(c.id))continue;const o=cm.get(c.id);if(!o){cm.set(c.id,c);continue}
     const t=(c.u||0)>(o.u||0)?c:o,r=(c.r?.at||0)>(o.r?.at||0)?c.r:o.r;cm.set(c.id,{...t,...(r?{r}:{})})}
   return{...top,cards:[...cm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1))}}
-function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;S.ef=mm.ef;
   saveAll();render()}
 function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
   if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
@@ -2322,7 +2421,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();clockCheck()}syncLine()},60000);
 
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('pr35-hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
+function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('pr35-hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.ef=Array.isArray(x.ef)?x.ef:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}
   bump('opens');render();syncLine();storeWarn();recoverStore();clockCheck()}
 async function recoverStore(){
   try{localStorage.setItem('pr35-hq1t','1');HEALTH.ls=localStorage.getItem('pr35-hq1t')==='1';localStorage.removeItem('pr35-hq1t')}catch(e){HEALTH.ls=false}
@@ -2330,7 +2429,7 @@ async function recoverStore(){
   const iS=await idb.get('pr35-hq1'),iSy=await idb.get('pr35-hq1sync');
   if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr35-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
   else if(SY&&iSy===undefined)idb.set('pr35-hq1sync',JSON.stringify(SY));
-  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{},kids:x.kids||[],decks:x.decks||[]})}catch(e){}}
+  if(iS){try{const x=JSON.parse(iS);adopt({settings:x.settings||null,rewards:x.rewards||[],days:x.days||{},gone:x.gone||[],usage:x.usage||{},kids:x.kids||[],decks:x.decks||[],ef:x.ef||[]})}catch(e){}}
   else saveAll();
   storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
 const wait=setTimeout(useLocal,10000);
@@ -2344,6 +2443,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   try{
     db.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:null;render()},()=>{});
     db.doc('app/kids').onSnapshot(s=>{S.kids=s.exists&&Array.isArray(s.data()?.list)?s.data().list:[];render()},()=>{});
+    db.collection('ef').onSnapshot(s=>{S.ef=s.docs.map(d=>({...d.data()})).filter(x=>x&&x.id);render()},()=>{});
     db.collection('decks').onSnapshot(s=>{S.decks=s.docs.map(d=>({...d.data()})).filter(x=>x&&x.id);render()},()=>{});
     db.collection('rewards').onSnapshot(s=>{S.rewards=s.docs.map(d=>({...d.data()})).filter(r=>r&&r.id);render()},()=>{});
     db.collection('days').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&v.key)o[v.key]=v});S.days=o;ready();render()},fail);

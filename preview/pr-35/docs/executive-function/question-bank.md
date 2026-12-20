@@ -10,12 +10,14 @@ Every item has a stable ID so answers can be stored and compared across rechecks
 | --- | --- | --- | --- | --- |
 | Parent, younger (P-Y) | Parent or caregiver | K–2, 3–5 | 33 + 11 impact | 10 min |
 | Parent, older (P-O) | Parent or caregiver | 6–8, 9–12 | 33 + 11 impact | 10 min |
-| Quick check | Parent | any | the 11 starred items (★) of P-Y or P-O | 3 min |
+| Quick questions | Parent | any | the 11 starred items (★) of P-Y or P-O: stage 1 of the adaptive parent check | 3 min |
 | Teacher (T) | Teacher or tutor | K–12 | 22 + 1 | 5 min |
 | Kid, K–2 (K2) | Kid, read aloud by app | K–2 | 8 + pick one | 3 min |
 | Kid, 3–5 (K5) | Kid, read-aloud on | 3–5 | 11 + pick up to three | 4 min |
 | Kid, 6–12 (KT) | Kid or teen | 6–8, 9–12 | 22 + pick up to three | 6 min |
 | Self, college/adult (A) | Student or adult | College/adult | 33 + 11 impact | 10 min |
+
+**The parent forms are asked adaptively:** the 11 starred questions first, then the rest of an area only where the quick answer is Often, Very often or Can't tell. See [scoring.md](scoring.md) section 2. Teacher and kid forms are fixed.
 
 ## Answer scales
 

@@ -37,11 +37,28 @@ Kids never see numbers or the word "severity." Labels stay positive and about to
 
 **Teacher form** has no impact item, so the teacher's level is the frequency level only.
 
-## 2. Quick check
+## 2. Adaptive parent check (chosen by Dave, December 20, 2026)
 
-The 11 starred items (one per area). One item can't make a reliable area score, so the quick check only shows:
-- "Often" or "Very often" → **Check this area** (suggest the full form for that area)
-- otherwise → no flag
+The parent form is asked adaptively, so parents answer only what is needed:
+
+1. **Pick the kid's grade band.** K–2 and 3–5 use the younger form (P-Y); 6–8 and 9–12 use the older form (P-O).
+2. **Stage 1, quick questions:** the 11 starred items, one per area.
+3. **Stage 2, follow-ups:** for each area whose quick answer is **Often** or **Very often**, or **Can't tell**, ask that area's other 2 items and its impact item. Areas answered Rarely or Sometimes are not followed up.
+4. **Last, optional:** "Is homework or school affecting your child's mood, sleep, friendships or safety right now?" (Yes / No / Skip). Used only for the professional note in section 7.
+5. A check can be paused and continued later. Going back and changing a quick answer adds or removes that area's follow-ups.
+
+Length: 11 questions at least, 44 at most (all 11 areas followed up), plus the optional last one. Most parents should land around 15 to 25; that is an estimate, not a measured number.
+
+**Scoring an adaptive check:**
+- **Followed-up area:** scored with section 1 (3 frequency items plus impact).
+- **Quick-only area:** its level is the quick answer itself: Rarely → 0 "Going OK", Sometimes → 1 "Watch". It is marked "quick answer only" in the results, because one question can't give a reliable area score.
+- An area with Can't tell on the quick item and fewer than 2 answered follow-ups shows "Not enough answers."
+
+**Trade-off:** areas that look fine on the quick question get less detail. A real problem hidden behind a "Sometimes" answer can be missed. The parent can retake the check at any time, and the kid self-check (piece 3) and teacher form (piece 5) give other views.
+
+**Rechecks:** to compare like with like, a recheck also asks the follow-ups for every area that was followed up in the kid's last finished check, even if this time's quick answer is lower. Change is only reported for areas scored the same way both times.
+
+The teacher and kid forms stay fixed (they are already 9 to 23 questions).
 
 ## 3. Kid forms for younger children
 
