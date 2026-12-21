@@ -68,6 +68,8 @@ The teacher and kid forms stay fixed (they are already 9 to 23 questions).
 - K2 leaves out planning, time and self-checking: at ages 5–8 these are still mostly done by adults and young children can't judge them.
 - K5 scale is 0–2. It is shown as words, not scored.
 
+**How the app does it (piece 3):** a parent taps "Ask" in Skills check and picks the grade band (K–2 → K2 form, 3–5 → K5, 6–8 and 9–12 → the 6–12 form). The kid sees a card on Tonight's quests and answers there; no parent mode is needed. K2 reads every question aloud and shows three faces plus "I don't know"; K5 reads aloud by default with an off switch; 6–12 has a read-aloud button. Kids can finish later. The pick is one area for K2 and up to three for older kids. The parent's results show what the kid said for each area and mark the areas the kid asked for help with, which always appear under "What may help". The most recent finished kid check is used.
+
 ## 4. Kid 6–12 and the parent together
 
 Teen self-reports are scored like the teacher form (frequency level, no impact). Show all reporters side by side per area:

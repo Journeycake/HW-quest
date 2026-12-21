@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 (Executive function check, piece 3: kid self-check)
+- Parent > Skills check has a new "own check" card: pick the grade band and tap Ask. The kid sees a "How is homework going for you?" card on Tonight's quests and answers there (no parent mode needed), and can finish later.
+- Forms by age from docs/executive-function/question-bank.md: K–2 (8 questions, read aloud, faces, a picture per skill, pick the hardest one), 3–5 (11, read-aloud on by default), 6–12 (22, same how-often scale as parents). Ends with "which would you like help with" (up to 3).
+- Parent results show what the kid said beside each area, mark the areas the kid asked for help with, and always list those under What may help. A 6–12 kid 2+ levels above the parent raises that area one level and is noted; K–2 and 3–5 answers never change levels.
+- Kid records sync and back up with the rest of the skills check. SW cache hq-v38. Tests: tests/kid-check-test.js (41); usage test updated for 3 new feature counters.
+
 ## 2026-12-21 (Executive function check, piece 4b: more support tools)
 - Four more per-kid tools, off by default, suggested in Skills check results: Calm-down button (Handle big feelings: pauses the sprint, 5 calm choices with tips, including a snack, resumes), Check-my-work list (Check my work: 4 taps before the last chunk counts), Step lists (Make a plan and Keep it in mind: 5 templates or your own lines; tick on the quest card or the timer), Weekly bag clean-out (Have my stuff: once-a-week quest with 4 steps, usual quest points).
 - Sprints also record calm-down uses and how many check-list items were ticked. "Planned for the next part" lines removed from What may help.

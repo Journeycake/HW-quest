@@ -103,7 +103,7 @@ main{padding-bottom:60px}
 .sub button{flex:1 1 140px;background:transparent}
 .sub button[aria-selected=true]{background:var(--gold);color:#3a2700}
 .efTx{font-size:22px;line-height:1.35;margin:6px 0 12px}
-.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
+.kcIcon{font-size:56px;line-height:1.1;margin:4px 0}.efOpts .kcFace{font-size:24px;min-height:68px}.efOpts .kcFace span{font-size:36px;margin-right:8px}.kcPicks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.kcCard{border:2px solid var(--gold)}.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
 .efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
 .efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
 .tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}.tstep{font-size:20px;font-weight:700;color:#fff;margin:6px 0}.tcalmTip{font-size:18px;color:#fff;min-height:1.2em;margin:6px 0}.tchks{display:grid;gap:8px;max-width:520px;margin:10px auto}
@@ -398,7 +398,7 @@ const EFFREQ=['Rarely or never','Sometimes','Often','Very often'],EFIMP=['Not at
 const EFLV=['Going OK','Watch','Needs support','Needs a lot of support'];
 const EFTIE=['WM','TI','SA','PL','OR','TM','GP','EC','IN','SM','FL'];
 const EFS={run:null,i:0,view:null};
-const efRecs=k=>(S.ef||[]).filter(r=>r&&r.id&&r.kid===(k||cid())).sort((a,b)=>(b.at||0)-(a.at||0));
+const efRecs=k=>(S.ef||[]).filter(r=>r&&r.id&&r.who!=='kid'&&r.kid===(k||cid())).sort((a,b)=>(b.at||0)-(a.at||0));
 const efItems=r=>EFB.forms[r.form]||[];
 const efAns=(r,id)=>{const v=r.a?.[id];return Number.isInteger(v)&&v>=-1&&v<=3?v:undefined};
 /* areas followed up: quick answer Often / Very often / Can't tell, or followed up last time (rechecks compare like with like) */
@@ -439,8 +439,9 @@ function vEf(){const k=curKid(),who=esc(kname(k)),rs=efRecs(k.id),draft=rs.find(
       <div class="row" style="margin-top:8px"><button class="go" data-a="efCont" data-r="${esc(draft.id)}">Continue</button><button class="ghost" data-a="efDel" data-r="${esc(draft.id)}">Throw it away</button></div></div>`
     :`<form id="efF" class="add" style="margin-top:10px"><label for="efBand" style="font-weight:600">${who}'s grade</label><select id="efBand" required><option value="">Pick a grade band</option>${EFBANDS.map(([b,n])=>`<option value="${b}" ${band===b?'selected':''}>${n}</option>`).join('')}</select>
       <button class="go">${done.length?'Start a new check':'Start the check'}</button></form>
-      <p class="muted" style="font-size:14px;margin:6px 0 0">A college or adult self-check comes with the kid and adult part of this feature.</p>`}
+`}
   </div>
+  ${vKidAsk()}
   ${vTools()}
   ${done.length>1?`<div class="card"><h2 style="font-size:24px">Past checks</h2>${done.map(r=>{const sc=efScore(r);return`<div class="rw"><span><b>${esc(efDate(r.at))}</b> <span class="muted">· ${esc(efBandName(r.band))} · ${sc.top.length?esc(sc.top.map(x=>x.a.kn).join(', ')):'nothing stood out'}</span></span><span class="row" style="flex:none"><button class="ghost" data-a="efView" data-r="${esc(r.id)}" aria-pressed="${view?.id===r.id}">View</button><button class="ghost" data-a="efDel" data-r="${esc(r.id)}" aria-label="Delete the check from ${esc(efDate(r.at))}">Delete</button></span></div>`}).join('')}</div>`:''}
   </div><div>${view?vEfRes(view,who,done.length===1):`<div class="card"><h2 style="font-size:24px">Results</h2><p class="muted">No finished check yet for ${who}.</p></div>`}</div></div>`}
@@ -455,17 +456,21 @@ function vEfQ(r,who){const seq=efSeq(r),i=Math.max(0,Math.min(EFS.i,seq.length-1
     <div class="efBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${seq.length}" aria-valuenow="${i}"><i style="width:${Math.round(100*i/Math.max(1,seq.length))}%"></i></div>
     ${body}
     <div class="row" style="margin-top:14px">${i>0?'<button class="ghost" data-a="efBack">Back</button>':''}<button class="ghost" data-a="efPause">Save and finish later</button></div></div>`}
-function vEfRes(r,who,only){const sc=efScore(r);
-  const row=x=>`<div class="rw efRow"><span><b>${esc(x.a.kn)}</b> <span class="muted">· ${esc(x.a.n)}</span><br><span class="muted" style="font-size:14px">${x.lv===null?'Not enough answers':x.quick?'Quick answer only':`${x.n} answers${x.imp!=null?` · gets in the way: ${esc(EFIMP[x.imp].toLowerCase())}`:''}`}</span></span><span class="efLv efL${x.lv??'n'}">${x.lv===null?'Not scored':esc(EFLV[x.lv])}</span></div>`;
+function vEfRes(r,who,only){const kr=efKidDone(r.kid),sc=efCombine(efScore(r),kr);
+  const row=x=>`<div class="rw efRow"><span><b>${esc(x.a.kn)}</b> <span class="muted">· ${esc(x.a.n)}</span><br><span class="muted" style="font-size:14px">${x.lv===null?'Not enough answers':x.quick?'Quick answer only':`${x.n} answers${x.imp!=null?` · gets in the way: ${esc(EFIMP[x.imp].toLowerCase())}`:''}`}${x.k&&!x.k.none?`<br>${who} said: ${esc(efKidLine(x.k))}`:''}${x.picked?` · <b>${who} asked for help</b>`:''}${x.raised?` · raised one level: ${who} sees more than you might`:''}${x.differ&&!x.raised?' · views differ':''}</span></span><span class="efLv efL${x.lv??'n'}">${x.lv===null?'Not scored':esc(EFLV[x.lv])}</span></div>`;
   return`<div class="card efRes"><h2 style="font-size:24px">${only?'Results':'Results from '+esc(efDate(r.at))}</h2><p class="muted" style="margin:4px 0">${esc(efDate(r.at))} · ${esc(efBandName(r.band))}. A starting point for choosing tools at home, not a diagnosis or a comparison with other kids.</p>
     ${sc.top.length?`<p style="margin:10px 0 4px"><b>Start here:</b> ${sc.top.map(x=>`${esc(x.a.kn)} <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>`).join(', ')}</p>`:`<p style="margin:10px 0 4px"><b>No area stands out right now.</b></p>`}
     ${sc.pro?`<div class="warn" style="margin:10px 0">These answers suggest homework is very hard right now. A pediatrician, school psychologist or counselor can look at the whole picture, including sleep, stress, learning and attention. HW-quest's tools can still help in the meantime.${r.flag==='y'?' If anyone is in danger or thinking about hurting themselves, call or text 988 (in the US) now.':''}</div>`:''}
     ${[...sc.areas].sort((p,q)=>((q.lv??-1)-(p.lv??-1))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))).map(row).join('')}
     ${vEfHelp(sc)}
+    ${kr?`<p class="muted" style="font-size:14px;margin:10px 0 0">${who}'s own answers are from ${esc(efDate(kr.at))}. ${kr.form==='KT'?`Views 2 or more levels apart are normal, and often mean the skill depends on the place or the task.`:`At ${who}'s age these are shown as ${who}'s view and don't change the level.`}</p>`:''}
     <p class="muted" style="font-size:14px;margin:10px 0 0">Quick answer only: you answered Rarely or Sometimes on that area's first question, so no more were asked.</p></div>`}
 async function efAct(a,b){
   if(a==='efCont'){EFS.run=b.dataset.r;const r=(S.ef||[]).find(x=>x.id===EFS.run);EFS.i=r?Math.max(0,efSeq(r).findIndex(x=>!efAnswered(r,x))):0;if(EFS.i<0)EFS.i=0;render();return}
   if(a==='efView'){EFS.view=b.dataset.r;render();return}
+  if(a==='efKAsk'){const v=$('#efKBand')?.value,bd=EFBANDS.find(x=>x[0]===v);if(!bd)return toast('Pick a grade band first.');if(efKidAsk())return;delete DR.efKBand;
+    saveEf({id:'ek'+uid(),kid:cid(),who:'kid',band:bd[0],form:EFKFORM[bd[0]],at:Date.now(),done:false,a:{}});use('efask');render();toast(`Asked. ${kname(curKid())} will see it on the Quests screen.`);return}
+  if(a==='efKDel'){const r=(S.ef||[]).find(x=>x.id===b.dataset.r&&x.who==='kid');if(!r)return;if(!confirm(r.done?`Delete ${kname(curKid())}'s answers from ${efDate(r.at)}?`:'Cancel the ask?'))return;delEf(r.id);if(KS.run===r.id)KS.run=null;render();toast(r.done?'Answers deleted.':'Ask cancelled.');return}
   if(a==='efTool'){const tl=TOOLS.find(x=>x.f===b.dataset.f);if(!tl)return;const on=!tOn(tl.f);use('ttool');setTool(tl.f,on);toast(`${tl.n} ${on?'on':'off'} for ${kname(curKid())}.`);return}
   if(a==='efDel'){const r=(S.ef||[]).find(x=>x.id===b.dataset.r);if(!r)return;if(!confirm(r.done?`Delete the skills check from ${efDate(r.at)}? This removes it on every family device.`:'Throw away the unfinished check?'))return;delEf(r.id);render();toast(r.done?'Check deleted.':'Unfinished check thrown away.');return}
   const r=(S.ef||[]).find(x=>x.id===EFS.run&&!x.done);if(!r){EFS.run=null;render();return}
@@ -476,6 +481,80 @@ async function efAct(a,b){
     const ns=efSeq(nr);let ni=ns.findIndex(y=>y.id===x.id)+1;
     if(ni>=ns.length){const keep=new Set(ns.map(y=>y.id));nr.a=Object.fromEntries(Object.entries(nr.a).filter(([id])=>keep.has(id)));nr.done=true;saveEf(nr);use('efdone');EFS.run=null;EFS.view=nr.id;render();toast('Check finished. Results are below.');return}
     saveEf(nr);EFS.i=ni;render();return}}
+
+/* ---------- kid self-check (executive function check, piece 3) ----------
+   A parent asks from Parent > Skills check; the kid sees a card on Quests and answers there.
+   Record in S.ef with who:'kid', form K2 / K5 / KT by grade band, a:{itemId: value or -1 for skip}, pick:[areas] (empty = none).
+   K2 and K5 answers are the kid's view only (never set a level); KT is scored like the teacher form (frequency level, no impact). */
+const EFKFORM={K2:'K2','35':'K5','68':'KT','912':'KT'};
+const EFKSC={K2:['No','A little','A lot'],K5:['Not really','Sometimes','A lot'],KT:EFFREQ};
+const EFKFACE=['🙂','😐','😟'];
+const EFICON={WM:'🧠',IN:'✋',EC:'❤️',TI:'🚀',SA:'🎯',PL:'🗺️',OR:'🎒',TM:'⏰',GP:'🏁',FL:'🔀',SM:'✅'};
+const KS={run:null,i:0,spoke:null,quiet:false,pick:null};
+const efKidRecs=k=>(S.ef||[]).filter(r=>r&&r.id&&r.who==='kid'&&r.kid===(k||cid())).sort((a,b)=>(b.at||0)-(a.at||0));
+const efKidDone=k=>efKidRecs(k).find(r=>r.done);
+const efKidAsk=k=>efKidRecs(k).find(r=>!r.done);
+const efKT=t=>String(t||'').replace(/^"|"$/g,'');
+const efKItems=r=>efItems(r).filter(x=>x.k==='item');
+const efKMax=r=>r.form==='KT'?3:2;
+const efKAns=(r,id)=>{const v=r.a?.[id];return Number.isInteger(v)&&v>=-1&&v<=efKMax(r)?v:undefined};
+/* per area: KT gets a level from its answers; K2 / K5 show the kid's words */
+function efKidScore(r){const it=efKItems(r);
+  return EFB.areas.map(a=>{const xs=it.filter(x=>x.a===a.c);if(!xs.length)return{a,none:true};
+    const vals=xs.map(x=>efKAns(r,x.id)).filter(v=>v!==undefined&&v>=0);
+    if(!vals.length)return{a,skip:true};
+    if(r.form==='KT')return{a,lv:efFlv(vals.reduce((s,v)=>s+v,0)/vals.length),n:vals.length};
+    return{a,word:EFKSC[r.form][vals[0]],v:vals[0]}})}
+const efKidLine=x=>!x||x.none?'':x.skip?'skipped':x.lv!=null?EFLV[x.lv]:x.word;
+const efPickN=r=>r.form==='K2'?1:3;
+function vKidCard(){const k=curKid(),r=efKidAsk(k.id);if(!r)return'';const who=esc(kname(k)),n=efKItems(r).length,st=Object.keys(r.a||{}).length;
+  return`<div class="card kcCard"><h3 style="font-size:20px">How is homework going for you?</h3><p class="muted" style="margin:4px 0 8px">Your grown-up would like to know what feels hard. ${n+1} short questions. No right or wrong answers.</p>
+    <button class="go" data-a="kcStart">${st?'Keep going':'Start'}${who&&kids().length>1?' ('+who+')':''}</button></div>`}
+function vKidQ(r){const it=efKItems(r),i=Math.max(0,Math.min(KS.i,it.length)),pk=i>=it.length,x=it[i],a=x&&EFB.areas.find(z=>z.c===x.a),f=r.form;
+  const auto=f==='K2'||(f==='K5'&&!KS.quiet),txt=pk?(f==='K2'?'Which one is the hardest for you?':f==='K5'?'Which ones would you like help with? Pick up to 3.':'Which areas would you most like help with? Pick up to 3.'):efKT(x.t);
+  const key=r.id+':'+i;if(auto&&'speechSynthesis' in window&&KS.spoke!==key){KS.spoke=key;setTimeout(()=>say(txt),250)}
+  const cur=x?efKAns(r,x.id):undefined;
+  const opt=(v,l)=>`<button class="${cur===v?'go':''}${f==='K2'?' kcFace':''}" data-a="kcAns" data-v="${v}" aria-pressed="${cur===v}">${f==='K2'&&v>=0?`<span aria-hidden="true">${EFKFACE[v]}</span> `:''}${esc(l)}</button>`;
+  const hear='speechSynthesis' in window?`<button class="ghost" data-a="kcSay">${f==='K2'?'Hear it again':'Read it to me'}</button>${f==='K5'?`<button class="ghost" data-a="kcQuiet" aria-pressed="${!KS.quiet}">Read aloud: ${KS.quiet?'off':'on'}</button>`:''}`:'';
+  let body;
+  if(!pk)body=`${f==='K2'?`<div class="kcIcon" aria-hidden="true">${EFICON[x.a]||''}</div>`:`<span class="tag">${esc(a?.kn||'')}</span>`}<h3 class="efTx">${esc(txt)}</h3>${f==='KT'?'<p class="muted" style="margin:0 0 6px">How often is this true for you?</p>':''}<div class="efOpts">${EFKSC[f].map((l,v)=>opt(v,l)).join('')}${opt(-1,f==='KT'?'Skip':'I don\'t know')}</div>`;
+  else{const sel=KS.pick||r.pick||[],ars=[...new Set(it.map(y=>y.a))].map(c=>EFB.areas.find(z=>z.c===c)).filter(Boolean);
+    body=`<h3 class="efTx">${esc(txt)}</h3><div class="efOpts kcPicks">${ars.map(z=>`<button class="${sel.includes(z.c)?'go':''}" data-a="kcPick" data-c="${z.c}" aria-pressed="${sel.includes(z.c)}"><span aria-hidden="true">${EFICON[z.c]||''}</span> ${esc(z.kn)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="go" data-a="kcDone">${sel.length?'Done':'None of these. Done'}</button></div>`}
+  return`<div class="card efQ kcQ" style="max-width:640px"><h2 style="font-size:22px">How is homework going?</h2><p class="muted" style="margin:2px 0 10px">${pk?'Last question':`Question ${i+1} of ${it.length+1}`} · Your grown-up will see your answers so they can help.</p>
+    <div class="efBar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${it.length+1}" aria-valuenow="${i}"><i style="width:${Math.round(100*i/(it.length+1))}%"></i></div>
+    ${body}<div class="row" style="margin-top:14px">${i>0?'<button class="ghost" data-a="kcBack">Back</button>':''}${hear}<button class="ghost" data-a="kcLater">Finish later</button></div></div>`}
+function kcAct(a,b){
+  if(a==='kcStart'){const r=efKidAsk();if(!r)return;KS.run=r.id;KS.pick=null;KS.i=Math.max(0,efKItems(r).findIndex(x=>efKAns(r,x.id)===undefined));if(efKItems(r).every(x=>efKAns(r,x.id)!==undefined))KS.i=efKItems(r).length;use('kcstart');render();return}
+  const r=(S.ef||[]).find(x=>x.id===KS.run&&x.who==='kid'&&!x.done);if(!r){KS.run=null;render();return}
+  const it=efKItems(r);
+  if(a==='kcLater'){KS.run=null;KS.pick=null;try{speechSynthesis.cancel()}catch(e){}render();toast('Saved. Come back to it any time.');return}
+  if(a==='kcBack'){KS.i=Math.max(0,KS.i-1);render();return}
+  if(a==='kcSay'){const x=it[KS.i];say(x?efKT(x.t):(r.form==='K2'?'Which one is the hardest for you?':'Which ones would you like help with? Pick up to 3.'));return}
+  if(a==='kcQuiet'){KS.quiet=!KS.quiet;if(KS.quiet)try{speechSynthesis.cancel()}catch(e){}KS.spoke=null;render();return}
+  if(a==='kcAns'){const x=it[KS.i];if(!x)return;const v=Number(b.dataset.v);if(!(v>=-1&&v<=efKMax(r)))return;saveEf({...r,a:{...(r.a||{}),[x.id]:v}});KS.i++;render();return}
+  if(a==='kcPick'){const c=b.dataset.c;if(!EFB.areas.some(z=>z.c===c))return;let sel=[...(KS.pick||r.pick||[])];const n=efPickN(r);
+    if(sel.includes(c))sel=sel.filter(y=>y!==c);else{if(n===1)sel=[c];else if(sel.length>=n)return toast('Pick up to 3. Tap one again to take it off.');else sel.push(c)}KS.pick=sel;render();return}
+  if(a==='kcDone'){const sel=(KS.pick||r.pick||[]).filter(c=>EFB.areas.some(z=>z.c===c));saveEf({...r,pick:sel,done:true,at:Date.now()});use('kcdone');KS.run=null;KS.pick=null;try{speechSynthesis.cancel()}catch(e){}render();
+    toast(sel.length?'Thanks! Your grown-up can turn on tools for what you picked.':'Thanks for telling us how homework feels!');return}}
+/* parent side: ask card in Skills check */
+function vKidAsk(){const k=curKid(),who=esc(kname(k)),ask=efKidAsk(k.id),done=efKidDone(k.id),band=(DR.efKBand!==undefined?DR.efKBand:null)||efRecs(k.id)[0]?.band||done?.band||'';
+  const list=done?efKidScore(done).filter(x=>!x.none).map(x=>`<div class="rw"><span>${esc(x.a.kn)}</span><span class="muted">${esc(efKidLine(x))}</span></div>`).join(''):'';
+  return`<div class="card kcAsk"><h2 style="font-size:24px">${who}'s own check</h2>
+    <p class="muted" style="margin:6px 0">${who} answers a few questions about how homework feels, on the Quests screen. For grades K–2 the app reads each question aloud and shows faces to tap. Kids pick up to 3 areas they want help with, and those areas always get suggestions.</p>
+    ${ask?`<div class="warn" style="margin:8px 0">Waiting for ${who} (asked ${esc(efDate(ask.at))}, ${esc(efBandName(ask.band))}). ${Object.keys(ask.a||{}).length} answered so far.<div class="row" style="margin-top:8px"><button class="ghost" data-a="efKDel" data-r="${esc(ask.id)}">Cancel the ask</button></div></div>`
+     :`<div class="row" style="margin-top:8px"><select id="efKBand" aria-label="${who}'s grade"><option value="">Pick a grade band</option>${EFBANDS.map(([b,n])=>`<option value="${b}" ${band===b?'selected':''}>${n}</option>`).join('')}</select><button class="go" data-a="efKAsk">Ask ${who}</button></div>`}
+    ${done?`<h3 style="font-size:20px;margin:12px 0 4px">${who}'s answers from ${esc(efDate(done.at))}</h3>
+      <p style="margin:4px 0"><b>${who} asked for help with:</b> ${done.pick?.length?done.pick.map(c=>esc(EFB.areas.find(z=>z.c===c)?.kn||c)).join(', '):'nothing picked'}</p>
+      ${list}<p class="muted" style="font-size:14px;margin:6px 0">${done.form==='KT'?'Scored like the teacher form: how often, no "gets in the way" question.':"Shown as your child's own words. At this age kids often rate themselves better than adults do, so these answers don't set a level."}</p>
+      <div class="row"><button class="ghost" data-a="efKDel" data-r="${esc(done.id)}">Delete ${who}'s answers</button></div>`:''}</div>`}
+/* parent result + kid answers together (scoring.md section 4): parent level is the base; a 6–12 kid 2+ levels higher raises it by 1; views 2+ apart are flagged */
+function efCombine(sc,kr){if(!kr)return{...sc,kid:null,picks:[]};const ks=efKidScore(kr),picks=(kr.pick||[]).filter(c=>EFB.areas.some(z=>z.c===c));
+  const areas=sc.areas.map(x=>{const k=ks.find(y=>y.a.c===x.a.c);const o={...x,k};
+    if(kr.form==='KT'&&k&&k.lv!=null&&x.lv!=null){const d=k.lv-x.lv;if(d>=2){o.lv=Math.min(3,x.lv+1);o.raised=true}if(Math.abs(d)>=2)o.differ=true}
+    if(picks.includes(x.a.c))o.picked=true;return o});
+  const top=areas.filter(x=>x.lv>=1).sort((p,q)=>(q.lv-p.lv)||((q.imp??-1)-(p.imp??-1))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))).slice(0,3);
+  return{...sc,areas,top,kid:kr,picks}}
 
 /* ---------- support tools (executive function check, piece 4a: matching supports) ----------
    Per kid, off by default; a parent turns each on in Parent > Skills check (suggested there for the matching weak area).
@@ -527,9 +606,9 @@ const EFHELP={
 function vTools(){const who=esc(kname(curKid())),t=tcfg();
   return`<div class="card vtools"><h2 style="font-size:24px">Support tools for ${who}</h2><p class="muted" style="margin:4px 0 8px">Each tool helps a skill area. They are off until you turn them on, and they never add or take away points.</p>
     ${TOOLS.map(x=>{const a=EFB.areas.find(z=>z.c===x.a);return`<div class="rw"><span><b>${esc(x.n)}</b> <span class="muted">· helps ${esc(a?.kn||'')}</span><br><span class="muted" style="font-size:14px">${esc(x.d)}</span></span><button class="${t[x.f]?'':'go'}" data-a="efTool" data-f="${x.f}" aria-pressed="${t[x.f]}" aria-label="${t[x.f]?'Turn off':'Turn on'} ${esc(x.n)}">${t[x.f]?'On · Turn off':'Turn on'}</button></div>`}).join('')}</div>`}
-function vEfHelp(sc){const need=sc.areas.filter(x=>x.lv>=1).sort((p,q)=>(q.lv-p.lv)||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))),t=tcfg();if(!need.length)return'';
+function vEfHelp(sc){const need=sc.areas.filter(x=>x.lv>=1||x.picked).sort((p,q)=>((q.lv??0)-(p.lv??0))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))),t=tcfg();if(!need.length)return'';
   return`<div class="efHelp"><h3 style="font-size:20px;margin:14px 0 4px">What may help</h3>${need.map(x=>{const tls=TOOLS.filter(y=>y.a===x.a.c||y.also?.includes(x.a.c));
-    return`<div class="efHelpA"><b>${esc(x.a.kn)}</b> <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>
+    return`<div class="efHelpA"><b>${esc(x.a.kn)}</b> <span class="muted">(${x.lv!=null?esc(EFLV[x.lv].toLowerCase()):''}${x.picked?`${x.lv!=null?', ':''}your child asked for help`:''})</span>
       ${tls.map(tl=>`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`).join('')}
       <ul class="muted" style="margin:4px 0 8px;padding-left:20px">${(EFHELP[x.a.c]||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`}).join('')}</div>`}
 const W2='class="ghost" style="color:#fff;border-color:#bfe0f7"';
@@ -572,7 +651,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['kids','Add or change kids'],
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
@@ -769,6 +848,7 @@ function hero(){
 
 /* ---------- quests ---------- */
 function vQuests(){
+  const kr=KS.run&&(S.ef||[]).find(r=>r.id===KS.run&&r.who==='kid'&&!r.done&&r.kid===cid());if(kr)return vKidQ(kr);
   const s=st(),v=s.vals,d=dayOf(today()),e=earned(d),won=e>=s.goal;
   const prev=Object.keys(S.days).filter(k=>k<today()&&myQ(S.days[k]).length).sort().pop();
   const pq=prev?myQ(S.days[prev]).filter(q=>!q.turned):[];
@@ -793,6 +873,7 @@ function vQuests(){
       ${tOn('guess')?`<div class="row"><label for="fGuess" style="flex:0 1 auto;font-weight:600">My guess: minutes for all of it</label><input id="fGuess" type="number" min="1" max="240" inputmode="numeric" placeholder="like 20" style="flex:0 1 110px"></div>`:''}
       <button class="go">Add quest (+${v.record})</button>
     </form><p class="muted" style="font-size:14px;margin:8px 0 0">Split big work into chunks you can finish in one ${s.sprint}-minute sprint.</p></div>
+    ${vKidCard()}
     ${tOn('bag')&&!bagDone()?`<div class="card"><h3 style="font-size:20px">Weekly bag clean-out</h3><p class="muted" style="margin:4px 0 8px">Once a week: empty the bag, toss the trash, file papers, pack for tomorrow.</p><button class="go" data-a="bagq">Add it as a quest (+${v.record})</button></div>`:''}
     ${pq.length?`<div class="card"><h3 style="font-size:20px">Yesterday's work</h3><p class="muted" style="margin:4px 0 0">${pq.length} assignment${pq.length>1?'s':''} waiting for a parent to confirm it was turned in (+${v.turnin} each).</p></div>`:''}
   </div><div>${qs||`<div class="card empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="10" width="84" height="70" rx="8" fill="var(--sea)"/><rect x="28" y="22" width="64" height="8" rx="4" fill="#ffc93c"/><rect x="28" y="38" width="48" height="6" rx="3" fill="#bfe0f7"/><rect x="28" y="52" width="56" height="6" rx="3" fill="#bfe0f7"/><circle cx="96" cy="74" r="14" fill="#ffc93c"/><path d="M90 74l4 4 8-8" stroke="#3a2700" stroke-width="4" fill="none"/></svg><h3 style="font-size:24px">No quests yet tonight</h3><p class="muted">Copy each assignment from your planner. Every one you write down earns ${v.record} points before you even start.</p></div>`}</div></div>`;
@@ -2383,6 +2464,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');render()}}
   if(a==='forgot'){recOpen();return}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
+  if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a.startsWith('ef')){await efAct(a,b);return}
