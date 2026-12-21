@@ -103,7 +103,7 @@ main{padding-bottom:60px}
 .sub button{flex:1 1 140px;background:transparent}
 .sub button[aria-selected=true]{background:var(--gold);color:#3a2700}
 .efTx{font-size:22px;line-height:1.35;margin:6px 0 12px}
-.kcIcon{font-size:56px;line-height:1.1;margin:4px 0}.efOpts .kcFace{font-size:24px;min-height:68px}.efOpts .kcFace span{font-size:36px;margin-right:8px}.kcPicks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.kcCard{border:2px solid var(--gold)}.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
+.kcIcon{font-size:56px;line-height:1.1;margin:4px 0}.efOpts .kcFace{font-size:24px;min-height:68px}.efOpts .kcFace span{font-size:36px;margin-right:8px}.kcPicks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.kcCard{border:2px solid var(--gold)}.subPick{display:flex;flex-wrap:wrap;gap:8px}.subPick button{flex:1 1 30%;min-height:48px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.subPick button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
 .efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
 .efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
 .tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}.tstep{font-size:20px;font-weight:700;color:#fff;margin:6px 0}.tcalmTip{font-size:18px;color:#fff;min-height:1.2em;margin:6px 0}.tchks{display:grid;gap:8px;max-width:520px;margin:10px auto}
@@ -656,7 +656,7 @@ const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
-  ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],
+  ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],['historysprint','History help during a sprint'],
   ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline'],
   ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe'],
   ['history','Open History'],['histlesson','Open a History lesson'],['histdone','Finish a History lesson'],['histstudy','Make study cards from a History lesson'],['histtl','Open the world timeline'],['histdeeper','Go deeper in History from a place card']];
@@ -852,9 +852,9 @@ function vQuests(){
   const s=st(),v=s.vals,d=dayOf(today()),e=earned(d),won=e>=s.goal;
   const prev=Object.keys(S.days).filter(k=>k<today()&&myQ(S.days[k]).length).sort().pop();
   const pq=prev?myQ(S.days[prev]).filter(q=>!q.turned):[];
-  const subs=[...new Set(Object.values(S.days).flatMap(x=>(x.quests||[]).map(q=>q.subject)))].slice(0,12);
+  const subs=[...new Set(Object.values(S.days).flatMap(x=>(x.quests||[]).map(q=>q.subject)))].filter(x=>!QSUBS.includes(x)&&x!=='Bag clean-out').slice(0,12);
   const qs=myQ(d).map(q=>{const done=q.done>=q.chunks;return `<div class="q ${done?'done':''}">
-    <span class="tag">${esc(q.subject)}</span><h3>${esc(q.task)}</h3>
+    <span class="tag">${esc(q.subject)}</span><h3>${esc(q.task||q.subject)}</h3>
     <div class="pips" aria-label="${q.done} of ${q.chunks} chunks done">${Array.from({length:q.chunks},(_,i)=>`<i class="${i<q.done?'on':''}"></i>`).join('')}</div>
     ${q.steps?.length?`<div class="qsteps">${q.steps.map((x,i)=>`<button class="qstep" data-a="qstep" data-q="${esc(q.id)}" data-i="${i}" aria-pressed="${!!x.d}">${x.d?'✓':'○'} ${esc(x.t)}</button>`).join('')}</div>`:''}
     <div class="row">${done?'':`<button class="go" data-a="sprint" data-q="${esc(q.id)}">Start sprint ${q.done+1} of ${q.chunks} (+${v.sprint})</button>`}
@@ -865,8 +865,9 @@ function vQuests(){
     <div class="card goal ${won?'won':''}"><b>${e} / ${s.goal}</b><div class="muted">${won?"Daily goal reached. Today's reward is unlocked.":`points toward today's goal`}</div><div class="bar"><i style="width:${Math.min(100,e/s.goal*100)}%"></i></div></div>
     <div class="card"><h2 style="font-size:26px;margin-bottom:10px">New quest from your planner</h2>
     <form class="add" id="addF">
-      <input id="fSub" list="subs" placeholder="Subject, like Math" required maxlength="40" aria-label="Subject"><datalist id="subs">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-      <input id="fTask" placeholder="What to do, like Page 112, problems 1–20" required maxlength="120" aria-label="Assignment">
+      <div class="subPick" role="group" aria-label="Subject">${[...QSUBS,'Other'].map(x=>`<button type="button" data-a="qsub" data-s="${esc(x)}" aria-pressed="${QSUB===x}">${esc(x)}</button>`).join('')}</div>
+      ${QSUB==='Other'?`<input id="fSub" list="subs" placeholder="Which subject? Like Spanish" required maxlength="40" aria-label="Subject"><datalist id="subs">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}
+      <input id="fTask" placeholder="Note (optional), like page 42" maxlength="120" aria-label="Note (optional)">
       <div class="row"><label for="fCh" style="flex:0 1 auto;font-weight:600">Chunks</label><select id="fCh">${[1,2,3,4,5,6].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}</select></div>
       <label class="chk"><input type="checkbox" id="fInit"> Teacher initialed or I photographed the board (+${v.init})</label>
       ${tOn('steps')?`<div class="row"><label for="fTpl" style="flex:0 1 auto;font-weight:600">Steps</label><select id="fTpl"><option value="">No step list</option>${Object.entries(STEPT).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></div><textarea id="fSteps" rows="3" maxlength="400" placeholder="Or write your own steps, one per line" aria-label="My own steps, one per line"></textarea>`:''}
@@ -1233,6 +1234,8 @@ document.addEventListener('change',e=>{if(!e.target.classList?.contains('mLinkQ'
 const SUBJ=[['study','Study'],['math','Math'],['english','English'],['science','Science'],['social','Social studies'],['geography','Geography'],['history','History']];
 const SECS=()=>({english:EN,science:SC,social:SS,geography:GE});
 let htab='study';
+/* add-quest subject picker: tap a subject (each has a Homework help tab), or Other to type one */
+const QSUBS=['Math','English','Science','Social studies','Geography','History'];let QSUB=null;
 function hidden(k){const lk=liveKids(),s=S.settings||{};if(lk.length<2)return Array.isArray(s.hide)?s.hide:[];const kd=lk.find(x=>x.id===(k||cid()));return Array.isArray(kd?.hide)?kd.hide:Array.isArray(s.hide)?s.hide:[]}
 const subjs=k=>{const h=hidden(k),v=SUBJ.filter(([id])=>!h.includes(id)&&(!SECS()[id]||SECS()[id].some(([x])=>!h.includes(x))));return v.length?v:SUBJ.slice(0,1)};
 function hOpened(){if(SD.rd?.done)SD.rd=null;const v=subjs();if(!v.some(([id])=>id===htab))htab=v[0][0];bump('views',['htab',htab]);use(htab)}
@@ -2351,7 +2354,7 @@ function startTimer(kind,qid,mins,carry){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false,...(kind==='work'?{t0:Date.now()}:{}),...(carry||{})};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&!/^history$/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':'')+(/histor/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='history')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="thist">History help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -2374,6 +2377,7 @@ function pay(rate){
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
+  if(b.id==='thist'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'history');return}
   if(b.id==='tgeo'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'geography');return}
   if(b.id==='tsocial'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'social');return}
   if(b.id==='tscience'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid(),'science');return}
@@ -2404,11 +2408,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()
 
 /* ---------- actions ---------- */
 $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')return;const s=st(),f=e.target;
-  if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
+  if(f.id==='addF'){const sub=(QSUB==='Other'?$('#fSub')?.value||'':QSUB||'').trim().slice(0,40),task=$('#fTask').value.trim();if(!sub)return toast(QSUB==='Other'?'Type the subject first.':'Tap a subject first.');
     const gs=$('#fGuess')?Math.round(Number($('#fGuess').value)):0,d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),kid:cid(),done:0,packed:false,init:$('#fInit').checked,sprints:[],...(gs>=1&&gs<=240?{guess:gs}:{})};if(q.guess)use('tguess');
     const own=($('#fSteps')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>x.slice(0,60)),tp=STEPT[$('#fTpl')?.value||''];const stl=own.length?own:tp?tp[1]:[];if(stl.length)q.steps=stl.map(t=>({t}));
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
-    use('quest');pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
+    use('quest');QSUB=null;pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
   if(f.id==='kidF'){if(!parent)return;const n=$('#kName').value.trim().slice(0,30),w=$('#kWho').value;if(!n)return;use('kids');pend=false;clearDrafts(f);document.activeElement.blur?.();
     const base=kidList().length?kidList().slice():[{id:K0,name:s.name||'',c:0}];
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:Date.now()}:k));toast('Name saved.')}
@@ -2464,6 +2468,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');render()}}
   if(a==='forgot'){recOpen();return}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
+  if(a==='qsub'){const v=b.dataset.s;if(![...QSUBS,'Other'].includes(v))return;QSUB=QSUB===v?null:v;render();if(QSUB==='Other')setTimeout(()=>$('#fSub')?.focus(),50);return}
   if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}

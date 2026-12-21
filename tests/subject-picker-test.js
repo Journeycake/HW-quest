@@ -1,0 +1,45 @@
+// Add-quest subject picker: tap a subject (or Other + type), optional note; the sprint timer offers that subject's help.
+const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..');const PORT=8805;
+const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json','.jpg':'image/jpeg'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++}
+(async()=>{const b=await chromium.launch();
+ const c=await b.newContext({...devices['iPad Pro 11']});
+ await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
+ await c.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true})});
+ const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(900);
+ const quests=()=>p.evaluate(()=>{const x=JSON.parse(localStorage.hq1);return Object.values(x.days).flatMap(d=>d.quests)});
+ const chip=s=>p.click(`#addF button[data-a=qsub][data-s="${s}"]`).then(()=>p.waitForTimeout(80));
+ const add=async()=>{await p.click('#addF button.go');await p.waitForTimeout(250)};
+ const labels=await p.$$eval('#addF .subPick button',e=>e.map(x=>x.textContent));
+ check('7 subject buttons',labels.join('|')==='Math|English|Science|Social studies|Geography|History|Other',labels);
+ check('no typed subject box until Other',!(await p.$('#fSub')));
+ check('note is optional',!(await p.getAttribute('#fTask','required'))&&(await p.getAttribute('#fTask','placeholder')).includes('optional'));
+ await add();check('no subject: nothing added, a hint shows',!(await quests()).length&&(await p.textContent('#toast')).includes('Tap a subject'));
+ await chip('Math');check('tapped subject is marked',await p.getAttribute('#addF button[data-s="Math"]','aria-pressed')==='true');
+ await chip('Math');check('tap again clears it',await p.getAttribute('#addF button[data-s="Math"]','aria-pressed')==='false');
+ await chip('Math');await p.fill('#fTask','page 42');await chip('Science');check('switching subject keeps the note',(await p.inputValue('#fTask'))==='page 42'&&await p.getAttribute('#addF button[data-s="Science"]','aria-pressed')==='true');
+ await p.fill('#fTask','');await add();let q=await quests();
+ check('quest added with no note',q.length===1&&q[0].subject==='Science'&&q[0].task==='',q);
+ check('card shows the subject when there is no note',(await p.textContent('.q h3',{timeout:3000})).trim()==='Science');
+ check('picker resets after adding',!(await p.$('#addF button[aria-pressed=true]')));
+ await chip('Other');check('Other shows a subject box',!!(await p.$('#fSub')));
+ await add();check('Other with no subject typed: nothing added',(await quests()).length===1);
+ await p.fill('#fSub','Spanish');await p.fill('#fTask','vocab list');await add();q=await quests();
+ check('typed subject saved',q.some(x=>x.subject==='Spanish'&&x.task==='vocab list'));
+ await chip('Other');check('past typed subjects offered',(await p.$$eval('#subs option',e=>e.map(x=>x.value))).includes('Spanish'));await chip('Other');
+ await chip('History');await p.fill('#fTask','ch 5');await add();await chip('Geography');await add();
+ const timer=async sub=>{await p.click(`.q:has(.tag:text-is("${sub}")) button[data-a=sprint]`);await p.waitForTimeout(250);const t=await p.$$eval('#ovIn button',e=>e.map(x=>x.textContent));return t};
+ let t=await timer('History');check('History sprint: History help, not Social studies help',t.includes('History help')&&!t.includes('Social studies help'),t);
+ await p.click('#thist');await p.waitForTimeout(300);check('History help opens over the timer',(await p.textContent('#sDlgIn')).includes('History help'));
+ await p.click('#sDlgIn button[data-s=dlgx]');await p.waitForTimeout(150);await p.click('#tx');await p.waitForTimeout(200);
+ t=await timer('Science');check('Science sprint: Science help',t.includes('Science help'),t);await p.click('#tx');await p.waitForTimeout(200);
+ t=await timer('Geography');check('Geography sprint: Geography help',t.includes('Geography help'),t);await p.click('#tx');await p.waitForTimeout(200);
+ await chip('English');await add();t=await timer('English');check('English sprint: English help',t.includes('English help'),t);await p.click('#tx');await p.waitForTimeout(200);
+ await chip('Social studies');await add();t=await timer('Social studies');check('Social studies sprint: Social studies help',t.includes('Social studies help'),t);await p.click('#tx');await p.waitForTimeout(200);
+ await chip('Math');await add();t=await timer('Math');check('Math sprint: Math guide',t.includes('Math guide'),t);await p.click('#tx');await p.waitForTimeout(200);
+ t=await timer('Spanish');check('Other subject: no subject help button',!t.some(x=>/help|guide/i.test(x)),t);await p.click('#tx');await p.waitForTimeout(200);
+ await p.screenshot({path:'/tmp/subject-picker.png'});
+ check('no page errors',!p.errs.length,p.errs);
+ await b.close();srv.close();console.log(R.join('\n'));console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)})().catch(e=>{console.error(e);srv.close();process.exit(1)});

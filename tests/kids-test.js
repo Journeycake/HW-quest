@@ -1,5 +1,5 @@
 // Multiple kids, part 1: kid profiles with separate quests, points, levels and streaks.
-const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const pickSub=require('./pick-subject');const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..');const PORT=8794;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
@@ -23,7 +23,7 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  const unlock=async p=>{await p.click('#tabs button[data-t=parent]');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(250)}};
  const coins=p=>p.textContent('#coins').then(Number);
  const addKid=async(p,n)=>{await p.selectOption('#kWho','');await p.fill('#kName',n);await p.click('#kidF > button');await p.waitForTimeout(250)};
- const addQuest=async(p,sub,task)=>{await p.click('#tabs button[data-t=quests]');await p.fill('#fSub',sub);await p.fill('#fTask',task);await p.click('#addF button.go');await p.waitForTimeout(250)};
+ const addQuest=async(p,sub,task)=>{await p.click('#tabs button[data-t=quests]');await pickSub(p,sub);await p.fill('#fTask',task);await p.click('#addF button.go');await p.waitForTimeout(250)};
  const pick=async(p,n)=>{await p.click(`#kidBar button:text-is("${n}")`);await p.waitForTimeout(250)};
 
  const A=await dev(LEGACY);

@@ -1,6 +1,6 @@
 // Support tools (executive function check, piece 4a): per-kid tools a parent turns on in Parent > Skills check, suggested by weak areas.
 // Tiny first step, phone away, "Still on it?" check, guess vs actual time. Off by default; no points added or taken.
-const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const pickSub=require('./pick-subject');const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8801;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json','.jpg':'image/jpeg'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
@@ -15,7 +15,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  const unlock=async()=>{await p.click('#tabs button[data-t=parent]');if(await p.$('#main button[data-a=unlock]')){await p.click('#main button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(250)}};
  const skills=async()=>{await unlock();await p.click('.sub button[data-p=skills]');await p.waitForTimeout(150)};
  const coins=()=>p.textContent('#coins').then(Number);
- const addQuest=async(sub,task,ch,guess)=>{await p.click('#tabs button[data-t=quests]');await p.fill('#fSub',sub);await p.fill('#fTask',task);await p.selectOption('#fCh',String(ch));if(guess!=null)await p.fill('#fGuess',String(guess));await p.click('#addF button.go');await p.waitForTimeout(250)};
+ const addQuest=async(sub,task,ch,guess)=>{await p.click('#tabs button[data-t=quests]');await pickSub(p,sub);await p.fill('#fTask',task);await p.selectOption('#fCh',String(ch));if(guess!=null)await p.fill('#fGuess',String(guess));await p.click('#addF button.go');await p.waitForTimeout(250)};
  const quest=()=>p.evaluate(()=>{const x=JSON.parse(localStorage.hq1);return Object.values(x.days).flatMap(d=>d.quests)});
  // off by default
  await addQuest('Math','Page 1',1);

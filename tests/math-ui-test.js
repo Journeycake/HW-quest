@@ -1,6 +1,6 @@
 // Browser tests for the Math help tab on an iPad Pro 11 profile, light and dark.
 // Run: node tests/math-ui-test.js   (screenshots go to /tmp/hwq-math-*.png)
-const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const pickSub=require('./pick-subject');const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8793;let block=null;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(block&&p.includes(block)||!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
@@ -64,7 +64,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
 
  // ===== quests, pins, sprint dialog, usage (fake clock)
  {const {c,p}=await dev({clock:true});const t=ms=>p.clock.runFor(ms);
-  await p.fill('#fSub','Math');await p.fill('#fTask','Worksheet 4, ratios');await p.click('#addF button.go');await t(300);
+  await pickSub(p,'Math');await p.fill('#fTask','Worksheet 4, ratios');await p.click('#addF button.go');await t(300);
   await p.click('#tabs button[data-t=help]');await p.click('.hSub button[data-h=math]');await t(100);await open(p,'proportion-missing');await t(100);
   const qid=await p.$eval('.mLinkQ option:nth-child(2)',o=>o.value);await p.selectOption('.mLinkQ',qid);await t(400);
   await p.click('#tabs button[data-t=quests]');await t(200);
@@ -83,7 +83,7 @@ const MIN=60000,URL=`http://localhost:${PORT}/`;
   check('guide closes when the sprint ends so "Time\'s up" is seen',!(await p.evaluate(()=>document.querySelector('#mDlg').open))&&/Time's up/.test(await p.textContent('#ovIn')));
   await p.click('#td');await p.click('[data-rate="3"]');await t(200);await p.click('#tx');await t(200);
   // non-math quest: no button
-  await p.fill('#fSub','Spanish');await p.fill('#fTask','vocab');await p.click('#addF button.go');await t(300);
+  await pickSub(p,'Spanish');await p.fill('#fTask','vocab');await p.click('#addF button.go');await t(300);
   const sp=await p.$$('button[data-a=sprint]');await sp[sp.length-1].click();await t(500);check('no Math guide button on a non-math quest',!(await p.$('#tguide')));await p.click('#tx');await t(200);
   // parent pin
   await p.click('#tabs button[data-t=parent]');await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await t(300);
