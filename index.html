@@ -106,7 +106,9 @@ main{padding-bottom:60px}
 .efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
 .efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
 .efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
-.tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}
+.tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}.tstep{font-size:20px;font-weight:700;color:#fff;margin:6px 0}.tcalmTip{font-size:18px;color:#fff;min-height:1.2em;margin:6px 0}.tchks{display:grid;gap:8px;max-width:520px;margin:10px auto}
+.qsteps{display:flex;flex-direction:column;gap:4px;margin:6px 0}.qstep{background:transparent;border:1px solid var(--line);color:var(--ink);text-align:left;justify-content:flex-start;min-height:40px;font-weight:600}.qstep[aria-pressed=true]{opacity:.65;text-decoration:line-through}
+#fSteps{border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px system-ui,sans-serif}
 .sub .n{display:inline-block;min-width:24px;padding:0 7px;margin-left:4px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;line-height:24px}
 .setF .card{display:grid;gap:10px;align-content:start}.setF .card h2{margin:0}
 .saveBar{position:sticky;bottom:10px;z-index:2;margin-bottom:16px}.saveBar button{width:100%;box-shadow:0 4px 14px #0003}
@@ -487,7 +489,22 @@ const TOOLS=[
   {f:'first',a:'TI',n:'Tiny first step',d:'Before the first sprint of a quest, your kid picks a tiny first step, like "write my name and #1". It shows on the timer.'},
   {f:'phone',a:'IN',n:'Phone away',d:'Before each sprint: "Put your phone and games out of reach," with one tap to start.'},
   {f:'still',a:'SA',n:'Still on it? check',d:'Halfway through a sprint of 6 minutes or more, a soft "Still on it?" check. Kids tap Yes or "I drifted, back now."'},
-  {f:'guess',a:'TM',n:'Guess vs actual time',d:'When adding a quest, guess how many minutes it will take. When it is done, see how long it really took.'}];
+  {f:'guess',a:'TM',n:'Guess vs actual time',d:'When adding a quest, guess how many minutes it will take. When it is done, see how long it really took.'},
+  {f:'calm',a:'EC',n:'Calm-down button',d:'A "Feeling stuck or upset?" button on the sprint timer pauses the sprint and offers calm choices, then picks up where it left off.'},
+  {f:'check',a:'SM',n:'Check-my-work list',d:'Before the last chunk of a quest counts as done, a short list: every part done, answers checked, name on it, ready to turn in.'},
+  {f:'steps',a:'PL',also:['WM'],n:'Step lists',d:'When adding a quest, pick a step list (worksheet, reading, writing, project, test) or write your own. Steps show on the quest and the timer, with a tap to tick each one.'},
+  {f:'bag',a:'OR',n:'Weekly bag clean-out',d:'Once a week, Tonight\'s quests offers a "Bag clean-out" quest with its own steps. It earns the usual quest points.'}];
+const CALMS=[['Take 5 slow breaths','Breathe in through your nose for 4, out through your mouth for 4. Five times.'],['Get a drink of water','Walk to get some water, then come right back.'],['Ask a grown-up for help','It is OK to ask. Show them the part that is hard.'],['Skip to an easier part','Mark the hard one, do one you know, then come back.']];
+const CHECKS=['I did every part','I checked my answers or read it over','My name is on it','It is ready to turn in'];
+const STEPT={sheet:['Worksheet',['Read the directions','Do the ones I know first','Go back to the hard ones','Check my answers']],
+  read:['Reading',['Look at the title and pictures','Read the pages','Say what it was about','Answer the questions']],
+  write:['Writing',['Pick my idea','Plan it with a list or map','Write the first draft','Read it over and fix it']],
+  proj:['Project',['List what I need','Do one part tonight','Plan the next part','Put it somewhere safe']],
+  test:['Study for a test',['Gather my notes','Make study cards','Quiz myself','Review the ones I missed']]};
+const BAGSTEPS=['Empty everything out','Toss trash and old papers','File the papers to keep','Pack what I need for tomorrow'];
+const wkKey=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));return dkey(m)};
+const bagDone=k=>Object.values(S.days).some(d=>d.key>=wkKey()&&(d.quests||[]).some(q=>q.bag&&kidOf(q)===(k||cid())));
+const nextStep=q=>(q?.steps||[]).findIndex(x=>!x.d);
 const FIRSTS=['Get out my book or sheet','Write my name and number 1','Read the first question out loud','Do just the first problem'];
 function tcfg(k){k=k||cid();const lk=liveKids(),s=S.settings||{},t=lk.length>1?(lk.find(x=>x.id===k)?.tools??(k===lk[0].id?s.tools:undefined)):s.tools;
   return Object.fromEntries(TOOLS.map(x=>[x.f,!!t?.[x.f]]))}
@@ -498,23 +515,28 @@ function setTool(f,on){const k=cid(),t={...tcfg(k),[f]:!!on},lk=liveKids();
 const EFHELP={
   WM:['Write each assignment down as a quest; tick "photographed the board" when it is up there.','Checklists in the writing, science and social studies help keep the steps in view.','Read-aloud in English help can replay directions.'],
   IN:['Points come right after each sprint, so finishing first pays off.'],
-  EC:['Breaks between sprints give a reset. In Math help, "I\'m stuck" finds the right guide.','A calm-down button is planned for the next part.'],
+  EC:['Breaks between sprints give a reset. In Math help, "I\'m stuck" finds the right guide.','Talk it through after homework: name the feeling, then plan a smaller next step.'],
   TI:['Writing a quest down earns points before any work starts.'],
   SA:['Short sprints with breaks are already on. Shorter sprints in Settings can help.','The 1-minute heads-up and the end alarm mark the time.'],
-  PL:['Split each quest into chunks when adding it. Study cards space out test review over days.','Step lists for big projects are planned for the next part.'],
-  OR:['"Packed in bag" and the parent\'s "Turned in?" check pay points.','A weekly bag clean-out quest is planned for the next part.'],
+  PL:['Split each quest into chunks when adding it. Study cards space out test review over days.'],
+  OR:['"Packed in bag" and the parent\'s "Turned in?" check pay points.'],
   TM:['The sprint timer and alarm show time passing.'],
   GP:['The daily goal, streaks and the 5-day bonus reward steady effort. Swap rewards every few weeks so they stay exciting.'],
   FL:['"Show another example" in Math help gives a second way in. The heads-up warns before a sprint ends.'],
-  SM:['The focus self-rating pays a bonus when you agree. Finish checklists in the writing tools.','A check-my-work list is planned for the next part.']};
+  SM:['The focus self-rating pays a bonus when you agree. Finish checklists in the writing tools.']};
 function vTools(){const who=esc(kname(curKid())),t=tcfg();
-  return`<div class="card"><h2 style="font-size:24px">Support tools for ${who}</h2><p class="muted" style="margin:4px 0 8px">Each tool helps one skill area. They are off until you turn them on, and they never add or take away points.</p>
+  return`<div class="card vtools"><h2 style="font-size:24px">Support tools for ${who}</h2><p class="muted" style="margin:4px 0 8px">Each tool helps a skill area. They are off until you turn them on, and they never add or take away points.</p>
     ${TOOLS.map(x=>{const a=EFB.areas.find(z=>z.c===x.a);return`<div class="rw"><span><b>${esc(x.n)}</b> <span class="muted">· helps ${esc(a?.kn||'')}</span><br><span class="muted" style="font-size:14px">${esc(x.d)}</span></span><button class="${t[x.f]?'':'go'}" data-a="efTool" data-f="${x.f}" aria-pressed="${t[x.f]}" aria-label="${t[x.f]?'Turn off':'Turn on'} ${esc(x.n)}">${t[x.f]?'On · Turn off':'Turn on'}</button></div>`}).join('')}</div>`}
 function vEfHelp(sc){const need=sc.areas.filter(x=>x.lv>=1).sort((p,q)=>(q.lv-p.lv)||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))),t=tcfg();if(!need.length)return'';
-  return`<div class="efHelp"><h3 style="font-size:20px;margin:14px 0 4px">What may help</h3>${need.map(x=>{const tl=TOOLS.find(y=>y.a===x.a.c);
+  return`<div class="efHelp"><h3 style="font-size:20px;margin:14px 0 4px">What may help</h3>${need.map(x=>{const tls=TOOLS.filter(y=>y.a===x.a.c||y.also?.includes(x.a.c));
     return`<div class="efHelpA"><b>${esc(x.a.kn)}</b> <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>
-      ${tl?`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`:''}
+      ${tls.map(tl=>`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`).join('')}
       <ul class="muted" style="margin:4px 0 8px;padding-left:20px">${(EFHELP[x.a.c]||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`}).join('')}</div>`}
+const W2='class="ghost" style="color:#fff;border-color:#bfe0f7"';
+function stepLine(q){const i=nextStep(q);if(!q?.steps?.length)return'';if(i<0)return'<p class="tstep">All steps done!</p>';
+  return`<p class="tstep">Step ${i+1} of ${q.steps.length}: ${esc(q.steps[i].t)}</p><div class="acts"><button ${W2} id="tstep">Done with this step</button></div>`}
+const calmBtn=()=>`<div class="acts"><button ${W2} id="tcalm">Feeling stuck or upset?</button></div>`;
+function askCheck(){T.chk=T.chk||[];ov(`<h2>Before you call it done</h2><p>Tap each one that's true.</p><div class="tchks">${CHECKS.map((x,i)=>`<button class="${T.chk.includes(i)?'go':'ghost'}" ${T.chk.includes(i)?'':'style="color:#fff;border-color:#bfe0f7"'} data-chk="${i}" aria-pressed="${T.chk.includes(i)}">${T.chk.includes(i)?'✓ ':''}${esc(x)}</button>`).join('')}</div><div class="acts"><button class="go" id="tchkok">Done!</button></div>`)}
 /* before a sprint: the get-ready screen when "first" (quest's first sprint) or "phone" is on */
 function goSprint(qid){const q=dayOf(today()).quests.find(x=>x.id===qid);if(!q)return;const k=kidOf(q),first=tOn('first',k)&&q.done===0,phone=tOn('phone',k),s=st(k);
   if(!first&&!phone)return startTimer('work',qid,s.sprint);
@@ -550,7 +572,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['kids','Add or change kids'],
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
@@ -754,6 +776,7 @@ function vQuests(){
   const qs=myQ(d).map(q=>{const done=q.done>=q.chunks;return `<div class="q ${done?'done':''}">
     <span class="tag">${esc(q.subject)}</span><h3>${esc(q.task)}</h3>
     <div class="pips" aria-label="${q.done} of ${q.chunks} chunks done">${Array.from({length:q.chunks},(_,i)=>`<i class="${i<q.done?'on':''}"></i>`).join('')}</div>
+    ${q.steps?.length?`<div class="qsteps">${q.steps.map((x,i)=>`<button class="qstep" data-a="qstep" data-q="${esc(q.id)}" data-i="${i}" aria-pressed="${!!x.d}">${x.d?'✓':'○'} ${esc(x.t)}</button>`).join('')}</div>`:''}
     <div class="row">${done?'':`<button class="go" data-a="sprint" data-q="${esc(q.id)}">Start sprint ${q.done+1} of ${q.chunks} (+${v.sprint})</button>`}
     ${q.packed?'<span class="muted">Packed in bag</span>':`<button data-a="pack" data-q="${esc(q.id)}" ${done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}
     ${q.guide&&mCard(q.guide)?`<button data-a="mguide" data-g="${esc(q.guide)}">Math guide: ${esc(mCard(q.guide).t)}</button>`:''}
@@ -766,9 +789,11 @@ function vQuests(){
       <input id="fTask" placeholder="What to do, like Page 112, problems 1–20" required maxlength="120" aria-label="Assignment">
       <div class="row"><label for="fCh" style="flex:0 1 auto;font-weight:600">Chunks</label><select id="fCh">${[1,2,3,4,5,6].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}</select></div>
       <label class="chk"><input type="checkbox" id="fInit"> Teacher initialed or I photographed the board (+${v.init})</label>
+      ${tOn('steps')?`<div class="row"><label for="fTpl" style="flex:0 1 auto;font-weight:600">Steps</label><select id="fTpl"><option value="">No step list</option>${Object.entries(STEPT).map(([k,[n]])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></div><textarea id="fSteps" rows="3" maxlength="400" placeholder="Or write your own steps, one per line" aria-label="My own steps, one per line"></textarea>`:''}
       ${tOn('guess')?`<div class="row"><label for="fGuess" style="flex:0 1 auto;font-weight:600">My guess: minutes for all of it</label><input id="fGuess" type="number" min="1" max="240" inputmode="numeric" placeholder="like 20" style="flex:0 1 110px"></div>`:''}
       <button class="go">Add quest (+${v.record})</button>
     </form><p class="muted" style="font-size:14px;margin:8px 0 0">Split big work into chunks you can finish in one ${s.sprint}-minute sprint.</p></div>
+    ${tOn('bag')&&!bagDone()?`<div class="card"><h3 style="font-size:20px">Weekly bag clean-out</h3><p class="muted" style="margin:4px 0 8px">Once a week: empty the bag, toss the trash, file papers, pack for tomorrow.</p><button class="go" data-a="bagq">Add it as a quest (+${v.record})</button></div>`:''}
     ${pq.length?`<div class="card"><h3 style="font-size:20px">Yesterday's work</h3><p class="muted" style="margin:4px 0 0">${pq.length} assignment${pq.length>1?'s':''} waiting for a parent to confirm it was turned in (+${v.turnin} each).</p></div>`:''}
   </div><div>${qs||`<div class="card empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="10" width="84" height="70" rx="8" fill="var(--sea)"/><rect x="28" y="22" width="64" height="8" rx="4" fill="#ffc93c"/><rect x="28" y="38" width="48" height="6" rx="3" fill="#bfe0f7"/><rect x="28" y="52" width="56" height="6" rx="3" fill="#bfe0f7"/><circle cx="96" cy="74" r="14" fill="#ffc93c"/><path d="M90 74l4 4 8-8" stroke="#3a2700" stroke-width="4" fill="none"/></svg><h3 style="font-size:24px">No quests yet tonight</h3><p class="muted">Copy each assignment from your planner. Every one you write down earns ${v.record} points before you even start.</p></div>`}</div></div>`;
 }
@@ -2245,7 +2270,7 @@ function startTimer(kind,qid,mins,carry){
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false,...(kind==='work'?{t0:Date.now()}:{}),...(carry||{})};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}<div id="tsw"></div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
@@ -2258,7 +2283,7 @@ function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div 
 function askRate(){ov(`<h2>Nice work.</h2><p>How focused were you? Be honest: if a parent agrees, you get a bonus.</p><div class="acts"><button class="go" data-rate="3">Locked in</button><button class="go" data-rate="2">Mostly focused</button><button class="go" data-rate="1">Drifted a lot</button></div>`)}
 function pay(rate){
   const s=st(),d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid);if(!q){closeOv();return}
-  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false,...(T.t0?{ms:Math.max(0,Date.now()-T.t0)}:{}),...(T.first?{first:T.first}:{}),...(T.phone?{phone:1}:{}),...(T.still?{still:T.still}:{})});q.done=Math.min(q.chunks,q.done+1);
+  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false,...(T.t0?{ms:Math.max(0,Date.now()-T.t0)}:{}),...(T.first?{first:T.first}:{}),...(T.phone?{phone:1}:{}),...(T.still?{still:T.still}:{}),...(T.calm?{calm:T.calm}:{}),...(T.chk?{chk:T.chk.length}:{})});q.done=Math.min(q.chunks,q.done+1);
   add(d,'sprint',`${q.subject}: sprint ${q.done} done`,s.vals.sprint,q.id);
   let fin=q.done>=q.chunks;if(fin)add(d,'quest',`${q.subject}: quest complete`,s.vals.quest,q.id);
   bump('finish');commit(d,null,kidOf(q));burst();chime(true);
@@ -2277,8 +2302,15 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='tguide'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
-  else if(b.id==='td'){clearInterval(T.iv);askRate()}
-  else if(b.id==='tmore'){const qid=T.qid,keep={t0:T.t0,first:T.first,phone:T.phone,still:T.still,stillAsked:true};bump('more');use('more');startTimer('work',qid,5,keep)}
+  else if(b.id==='td'){clearInterval(T.iv);const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(q&&q.done+1>=q.chunks&&tOn('check',kidOf(q)))askCheck();else askRate()}
+  else if(b.dataset.chk!=null){const i=Number(b.dataset.chk);T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];askCheck()}
+  else if(b.id==='tchkok'){use('tcheck');askRate()}
+  else if(b.id==='tstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid),i=nextStep(q);if(i>=0){q.steps[i]={...q.steps[i],d:1};use('tstep');saveDay(d);const el=$('#tstp');if(el)el.innerHTML=stepLine(q)}}
+  else if(b.id==='tcalm'&&T.kind==='work'){use('tcalm');T.calm=(T.calm||0)+1;if(T.left===null){T.left=T.end-Date.now();const tp=$('#tp');if(tp)tp.textContent='Resume'}
+    $('#tcw').innerHTML=`<p class="tstill">It's OK. The timer is paused. Pick one:</p><div class="acts">${CALMS.map(([n],i)=>`<button ${W2} data-calm="${i}">${esc(n)}</button>`).join('')}</div><p id="tcalmTip" class="tcalmTip"></p><div class="acts"><button class="go" id="tcalmok">I'm ready, keep going</button></div>`}
+  else if(b.dataset.calm!=null){const c=CALMS[Number(b.dataset.calm)];const el=$('#tcalmTip');if(c&&el)el.textContent=c[1]}
+  else if(b.id==='tcalmok'&&T.kind==='work'){if(T.left!==null){T.end=Date.now()+T.left;T.left=null;const tp=$('#tp');if(tp)tp.textContent='Pause'}$('#tcw').innerHTML=calmBtn()}
+  else if(b.id==='tmore'){const qid=T.qid,keep={t0:T.t0,first:T.first,phone:T.phone,still:T.still,stillAsked:true,calm:T.calm};bump('more');use('more');startTimer('work',qid,5,keep)}
   else if(b.dataset.rate)pay(Number(b.dataset.rate));
   else if(b.id==='tbrk'){bump('breaks');use('break');startTimer('break',T.qid,st().brk)}
   else if(b.id==='tnext'){bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(T.qid)}
@@ -2293,6 +2325,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()
 $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')return;const s=st(),f=e.target;
   if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
     const gs=$('#fGuess')?Math.round(Number($('#fGuess').value)):0,d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),kid:cid(),done:0,packed:false,init:$('#fInit').checked,sprints:[],...(gs>=1&&gs<=240?{guess:gs}:{})};if(q.guess)use('tguess');
+    const own=($('#fSteps')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>x.slice(0,60)),tp=STEPT[$('#fTpl')?.value||''];const stl=own.length?own:tp?tp[1]:[];if(stl.length)q.steps=stl.map(t=>({t}));
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
     use('quest');pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
   if(f.id==='kidF'){if(!parent)return;const n=$('#kName').value.trim().slice(0,30),w=$('#kWho').value;if(!n)return;use('kids');pend=false;clearDrafts(f);document.activeElement.blur?.();
@@ -2338,6 +2371,9 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(b.dataset.q)}
   if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value;SNDTRY=sel||null;alarmSound('end');SNDTRY=null;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!',kidOf(q))}
+  if(a==='qstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),i=Number(b.dataset.i);if(!q?.steps?.[i])return;q.steps[i]={...q.steps[i],d:q.steps[i].d?0:1};if(q.steps[i].d)use('tstep');saveDay(d);return}
+  if(a==='bagq'){if(bagDone())return;const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:'Bag clean-out',task:'Empty the bag, toss trash, file papers, pack for tomorrow',chunks:1,kid:cid(),done:0,packed:false,init:false,sprints:[],bag:true,steps:BAGSTEPS.map(t=>({t}))};
+    d.quests.push(q);add(d,'record','Bag clean-out: written down',s.vals.record,q.id);use('tbag');commit(d,'Bag clean-out added.');return}
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}

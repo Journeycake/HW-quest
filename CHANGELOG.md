@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 (Executive function check, piece 4b: more support tools)
+- Four more per-kid tools, off by default, suggested in Skills check results: Calm-down button (Handle big feelings: pauses the sprint, 4 calm choices with tips, resumes), Check-my-work list (Check my work: 4 taps before the last chunk counts), Step lists (Make a plan and Keep it in mind: 5 templates or your own lines; tick on the quest card or the timer), Weekly bag clean-out (Have my stuff: once-a-week quest with 4 steps, usual quest points).
+- Sprints also record calm-down uses and how many check-list items were ticked. "Planned for the next part" lines removed from What may help.
+- SW cache hq-v37. Tests: tests/tools-b-test.js; tools-test and usage-test updated for 8 tools and 4 new feature counters.
+
 ## 2026-12-21 (Executive function check, piece 4a: matching support tools)
 - Skills check results now show "What may help" for each area at Watch or above: the app's existing helps for that area, plus a Turn on button for its matching tool. A Support tools card in Skills check holds the same switches.
 - Four per-kid tools, off by default, no points added or taken: Tiny first step (Start it), Phone away (Stop and think), Still on it? check (Stay on it), Guess vs actual time (Watch the clock).

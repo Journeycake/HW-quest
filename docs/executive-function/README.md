@@ -1,6 +1,6 @@
 # Executive function check (planned feature)
 
-Status: **pieces 1, 2 and 4a of 5.** Piece 4a adds matching support tools (see [supports.md](supports.md)). Piece 1 is these research files and the question bank. Piece 2, the adaptive parent check per kid, is in the app under Parent > Skills check and uses the parent questions from [question-bank.md](question-bank.md) (built into `ef/bank.js` by `tools/build-ef-bank.js`).
+Status: **pieces 1, 2 and 4 of 5.** Piece 4 (parts 4a and 4b) adds 8 matching support tools (see [supports.md](supports.md)). Piece 1 is these research files and the question bank. Piece 2, the adaptive parent check per kid, is in the app under Parent > Skills check and uses the parent questions from [question-bank.md](question-bank.md) (built into `ef/bank.js` by `tools/build-ef-bank.js`).
 
 HW-quest will offer each kid a starting check of executive function (EF) skills: which skills get in the way of homework, how much, and which tools in the app can help. These files are the research base and the question bank the later pieces will be built from.
 
