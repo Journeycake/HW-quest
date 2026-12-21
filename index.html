@@ -106,6 +106,7 @@ main{padding-bottom:60px}
 .efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
 .efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
 .efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
+.tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}
 .sub .n{display:inline-block;min-width:24px;padding:0 7px;margin-left:4px;border-radius:999px;background:var(--coral);color:#fff;font-size:14px;line-height:24px}
 .setF .card{display:grid;gap:10px;align-content:start}.setF .card h2{margin:0}
 .saveBar{position:sticky;bottom:10px;z-index:2;margin-bottom:16px}.saveBar button{width:100%;box-shadow:0 4px 14px #0003}
@@ -438,6 +439,7 @@ function vEf(){const k=curKid(),who=esc(kname(k)),rs=efRecs(k.id),draft=rs.find(
       <button class="go">${done.length?'Start a new check':'Start the check'}</button></form>
       <p class="muted" style="font-size:14px;margin:6px 0 0">A college or adult self-check comes with the kid and adult part of this feature.</p>`}
   </div>
+  ${vTools()}
   ${done.length>1?`<div class="card"><h2 style="font-size:24px">Past checks</h2>${done.map(r=>{const sc=efScore(r);return`<div class="rw"><span><b>${esc(efDate(r.at))}</b> <span class="muted">· ${esc(efBandName(r.band))} · ${sc.top.length?esc(sc.top.map(x=>x.a.kn).join(', ')):'nothing stood out'}</span></span><span class="row" style="flex:none"><button class="ghost" data-a="efView" data-r="${esc(r.id)}" aria-pressed="${view?.id===r.id}">View</button><button class="ghost" data-a="efDel" data-r="${esc(r.id)}" aria-label="Delete the check from ${esc(efDate(r.at))}">Delete</button></span></div>`}).join('')}</div>`:''}
   </div><div>${view?vEfRes(view,who,done.length===1):`<div class="card"><h2 style="font-size:24px">Results</h2><p class="muted">No finished check yet for ${who}.</p></div>`}</div></div>`}
 function vEfQ(r,who){const seq=efSeq(r),i=Math.max(0,Math.min(EFS.i,seq.length-1)),x=seq[i],nq=seq.filter(y=>y.k==='quick').length;
@@ -457,10 +459,12 @@ function vEfRes(r,who,only){const sc=efScore(r);
     ${sc.top.length?`<p style="margin:10px 0 4px"><b>Start here:</b> ${sc.top.map(x=>`${esc(x.a.kn)} <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>`).join(', ')}</p>`:`<p style="margin:10px 0 4px"><b>No area stands out right now.</b></p>`}
     ${sc.pro?`<div class="warn" style="margin:10px 0">These answers suggest homework is very hard right now. A pediatrician, school psychologist or counselor can look at the whole picture, including sleep, stress, learning and attention. HW-quest's tools can still help in the meantime.${r.flag==='y'?' If anyone is in danger or thinking about hurting themselves, call or text 988 (in the US) now.':''}</div>`:''}
     ${[...sc.areas].sort((p,q)=>((q.lv??-1)-(p.lv??-1))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))).map(row).join('')}
-    <p class="muted" style="font-size:14px;margin:10px 0 0">Quick answer only: you answered Rarely or Sometimes on that area's first question, so no more were asked. Tools matched to each area come in a later update.</p></div>`}
+    ${vEfHelp(sc)}
+    <p class="muted" style="font-size:14px;margin:10px 0 0">Quick answer only: you answered Rarely or Sometimes on that area's first question, so no more were asked.</p></div>`}
 async function efAct(a,b){
   if(a==='efCont'){EFS.run=b.dataset.r;const r=(S.ef||[]).find(x=>x.id===EFS.run);EFS.i=r?Math.max(0,efSeq(r).findIndex(x=>!efAnswered(r,x))):0;if(EFS.i<0)EFS.i=0;render();return}
   if(a==='efView'){EFS.view=b.dataset.r;render();return}
+  if(a==='efTool'){const tl=TOOLS.find(x=>x.f===b.dataset.f);if(!tl)return;const on=!tOn(tl.f);use('ttool');setTool(tl.f,on);toast(`${tl.n} ${on?'on':'off'} for ${kname(curKid())}.`);return}
   if(a==='efDel'){const r=(S.ef||[]).find(x=>x.id===b.dataset.r);if(!r)return;if(!confirm(r.done?`Delete the skills check from ${efDate(r.at)}? This removes it on every family device.`:'Throw away the unfinished check?'))return;delEf(r.id);render();toast(r.done?'Check deleted.':'Unfinished check thrown away.');return}
   const r=(S.ef||[]).find(x=>x.id===EFS.run&&!x.done);if(!r){EFS.run=null;render();return}
   if(a==='efPause'){EFS.run=null;render();toast('Saved. Continue any time from Skills check.');return}
@@ -470,6 +474,55 @@ async function efAct(a,b){
     const ns=efSeq(nr);let ni=ns.findIndex(y=>y.id===x.id)+1;
     if(ni>=ns.length){const keep=new Set(ns.map(y=>y.id));nr.a=Object.fromEntries(Object.entries(nr.a).filter(([id])=>keep.has(id)));nr.done=true;saveEf(nr);use('efdone');EFS.run=null;EFS.view=nr.id;render();toast('Check finished. Results are below.');return}
     saveEf(nr);EFS.i=ni;render();return}}
+
+/* ---------- support tools (executive function check, piece 4a: matching supports) ----------
+   Per kid, off by default; a parent turns each on in Parent > Skills check (suggested there for the matching weak area).
+   settings.tools (one kid) or kid.tools (2+ kids; the first kid falls back to settings.tools) = {first, phone, still, guess}.
+   first: before a quest's first sprint, the kid picks a tiny first step, shown on the timer (getting started).
+   phone: before each sprint, "Phone and games away?" (stop and think).
+   still: halfway through a sprint of 6+ minutes, a "Still on it?" check (stay on it).
+   guess: guess the minutes a quest will take when adding it; compared with the time it took when it is finished (watch the clock).
+   What happened is kept on the sprint (first, phone, still, ms) for the family only. No points are added or taken. */
+const TOOLS=[
+  {f:'first',a:'TI',n:'Tiny first step',d:'Before the first sprint of a quest, your kid picks a tiny first step, like "write my name and #1". It shows on the timer.'},
+  {f:'phone',a:'IN',n:'Phone away',d:'Before each sprint: "Put your phone and games out of reach," with one tap to start.'},
+  {f:'still',a:'SA',n:'Still on it? check',d:'Halfway through a sprint of 6 minutes or more, a soft "Still on it?" check. Kids tap Yes or "I drifted, back now."'},
+  {f:'guess',a:'TM',n:'Guess vs actual time',d:'When adding a quest, guess how many minutes it will take. When it is done, see how long it really took.'}];
+const FIRSTS=['Get out my book or sheet','Write my name and number 1','Read the first question out loud','Do just the first problem'];
+function tcfg(k){k=k||cid();const lk=liveKids(),s=S.settings||{},t=lk.length>1?(lk.find(x=>x.id===k)?.tools??(k===lk[0].id?s.tools:undefined)):s.tools;
+  return Object.fromEntries(TOOLS.map(x=>[x.f,!!t?.[x.f]]))}
+const tOn=(f,k)=>!!tcfg(k)[f];
+function setTool(f,on){const k=cid(),t={...tcfg(k),[f]:!!on},lk=liveKids();
+  if(lk.length>1)saveKids(lk.map(x=>x.id===k?{...x,tools:t,updatedAt:Date.now()}:x));else saveSettings({...(S.settings||{}),tools:t})}
+/* what may help each area: the app's tools (a toggle) and things it already has (always on) */
+const EFHELP={
+  WM:['Write each assignment down as a quest; tick "photographed the board" when it is up there.','Checklists in the writing, science and social studies help keep the steps in view.','Read-aloud in English help can replay directions.'],
+  IN:['Points come right after each sprint, so finishing first pays off.'],
+  EC:['Breaks between sprints give a reset. In Math help, "I\'m stuck" finds the right guide.','A calm-down button is planned for the next part.'],
+  TI:['Writing a quest down earns points before any work starts.'],
+  SA:['Short sprints with breaks are already on. Shorter sprints in Settings can help.','The 1-minute heads-up and the end alarm mark the time.'],
+  PL:['Split each quest into chunks when adding it. Study cards space out test review over days.','Step lists for big projects are planned for the next part.'],
+  OR:['"Packed in bag" and the parent\'s "Turned in?" check pay points.','A weekly bag clean-out quest is planned for the next part.'],
+  TM:['The sprint timer and alarm show time passing.'],
+  GP:['The daily goal, streaks and the 5-day bonus reward steady effort. Swap rewards every few weeks so they stay exciting.'],
+  FL:['"Show another example" in Math help gives a second way in. The heads-up warns before a sprint ends.'],
+  SM:['The focus self-rating pays a bonus when you agree. Finish checklists in the writing tools.','A check-my-work list is planned for the next part.']};
+function vTools(){const who=esc(kname(curKid())),t=tcfg();
+  return`<div class="card"><h2 style="font-size:24px">Support tools for ${who}</h2><p class="muted" style="margin:4px 0 8px">Each tool helps one skill area. They are off until you turn them on, and they never add or take away points.</p>
+    ${TOOLS.map(x=>{const a=EFB.areas.find(z=>z.c===x.a);return`<div class="rw"><span><b>${esc(x.n)}</b> <span class="muted">· helps ${esc(a?.kn||'')}</span><br><span class="muted" style="font-size:14px">${esc(x.d)}</span></span><button class="${t[x.f]?'':'go'}" data-a="efTool" data-f="${x.f}" aria-pressed="${t[x.f]}" aria-label="${t[x.f]?'Turn off':'Turn on'} ${esc(x.n)}">${t[x.f]?'On · Turn off':'Turn on'}</button></div>`}).join('')}</div>`}
+function vEfHelp(sc){const need=sc.areas.filter(x=>x.lv>=1).sort((p,q)=>(q.lv-p.lv)||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))),t=tcfg();if(!need.length)return'';
+  return`<div class="efHelp"><h3 style="font-size:20px;margin:14px 0 4px">What may help</h3>${need.map(x=>{const tl=TOOLS.find(y=>y.a===x.a.c);
+    return`<div class="efHelpA"><b>${esc(x.a.kn)}</b> <span class="muted">(${esc(EFLV[x.lv].toLowerCase())})</span>
+      ${tl?`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`:''}
+      <ul class="muted" style="margin:4px 0 8px;padding-left:20px">${(EFHELP[x.a.c]||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`}).join('')}</div>`}
+/* before a sprint: the get-ready screen when "first" (quest's first sprint) or "phone" is on */
+function goSprint(qid){const q=dayOf(today()).quests.find(x=>x.id===qid);if(!q)return;const k=kidOf(q),first=tOn('first',k)&&q.done===0,phone=tOn('phone',k),s=st(k);
+  if(!first&&!phone)return startTimer('work',qid,s.sprint);
+  T={kind:'ready',qid,phone};const W='class="ghost" style="color:#fff;border-color:#bfe0f7"';
+  ov(`<h2>${esc(q.subject)}: get ready</h2>${phone?`<p class="tready">${first?'First, put':'Put'} your phone and games out of reach.</p>`:''}
+    ${first?`<p>What's your tiny first step?</p><div class="acts tfirsts">${FIRSTS.map((x,i)=>`<button class="go" data-first="${i}">${esc(x)}</button>`).join('')}</div>`
+      :`<div class="acts"><button class="go" id="tgo">They're away. Start!</button></div>`}
+    <div class="acts"><button ${W} id="tx">Back to quests</button></div>`)}
 
 /* ---------- usage stats ----------
    Counts only (no assignment text, names, ratings or health notes), by day, for the last UKEEP days.
@@ -497,7 +550,7 @@ let hidAt=0;
 const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
-  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['kids','Add or change kids'],
+  ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
   ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
@@ -713,6 +766,7 @@ function vQuests(){
       <input id="fTask" placeholder="What to do, like Page 112, problems 1–20" required maxlength="120" aria-label="Assignment">
       <div class="row"><label for="fCh" style="flex:0 1 auto;font-weight:600">Chunks</label><select id="fCh">${[1,2,3,4,5,6].map(n=>`<option ${n===2?'selected':''}>${n}</option>`).join('')}</select></div>
       <label class="chk"><input type="checkbox" id="fInit"> Teacher initialed or I photographed the board (+${v.init})</label>
+      ${tOn('guess')?`<div class="row"><label for="fGuess" style="flex:0 1 auto;font-weight:600">My guess: minutes for all of it</label><input id="fGuess" type="number" min="1" max="240" inputmode="numeric" placeholder="like 20" style="flex:0 1 110px"></div>`:''}
       <button class="go">Add quest (+${v.record})</button>
     </form><p class="muted" style="font-size:14px;margin:8px 0 0">Split big work into chunks you can finish in one ${s.sprint}-minute sprint.</p></div>
     ${pq.length?`<div class="card"><h3 style="font-size:20px">Yesterday's work</h3><p class="muted" style="margin:4px 0 0">${pq.length} assignment${pq.length>1?'s':''} waiting for a parent to confirm it was turned in (+${v.turnin} each).</p></div>`:''}
@@ -2186,15 +2240,16 @@ function ring(frac){const r=120,c=2*Math.PI*r;return `<svg id="ring" viewBox="0 
 function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on')}
 function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();$('#ov').classList.remove('on')}
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)}
-function startTimer(kind,qid,mins){
+function startTimer(kind,qid,mins,carry){
   clearInterval(T?.iv);const q=dayOf(today()).quests.find(x=>x.id===qid);
-  stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false};
+  stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false,...(kind==='work'?{t0:Date.now()}:{}),...(carry||{})};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}<div id="tsw"></div><div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
+  if(T.kind==='work'&&!T.stillAsked&&T.len>=360000&&left>0&&left<=T.len/2){const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(tOn('still',q?kidOf(q):undefined)){T.stillAsked=true;const w=$('#tsw');if(w)w.innerHTML='<p class="tstill">Still on it?</p><div class="acts"><button class="go" id="tsy">Yes</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsd">I drifted, back now</button></div>';alarmSound('warn')}}
   if(T.left===null&&!T.warned&&left>0&&left<=60000&&T.len>=180000&&st().alarm.warn){T.warned=true;alarmSound('warn');const w=$('#tw');if(w)w.textContent='1 minute left'}
   if(left<=0){clearInterval(T.iv);if(MS.dlg)mCloseDlg();if(SD.dlg)sCloseDlg();if(T.kind==='work')askDone();else breakOver();startAlarm()}}
 function breakOver(){const q=dayOf(today()).quests.find(x=>x.id===T.qid),more=q&&q.done<q.chunks;T={kind:'over',qid:T.qid};
@@ -2203,12 +2258,13 @@ function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div 
 function askRate(){ov(`<h2>Nice work.</h2><p>How focused were you? Be honest: if a parent agrees, you get a bonus.</p><div class="acts"><button class="go" data-rate="3">Locked in</button><button class="go" data-rate="2">Mostly focused</button><button class="go" data-rate="1">Drifted a lot</button></div>`)}
 function pay(rate){
   const s=st(),d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid);if(!q){closeOv();return}
-  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false});q.done=Math.min(q.chunks,q.done+1);
+  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false,...(T.t0?{ms:Math.max(0,Date.now()-T.t0)}:{}),...(T.first?{first:T.first}:{}),...(T.phone?{phone:1}:{}),...(T.still?{still:T.still}:{})});q.done=Math.min(q.chunks,q.done+1);
   add(d,'sprint',`${q.subject}: sprint ${q.done} done`,s.vals.sprint,q.id);
   let fin=q.done>=q.chunks;if(fin)add(d,'quest',`${q.subject}: quest complete`,s.vals.quest,q.id);
   bump('finish');commit(d,null,kidOf(q));burst();chime(true);
   const qid=q.id;
-  ov(`<h2>+${s.vals.sprint+(fin?s.vals.quest:0)} points!</h2><p>${fin?'Quest complete. Pack it in your bag for more points.':`${q.chunks-q.done} chunk${q.chunks-q.done>1?'s':''} left on this quest.`}</p><div class="acts"><button class="go" id="tbrk">Take a ${s.brk}-minute break</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`);
+  const took=fin&&q.guess?Math.max(1,Math.round(q.sprints.reduce((a,x)=>a+(x.ms||0),0)/60000)):0;
+  ov(`<h2>+${s.vals.sprint+(fin?s.vals.quest:0)} points!</h2><p>${fin?'Quest complete. Pack it in your bag for more points.':`${q.chunks-q.done} chunk${q.chunks-q.done>1?'s':''} left on this quest.`}</p>${took?`<p class="tguess">You guessed ${q.guess} minute${q.guess>1?'s':''}. It took about ${took}. ${Math.abs(took-q.guess)<=Math.max(2,q.guess*0.2)?'Great guess!':took>q.guess?'Next time, plan a little more time.':'Faster than you thought!'}</p>`:''}<div class="acts"><button class="go" id="tbrk">Take a ${s.brk}-minute break</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`);
   T={kind:'done',qid};wakeOff()
 }
 $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!T)return;
@@ -2222,10 +2278,13 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
   else if(b.id==='td'){clearInterval(T.iv);askRate()}
-  else if(b.id==='tmore'){const qid=T.qid;bump('more');use('more');startTimer('work',qid,5)}
+  else if(b.id==='tmore'){const qid=T.qid,keep={t0:T.t0,first:T.first,phone:T.phone,still:T.still,stillAsked:true};bump('more');use('more');startTimer('work',qid,5,keep)}
   else if(b.dataset.rate)pay(Number(b.dataset.rate));
   else if(b.id==='tbrk'){bump('breaks');use('break');startTimer('break',T.qid,st().brk)}
-  else if(b.id==='tnext'){bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',T.qid,st().sprint)}
+  else if(b.id==='tnext'){bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(T.qid)}
+  else if(b.id==='tgo'&&T.kind==='ready'){use('tphone');const q=dayOf(today()).quests.find(x=>x.id===T.qid);startTimer('work',T.qid,st(q?kidOf(q):undefined).sprint,{phone:true})}
+  else if(b.dataset.first!=null&&T.kind==='ready'){use('tfirst');if(T.phone)use('tphone');const q=dayOf(today()).quests.find(x=>x.id===T.qid);startTimer('work',T.qid,st(q?kidOf(q):undefined).sprint,{first:FIRSTS[Number(b.dataset.first)],...(T.phone?{phone:true}:{})})}
+  else if((b.id==='tsy'||b.id==='tsd')&&T.kind==='work'){use('tstill');T.still=b.id==='tsy'?'y':'d';const w=$('#tsw');if(w)w.innerHTML=`<p class="tstill">${T.still==='y'?'Great, keep going!':'No problem. Back to it!'}</p>`}
   else if(b.id==='tskip'||b.id==='tx'){if(b.id==='tskip'){bump('skips');use('skip')}else if(T.kind==='work')bump('stops');closeOv()}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()});
@@ -2233,7 +2292,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.kind!=='work')closeOv()
 /* ---------- actions ---------- */
 $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')return;const s=st(),f=e.target;
   if(f.id==='addF'){const sub=$('#fSub').value.trim(),task=$('#fTask').value.trim();if(!sub||!task)return;
-    const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),kid:cid(),done:0,packed:false,init:$('#fInit').checked,sprints:[]};
+    const gs=$('#fGuess')?Math.round(Number($('#fGuess').value)):0,d=dayOf(today()),q={id:uid(),c:Date.now(),subject:sub,task,chunks:Number($('#fCh').value),kid:cid(),done:0,packed:false,init:$('#fInit').checked,sprints:[],...(gs>=1&&gs<=240?{guess:gs}:{})};if(q.guess)use('tguess');
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
     use('quest');pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
   if(f.id==='kidF'){if(!parent)return;const n=$('#kName').value.trim().slice(0,30),w=$('#kWho').value;if(!n)return;use('kids');pend=false;clearDrafts(f);document.activeElement.blur?.();
@@ -2276,7 +2335,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
-  if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');startTimer('work',b.dataset.q,s.sprint)}
+  if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(b.dataset.q)}
   if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value;SNDTRY=sel||null;alarmSound('end');SNDTRY=null;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!',kidOf(q))}
   if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}

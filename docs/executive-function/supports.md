@@ -1,6 +1,6 @@
 # Supports for each skill area
 
-What research backs for each area, how strong the evidence is (grades in [README.md](README.md)), and what HW-quest already has. Piece 4 will turn these on or suggest them when an area is at level 2 or 3 ([scoring.md](scoring.md)).
+What research backs for each area, how strong the evidence is (grades in [README.md](README.md)), and what HW-quest already has. Piece 4a (built): Skills check results list "What may help" for every area at level 1 or above, with a Turn on button for the matching tool (Tiny first step for Start it, Phone away for Stop and think, Still on it? for Stay on it, Guess vs actual time for Watch the clock). Tools are per kid, off by default, and never add or take points. Piece 4b (next): calm-down button, check-my-work list, step lists for big projects, weekly bag clean-out.
 
 Two rules from the research run through all of it:
 - **Help at the moment of the task beats practice away from it.** The best-supported programs (organization skills training, daily report cards, reward systems) change what happens during homework itself. Brain-training games improve the game but not homework (grade X; Cortese 2015, Westwood 2023).
@@ -32,7 +32,7 @@ Two rules from the research run through all of it:
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
 | If-then plans set before homework ("If I want my phone, then I finish this sprint first") | C/B (lab RCTs: Gawrilow & Gollwitzer 2008) | Planned: if-then plan card |
-| Phone and games out of reach during sprints | C (antecedent change; Gaastra 2016 antecedent effects smaller) | New: sprint-start "phone away" step |
+| Phone and games out of reach during sprints | C (antecedent change; Gaastra 2016 antecedent effects smaller) | **Has (tool, piece 4a)**: Phone away |
 | Immediate reward for finishing a sprint before switching | A/B (consequence-based) | **Has**: sprint points |
 | "Read it all first" step before answering | C | New: prompt in math and writing tools |
 
@@ -50,7 +50,7 @@ Two rules from the research run through all of it:
 
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
-| Tiny first step ("just write your name and question 1") with its own reward | C | Planned: start ramp |
+| Tiny first step ("just write your name and question 1") | C | **Has (tool, piece 4a)**: Tiny first step (no extra points) |
 | Fixed homework start time and place; if-then start cue | C/B (implementation intentions; OST routines) | New: per-kid start time reminder |
 | Points for writing it down and for starting a sprint | B | **Has** |
 | Working next to someone (body doubling) | C (no trials found) | New idea: parent "sit with me" mode |
@@ -61,7 +61,7 @@ Two rules from the research run through all of it:
 | --- | --- | --- |
 | Short timed work sprints with breaks; sprint length set per kid | C/B (task chunking; reinforcement per chunk) | **Has** |
 | Visible timer and end alarm | C | **Has**: timer, flashing alarm, heads-up |
-| "Still on it?" check during long sprints | C (self-monitoring prompt; Gaastra 2016) | Planned |
+| "Still on it?" check during long sprints | C (self-monitoring prompt; Gaastra 2016) | **Has (tool, piece 4a)** |
 | Reduce distractions; screen awake | C | **Has**: screen awake; sprint screen |
 
 ## PL: Make a plan
@@ -85,7 +85,7 @@ Two rules from the research run through all of it:
 
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
-| Guess how long, then compare with actual | C | Planned: guess-vs-actual |
+| Guess how long, then compare with actual | C | **Has (tool, piece 4a)**: Guess vs actual time |
 | Visible time left in the evening (time bar) | C | Planned |
 | Due dates on quests with reminders | C/B (planner routines) | Partly (quests; no due-date reminders) |
 | Alarms at end of work and breaks | C | **Has** |
