@@ -25,7 +25,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  await p.click('#td');await p.click('[data-rate="2"]');await p.click('#tx');await p.waitForTimeout(150);
  // parent: tools card, all off
  await skills();
- check('Support tools card lists 4 tools, all off',(await p.$$('.card button[data-a=efTool]')).length===4&&(await p.$$eval('.card button[data-a=efTool]',x=>x.every(e=>e.getAttribute('aria-pressed')==='false'))));
+ check('Support tools card lists 8 tools, all off',(await p.$$('.vtools button[data-a=efTool]')).length===8&&(await p.$$eval('.card button[data-a=efTool]',x=>x.every(e=>e.getAttribute('aria-pressed')==='false'))));
  // a check with weak Start it, Stay on it, Watch the clock, Stop and think suggests matching tools
  await p.selectOption('#efBand','68');await p.click('#efF button.go');await p.waitForTimeout(150);
  const ans=async l=>{await p.click(`.efOpts button:text-is("${l}")`);await p.waitForTimeout(80)};
@@ -36,7 +36,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  check('each matching tool has a Turn on button in the results',(await p.$$('.efHelp button[data-a=efTool]')).length===4);
  // turn on all four from the results
  for(const f of ['first','phone','still','guess']){await p.click(`.efHelp button[data-a=efTool][data-f=${f}]`);await p.waitForTimeout(150)}
- check('all four now show On in both places',(await p.$$eval('button[data-a=efTool]',x=>x.every(e=>e.getAttribute('aria-pressed')==='true'))));
+ check('all four now show On in both places',(await p.$$eval('button[data-a=efTool]',x=>x.filter(e=>['first','phone','still','guess'].includes(e.dataset.f)).every(e=>e.getAttribute('aria-pressed')==='true'))));
  check('saved in settings.tools for a single kid',await p.evaluate(()=>{const t=JSON.parse(localStorage.hq1).settings.tools;return t.first&&t.phone&&t.still&&t.guess}));
  // kid side: guess box, get-ready screen
  const c0=await coins();
@@ -75,7 +75,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  const ks=await p.evaluate(()=>JSON.parse(localStorage.hq1).kids.map(k=>[k.name,k.tools]));
  check('two kids: tools saved per kid, first kid keeps theirs',ks.find(k=>k[0]==='Sam')?.[1]?.phone===true&&!ks.find(k=>k[0]==='Sam')[1].first,ks);
  await p.click('#kidBar button >> nth=0');await p.waitForTimeout(200);
- check('first kid still has all four on',await p.$$eval('button[data-a=efTool]',x=>x.length>=4&&x.every(e=>e.getAttribute('aria-pressed')==='true')));
+ check('first kid still has all four on',await p.$$eval('button[data-a=efTool]',x=>{const y=x.filter(e=>['first','phone','still','guess'].includes(e.dataset.f));return y.length>=4&&y.every(e=>e.getAttribute('aria-pressed')==='true')}));
  check('no page errors',!p.errs.length,p.errs);
  await p.screenshot({path:'/tmp/tools-parent.png',fullPage:true});
  await p.click('#tabs button[data-t=quests]');await addQuest('Science','Lab',1,10);await p.click('.q:has-text("Lab") button[data-a=sprint]');await p.waitForTimeout(200);await p.screenshot({path:'/tmp/tools-ready.png'});

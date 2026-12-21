@@ -1,6 +1,6 @@
 # Supports for each skill area
 
-What research backs for each area, how strong the evidence is (grades in [README.md](README.md)), and what HW-quest already has. Piece 4a (built): Skills check results list "What may help" for every area at level 1 or above, with a Turn on button for the matching tool (Tiny first step for Start it, Phone away for Stop and think, Still on it? for Stay on it, Guess vs actual time for Watch the clock). Tools are per kid, off by default, and never add or take points. Piece 4b (next): calm-down button, check-my-work list, step lists for big projects, weekly bag clean-out.
+What research backs for each area, how strong the evidence is (grades in [README.md](README.md)), and what HW-quest already has. Piece 4a (built): Skills check results list "What may help" for every area at level 1 or above, with a Turn on button for the matching tool (Tiny first step for Start it, Phone away for Stop and think, Still on it? for Stay on it, Guess vs actual time for Watch the clock). Tools are per kid, off by default, and never add or take points. Piece 4b (built): Calm-down button for Handle big feelings, Check-my-work list for Check my work, Step lists for Make a plan and Keep it in mind, Weekly bag clean-out for Have my stuff.
 
 Two rules from the research run through all of it:
 - **Help at the moment of the task beats practice away from it.** The best-supported programs (organization skills training, daily report cards, reward systems) change what happens during homework itself. Brain-training games improve the game but not homework (grade X; Cortese 2015, Westwood 2023).
@@ -41,7 +41,7 @@ Two rules from the research run through all of it:
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
 | Short break when frustrated, then return | C | **Has**: breaks, "I'm stuck" in Math |
-| Name the feeling, calm-down choice, then smaller next step | C/B (emotion-coaching and CBT skills; Guo 2022 non-drug interventions via APA 2024) | New: "Feeling stuck?" button with calm choices |
+| Name the feeling, calm-down choice, then smaller next step | C/B (emotion-coaching and CBT skills; Guo 2022 non-drug interventions via APA 2024) | **Has (tool, piece 4b)**: Calm-down button |
 | Hints that never cost points; help pops up on its own | C | **Has**: hints free; planned: help that appears when stuck |
 | Parent training in calm, consistent responses | B (Daley 2014) | Outside app; tip text in Parent tab (new) |
 | Professional help when severe | — | Note in [scoring.md](scoring.md) |
@@ -68,7 +68,7 @@ Two rules from the research run through all of it:
 
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
-| Break assignments into chunks and steps | A/B (OST, HOPS) | **Has**: chunks per quest; planned: chop-into-steps templates |
+| Break assignments into chunks and steps | A/B (OST, HOPS) | **Has**: chunks per quest; **Step lists (tool, piece 4b)** |
 | Plan the evening: list, order, estimate | B (HOPS planning) | New: evening plan view |
 | Test study plan spread over days with self-testing | B (retrieval and spacing; Study tab) | **Has**: Study flashcards with spacing |
 
@@ -78,7 +78,7 @@ Two rules from the research run through all of it:
 | --- | --- | --- |
 | Packed-in-bag check with points | A/B (OST materials routine) | **Has** |
 | Parent confirms turned in | B (HOPS parent checks) | **Has** |
-| Weekly binder/bag clean-out quest | B (HOPS binder checks) | New: repeating quest template |
+| Weekly binder/bag clean-out quest | B (HOPS binder checks) | **Has (tool, piece 4b)**: Weekly bag clean-out |
 | Photo proof of finished work | C | Planned |
 
 ## TM: Watch the clock
@@ -112,7 +112,7 @@ Two rules from the research run through all of it:
 | Support | Evidence | HW-quest |
 | --- | --- | --- |
 | Self-rating matched against parent with a reward for matching | B (self-monitoring with adult match; Gaastra 2016) | **Has**: focus self-rating +1 |
-| Finish checklist before "done" | B (OST/HOPS checks) | **Has** in write-up tools |
+| Finish checklist before "done" | B (OST/HOPS checks) | **Has** in write-up tools; **Check-my-work list (tool, piece 4b)** for every quest |
 | Practice problems checked as you answer | C/B | **Has**: Math practice, Study cards |
 | Guess-your-grade then compare (calibration) | C | New |
 
