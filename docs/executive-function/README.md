@@ -1,6 +1,6 @@
 # Executive function check (planned feature)
 
-Status: **pieces 1, 2 and 4 of 5.** Piece 4 (parts 4a and 4b) adds 8 matching support tools (see [supports.md](supports.md)). Piece 1 is these research files and the question bank. Piece 2, the adaptive parent check per kid, is in the app under Parent > Skills check and uses the parent questions from [question-bank.md](question-bank.md) (built into `ef/bank.js` by `tools/build-ef-bank.js`).
+Status: **pieces 1 to 4 of 5.** Piece 3, the kid self-check, is built: a parent asks from Skills check, the kid answers the K2, K5 or 6–12 form on the Quests screen, and the answers show beside the parent's results using the rules in [scoring.md](scoring.md) sections 3 and 4. Piece 4 (parts 4a and 4b) adds 8 matching support tools (see [supports.md](supports.md)). Piece 1 is these research files and the question bank. Piece 2, the adaptive parent check per kid, is in the app under Parent > Skills check and uses the parent questions from [question-bank.md](question-bank.md) (built into `ef/bank.js` by `tools/build-ef-bank.js`).
 
 HW-quest will offer each kid a starting check of executive function (EF) skills: which skills get in the way of homework, how much, and which tools in the app can help. These files are the research base and the question bank the later pieces will be built from.
 
@@ -27,7 +27,7 @@ HW-quest will offer each kid a starting check of executive function (EF) skills:
 
 1. **Research and question bank** (this folder). No app changes.
 2. **Parent check per kid** in the Parent tab, asked adaptively (11 quick questions, then follow-ups only where needed), results kept encrypted per kid, with a profile of top struggle areas and their levels.
-3. **Kid self-check** with age-based questions and read-aloud for young kids, shown side by side with the parent's answers.
+3. **Kid self-check** with age-based questions and read-aloud for young kids, shown side by side with the parent's answers. *(Built.)*
 4. **Matching supports**: each area with a need turns on or suggests the tools in [supports.md](supports.md).
 5. **Teacher version and rechecks**: a teacher form tied to the planned teacher code, and a recheck every few months to show change.
 
