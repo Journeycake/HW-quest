@@ -52,7 +52,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  // calm-down: pauses, offers choices, resumes
  check('calm-down button on the timer',!!(await p.$('#tcalm')));
  const before=await p.textContent('#tt');await p.click('#tcalm');await p.waitForTimeout(150);
- check('calm-down pauses the timer and shows 4 choices',(await p.textContent('#tp'))==='Resume'&&(await p.$$('[data-calm]')).length===4);
+ check('calm-down pauses the timer and shows 5 choices',(await p.textContent('#tp'))==='Resume'&&(await p.$$('[data-calm]')).length===5);
  await p.evaluate(()=>window.__skip(120000));await p.waitForTimeout(700);
  check('time does not run while calming down',(await p.textContent('#tt'))===before,[before,await p.textContent('#tt')]);
  await p.click('[data-calm="0"]');await p.waitForTimeout(100);check('a choice shows its tip',(await p.textContent('#tcalmTip')).includes('Breathe in'));
