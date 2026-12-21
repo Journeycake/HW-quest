@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 (Executive function check, piece 4a: matching support tools)
+- Skills check results now show "What may help" for each area at Watch or above: the app's existing helps for that area, plus a Turn on button for its matching tool. A Support tools card in Skills check holds the same switches.
+- Four per-kid tools, off by default, no points added or taken: Tiny first step (Start it), Phone away (Stop and think), Still on it? check (Stay on it), Guess vs actual time (Watch the clock).
+- Sprints record the first step, phone check, still-on-it answer and time taken (ms) for the family only.
+- SW cache hq-v36. Tests: tests/tools-test.js; usage test updated for 5 new feature counters.
+
 ## 2026-12-20 (Executive function check, piece 2: adaptive parent check per kid)
 - New Parent > Skills check sub tab. Per kid: pick a grade band, answer 11 quick questions, then follow-ups (2 questions + impact) only for areas answered Often, Very often or Can't tell; optional last question on mood, sleep, friendships or safety.
 - Results: 11 areas with levels (Going OK, Watch, Needs support, Needs a lot of support), "quick answer only" marks, top 3 areas, professional-help note (with 988 when the parent answers Yes to the last question). Past checks list with view and delete.
