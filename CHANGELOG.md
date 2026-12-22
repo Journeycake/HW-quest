@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 (People cards batch 9)
+- 12 fuller person cards: John Brown, Crazy Horse, Malcolm X, Franklin D. Roosevelt, Winston Churchill, Anne Frank, Adolf Hitler, Joseph Stalin, Mao Zedong, Emiliano Zapata, Giuseppe Garibaldi, Otto von Bismarck. Every fact checked against two online sources; 136 person cards, 319 cards in all.
+
 ## 2026-12-22 (People cards batch 8)
 - 13 fuller person cards (307 total), every fact checked against two online sources: Benjamin Franklin, Sojourner Truth, Nat Turner, Susan B. Anthony, Rosa Parks, Thurgood Marshall, Metacom (King Philip), Bartolomé de las Casas, William Wilberforce, Kwame Nkrumah, Mustafa Kemal Atatürk, Sun Yat-sen, Benito Juárez.
 - SW cache hq-v41.
