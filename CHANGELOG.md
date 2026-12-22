@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 (Subject picker when adding a quest)
+- Adding a quest: tap a subject (Math, English, Science, Social studies, Geography, History) or Other to type one, then an optional short note like "page 42". A quest with no note shows its subject as the title.
+- The sprint timer's help button now always matches the picked subject. New History help button (opens History over the timer); a History quest no longer shows Social studies help.
+- SW cache hq-v39. Tests: tests/subject-picker-test.js (23); tests/pick-subject.js helper used by the older tests; usage test updated for 1 new counter.
+
 ## 2026-12-21 (Executive function check, piece 3: kid self-check)
 - Parent > Skills check has a new "own check" card: pick the grade band and tap Ask. The kid sees a "How is homework going for you?" card on Tonight's quests and answers there (no parent mode needed), and can finish later.
 - Forms by age from docs/executive-function/question-bank.md: K–2 (8 questions, read aloud, faces, a picture per skill, pick the hardest one), 3–5 (11, read-aloud on by default), 6–12 (22, same how-often scale as parents). Ends with "which would you like help with" (up to 3).

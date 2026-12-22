@@ -1,5 +1,5 @@
 // Support tools part 4b: calm-down button, check-my-work list, step lists, weekly bag clean-out. Per kid, off by default.
-const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const pickSub=require('./pick-subject');const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8803;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json','.jpg':'image/jpeg'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
@@ -36,11 +36,11 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  check('bag quest added with 4 steps and the usual write-down points',bq&&bq.steps.length===4&&await coins()===c0+2,[bq,await coins()]);
  check('bag card gone for the rest of the week',!(await p.$('button[data-a=bagq]')));
  // step list from a template
- await p.fill('#fSub','Math');await p.fill('#fTask','Worksheet 4');await p.selectOption('#fCh','1');await p.selectOption('#fTpl','sheet');await p.click('#addF button.go');await p.waitForTimeout(250);
+ await pickSub(p,'Math');await p.fill('#fTask','Worksheet 4');await p.selectOption('#fCh','1');await p.selectOption('#fTpl','sheet');await p.click('#addF button.go');await p.waitForTimeout(250);
  const mq=(await quests()).find(q=>q.subject==='Math');
  check('worksheet template gives 4 steps',mq?.steps?.map(x=>x.t).join('|')==='Read the directions|Do the ones I know first|Go back to the hard ones|Check my answers',mq);
  // own steps win over the template
- await p.fill('#fSub','Science');await p.fill('#fTask','Lab report');await p.selectOption('#fCh','1');await p.selectOption('#fTpl','proj');await p.fill('#fSteps','Find my data\nDraw the chart\n\nWrite the conclusion');await p.click('#addF button.go');await p.waitForTimeout(250);
+ await pickSub(p,'Science');await p.fill('#fTask','Lab report');await p.selectOption('#fCh','1');await p.selectOption('#fTpl','proj');await p.fill('#fSteps','Find my data\nDraw the chart\n\nWrite the conclusion');await p.click('#addF button.go');await p.waitForTimeout(250);
  check('own steps are used, blank lines dropped',(await quests()).find(q=>q.subject==='Science')?.steps?.map(x=>x.t).join('|')==='Find my data|Draw the chart|Write the conclusion');
  // tick a step on the card
  await p.click('.q:has-text("Worksheet 4") button[data-a=qstep][data-i="0"]');await p.waitForTimeout(200);
@@ -68,7 +68,7 @@ let pass=0,fail=0;const R=[];function check(name,ok,info){R.push((ok?'PASS ':'FA
  check('sprint records calm and check-list counts',sp.calm===1&&sp.chk===2,sp);
  await p.click('#tx');
  // a 2-chunk quest: no check list after chunk 1
- await p.fill('#fSub','Reading');await p.fill('#fTask','Ch 2');await p.selectOption('#fCh','2');await p.click('#addF button.go');await p.waitForTimeout(250);
+ await pickSub(p,'Reading');await p.fill('#fTask','Ch 2');await p.selectOption('#fCh','2');await p.click('#addF button.go');await p.waitForTimeout(250);
  await p.click('.q:has-text("Ch 2") button[data-a=sprint]');await p.waitForTimeout(200);await p.click('#td');await p.waitForTimeout(150);
  check('no check list before the last chunk',!(await p.$('[data-chk]'))&&!!(await p.$('[data-rate]')));
  check('no page errors',!p.errs.length,p.errs);
