@@ -34,7 +34,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const wrongNow=async p=>{const c=await cur(p);if(c.mode==='find'){const o=await p.evaluate(id=>__geo.gMap(__geo.GG.rd.set).shapes.find(s=>s.q&&s.id!==id&&s.d).id,c.id);await tapId(p,o)}else{const o=await p.evaluate(()=>{const {GG}=__geo;return GG.rd.choices.find(x=>x.id!==GG.rd.qs[GG.rd.i]&&!GG.rd.wrong.includes(x.id)).id});await p.click(`[data-gc="${o}"]`);await w(p,120)}};
 
  const A=await dev(BASE);await A.click('#tabs button[data-t=help]');await w(A);
- check('six subject sub tabs, Geography last',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography');
+ check('seven subject sub tabs, in order',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography|History');
  await geo(A);
  check('Geography has Globe, Map quizzes and Words',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Globe|Map quizzes|Words');
  check('first visit asks for the grade (4 levels)',(await A.$$('[data-glv]')).length===4);

@@ -84,7 +84,7 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
         <g><ellipse cx="104" cy="74" rx="70" ry="22" fill="#b37f00"/><rect x="34" y="52" width="140" height="22" fill="#e0a100"/><ellipse cx="104" cy="52" rx="70" ry="22" fill="#ffe28a"/><ellipse cx="104" cy="52" rx="48" ry="14" fill="none" stroke="#e0a100" stroke-width="4"/><path d="M92 46h24l-12 14z" fill="#e0a100"/></g>
         <path d="M62 40c10-6 26-9 40-8" stroke="#fff6d6" stroke-width="5" fill="none" stroke-linecap="round"/>
       </svg>
-      <div><div id="coins">0</div><small>points to spend</small><div id="sync">Connecting…</div></div>
+      <div><div id="coins">0</div><small>points to spend</small><div id="sync">Connecting…</div><button type="button" id="tourBtn">Show me around</button></div>
     </div>
   </div>
 </header>
@@ -103,7 +103,7 @@ main{padding-bottom:60px}
 .sub button{flex:1 1 140px;background:transparent}
 .sub button[aria-selected=true]{background:var(--gold);color:#3a2700}
 .efTx{font-size:22px;line-height:1.35;margin:6px 0 12px}
-.kcIcon{font-size:56px;line-height:1.1;margin:4px 0}.efOpts .kcFace{font-size:24px;min-height:68px}.efOpts .kcFace span{font-size:36px;margin-right:8px}.kcPicks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.kcCard{border:2px solid var(--gold)}.subPick{display:flex;flex-wrap:wrap;gap:8px}.subPick button{flex:1 1 30%;min-height:48px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.subPick button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
+.kcIcon{font-size:56px;line-height:1.1;margin:4px 0}.efOpts .kcFace{font-size:24px;min-height:68px}.efOpts .kcFace span{font-size:36px;margin-right:8px}.kcPicks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.kcCard{border:2px solid var(--gold)}.subPick{display:flex;flex-wrap:wrap;gap:8px}.subPick button{flex:1 1 30%;min-height:48px;padding:0 6px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.subPick button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}.efOpts{display:grid;gap:8px}.efOpts button{min-height:56px;font-size:18px;text-align:left;justify-content:flex-start;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.efOpts button[aria-pressed=true]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
 .efBar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:0 0 12px}.efBar i{display:block;height:100%;background:var(--gold)}
 .efLv{flex:none;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:800;background:var(--soft)}.efL1{background:#fff1c2;color:#5a3d00}.efL2{background:#ffd9b8;color:#6b2a00}.efL3{background:#ffc2c2;color:#6b0010}.efL0{background:#d8f3e3;color:#0b4a2a}
 .tfirst,.tstill,.tready,.tguess{font-size:20px;font-weight:700;color:#ffc93c;margin:6px 0}.tfirsts{flex-wrap:wrap}.efHelpA{margin:6px 0}.tstep{font-size:20px;font-weight:700;color:#fff;margin:6px 0}.tcalmTip{font-size:18px;color:#fff;min-height:1.2em;margin:6px 0}.tchks{display:grid;gap:8px;max-width:520px;margin:10px auto}
@@ -288,6 +288,14 @@ button.hiTile b{font-size:20px}
 .hiView{margin:8px 0;border-left:5px solid var(--sea)}
 .hiWords dt{font-weight:800;margin-top:10px}.hiWords dd{margin:2px 0 0 0}
 .hiCheck li{margin:12px 0}.hiAns{background:var(--soft);border-radius:10px;padding:8px;margin:4px 0}
+#tourBtn{min-height:44px;margin-top:8px;background:#ffffff22;color:#fff;border:2px solid #ffffff55;border-radius:999px}
+#trRing{position:fixed;z-index:24;pointer-events:none;border:4px solid var(--gold);border-radius:14px;box-shadow:0 0 0 9999px #0b1d2c8c;display:none}
+#trBox{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(94vw,560px);max-height:60vh;overflow:auto;background:var(--bg);color:var(--ink);border:3px solid var(--gold);border-radius:18px;padding:14px 18px;box-shadow:0 8px 30px #0006}
+#trBox.top{bottom:auto;top:max(16px,env(safe-area-inset-top))}
+#trBox[hidden]{display:none}#trBox:focus{outline:none}
+#trBox h2{font-size:26px;margin:2px 0 4px}#trBox .trTx{font-size:19px;line-height:1.45;margin:4px 0 10px}#trBox .row{flex-wrap:wrap;gap:8px}
+body.trOn main{padding-bottom:60vh}
+@media(max-width:480px){#trBox{padding:10px 14px}#trBox h2{font-size:22px}#trBox .trTx{font-size:17px;margin:2px 0 8px}#trBox button{padding:0 12px}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
@@ -303,6 +311,8 @@ button.hiTile b{font-size:20px}
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
 <dialog id="sDlg" aria-label="Study cards"><div id="sDlgIn"></div></dialog>
 <dialog id="tDlg" aria-label="What this math word means"><div id="tDlgIn" class="mathv"></div></dialog>
+<div id="trRing" aria-hidden="true"></div>
+<div id="trBox" role="region" aria-label="App tour" aria-live="polite" tabindex="-1" hidden></div>
 <div id="toast" role="status"></div>
 <script src="math/engine.js"></script>
 <script src="math/library.js"></script>
@@ -330,6 +340,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
 const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[]};
+let TR=null; /* the running app tour, or null */
 let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
 /* secret boxes (PIN, family code) show dots until a Show button is tapped */
@@ -643,12 +654,12 @@ function mu(a,b,ep){const out={},cut=uCut();
     if(Object.keys(d).length)out[k]=d}
   return out}
 let uT=null;
-function bump(f,sub){if(mode==='loading'||st().track===false)return;const k=today(),slot=DEVID+'.'+uEp(S.settings);
+function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!=='opens')return;const k=today(),slot=DEVID+'.'+uEp(S.settings);
   const day=S.usage[k]=S.usage[k]||{},u=day[slot]=day[slot]||{};u[f]=(u[f]||0)+1;
   if(sub){const m=u[sub[0]]=u[sub[0]]||{};m[sub[1]]=(m[sub[1]]||0)+1}
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
-const FEATS=[['quest','Add a quest'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
+const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
@@ -861,7 +872,7 @@ function vQuests(){
     ${q.packed?'<span class="muted">Packed in bag</span>':`<button data-a="pack" data-q="${esc(q.id)}" ${done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}
     ${q.guide&&mCard(q.guide)?`<button data-a="mguide" data-g="${esc(q.guide)}">Math guide: ${esc(mCard(q.guide).t)}</button>`:''}
     ${q.done===0?`<button class="ghost" data-a="delq" data-q="${esc(q.id)}">Remove</button>`:''}</div></div>`}).join('');
-  return `<div class="grid2"><div>
+  return `${trNew()?`<div class="card trOffer"><h2 style="font-size:26px">New here?</h2><p style="margin:4px 0 10px">Take a quick tour and try things out. It takes about 2 minutes, and nothing you do in it is saved.</p>${trPick()}</div>`:''}<div class="grid2"><div>
     <div class="card goal ${won?'won':''}"><b>${e} / ${s.goal}</b><div class="muted">${won?"Daily goal reached. Today's reward is unlocked.":`points toward today's goal`}</div><div class="bar"><i style="width:${Math.min(100,e/s.goal*100)}%"></i></div></div>
     <div class="card"><h2 style="font-size:26px;margin-bottom:10px">New quest from your planner</h2>
     <form class="add" id="addF">
@@ -877,7 +888,7 @@ function vQuests(){
     ${vKidCard()}
     ${tOn('bag')&&!bagDone()?`<div class="card"><h3 style="font-size:20px">Weekly bag clean-out</h3><p class="muted" style="margin:4px 0 8px">Once a week: empty the bag, toss the trash, file papers, pack for tomorrow.</p><button class="go" data-a="bagq">Add it as a quest (+${v.record})</button></div>`:''}
     ${pq.length?`<div class="card"><h3 style="font-size:20px">Yesterday's work</h3><p class="muted" style="margin:4px 0 0">${pq.length} assignment${pq.length>1?'s':''} waiting for a parent to confirm it was turned in (+${v.turnin} each).</p></div>`:''}
-  </div><div>${qs||`<div class="card empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="10" width="84" height="70" rx="8" fill="var(--sea)"/><rect x="28" y="22" width="64" height="8" rx="4" fill="#ffc93c"/><rect x="28" y="38" width="48" height="6" rx="3" fill="#bfe0f7"/><rect x="28" y="52" width="56" height="6" rx="3" fill="#bfe0f7"/><circle cx="96" cy="74" r="14" fill="#ffc93c"/><path d="M90 74l4 4 8-8" stroke="#3a2700" stroke-width="4" fill="none"/></svg><h3 style="font-size:24px">No quests yet tonight</h3><p class="muted">Copy each assignment from your planner. Every one you write down earns ${v.record} points before you even start.</p></div>`}</div></div>`;
+  </div><div>${trQuest()}${qs||TR?.q?qs:`<div class="card empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="10" width="84" height="70" rx="8" fill="var(--sea)"/><rect x="28" y="22" width="64" height="8" rx="4" fill="#ffc93c"/><rect x="28" y="38" width="48" height="6" rx="3" fill="#bfe0f7"/><rect x="28" y="52" width="56" height="6" rx="3" fill="#bfe0f7"/><circle cx="96" cy="74" r="14" fill="#ffc93c"/><path d="M90 74l4 4 8-8" stroke="#3a2700" stroke-width="4" fill="none"/></svg><h3 style="font-size:24px">No quests yet tonight</h3><p class="muted">Copy each assignment from your planner. Every one you write down earns ${v.record} points before you even start.</p></div>`}</div></div>`;
 }
 
 /* ---------- shop ---------- */
@@ -2333,6 +2344,7 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   m.innerHTML=resetNote()+(parent&&tab!=='parent'?'<div class="lockBar"><span>Parent mode is on.</span><button class="ghost" data-a="lock">Lock</button></div>':'')+({quests:vQuests,help:vHelp,shop:vShop,progress:vProgress,parent:vParent})[tab]();
   for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
+  if(TR)trPaint();
 }
 /* unsaved entries survive every redraw until their form is submitted */
 const DR={};
@@ -2601,6 +2613,94 @@ async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That
 addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300);clockCheck()}else{hidAt=Date.now();saveAll()}});
 setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();clockCheck()}syncLine()},60000);
+
+/* ---------- app tour ----------
+   Two try-it tours (student, parent). You tap the real buttons; anything that would save is caught and done on a
+   practice quest held only in TR, so a tour never changes quests, points, settings or usage counts.
+   While a tour runs, taps anywhere except the lit-up button and the tour box are ignored.
+   A step moves on when done() is true. To add a tour (teachers, later): add it to TOURS. */
+const trSeen=()=>{try{return !!localStorage.getItem('hq1tour')}catch(e){return true}};
+const trMark=()=>{try{localStorage.setItem('hq1tour','1')}catch(e){}};
+/* offered only on a brand-new device: no quests, settings, kids or family code yet */
+function trNew(){return !TR&&!SY&&!S.settings&&!kidList().length&&!Object.values(S.days).some(d=>d.quests?.length)&&!trSeen()}
+const trPick=()=>`<div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(TOURS).map(([k,t])=>`<button class="go" data-tr="start" data-k="${k}">${t.who}</button>`).join('')}<button class="ghost" data-tr="skip">Skip</button></div>`;
+const TOURS={
+  kid:{who:"I'm a student",tab:'quests',steps:[
+    {h:'Write it down',x:()=>'Each night, copy your homework from your planner to here. Try it: tap a subject.',sel:'.subPick',done:()=>!!QSUB},
+    {h:'Add your quest',x:()=>'Your homework is now called a quest. Tap Add quest. This one is only practice.',sel:'#addF button.go',tap(){TR.q={subject:QSUB==='Other'?'My homework':QSUB,done:0,packed:false};QSUB=null},done:()=>!!TR.q},
+    {h:'Work in a sprint',x:()=>'A sprint is a short work time with a timer. Tap Start sprint to try a tiny one.',sel:'[data-tq=sprint]',tap:trSprint,done:()=>TR.q?.done===1},
+    {h:'Pack it',x:()=>'Your homework has to get to school. When it is in your bag, tap Packed in bag.',sel:'[data-tq=pack]',tap(){TR.q.packed=true},done:()=>!!TR.q?.packed},
+    {h:'Get help',x:()=>'Stuck on something? Help is here. Tap Homework help.',sel:'#tabs [data-t=help]',done:()=>tab==='help'},
+    {h:'Spend your points',x:()=>'This page has study cards and help for each subject. Next, tap Reward shop.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'}],
+    end:()=>'This is where you trade points for rewards. A parent types the PIN to say yes. You are ready for your first real quest!'},
+  parent:{who:"I'm a parent",tab:'parent',steps:[
+    {h:'Open the parent panel',x:()=>`This part is only for grown-ups. Tap Unlock with PIN.${String(st().pin)===DEF.pin?' The starting PIN is 1234.':''}`,sel:'button[data-a=unlock]',done:()=>parent},
+    {h:'Today: your nightly stop',x:()=>"Here you agree with your child's focus rating and confirm that work was turned in. Now tap Kids & rewards.",sel:'.sub [data-p=kids]',done:()=>ptab==='kids'},
+    {h:'Kids and rewards',x:()=>'Add each child and the rewards they can trade points for. Let your child pick the rewards. Now tap Skills check.',sel:'.sub [data-p=skills]',done:()=>ptab==='skills'},
+    {h:'Skills check',x:()=>'A short set of questions shows which homework skills need support, and which tools to turn on. It is not a diagnosis. Now tap Settings.',sel:'.sub [data-p=settings]',done:()=>ptab==='settings'},
+    {h:'Settings',x:()=>'Change sprint length, the daily goal, the alarm, the points for each step and your PIN. Now tap Family & data.',sel:'.sub [data-p=family]',done:()=>ptab==='family'}],
+    end:()=>`Family sync shares everything with your other devices. Keep the family code private.${String(st().pin)===DEF.pin?' Your next step: choose your own PIN, because 1234 is the first one kids try.':''}`}};
+const trStep=()=>TOURS[TR.k].steps[TR.i];
+function trStart(k){if(!TOURS[k]||mode==='loading'||T)return;trMark();use('tour');if(k==='kid')lockNow();
+  document.activeElement?.blur?.();pend=false;rdStop();MP.view=false;KS.run=null;QSUB=null;ptab='today';tab=TOURS[k].tab;
+  TR={k,i:0,q:null,at:-1,read:!!TR?.read};document.body.classList.add('trOn');render()}
+function trMenu(){if(mode==='loading'||TR||T)return;const b=$('#trBox');b.className='';b.hidden=false;b.innerHTML=`<h2>Show me around</h2><p class="trTx">Who is this tour for? Nothing you do in it is saved.</p>${trPick()}`;b.focus({preventScroll:true})}
+function trEnd(){const k=TR?.k;clearInterval(TR?.iv);if(TR&&!T)$('#ov').classList.remove('on');TR=null;QSUB=null;document.body.classList.remove('trOn');$('#trBox').hidden=true;$('#trRing').style.display='none';
+  try{speechSynthesis.cancel()}catch(e){}
+  if(!k)return;tab=TOURS[k].tab;ptab='today';pend=false;render();scrollTo({top:0,behavior:'instant'})}
+const trTarget=()=>TR&&TR.i<TOURS[TR.k].steps.length?$(trStep().sel):null;
+function trSay(){if(!TR)return;const t=TOURS[TR.k];say(TR.i<t.steps.length?trStep().x():t.end())}
+function trPaint(){const t=TOURS[TR.k],n=t.steps.length;
+  if(TR.k==='parent'&&!parent)TR.i=0; /* the panel locked itself: unlock again */
+  while(TR.i<n&&trStep().done())TR.i++;
+  const b=$('#trBox'),end=TR.i>=n,s=end?null:trStep(),el=trTarget(),moved=TR.at!==TR.i;
+  b.hidden=$('#ov').classList.contains('on');
+  const rd='speechSynthesis' in window?`<button class="ghost" data-tr="read" aria-pressed="${TR.read}">${TR.read?'Stop reading to me':'Read it to me'}</button>`:'';
+  const h=end?`<h2>You did it!</h2><p class="trTx">${esc(t.end())}</p><div class="row"><button class="go" data-tr="end">Done</button>${TR.k==='parent'?'<button data-tr="start" data-k="kid">See the student tour</button>':''}${rd}</div>`
+    :`<div class="muted">Step ${TR.i+1} of ${n}</div><h2>${esc(s.h)}</h2><p class="trTx">${esc(s.x())}</p><div class="row">${el?'':'<button class="go" data-tr="next">Next</button>'}${rd}<button class="ghost" data-tr="end">End tour</button></div>`;
+  if(TR.html!==h){TR.html=h;b.innerHTML=h}
+  if(moved){TR.at=TR.i;if(el)trShow(el);b.focus({preventScroll:true});if(end)burst();if(TR.read)trSay()}
+  trPlace()}
+/* scroll the lit-up button into the space between the sticky tabs and the tour box */
+function trShow(el){if(el.closest('#tabs')){el.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});return}
+  const q=el.getBoundingClientRect(),nav=$('#tabs').offsetHeight+12,free=innerHeight-$('#trBox').offsetHeight-28-nav;
+  scrollBy({top:q.top-nav-Math.max(0,(free-q.height)/2),behavior:'instant'})}
+function trPlace(){if(!TR)return;const r=$('#trRing'),b=$('#trBox'),el=trTarget();
+  if(!el||$('#ov').classList.contains('on')){r.style.display='none';b.classList.remove('top');return}
+  const q=el.getBoundingClientRect(),p=6;Object.assign(r.style,{display:'block',left:q.left-p+'px',top:q.top-p+'px',width:q.width+2*p+'px',height:q.height+2*p+'px'});
+  const h=b.offsetHeight+28;b.classList.toggle('top',q.bottom+p>innerHeight-h&&q.top-p>h)}
+/* the practice quest card and its 5-second sprint */
+function trQuest(){const q=TR?.q;if(!q)return'';const v=st().vals;return`<div class="q ${q.done?'done':''}"><span class="tag">${esc(q.subject)}</span><h3>Practice quest</h3>
+  <div class="pips" aria-label="${q.done} of 1 chunks done"><i class="${q.done?'on':''}"></i></div>
+  <div class="row">${q.done?'':`<button class="go" data-tq="sprint">Start sprint 1 of 1 (+${v.sprint})</button>`}${q.packed?'<span class="muted">Packed in bag</span>':`<button data-tq="pack" ${q.done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}</div></div>`}
+const trOut=()=>`<div class="acts"><button ${W2} data-tr="end">End tour</button></div>`;
+function trSprint(){const end=Date.now()+5000,c=2*Math.PI*120,s=st();clearInterval(TR.iv);
+  ov(`<h2>Practice sprint</h2><p>This one is 5 seconds. A real one is ${s.sprint} minutes.</p>${ring(1)}<div class="t" id="tt">0:05</div>${trOut()}`);
+  TR.iv=setInterval(()=>{const l=end-Date.now();$('#arc')?.setAttribute('stroke-dashoffset',c*(1-Math.max(0,l)/5000));const tt=$('#tt');if(tt)tt.textContent=fmt(l);
+    if(l<=0){clearInterval(TR.iv);const x='Time is up! How focused were you? Be honest. If a parent agrees, you get a bonus point.';
+      ov(`<h2>Time's up!</h2><p>${x.slice(12)}</p><div class="acts">${['Locked in','Mostly focused','Drifted a lot'].map(r=>`<button class="go" data-tq="rate">${r}</button>`).join('')}</div>${trOut()}`);if(TR.read)say(x)}},200)}
+function trRated(){const v=st().vals,x=`A real sprint pays ${v.sprint} points, and finishing the quest pays ${v.quest} more. This was practice, so your points stay the same.`;
+  ov(`<h2>Nice work!</h2><p>${x}</p><div class="acts"><button class="go" data-tq="back">Back to quests</button></div>`);if(TR.read)say(x)}
+const trNext=()=>{document.activeElement?.blur?.();pend=false;render()};
+$('#tourBtn').addEventListener('click',trMenu);
+addEventListener('click',e=>{const x=e.target;if(!x.closest)return;const c=x.closest('[data-tr]');
+  if(c){e.preventDefault();e.stopPropagation();const a=c.dataset.tr;
+    if(a==='start')trStart(c.dataset.k);
+    else if(a==='skip'){trMark();$('#trBox').hidden=true;if(!TR)render()}
+    else if(a==='end')trEnd();
+    else if(TR&&a==='read'){TR.read=!TR.read;if(TR.read)trSay();else try{speechSynthesis.cancel()}catch(z){}trPaint()}
+    else if(TR&&a==='next'){TR.i++;trPaint()}
+    return}
+  if(!TR)return;if(x.closest('dialog'))return;
+  const q=x.closest('#ov [data-tq]');if(q){e.stopPropagation();if(q.dataset.tq==='rate')trRated();else{$('#ov').classList.remove('on');TR.q.done=1;trNext()}return}
+  const el=trTarget(),s=el&&trStep();
+  if(!el||!el.contains(x)){e.preventDefault();e.stopPropagation();return}
+  if(s.tap){e.preventDefault();e.stopPropagation();s.tap();if(!$('#ov').classList.contains('on'))trNext();else trPaint()}
+},true);
+addEventListener('mousedown',e=>{if(TR&&e.target.closest&&!e.target.closest('dialog,#trBox,#ov')&&!trTarget()?.contains(e.target))e.preventDefault()},true);
+for(const ev of ['submit','change','input'])addEventListener(ev,e=>{if(!TR||e.target.closest?.('dialog'))return;e.preventDefault();e.stopPropagation()},true);
+addEventListener('scroll',trPlace,{capture:true,passive:true});addEventListener('resize',trPlace);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(TR)trEnd();else $('#trBox').hidden=true}});
 
 /* ---------- boot ---------- */
 function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x){S.settings=x.settings||null;S.rewards=x.rewards||[];S.days=x.days||{};S.gone=x.gone||[];S.kids=Array.isArray(x.kids)?x.kids:[];S.decks=Array.isArray(x.decks)?x.decks:[];S.ef=Array.isArray(x.ef)?x.ef:[];S.usage=mu(x.usage,{},uEp(S.settings))}}catch(e){}

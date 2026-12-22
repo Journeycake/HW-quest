@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 (App tour)
+- Two short try-it tours, one for students (6 steps) and one for parents (5 steps). You tap the real buttons. The student tour uses a practice quest and a 5-second practice sprint. Nothing done in a tour is saved, and it never changes points.
+- A brand-new device offers the tour on Tonight's quests, with Skip. "Show me around" at the top replays it any time. Each step can be read aloud.
+- Tours are listed in TOURS in index.html, so a teacher tour can be added when the teacher page exists.
+- Add-quest subject buttons: less side padding, so "Geography" fits on narrow buttons.
+- Geography test updated: History is now the last Homework help sub tab.
+- SW cache hq-v40. Tests: tests/tour-test.js (63).
+
 ## 2026-12-21 (Subject picker when adding a quest)
 - Adding a quest: tap a subject (Math, English, Science, Social studies, Geography, History) or Other to type one, then an optional short note like "page 42". A quest with no note shows its subject as the title.
 - The sprint timer's help button now always matches the picked subject. New History help button (opens History over the timer); a History quest no longer shows Social studies help.
