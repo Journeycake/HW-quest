@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 (People cards batch 8)
+- 13 fuller person cards (307 total), every fact checked against two online sources: Benjamin Franklin, Sojourner Truth, Nat Turner, Susan B. Anthony, Rosa Parks, Thurgood Marshall, Metacom (King Philip), Bartolomé de las Casas, William Wilberforce, Kwame Nkrumah, Mustafa Kemal Atatürk, Sun Yat-sen, Benito Juárez.
+- SW cache hq-v41.
+
 ## 2026-12-22 (App tour)
 - Try-it tours for students and parents, each in 3 short parts you can stop, continue or replay one at a time. You tap the real buttons. Quests and sprints in a tour are practice, and nothing is saved.
 - Student parts: Your first quest, Get help when you're stuck, Points, levels and rewards. Each step can be read aloud. Hidden subjects are left out.
