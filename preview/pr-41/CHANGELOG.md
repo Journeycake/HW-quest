@@ -1,0 +1,275 @@
+# Changelog
+
+## 2026-12-22 (People cards batch 8)
+- 13 fuller person cards (307 total), every fact checked against two online sources: Benjamin Franklin, Sojourner Truth, Nat Turner, Susan B. Anthony, Rosa Parks, Thurgood Marshall, Metacom (King Philip), Bartolomé de las Casas, William Wilberforce, Kwame Nkrumah, Mustafa Kemal Atatürk, Sun Yat-sen, Benito Juárez.
+- SW cache hq-v41.
+
+## 2026-12-22 (App tour)
+- Try-it tours for students and parents, each in 3 short parts you can stop, continue or replay one at a time. You tap the real buttons. Quests and sprints in a tour are practice, and nothing is saved.
+- Student parts: Your first quest, Get help when you're stuck, Points, levels and rewards. Each step can be read aloud. Hidden subjects are left out.
+- Parent parts: How your child uses it (the parent tries the kid's screens), Your part each night, Set it up for your child. Steps say why they help, worded to match docs/executive-function/supports.md.
+- A brand-new device offers the tour on Tonight's quests, with Skip. "Show me around" at the top replays any part.
+- Tours are listed in TOURS in index.html, so a teacher tour can be added when the teacher page exists.
+- Add-quest subject buttons now grow to fit their labels.
+- Geography test updated: History is now the last Homework help sub tab.
+- SW cache hq-v40. Tests: tests/tour-test.js (58).
+
+## 2026-12-21 (Subject picker when adding a quest)
+- Adding a quest: tap a subject (Math, English, Science, Social studies, Geography, History) or Other to type one, then an optional short note like "page 42". A quest with no note shows its subject as the title.
+- The sprint timer's help button now always matches the picked subject. New History help button (opens History over the timer); a History quest no longer shows Social studies help.
+- SW cache hq-v39. Tests: tests/subject-picker-test.js (23); tests/pick-subject.js helper used by the older tests; usage test updated for 1 new counter.
+
+## 2026-12-21 (Executive function check, piece 3: kid self-check)
+- Parent > Skills check has a new "own check" card: pick the grade band and tap Ask. The kid sees a "How is homework going for you?" card on Tonight's quests and answers there (no parent mode needed), and can finish later.
+- Forms by age from docs/executive-function/question-bank.md: K–2 (8 questions, read aloud, faces, a picture per skill, pick the hardest one), 3–5 (11, read-aloud on by default), 6–12 (22, same how-often scale as parents). Ends with "which would you like help with" (up to 3).
+- Parent results show what the kid said beside each area, mark the areas the kid asked for help with, and always list those under What may help. A 6–12 kid 2+ levels above the parent raises that area one level and is noted; K–2 and 3–5 answers never change levels.
+- Kid records sync and back up with the rest of the skills check. SW cache hq-v38. Tests: tests/kid-check-test.js (41); usage test updated for 3 new feature counters.
+
+## 2026-12-21 (Executive function check, piece 4b: more support tools)
+- Four more per-kid tools, off by default, suggested in Skills check results: Calm-down button (Handle big feelings: pauses the sprint, 5 calm choices with tips, including a snack, resumes), Check-my-work list (Check my work: 4 taps before the last chunk counts), Step lists (Make a plan and Keep it in mind: 5 templates or your own lines; tick on the quest card or the timer), Weekly bag clean-out (Have my stuff: once-a-week quest with 4 steps, usual quest points).
+- Sprints also record calm-down uses and how many check-list items were ticked. "Planned for the next part" lines removed from What may help.
+- SW cache hq-v37. Tests: tests/tools-b-test.js; tools-test and usage-test updated for 8 tools and 4 new feature counters.
+
+## 2026-12-21 (Executive function check, piece 4a: matching support tools)
+- Skills check results now show "What may help" for each area at Watch or above: the app's existing helps for that area, plus a Turn on button for its matching tool. A Support tools card in Skills check holds the same switches.
+- Four per-kid tools, off by default, no points added or taken: Tiny first step (Start it), Phone away (Stop and think), Still on it? check (Stay on it), Guess vs actual time (Watch the clock).
+- Sprints record the first step, phone check, still-on-it answer and time taken (ms) for the family only.
+- SW cache hq-v36. Tests: tests/tools-test.js; usage test updated for 5 new feature counters.
+
+## 2026-12-20 (Executive function check, piece 2: adaptive parent check per kid)
+- New Parent > Skills check sub tab. Per kid: pick a grade band, answer 11 quick questions, then follow-ups (2 questions + impact) only for areas answered Often, Very often or Can't tell; optional last question on mood, sleep, friendships or safety.
+- Results: 11 areas with levels (Going OK, Watch, Needs support, Needs a lot of support), "quick answer only" marks, top 3 areas, professional-help note (with 988 when the parent answers Yes to the last question). Past checks list with view and delete.
+- Pause and continue; Back changes answers and adds or removes follow-ups. Rechecks also follow up last time's areas.
+- Stored in S.ef (one record per check), merged by id across devices, encrypted in family sync, in backups and data download. Usage stats count only starts and finishes.
+- Questions generated into ef/bank.js from docs/executive-function/question-bank.md by tools/build-ef-bank.js. Docs updated with the adaptive flow (scoring.md section 2).
+- SW cache hq-v35. Tests: tests/ef-check-test.js; parent-tabs and usage tests updated for the new sub tab and features.
+
+## 2026-12-20 (Executive function check, piece 1: research and question bank)
+- New docs/executive-function/: current research on executive function and ADHD with sources and evidence grades, 11 skill areas mapped to the Barkley, Dawson & Guare, BRIEF-2 and Diamond frameworks, signs at each age band (K–2 to college/adult), original parent, teacher and kid question sets, scoring with severity levels (not normed), how to combine reporters, when to suggest a professional, and research-backed supports per area marked with what HW-quest already has.
+- Docs only. No app changes.
+
+## 2026-12-20 (People cards batch 7)
+- 12 fuller person cards (294 total), every fact checked against two online sources: George Washington, Thomas Jefferson, Abraham Lincoln, Martin Luther King Jr., Pocahontas, Chief Joseph, Ida B. Wells, Nanny of the Maroons, Joan of Arc, Martin Luther, Isabella I of Castile, Queen Victoria.
+- SW cache hq-v34.
+
+## 2026-12-19 (People cards batch 6)
+- 12 fuller person cards (282 total), every fact checked against two online sources: Olaudah Equiano, Frederick Douglass, Harriet Tubman, Sacagawea, Liliʻuokalani, Túpac Amaru II, José Rizal, Mohandas Gandhi, Nelson Mandela, Yaa Asantewaa, Samori Touré, Emir Abdelkader.
+- History search now finds place and people cards by name (accents and ʻokina ignored), listed above the lessons; before this it matched only lessons and the cards they link.
+- SW cache hq-v33.
+
+## 2026-12-19 (Geography cards batch 5)
+- 39 new cards (270 total): 25 peoples (Crow, Blackfoot, Pawnee, Osage, Shoshone, Ute, Kiowa, Arapaho, Caddo, Mi'kmaq, Kwakwaka'wakw, Iñupiat, Yup'ik, Beothuk, Arawaks, Shuar, Tohono O'odham, Guanches, Oromo, Lozi, Blemmyes, Papuans, Austronesians, Curonians, Innu) and 14 civilizations plus the Dorset people (Silla, Goguryeo, Baekje, Saba, Makuria, Alwa, Tuʻi Tonga, Aceh, Arakan, Darfur, Wadai, Papal States, Swiss Confederation, Dorset).
+- SW cache hq-v32.
+
+## 2026-12-18 (Points accountability, part 1: parent lock-down)
+- Parent panel auto-locks after 2 idle minutes (setting 1–15), when the app is hidden, and when leaving for Quests, Shop or Progress. A "Parent mode is on · Lock" bar shows in Homework help.
+- Wrong-PIN wait: every 5 wrong PINs wait 1, 2, 4, 8, then at most 15 minutes. A right PIN, an hour without wrong PINs, or a new PIN from another family device clears it. Applies to every PIN prompt (unlock, approving trades, etc.).
+- PIN recovery: "Forgot the PIN?" lists 1) change it on another unlocked family device, 2) a one-time recovery code made with each new PIN, 3) a 24-hour parent-settings reset with a notice on every device, cancelable by any parent; kids' points are kept.
+- Parent > Today asks to replace PIN 1234 and offers a recovery code if there is none.
+- Clock check: days with a clock set back, a future date, or a clock 10+ minutes off the sync server are flagged in Parent > Today ("Clock changes"), earn no streak or streak bonus, and can be counted again by a parent. Includes a Screen Time tip for locking the iPad's date.
+- Service worker cache hq-v31. Tests: tests/lockdown-test.js.
+
+## 2026-12-18 (History lessons batch 3)
+- Four new History lessons: the Haitian Revolution, the Scramble for Africa (incl. Congo Free State and the Herero and Nama genocide), the Opium Wars and China's hard century, and the Partition of India. 15 lessons total.
+- Card check round: 8 more place cards two-source verified (Vijayanagara, Maratha, Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, Liao).
+
+## 2026-12-18 (Barbary and slavery numbers recheck)
+- Barbary slave trade card: European estimate now shows Davis's method (back-calculated from about 35,000 held at a time) and his critics; new line on non-European captives (a few hundred Americans 1785–1815; about a million Black Africans brought across the Sahara to Morocco, Algiers, Tunis and Tripoli 1700–1880 by one estimate), with no made-up combined total; a scale line comparing the Atlantic, trans-Saharan and Red Sea / Indian Ocean trades; Toledano's critique of European-only sources.
+- Trans-Saharan card: Lovejoy's 7.4 million figure, Moulay Ismail's enslaved army (about 150,000), and the trade lingering into the 1900s.
+- New "Slavery today" topic card: ILO/Walk Free/IOM 2021 estimate (50 million), Mauritania (abolished 1981, crime 2007), ISIS and the Yazidis (UN genocide finding 2016), Libya migrant sales (2017). Linked from the Barbary, trans-Saharan and other slave-trade cards.
+- Barbary lesson viewpoint updated to match.
+- Kafala (Dave's ask): "Slavery today" card and a new History lesson, "Slavery and forced labor today" (11 lessons). The lesson uses a plain test, being controlled like property (can't leave or refuse, papers or pay held, told you were bought or paid for), and calls cases that meet it slavery. Covers Mauritania, kafala in Gulf states, Jordan and Lebanon (Amnesty 2019 testimony; Qatar 2020 and Saudi 2021 reforms), ISIS and the Yazidis, and Libya. The 50 million figure is described as one count using narrower rules.
+- Service worker cache hq-v28.
+## 2026-12-18 (School check-in, part 1: parent-marked report card)
+- New, off by default, per kid: Parent > Kids & rewards > School check-in. Turn on a daily report card with up to 3 school goals and points for each (0–10, default 2). While it's off, nothing about it shows.
+- Parent > Today gets a School report card: mark each goal Yes or Not today for today or any of the 6 days before. Yes pays the goal's points; Not today pays 0 and never takes points away; tap a mark again to clear it. An unmarked day counts as neither. An optional one-line note from school can be saved per day.
+- Progress shows the kid the last week's marks, the notes, and the points earned. Marks and notes sync with family sync, and changes or clears carry across devices.
+- Teacher marking (a private per-kid code and page) is the next part.
+- Service worker cache hq-v28. Tests: tests/report-card-test.js.
+
+## 2026-12-18 (History part 2: world timeline)
+- History now has a Lessons / World timeline switch. The timeline puts the Lessons and seven regions of the world (Africa, Europe, Middle East & Central Asia, South Asia, East Asia, Southeast Asia & Pacific, the Americas) side by side, with time running left to right.
+- Six spans from 3000 BC to today. Bars come from the place cards' and lessons' own dates; people, places and lessons have different colors, hard-history items a dashed edge. Names stay visible while scrolling.
+- Tap the years strip to drop a line and see an "Around [year]" list of everything happening at that time, grouped by region. Tap any bar or name to open its card or lesson.
+- Service worker cache hq-v27. Tests: tests/timeline-test.js. New usage feature: Open the world timeline.
+
+## 2026-12-18 (History lessons, batch 2)
+- Five new deep-dive lessons beyond Europe and the US: Mali and the gold of West Africa, the Ottoman Empire (rise and fall), Baghdad and the Islamic Golden Age, the Silk Roads, and the Mughal Empire. 10 lessons in all.
+- Each was checked for key dates and numbers before shipping and is added to the hourly two-source verification log.
+- Service worker cache hq-v26.
+
+## 2026-12-18 (Homework help: History, part 1)
+- New History sub tab after Geography (hideable per kid like the other subjects). It holds deep-dive lessons that go further than the place cards: a big question, 5–6 short steps, a timeline, different points of view, words to know, and a check-yourself with tap-to-show answers.
+- First five lessons: the Atlantic slave trade, Rome from republic to fall, the Mongol Empire, the Spanish conquest of the Aztecs and Incas, and the Barbary corsairs.
+- Two reading levels (grades 3–5 and 6–12, picked by the map-quiz grade, switchable), read-aloud, search and era filter, and progress kept on the device.
+- Check questions and words can become a "History cards" deck in Study. Names open their Geography place cards, and place cards with a lesson get a "Go deeper in History" button.
+- Hard-history lessons follow the same per-kid parent setting as the place cards and show in the Parent tab's "Hard history read" list.
+- Fixes: 1834 end of slavery in British colonies now notes "apprenticeship" until 1838; the 1627 Iceland raid now says about 400 (some counts nearly 500).
+- Service worker cache hq-v25. Tests: tests/history-test.js.
+
+## 2026-12-18 (Geography place cards, batch 4: people from around the world)
+- 41 new people cards, for 230 cards in all (87 people). They include Khufu, Piye, Ashurbanipal, Nebuchadnezzar II, Darius I, Chandragupta Maurya, Vercingetorix, Kanishka, Ezana, Wu Zetian, al-Khwarizmi, Ibn Sina, Murasaki Shikibu, Anawrahta, Suryavarman II, Ibn Rushd, Trần Hưng Đạo, Ulugh Beg, Sejong the Great, Ewuare, Mehmed II, Ivan III, Sunni Ali, Askia Muhammad, Babur, Afonso I of Kongo, Hayreddin Barbarossa, Lapulapu, Atahualpa, Francisco Pizarro, Shah Jahan, Shah Abbas I, Osei Tutu, Shivaji, Usman dan Fodio, Ranjit Singh, Radama I, Geronimo, Quanah Parker, Menelik II and Haile Selassie.
+- Names of these people on older cards are now tappable (79 new links).
+- Service worker cache hq-v24.
+
+## 2026-12-18 (Geography place cards: fact check of all 189 cards)
+- Every card was reviewed line by line at both reading levels; 22 facts were corrected or reworded (list in geo/SOURCES.md). Biggest fixes: enslaved Africans brought to Spanish America (more than 2 million, not hundreds of thousands), the 1544 Bay of Naples raid (about 7,000 captives), and the Armenian genocide range (600,000 to 1.5 million).
+
+## 2026-12-17 (Geography place cards, batch 3: the wider world)
+- 51 new cards, for 189 in all (109 civilizations and states, 25 peoples, 46 people, 5 history topics, 4 disputed areas), reaching well beyond the usual US school list.
+- New "History topic" cards for things that aren't one place, with tabs What it was / Timeline / Places involved / Why it matters: the Barbary slave trade, the Atlantic slave trade, the trans-Saharan slave trade, the Indian Ocean slave trade and the Crimean–Nogai slave raids. Place cards can now show a "Related" line that links to them.
+- The Barbary states (Algiers, Tunis, Tripoli) and the Moroccan sultanate, with the Barbary Wars and the fact that captive-taking in the Mediterranean ran both ways.
+- Africa: Dahomey, Kanem-Bornu, the Hausa states, the Sokoto Caliphate, Oyo, Asante, the Luba and Lunda kingdoms, Buganda, Merina, Mutapa, the Funj Sultanate, the Mamluks, the Fatimids and the Almohads.
+- Asia and the steppe: Vijayanagara, the Marathas, the Sikh Empire, Ayutthaya, Pagan, Đại Việt, Malacca, the Liao (Khitan), Western Xia, the Khazars, the Uyghur Khaganate, the Samanids, the Seljuks, the Ghaznavids, the Timurids, the Kushans, Gojoseon, the Magyars and Elam.
+- The early Americas: Norte Chico (Caral), Chavín, Nazca, Tiwanaku, Wari, Hopewell, Hohokam, the Zapotec, the Mixtec, the Mapuche and the Muisca.
+- Where historians disagree about numbers (for example, how many people the Barbary corsairs enslaved), the card says so and gives the range.
+- Service worker cache hq-v23.
+
+## 2026-12-17 (Geography place cards, batch 2)
+- 53 new cards, for 138 in all (66 civilizations and states, 22 peoples, 46 people, 4 disputed areas). Every name that showed as plain text in batch 1 now has a card (Britain, Portugal, Japan, Parthia, the Sasanians, the Safavids, Tibet, Champa, Teotihuacan, Chimú, the Swahili coast, New France, the Khoisan, the Cheyenne), plus the Delhi Sultanate, Srivijaya, the Cholas, Korea, Russia, Venice, Ethiopia, Kongo, the Zulu Kingdom, the Moche, the Toltecs, the Scythians, the Comanche, the Apache, the Ainu, the Sámi, Aboriginal Australians, France and the United States.
+- New people include Cleopatra, Hannibal, Attila, Saladin, Timur, Leif Erikson, Vasco da Gama, Magellan, Tokugawa Ieyasu, Peter the Great, Catherine the Great, Napoleon, Shaka, Queen Nzinga, Simón Bolívar, Toussaint Louverture, Sitting Bull, Sequoyah, Tecumseh and Elizabeth I.
+- Second-source check of the key numbers on the hard-history cards; the Roman slavery estimate is now "roughly 1 in 6 to 1 in 4 people in Roman Italy".
+- Service worker cache hq-v22, so iPads pick up the new cards.
+
+## 2026-12-17 (Homework help, Geography part G3: full place cards, batch 1)
+- Tap a place on the globe and choose "Open the full card". Civilizations and peoples have four tabs (Overview, Timeline, Neighbors, Why it matters), people have three (Who, What they did, Where), and disputed areas have What it is, Each side, Timeline and Why it matters. Each tab has at most 4 short bullets and a Read aloud button.
+- Two reading levels: grades 3–5 wording, or grades 6–12 with "More detail". The level follows the kid's map-quiz grade (6–8 and 9–12 get the detailed wording) and can be switched on each card.
+- Names with their own card are underlined (solid) and open that card; geography words are dotted and show a small meaning bubble with an example. A breadcrumb shows the path, and after 3 hops a "Jump back?" nudge appears.
+- "Make a study card" adds the place or word to a "Geography cards" deck in Study. "Show on the globe" and Neighbors' "See it on the globe" turn the globe to the place and year. Timeline's "Show its whole life" plays the border maps from start to end.
+- Hard history: cards about slavery, genocide or mass killing are tagged. A per-kid Parent setting (Kids & rewards > Homework help) chooses Show, Show with a talk-to-a-grown-up note (the default) or Ask a parent first (parent PIN). Opened cards appear under "Hard history read" in Parent > Today with a "new" badge; this is family data, encrypted like the rest, and never shows in the kid's log or points.
+- Dispute cards report each side's claims, the treaties and the facts, and say plainly that they don't take a side. First four: Western Sahara, Northern Cyprus, Somaliland and Siachen Glacier (checked December 2026).
+- Batch 1 content: 85 cards (41 civilizations, 14 peoples, 26 people, 4 disputed areas) and 49 geography words. Cards are written in tools/cards/ and built into geo/cards.js (116 KB, saved for offline use) by tools/build-cards.js, which checks links, map names, the 4-bullet limit and both reading levels. More batches follow.
+
+## 2026-12-17 (Homework help, Geography part G2: globe and border timeline)
+- Geography now opens on a Globe section (before Map quizzes and Words; the parent can hide it per kid).
+- The globe uses NASA's Blue Marble Earth image. Drag to turn it, pinch or use + and − to zoom (up to 20×), and use ⤢ to reset. A Flat map button switches to a flat world map.
+- Border timeline: the slider runs from 3000 BC to today in decade steps, with more room for recent centuries. Old borders come from 49 maps (historical-basemaps), so the label says which map is showing, for example "1950s · showing borders from 1945". Era buttons jump to Ancient Egypt, Ancient Greece and Persia, the Roman Empire, the Middle Ages, the Age of Exploration, the 1800s, World War I, World War II, the Cold War and Today. Play steps through the maps.
+- Tap a place for its Overview card. Old maps show the name, the empire it was part of, how exact its borders are, and which country that spot is in today. Today shows the capital and continent, plus the notes for partly recognized countries and disputed areas.
+- Disputed areas are striped on today's map.
+- Each era's map downloads the first time it is shown (about 5 MB for all of them) and then works offline. "Save every era for offline use" downloads them all at once.
+- Sources: historical-basemaps by A. Ourednik (GPL-3.0), NASA Blue Marble (public domain, from the image bundled in the three-globe package because NASA's own server couldn't be reached), d3-geo and topojson-client (ISC). tools/build-hist.js rebuilds the border files.
+
+## 2026-12-17 (Homework help, Geography part G1: map quizzes)
+- Homework help has a sixth sub tab, Geography, with Map quizzes and Words. The globe and border timeline come in part G2.
+- Map quizzes: pick your grade the first time (K–2 starts on continents and oceans, 3–5 on US states, 6–8 on countries by continent, 9–12 on every country with capitals). Maps: all 50 states, the 4 US regions, the 7 continents, the 5 oceans, the countries of each continent, or every country.
+- Modes: Find it (tap the place), Name it (pick from 4), Capitals (pick from 4) and Flags. Rounds are 10 places with instant feedback. After 2 misses the answer lights up and must be tapped. Missed places come back at the end of the round and first in the next round.
+- Points: a finished round pays like a Study round and counts toward the same daily limit, plus the fix bonus for a place missed on an earlier day and now right first try.
+- The map zooms and moves on its own: pinch or + and − to zoom (up to 12×), drag to move, ⤢ to see the whole map. A drag never counts as an answer, and tap circles for tiny countries stay the same size on screen.
+- Explore: tap any place to see its name, capital and continent. "Make study cards" turns a map's capitals into a Study deck.
+- 197 countries: all 193 UN members, Vatican City, and the partly recognized Taiwan, Kosovo and Palestine with a neutral note. Disputed areas (Western Sahara, Northern Cyprus, Somaliland, Siachen Glacier) are shown with stripes and a note, and are not quiz answers. Places with no single agreed capital (Israel, Palestine, Equatorial Guinea, Nauru) are left out of the Capitals quiz and explained in Explore.
+- Words: paste words with meanings to make a Geography Study deck.
+- The sprint timer shows a Geography help button for subjects like geography, maps, countries or capitals.
+- Map data (about 0.6 MB) and flags (about 1.3 MB) load only when Geography opens and are saved for offline use. Sources: US Census Bureau and Natural Earth (public domain), flag-icons (MIT). tools/build-geo.js rebuilds them.
+
+## 2026-12-17 (Homework help, part 4: Social studies)
+- Homework help has a fifth sub tab, Social studies, with three sections: Write-ups, Timelines & causes and Words.
+- Write-ups use the same 4-step writer with social studies templates: Answer a question (RACE), Read a source (who made it, when, why, what it says, can we trust it, what it tells us), Explain causes and effects, Argue with evidence (document question) and Compare. Each has sentence starters and a checklist that asks where the evidence comes from.
+- Timelines & causes: Timeline, Cause and effect, or Steps (like how a bill becomes a law). A timeline turns into Study cards that ask what happened on each date.
+- Words: paste words with meanings to make a Study deck tagged Social studies; rounds pay like Study.
+- Write-ups and maps stay on the device only, apart from Science and English, and are cleared after 14 days without changes.
+- The sprint timer shows a Social studies help button for quests whose subject looks like social studies (history, civics, geography, government, economics and similar).
+- Parent > Kids & rewards: Social studies and each section can be hidden per kid.
+- The finished-writing card now reads "My writing: <template>".
+
+## 2026-12-17 (Homework help, part 3: Science)
+- Homework help has a fourth sub tab, Science, with three sections: Write-ups, Process maps and Science words.
+- Write-ups use the same 4-step writer as English (talk it out, plan, write one part at a time, check) with science templates: Claim, evidence, reasoning (lab conclusions), RACE (answer a question), Explain how it works, and Compare two things. Each has science sentence starters and a science checklist.
+- Process maps: pick Steps, Cycle, Cause and effect or Timeline, type one box at a time, and see the boxes joined by arrows (a cycle loops back to 1). Maps can be read aloud, copied, or turned into Study cards ("what comes after...?").
+- Science words: paste words with meanings (word = meaning) to make a Study deck tagged Science, then practice it right away. These decks pay like Study rounds and share the daily cap.
+- Write-ups and maps stay on the device only and are cleared after 14 days without changes; they pay no points of their own (the sprint pays).
+- The sprint timer shows a Science help button for quests whose subject looks like science (science, lab, biology, chemistry, physics, earth science and similar).
+- Parent > Kids & rewards: Science and each of its sections can be hidden per kid.
+
+## 2026-12-17 (Homework help, part 2: English)
+- Homework help has a third sub tab, English, with three sections: Spelling & words, Reading and Writing.
+- Spelling & words: word lists (one word per line, an optional meaning after =, and re+play+ing to show a word's parts). Practice is look, say, cover, write, check: the kid types the word and the app checks every letter. A wrong spelling shows the letters to fix and must be typed once correctly while looking. Spelling test mode reads the word aloud instead of showing it. Lists use the same spaced review and points as Study rounds and share the daily cap.
+- Reading: paste a text (or copy it from a photo with Live Text) and optional questions. It shows one piece at a time (2 sentences, 1 paragraph or 2 paragraphs), can read each piece aloud and light up each word, and asks for a one-line recap before the next piece. The recaps become notes to copy. A "reading practice" switch turns read-aloud off. The text and notes stay on the device only and are cleared after 14 days.
+- Writing: pick Opinion (POW and TREE), Story, Report or Essay. Step 1 talk it out, step 2 sort ideas into the plan, step 3 write one part at a time with "I'm stuck" sentence starters, step 4 a checklist and read-aloud. Writing stays on the device only and is cleared after 14 days without changes.
+- Reading and Writing don't pay points of their own; the sprint they're used in pays.
+- The sprint timer shows an English help button for quests whose subject looks like English (reading, writing, spelling, ELA, vocabulary and similar).
+- Parent > Kids & rewards: each English section can be hidden per kid, and the deck form can make a spelling list.
+
+## 2026-12-16 (Homework help, part 1: Study)
+- The Math help tab is now Homework help, so the main bar still has five tabs. Inside it are sub tabs: Study (opens first) and Math (the same math guides as before). English, Science and Social studies come in later parts.
+- Study is flashcards that test you. Make a deck, add cards one at a time (type, or use the keyboard microphone) or many at once (one per line: question = answer). In a round you answer in your head, flip, then tap "I got it" or "Not yet".
+- Missed cards come back later in the same round and again tomorrow. Cards you know come back less often (1, 2, 4, 8, then 16 days), so each round is the cards that are due.
+- Points: a finished round of 5 or more cards pays like a sprint chunk, up to 3 paid rounds a day, plus 1 point for each card missed on an earlier day and now answered right. Wrong answers never cost points.
+- Parent > Kids & rewards has two new cards: Homework help (which subjects each kid sees, and study points per kid) and Study decks (make a deck for a kid by pasting a list). Kids can't change a parent's deck.
+- During a sprint, the timer has a Study cards button when the kid has a deck.
+- Decks sync between family devices, encrypted like everything else, and a rename on one device and a study round on another both survive.
+- The usage card counts which Homework help subjects get opened.
+
+## 2026-12-16 (Parent tab sub tabs)
+- The Parent tab is split into four sub tabs: Today, Kids & rewards, Settings, and Family & data. It opens on Today after the PIN.
+- Today holds what needs a parent each day: the earned-versus-lost warning, All kids today, Self-checks to review, Turned in? and Point cost. Its button shows a red count of self-checks and turn-ins waiting.
+- Settings is split into short cards (sprints and goal, sprint alarm, PIN and limit, points for each step, point-cost behaviors) with one Save button that stays on screen.
+- Family & data holds family sync, backup and the usage and features stats. The usage card now counts which Parent sub tabs get opened.
+- Shop's "Parent: add rewards" opens Kids & rewards. Locking the panel sends it back to Today next time.
+
+## 2026-12-15 (more than one kid, part 3)
+- Parent tab, "All kids today": one line per kid with today's points against their goal, points to spend, level, streak and what is waiting for a parent. A Show button switches to that kid.
+- Self-checks and turn-ins now list every kid, labeled by name, so a parent can approve them without switching. Points always go to the kid who did the work.
+- Point cost has a "Take points from" picker. The daily cost limit counts per kid.
+- Each kid has their own sprint length, break, daily goal and alarm sound (for example a bright chime for a younger kid and a soft tone for a teen). Settings shows them under "<kid>'s sprints and goal". PIN, point values, point-cost behaviors and the cost limit stay family-wide.
+- The weekly earned-versus-lost warning shows for each kid separately.
+
+## 2026-12-15 (more than one kid, part 2)
+- Each kid has their own reward shop. The shop shows only the rewards meant for the kid selected at the top, and trades spend only that kid's points.
+- Parent > Rewards shows the selected kid's list. Each reward has a "For" picker: one kid only, or all kids. New rewards default to the selected kid; starter rewards go to the selected kid.
+- Rewards from before this update are for all kids until a parent changes them.
+- A reward changed on one device now wins over an older copy from another device when syncing.
+
+## 2026-12-15 (more than one kid, part 1)
+- A family can track more than one kid. Parent > Kids adds, renames and removes kids (removing asks for the PIN, and hides that kid's data rather than erasing it).
+- With two or more kids, their names show at the top of the screen. Tap a name to switch. Each device remembers its own kid, so two kids can each use their own iPad.
+- Each kid has their own quests, points, level, streak, daily goal progress, progress page and today's log. Trades and point costs come out of the selected kid's points only. Self-checks, turn-ins and point costs in the Parent tab apply to the kid selected at the top.
+- Data from before this update belongs to the first kid, so nothing is lost.
+- Kids sync between family devices. The list is also stored inside settings, so a device still on the older app version can't drop it while syncing.
+
+## 2026-12-15 (math check)
+- Every worked example in Math help was checked by reworking it a different way: the arithmetic in every step, the wording, and whether each story fits its numbers. All final answers and steps were already correct. These were fixed:
+- Word problems that didn't fit their numbers: "3 cards, give 14 away" (an answer of −11 cards), cards shared out as decimals ("368 cards shared by 1,000 friends"), sharing with 1 friend, 1 row of chairs, a 30-inch pencil or crayon, an "8-sided number cube", and study-hours predictions with a negative or over-100 test score. Stories now only appear when the numbers make sense.
+- Money shows cents: $7.50, not $7.5.
+- Answers rounded to the nearest tenth keep the tenths digit (88.0 cm, not 88).
+- Clearer steps: "add 3x to both sides" instead of "subtract −3x", "add 3 to all three parts", y = 4 − x instead of y = 4 − (1)x, real minus signs, "61 ÷ 6 ≈ 10.2", the cats-to-all ratio shown before it is simplified, and 40 × 7 worked as 4 tens × 7.
+- Grammar: 1 ten, 1 dime, 1 sticker, 1 foot, an 8 m room, an octagon, "1st and 2nd places".
+- New tests check that stories never give negative or fractional counts, that money shows cents and that no story says "1 friends".
+
+## 2026-12-15 (hidden family code and PIN)
+- The parent PIN in Settings now shows dots instead of the numbers. A Show button next to it reveals it. It hides again when you save settings, leave the Parent tab or lock the parent panel.
+- When a device joins a family, the family code box now shows dots instead of the code, so nobody looking at the screen can read it. A Show button reveals it to check for mistakes, and it hides again after joining.
+
+## 2026-12-15 (worked examples)
+- Every Math help guide now has at least 3 worked examples, as tabs, each shown one step at a time. They are picked to look different: the usual form, a word problem, the question in words, the blank in a different place, a real-life version, and so on.
+- "Show another example" adds a new one, up to 12 per guide.
+- 91 guides gained new problem forms: 88 written for a single guide (like a ramp's slope, coin-and-dime systems, or a job offer that doubles) and 3 kinds of form for arithmetic guides (story, in words, missing number).
+- "Try one" practice now takes turns through the same forms, and every form's answers are checked by the tests.
+
+## 2026-12-15 (math words)
+- Math words in the guides are highlighted. Tap one to see what it means, explained for the student's grade (K–2, 3–5, 6–8 or high school), with a "picture it" comparison and where it is used in real life. Buttons switch to a simpler or older explanation, and it can be read aloud. 146 words are covered.
+- Words that mean something else in everyday talk (like product, mean, volume, odd and range) also say how the math meaning differs.
+- Every guide now starts with "Where you'll use this" and why it matters.
+- Searching a word, or "what does slope mean?", offers its meaning first.
+- The level comes from the grade filter in Math help if one is picked, otherwise from the guide's grades.
+
+## 2026-12-15
+- New Math help tab: 112 step-by-step guides from counting to Algebra 1. Each guide has how-to steps (some with a choice of method), a worked example shown one step at a time, common mistakes, words to know, and unlimited practice problems that are checked as you type them in. Showing steps never costs points.
+- Search Math help by topic in everyday words (misspellings are fine) or by typing the problem itself, like 3/4 + 1/6 or 2x + 5 = 17. You can filter by grade band. Everything works offline.
+- Math help grows to 183 guides. New strands cover geometry and measurement (shapes, time, money, area, volume, angles, Pythagoras, transformations, trig ratios) and statistics and probability (mean and median, spread, box plots, samples, probability, scatter plots, two-way tables). There are new Algebra 2 guides (complex numbers, polynomial division, rational and radical equations, logs, inverse functions, series, radians) and an Algebra 2 grade filter.
+- Every K–8 and Algebra 1 Common Core standard was checked: 273 of 274 now have a guide (see math/COVERAGE.md).
+- Math help search: a math symbol bar (÷ × − ² √ and more) under the search box and each answer box, and an "I'm stuck" button that reaches the right guide in 2 or 3 taps without knowing the topic's name.
+- Optional smart search in Math help understands questions in the student's own words, like "how steep is the line". It is a small model that runs on the iPad itself, a one-time 38 MB download, and then works offline. Nothing typed is sent anywhere.
+- Search says plainly when a topic, such as area or probability, is not covered yet.
+- Link a guide to a quest. It then shows on the quest, and a Math guide button on the sprint timer opens it over the timer without stopping it. Parents can pin guides for the student.
+- Usage stats now count Math help use and the most-opened guides.
+- Private usage stats in the Parent tab: time in the app, sprints started, finished and stopped early, breaks, busiest sprint times, and how often each feature is used, ranked most to least with a week-by-week chart. Counts only, kept 60 days, stored in the family's own (encrypted) data and never sent anywhere else. Parents can pause or clear them.
+- The screen stays on during sprints and breaks, so the iPad doesn't lock mid-sprint (iPadOS 18.4 or later, opened from the home-screen icon).
+- Louder end-of-sprint alarm that keeps ringing and flashing until tapped (up to 1 minute), plus an optional heads-up 1 minute before the end.
+- Alarm sound to suit the student's age, set in Parent > Settings: bright chime, soft tone, or flash only. A Test button plays it.
+- A "Break's over" screen with a button to start the next sprint, instead of a toast that was easy to miss.
+
+## 2026-12-13
+- Typed entries in forms (quests, rewards, settings, family code, backup) are kept through screen redraws and syncs until saved.
+- Family code and data are saved to a second store on the device and restored at launch; red banner when opened in Safari instead of the installed app or when storage is blocked.
+- End-to-end encrypted family sync between devices (Supabase).
+- Installable iPad/iPhone web app with offline support and backup codes.
