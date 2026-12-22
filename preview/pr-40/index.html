@@ -220,7 +220,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 40 (c7a98e4). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 40 (a7969c0). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -293,9 +293,9 @@ button.hiTile b{font-size:20px}
 #trBox{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(94vw,560px);max-height:60vh;overflow:auto;background:var(--bg);color:var(--ink);border:3px solid var(--gold);border-radius:18px;padding:14px 18px;box-shadow:0 8px 30px #0006}
 #trBox.top{bottom:auto;top:max(16px,env(safe-area-inset-top))}
 #trBox[hidden]{display:none}#trBox:focus{outline:none}
-#trBox h2{font-size:26px;margin:2px 0 4px}#trBox .trTx{font-size:19px;line-height:1.45;margin:4px 0 10px}#trBox .row{flex-wrap:wrap;gap:8px}
+#trBox h2{font-size:26px;margin:2px 0 4px}#trBox .trTx{font-size:19px;line-height:1.45;margin:4px 0 10px}#trBox .row{flex-wrap:wrap;gap:8px}#trBox .row>*{flex:1 1 auto}.trWhy{margin:0 0 10px;padding:8px 12px;border-left:4px solid var(--gold);background:var(--soft);border-radius:8px;font-size:17px;line-height:1.4}.trParts{display:grid;gap:8px;margin-top:8px}
 body.trOn main{padding-bottom:60vh}
-@media(max-width:480px){#trBox{padding:10px 14px}#trBox h2{font-size:22px}#trBox .trTx{font-size:17px;margin:2px 0 8px}#trBox button{padding:0 12px}}
+@media(max-width:480px){#trBox{padding:10px 14px}#trBox h2{font-size:22px}#trBox .trTx{font-size:16px;line-height:1.35;margin:2px 0 6px}.trWhy{font-size:15px;line-height:1.3;padding:6px 10px;margin:0 0 8px}#trBox button{padding:0 12px}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
@@ -872,7 +872,7 @@ function vQuests(){
     ${q.packed?'<span class="muted">Packed in bag</span>':`<button data-a="pack" data-q="${esc(q.id)}" ${done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}
     ${q.guide&&mCard(q.guide)?`<button data-a="mguide" data-g="${esc(q.guide)}">Math guide: ${esc(mCard(q.guide).t)}</button>`:''}
     ${q.done===0?`<button class="ghost" data-a="delq" data-q="${esc(q.id)}">Remove</button>`:''}</div></div>`}).join('');
-  return `${trNew()?`<div class="card trOffer"><h2 style="font-size:26px">New here?</h2><p style="margin:4px 0 10px">Take a quick tour and try things out. It takes about 2 minutes, and nothing you do in it is saved.</p>${trPick()}</div>`:''}<div class="grid2"><div>
+  return `${trNew()?`<div class="card trOffer"><h2 style="font-size:26px">New here?</h2><p style="margin:4px 0 10px">Take a quick tour and try things out. It comes in 3 short parts, and nothing you do in it is saved.</p>${trPick()}</div>`:''}<div class="grid2"><div>
     <div class="card goal ${won?'won':''}"><b>${e} / ${s.goal}</b><div class="muted">${won?"Daily goal reached. Today's reward is unlocked.":`points toward today's goal`}</div><div class="bar"><i style="width:${Math.min(100,e/s.goal*100)}%"></i></div></div>
     <div class="card"><h2 style="font-size:26px;margin-bottom:10px">New quest from your planner</h2>
     <form class="add" id="addF">
@@ -2615,51 +2615,98 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();clockCheck()}syncLine()},60000);
 
 /* ---------- app tour ----------
-   Two try-it tours (student, parent). You tap the real buttons; anything that would save is caught and done on a
-   practice quest held only in TR, so a tour never changes quests, points, settings or usage counts.
+   Try-it tours for students and parents, each in 3 short parts that can be stopped or replayed one at a time.
+   You tap the real buttons; anything that would save is caught and done on a practice quest held only in TR,
+   so a tour never changes quests, points, settings or usage counts.
    While a tour runs, taps anywhere except the lit-up button and the tour box are ignored.
-   A step moves on when done() is true. To add a tour (teachers, later): add it to TOURS. */
+   Steps: h heading, x text, why (optional "Why it helps", wording kept to what docs/executive-function/supports.md backs),
+   sel what to light up (selector or function). A step with done() waits for that tap; one without done() has a Next button.
+   pt = Parent section the step is on. Parts: who picks them in TRWHO, unlock = first step opens the parent panel,
+   read = offer read-aloud. To add a teacher tour later: add its parts to TOURS and a row to TRWHO. */
 const trSeen=()=>{try{return !!localStorage.getItem('pr40-hq1tour')}catch(e){return true}};
 const trMark=()=>{try{localStorage.setItem('pr40-hq1tour','1')}catch(e){}};
 /* offered only on a brand-new device: no quests, settings, kids or family code yet */
 function trNew(){return !TR&&!SY&&!S.settings&&!kidList().length&&!Object.values(S.days).some(d=>d.quests?.length)&&!trSeen()}
-const trPick=()=>`<div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(TOURS).map(([k,t])=>`<button class="go" data-tr="start" data-k="${k}">${t.who}</button>`).join('')}<button class="ghost" data-tr="skip">Skip</button></div>`;
+const TRWHO=[['kid',"I'm a student",['kid','kid2','kid3']],['parent',"I'm a parent",['parent','parent2','parent3']]];
+const trBtns=h=>`<div class="row" style="flex-wrap:wrap;gap:8px">${h}<button class="ghost" data-tr="skip">Skip</button></div>`;
+const trPick=()=>trBtns(TRWHO.map(([k,n])=>`<button class="go" data-tr="start" data-k="${k}">${n}</button>`).join(''));
+const trCard=t=>()=>[...document.querySelectorAll('#main .card')].find(c=>c.querySelector('h2')?.textContent.startsWith(t));
+const trAdd=()=>{TR.q={subject:QSUB==='Other'?'My homework':QSUB,done:0,packed:false};QSUB=null},trPack=()=>{TR.q.packed=true};
+const trSub=(id,o)=>({...o,sel:`.hSub [data-h=${id}]`,if:()=>subjs().length>1&&subjs().some(x=>x[0]===id),done:()=>htab===id});
+const trUnlock=()=>({h:'Open the parent panel',x:()=>`This part is only for grown-ups. Tap Unlock with PIN.${String(st().pin)===DEF.pin?' The starting PIN is 1234.':''}`,sel:'button[data-a=unlock]',done:()=>parent});
 const TOURS={
-  kid:{who:"I'm a student",tab:'quests',steps:[
-    {h:'Write it down',x:()=>'Each night, copy your homework from your planner to here. Try it: tap a subject.',sel:'.subPick',done:()=>!!QSUB},
-    {h:'Add your quest',x:()=>'Your homework is now called a quest. Tap Add quest. This one is only practice.',sel:'#addF button.go',tap(){TR.q={subject:QSUB==='Other'?'My homework':QSUB,done:0,packed:false};QSUB=null},done:()=>!!TR.q},
-    {h:'Work in a sprint',x:()=>'A sprint is a short work time with a timer. Tap Start sprint to try a tiny one.',sel:'[data-tq=sprint]',tap:trSprint,done:()=>TR.q?.done===1},
-    {h:'Pack it',x:()=>'Your homework has to get to school. When it is in your bag, tap Packed in bag.',sel:'[data-tq=pack]',tap(){TR.q.packed=true},done:()=>!!TR.q?.packed},
-    {h:'Get help',x:()=>'Stuck on something? Help is here. Tap Homework help.',sel:'#tabs [data-t=help]',done:()=>tab==='help'},
-    {h:'Spend your points',x:()=>'This page has study cards and help for each subject. Next, tap Reward shop.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'}],
-    end:()=>'This is where you trade points for rewards. A parent types the PIN to say yes. You are ready for your first real quest!'},
-  parent:{who:"I'm a parent",tab:'parent',steps:[
-    {h:'Open the parent panel',x:()=>`This part is only for grown-ups. Tap Unlock with PIN.${String(st().pin)===DEF.pin?' The starting PIN is 1234.':''}`,sel:'button[data-a=unlock]',done:()=>parent},
-    {h:'Today: your nightly stop',x:()=>"Here you agree with your child's focus rating and confirm that work was turned in. Now tap Kids & rewards.",sel:'.sub [data-p=kids]',done:()=>ptab==='kids'},
-    {h:'Kids and rewards',x:()=>'Add each child and the rewards they can trade points for. Let your child pick the rewards. Now tap Skills check.',sel:'.sub [data-p=skills]',done:()=>ptab==='skills'},
-    {h:'Skills check',x:()=>'A short set of questions shows which homework skills need support, and which tools to turn on. It is not a diagnosis. Now tap Settings.',sel:'.sub [data-p=settings]',done:()=>ptab==='settings'},
-    {h:'Settings',x:()=>'Change sprint length, the daily goal, the alarm, the points for each step and your PIN. Now tap Family & data.',sel:'.sub [data-p=family]',done:()=>ptab==='family'}],
-    end:()=>`Family sync shares everything with your other devices. Keep the family code private.${String(st().pin)===DEF.pin?' Your next step: choose your own PIN, because 1234 is the first one kids try.':''}`}};
-const trStep=()=>TOURS[TR.k].steps[TR.i];
-function trStart(k){if(!TOURS[k]||mode==='loading'||T)return;trMark();use('tour');if(k==='kid')lockNow();
-  document.activeElement?.blur?.();pend=false;rdStop();MP.view=false;KS.run=null;QSUB=null;ptab='today';tab=TOURS[k].tab;
-  TR={k,i:0,q:null,at:-1,read:!!TR?.read};document.body.classList.add('trOn');render()}
-function trMenu(){if(mode==='loading'||TR||T)return;const b=$('#trBox');b.className='';b.hidden=false;b.innerHTML=`<h2>Show me around</h2><p class="trTx">Who is this tour for? Nothing you do in it is saved.</p>${trPick()}`;b.focus({preventScroll:true})}
+  kid:{name:'Your first quest',tab:'quests',read:true,steps:[
+    {h:'Write it down',x:()=>'Each night, copy your homework from your planner to here. Try it: tap a subject.',why:'Once it is written down, you do not have to keep it all in your head.',sel:'.subPick',done:()=>!!QSUB},
+    {h:'Pick your chunks',x:()=>'A chunk is one small piece of the work. Got a big worksheet? Make it 2 or 3 chunks.',why:'A small piece is easier to start than a big one.',sel:()=>$('#fCh')?.closest('.row')},
+    {h:'Add your quest',x:()=>'Your homework is now called a quest. Tap Add quest. This one is only practice.',sel:'#addF button.go',tap:trAdd,done:()=>!!TR.q},
+    {h:'Work in a sprint',x:()=>'A sprint is a short work time with a timer. Tap Start sprint to try a tiny one.',why:'You only have to work until the timer rings. Then you get a break.',sel:'[data-tq=sprint]',tap:trSprint,done:()=>TR.q?.done===1},
+    {h:'Pack it',x:()=>'Put your homework in your bag. Then tap Packed in bag.',why:'Finished work only counts if it gets to school.',sel:'[data-tq=pack]',tap:trPack,done:()=>!!TR.q?.packed},
+    {h:'Reach your daily goal',x:()=>`Every step pays points. Get ${st().goal} points in a day to reach your goal.`,sel:'.goal'}],
+    end:()=>'Write it down, sprint, pack it. That is a whole quest! Next, see where to get help when you are stuck.'},
+  kid2:{name:"Get help when you're stuck",tab:'quests',read:true,steps:[
+    {h:'Open the help page',x:()=>'Being stuck is OK. Tap Homework help.',sel:'#tabs [data-t=help]',done:()=>tab==='help'},
+    {h:'Study',x:()=>'Make flash cards here and quiz yourself. Cards you miss come back again, so you learn them.',why:'Quizzing yourself helps you remember more than just reading it again.',sel:'.hSub [data-h=study]',if:()=>subjs().length>1&&subjs().some(x=>x[0]==='study')},
+    trSub('math',{h:'Math',x:()=>'Tap Math to see the math guides.'}),
+    {h:'Find your problem',x:()=>"Type your math problem here. Not sure what it is called? Use the I'm stuck button. Each guide shows the steps one at a time.",sel:'#mSearch',if:()=>!!MX&&subjs().some(x=>x[0]==='math')},
+    trSub('english',{h:'English',x:()=>'Tap English. You can practice spelling, have your reading read out loud, and plan your writing.'}),
+    trSub('geography',{h:'Geography',x:()=>'Tap Geography. You can spin a globe, go back in time and play map quizzes.'})],
+    end:()=>'You can get help during a sprint too. Look for a help button under the timer. Asking for help never costs points.'},
+  kid3:{name:'Points, levels and rewards',tab:'quests',read:true,steps:[
+    {h:'Your level',x:()=>'Every point you earn fills this bar. Fill it up to reach the next level. Trading points for rewards never lowers your level.',sel:()=>$('#lvl')?.closest('.stat')},
+    {h:'Your streak',x:()=>`Reach your daily goal to grow your streak. Every 5 days in a row pays ${st().vals.streak} bonus points.`,sel:()=>$('#streak')?.closest('.stat')},
+    {h:'Your points',x:()=>'These are the points you can spend.',sel:'#coins'},
+    {h:'Reward shop',x:()=>'Tap Reward shop. Pick a reward you have enough points for. A parent types the PIN to say yes.',why:'Tell your parent which rewards you want. It is more fun to work for something you picked.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'},
+    {h:'See how you are doing',x:()=>'Tap Progress. It shows your points for each day and how much of your work got turned in.',sel:'#tabs [data-t=progress]',done:()=>tab==='progress'}],
+    end:()=>'Now you know the whole app. You are ready for your first real quest!'},
+  parent:{name:'How your child uses it',tab:'quests',steps:[
+    {h:'They write it down',x:()=>'You are looking at what your child sees each night. They copy homework from their planner to here. Tap a subject, the way they would.',why:'Many kids with ADHD lose track of what was assigned. Writing it down right away means they do not have to hold it in mind.',sel:'.subPick',done:()=>!!QSUB},
+    {h:'They split it up',x:()=>'Your child picks how many chunks to break the work into. Each chunk should fit in one sprint.',why:'Getting started is often the hardest part, and a small piece is easier to start than a whole worksheet.',sel:()=>$('#fCh')?.closest('.row')},
+    {h:'They earn right away',x:()=>`Tap Add quest. Just writing it down pays ${st().vals.record} points. This one is practice.`,why:'Quick, frequent rewards tend to work better for kids with ADHD than one big reward later.',sel:'#addF button.go',tap:trAdd,done:()=>!!TR.q},
+    {h:'They work in sprints',x:()=>`A sprint is ${st().sprint} minutes of work, then a ${st().brk}-minute break. Tap Start sprint to see a 5-second one.`,why:'A short stretch with a clear end can make it easier to stay with the work.',sel:'[data-tq=sprint]',tap:trSprint,done:()=>TR.q?.done===1},
+    {h:'They pack it',x:()=>'Your child taps this once the work is in the bag. Try it.',why:'Finished work often never gets turned in. Routines for the planner and bag are among the best-studied supports for ADHD.',sel:'[data-tq=pack]',tap:trPack,done:()=>!!TR.q?.packed},
+    {h:'They get unstuck',x:()=>'Tap Homework help. It has flash cards, step-by-step math, reading out loud, writing plans and more. Hints never cost points.',why:'Quick help can keep one hard problem from ending the night.',sel:'#tabs [data-t=help]',done:()=>tab==='help'},
+    {h:'They spend their points',x:()=>'Tap Reward shop. Your child trades points for rewards, and you approve each trade with your PIN.',why:'A reward they picked themselves gives them a reason to start tomorrow.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'},
+    {h:'They see it add up',x:()=>'Tap Progress. It shows points for the last 14 days and how much work was turned in.',why:'Seeing progress gives you both something good to talk about.',sel:'#tabs [data-t=progress]',done:()=>tab==='progress'}],
+    end:()=>"That is your child's night: write it down, sprint, pack it, trade points. Tip: sit with them for the first few quests. Next, see your part."},
+  parent2:{name:'Your part each night',tab:'parent',unlock:true,steps:[trUnlock(),
+    {pt:'today',h:'Check the focus rating',x:()=>`After each sprint, your child rates their own focus. Tap Agree here if it matches what you saw. That pays ${st().vals.check} more.`,why:'Comparing their rating with yours helps them learn to notice when they drift.',sel:trCard('Self-checks')},
+    {pt:'today',h:'Confirm it was turned in',x:()=>`The next day, check the school portal or ask the teacher, then mark it here. A yes pays ${st().vals.turnin} points.`,why:'It rewards the step that is easiest to forget.',sel:trCard('Turned in?')},
+    {pt:'today',h:'Taking points away',x:()=>`You can take points for a few behaviors you name ahead of time. There is a daily limit of ${st().costCap}, and points never go below zero. Aim for at least 3 points earned for each 1 taken.`,why:'Rewards should do most of the work. Losing too much can make a child give up.',sel:trCard('Point cost')}],
+    end:()=>'That is your part most nights: agree, confirm, and say what went well. Praise right away counts too. Next, set the app up for your child.'},
+  parent3:{name:'Set it up for your child',tab:'parent',unlock:true,steps:[trUnlock(),
+    {pt:'today',h:'Kids and rewards',x:()=>'Start with who is using the app and what they are working for. Tap Kids & rewards.',sel:'.sub [data-p=kids]',done:()=>ptab!=='today'},
+    {pt:'kids',h:'Add your kids',x:()=>'Add each child here. Each one has their own quests, points and rewards.',sel:trCard('Kids')},
+    {pt:'kids',h:'Pick rewards together',x:()=>'Let your child choose the rewards. Keep a few small ones they can reach in one good night, and swap them every few weeks.',why:'Rewards work best when they are wanted, come soon and stay fresh.',sel:()=>$('#rwF')?.closest('.card')},
+    {pt:'kids',h:'School check-in',x:()=>'If you want, set up to 3 goals for the school day. You mark them after school from what the teacher tells you.',why:'Daily report cards tied to rewards at home have research support for students with ADHD.',sel:trCard('School check-in')},
+    {pt:'kids',h:'Skills check',x:()=>'Tap Skills check. A short set of questions shows which homework skills need support, and which tools could help. It is not a diagnosis.',why:'No two kids need the same help. Turn on one or two tools, not all of them.',sel:'.sub [data-p=skills]',done:()=>ptab==='skills'},
+    {pt:'skills',h:'Settings',x:()=>'Pick a grade and start when you have a few quiet minutes. You can pause and finish later. For now, tap Settings.',sel:'.sub [data-p=settings]',done:()=>ptab==='settings'},
+    {pt:'settings',h:'Fit the sprint to your child',x:()=>'Set how long a sprint, a break and the daily goal are. If your child fades before the timer rings, make sprints shorter.',why:'Finishing a short sprint beats giving up on a long one.',sel:()=>$('#sSpr')?.closest('.card')},
+    {pt:'settings',h:'Family and data',x:()=>'Tap Family & data. Family sync shares everything with your own phone or another iPad. Keep the family code private.',sel:'.sub [data-p=family]',done:()=>ptab==='family'}],
+    end:()=>`You are all set.${String(st().pin)===DEF.pin?' Your next step: choose your own PIN, because 1234 is the first one kids try.':' Your next step: add a first reward with your child.'}`}};
+const trKids=k=>TRWHO.find(w=>w[2].includes(k))||TRWHO[0];
+const trStep=()=>TR.steps[TR.i];
+function trStart(k){const t=TOURS[k];if(!t||mode==='loading'||T)return;const rd=TR?.read;TR=null;trMark();use('tour');if(!t.unlock)lockNow();
+  document.activeElement?.blur?.();pend=false;rdStop();MP.view=false;KS.run=null;QSUB=null;SD.rd=null;SD.edit=null;MS.id=null;MS.stuck=null;htab=subjs()[0][0];ptab='today';tab=t.tab;
+  TR={k,i:0,q:null,at:-1,read:!!(t.read&&rd),steps:t.steps.filter(x=>!x.if||x.if())};document.body.classList.add('trOn');render()}
+const trShowBox=h=>{const b=$('#trBox');b.className='';b.hidden=false;b.innerHTML=h;b.focus({preventScroll:true})};
+function trMenu(){if(mode==='loading'||TR||T)return;trShowBox(`<h2>Show me around</h2><p class="trTx">Who is this tour for? Nothing you do in it is saved.</p>${trBtns(TRWHO.map(([k,n])=>`<button class="go" data-tr="who" data-k="${k}">${n}</button>`).join(''))}`)}
+function trParts(k){const w=TRWHO.find(x=>x[0]===k);if(!w||TR)return;trShowBox(`<h2>Pick a part</h2><div class="trParts">${w[2].map((p,i)=>`<button class="${i?'':'go'}" data-tr="start" data-k="${p}">${i+1}. ${esc(TOURS[p].name)}</button>`).join('')}<button class="ghost" data-tr="skip">Skip</button></div>`)}
 function trEnd(){const k=TR?.k;clearInterval(TR?.iv);if(TR&&!T)$('#ov').classList.remove('on');TR=null;QSUB=null;document.body.classList.remove('trOn');$('#trBox').hidden=true;$('#trRing').style.display='none';
   try{speechSynthesis.cancel()}catch(e){}
-  if(!k)return;tab=TOURS[k].tab;ptab='today';pend=false;render();scrollTo({top:0,behavior:'instant'})}
-const trTarget=()=>TR&&TR.i<TOURS[TR.k].steps.length?$(trStep().sel):null;
-function trSay(){if(!TR)return;const t=TOURS[TR.k];say(TR.i<t.steps.length?trStep().x():t.end())}
-function trPaint(){const t=TOURS[TR.k],n=t.steps.length;
-  if(TR.k==='parent'&&!parent)TR.i=0; /* the panel locked itself: unlock again */
-  while(TR.i<n&&trStep().done())TR.i++;
+  if(!k)return;tab=TOURS[k].unlock?'parent':'quests';ptab='today';pend=false;render();scrollTo({top:0,behavior:'instant'})}
+const trTarget=()=>{if(!TR||TR.i>=TR.steps.length)return null;const s=trStep().sel;return typeof s==='function'?s():$(s)};
+function trSay(){if(!TR)return;const s=TR.i<TR.steps.length?trStep():null;say(s?s.x()+(s.why?' '+s.why:''):TOURS[TR.k].end())}
+function trPaint(){const t=TOURS[TR.k],n=TR.steps.length,ps=trKids(TR.k)[2],pi=ps.indexOf(TR.k),nx=ps[pi+1];
+  if(t.unlock&&!parent&&TR.i>0){TR.back=TR.i;TR.i=0} /* the panel locked itself: unlock, then carry on from the same step */
+  if(t.unlock&&parent&&TR.i===0&&TR.back){TR.i=TR.back;TR.back=0;const pt=TR.steps[Math.min(TR.i,n-1)].pt||'today';if(ptab!==pt){ptab=pt;return render()}}
+  while(TR.i<n&&trStep().done?.())TR.i++;
   const b=$('#trBox'),end=TR.i>=n,s=end?null:trStep(),el=trTarget(),moved=TR.at!==TR.i;
   b.hidden=$('#ov').classList.contains('on');
-  const rd='speechSynthesis' in window?`<button class="ghost" data-tr="read" aria-pressed="${TR.read}">${TR.read?'Stop reading to me':'Read it to me'}</button>`:'';
-  const h=end?`<h2>You did it!</h2><p class="trTx">${esc(t.end())}</p><div class="row"><button class="go" data-tr="end">Done</button>${TR.k==='parent'?'<button data-tr="start" data-k="kid">See the student tour</button>':''}${rd}</div>`
-    :`<div class="muted">Step ${TR.i+1} of ${n}</div><h2>${esc(s.h)}</h2><p class="trTx">${esc(s.x())}</p><div class="row">${el?'':'<button class="go" data-tr="next">Next</button>'}${rd}<button class="ghost" data-tr="end">End tour</button></div>`;
+  const rd=t.read&&'speechSynthesis' in window?`<button class="ghost" data-tr="read" aria-pressed="${TR.read}">${TR.read?'Stop reading to me':'Read it to me'}</button>`:'';
+  const h=end?`<div class="muted">Part ${pi+1} of ${ps.length} done</div><h2>${nx?'Nice work!':'You did it!'}</h2><p class="trTx">${esc(t.end())}</p><div class="row">${nx?`<button class="go" data-tr="start" data-k="${nx}">Next: ${esc(TOURS[nx].name)}</button><button data-tr="end">Stop here</button>`:'<button class="go" data-tr="end">Done</button>'}${rd}</div>`
+    :`<div class="muted">Part ${pi+1}: ${esc(t.name)} · step ${TR.i+1} of ${n}</div><h2>${esc(s.h)}</h2><p class="trTx">${esc(s.x())}</p>${s.why?`<p class="trWhy"><b>Why it helps:</b> ${esc(s.why)}</p>`:''}<div class="row">${el&&s.done?'':'<button class="go" data-tr="next">Next</button>'}${rd}<button class="ghost" data-tr="end">End tour</button></div>`;
   if(TR.html!==h){TR.html=h;b.innerHTML=h}
-  if(moved){TR.at=TR.i;if(el)trShow(el);b.focus({preventScroll:true});if(end)burst();if(TR.read)trSay()}
+  if(moved){TR.at=TR.i;b.scrollTop=0;if(el)trShow(el);b.focus({preventScroll:true});if(end)burst();if(TR.read)trSay()}
   trPlace()}
 /* scroll the lit-up button into the space between the sticky tabs and the tour box */
 function trShow(el){if(el.closest('#tabs')){el.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});return}
@@ -2677,15 +2724,16 @@ const trOut=()=>`<div class="acts"><button ${W2} data-tr="end">End tour</button>
 function trSprint(){const end=Date.now()+5000,c=2*Math.PI*120,s=st();clearInterval(TR.iv);
   ov(`<h2>Practice sprint</h2><p>This one is 5 seconds. A real one is ${s.sprint} minutes.</p>${ring(1)}<div class="t" id="tt">0:05</div>${trOut()}`);
   TR.iv=setInterval(()=>{const l=end-Date.now();$('#arc')?.setAttribute('stroke-dashoffset',c*(1-Math.max(0,l)/5000));const tt=$('#tt');if(tt)tt.textContent=fmt(l);
-    if(l<=0){clearInterval(TR.iv);const x='Time is up! How focused were you? Be honest. If a parent agrees, you get a bonus point.';
+    if(l<=0){clearInterval(TR.iv);const x=TR.k==='parent'?'Time is up! Your child picks how focused they were. If you agree later, they get a bonus. Pick one to go on.':'Time is up! How focused were you? Be honest. If a parent agrees, you get a bonus point.';
       ov(`<h2>Time's up!</h2><p>${x.slice(12)}</p><div class="acts">${['Locked in','Mostly focused','Drifted a lot'].map(r=>`<button class="go" data-tq="rate">${r}</button>`).join('')}</div>${trOut()}`);if(TR.read)say(x)}},200)}
-function trRated(){const v=st().vals,x=`A real sprint pays ${v.sprint} points, and finishing the quest pays ${v.quest} more. This was practice, so your points stay the same.`;
+function trRated(){const v=st().vals,x=`A real sprint pays ${v.sprint} points, and finishing the quest pays ${v.quest} more. This was practice, so ${TR.k==='parent'?'no points were added':'your points stay the same'}.`;
   ov(`<h2>Nice work!</h2><p>${x}</p><div class="acts"><button class="go" data-tq="back">Back to quests</button></div>`);if(TR.read)say(x)}
 const trNext=()=>{document.activeElement?.blur?.();pend=false;render()};
 $('#tourBtn').addEventListener('click',trMenu);
 addEventListener('click',e=>{const x=e.target;if(!x.closest)return;const c=x.closest('[data-tr]');
   if(c){e.preventDefault();e.stopPropagation();const a=c.dataset.tr;
     if(a==='start')trStart(c.dataset.k);
+    else if(a==='who')trParts(c.dataset.k);
     else if(a==='skip'){trMark();$('#trBox').hidden=true;if(!TR)render()}
     else if(a==='end')trEnd();
     else if(TR&&a==='read'){TR.read=!TR.read;if(TR.read)trSay();else try{speechSynthesis.cancel()}catch(z){}trPaint()}
@@ -2694,7 +2742,7 @@ addEventListener('click',e=>{const x=e.target;if(!x.closest)return;const c=x.clo
   if(!TR)return;if(x.closest('dialog'))return;
   const q=x.closest('#ov [data-tq]');if(q){e.stopPropagation();if(q.dataset.tq==='rate')trRated();else{$('#ov').classList.remove('on');TR.q.done=1;trNext()}return}
   const el=trTarget(),s=el&&trStep();
-  if(!el||!el.contains(x)){e.preventDefault();e.stopPropagation();return}
+  if(!el||!s.done||!el.contains(x)){e.preventDefault();e.stopPropagation();return}
   if(s.tap){e.preventDefault();e.stopPropagation();s.tap();if(!$('#ov').classList.contains('on'))trNext();else trPaint()}
 },true);
 addEventListener('mousedown',e=>{if(TR&&e.target.closest&&!e.target.closest('dialog,#trBox,#ov')&&!trTarget()?.contains(e.target))e.preventDefault()},true);
