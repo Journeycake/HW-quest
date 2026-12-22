@@ -11,7 +11,7 @@ away, points build levels and streaks, and a parent approves trades in a reward 
 3. Always open it from the new icon. After the first launch it works offline.
 
 ## App tour
-A new device offers a 2-minute tour for a student or a parent. Tap **Show me around** at the top to run it again. You tap the real buttons, but quests, points and settings don't change. Tests: `node tests/tour-test.js`.
+A new device offers a tour for a student or a parent, each in 3 short parts. The parent tour starts with how the child uses the app and why each step helps. Tap **Show me around** at the top to run any part again. You tap the real buttons, but quests, points and settings don't change. Tests: `node tests/tour-test.js`.
 
 ## More than one kid
 Parent > Kids adds a kid. With two or more, tap a name at the top of the screen to switch. Each kid has their own quests, points, level and streak, and each device remembers which kid uses it. Each kid has their own reward shop: in Parent > Rewards, pick whether a reward is for one kid or all kids. Data from before kids were added belongs to the first kid. Each kid also has their own sprint length, break, daily goal and alarm sound. The Parent tab shows all kids at a glance, and self-checks and turn-ins for every kid. Tests: `node tests/kids-test.js`, `node tests/kids-rewards-test.js` and `node tests/kids-parent-test.js`.
