@@ -125,6 +125,7 @@ label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:6
 label.chk input{width:22px;min-height:22px;flex:none}
 .q{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .q.done{border-color:var(--gold2)}
+.qchk{flex-wrap:wrap;align-items:flex-start;gap:8px}.qchk>span:first-child{flex:1 1 100%}.qchk .qacts{flex:1 1 100%;flex-wrap:wrap;gap:6px;justify-content:flex-start}.qchk .qacts button{flex:0 1 auto}.qchk .qacts label{flex:0 1 auto}.qchk.qearly{border-left:4px solid var(--gold2);padding-left:8px}.qconf{font-size:14px}
 .q h3{font-size:22px}
 .tag{display:inline-block;background:var(--sea);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;margin-bottom:6px}
 .pips{display:flex;gap:6px;margin:10px 0}
@@ -376,6 +377,17 @@ const dayOf=k=>S.days[k]?clone(S.days[k]):{key:k,quests:[],events:[]};
 const evs=(d,k)=>(d?.events||[]).filter(e=>kidOf(e)===(k||cid()));
 const earned=(d,k)=>evs(d,k).filter(e=>e.pts>0).reduce((a,e)=>a+e.pts,0);
 const costToday=(d,k)=>evs(d,k).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
+/* Parent check list (points part 2): a finished quest waits in Parent > Today > To check for up to CHKD days.
+   Points are already paid; a parent confirms, takes some back, or takes all back.
+   q.conf={s:'ok'|'part'|'none',at,pts}: ok = confirmed, part = pts taken back, none = all taken back.
+   qConfirmed(q) is the hook for later features (such as game credits) that need a parent's confirm. */
+const CHKD=7;
+const qEarly=q=>(q.sprints||[]).filter(x=>x.early);
+function qConfirmed(q){return !!q?.conf&&q.conf.s!=='none'}
+function qNet(q){let n=0;for(const d of Object.values(S.days))for(const e of (d.events||[]))if(e.qid===q.id&&e.kind!=='trade')n+=e.pts;return Math.max(0,n)}
+function toCheck(){const t=new Date(),lo=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-CHKD)),multi=kids().length>1,td=today();
+  return Object.values(S.days).filter(x=>x.key>=lo&&x.key<=td).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).filter(q=>!q.conf&&(q.done>=q.chunks||(x.key<td&&qEarly(q).length))).map(q=>({k:x.key,q}))).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:(b.q.c||0)-(a.q.c||0))}
+let CHK={some:null,all:null};
 function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of evs(d,k)){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
@@ -660,7 +672,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
 const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
-  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
+  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
@@ -668,7 +680,7 @@ const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Sta
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],['historysprint','History help during a sprint'],
-  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline'],
+  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Download the offline maps pack'],
   ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe'],
   ['history','Open History'],['histlesson','Open a History lesson'],['histdone','Finish a History lesson'],['histstudy','Make study cards from a History lesson'],['histtl','Open the world timeline'],['histdeeper','Go deeper in History from a place card']];
 const use=f=>bump('uses',['feat',f]);
@@ -834,6 +846,13 @@ function clockCheck(){if(mode==='loading')return;const o=lsJ(CL_KEY),now=Date.no
   lsW(CL_KEY,{max:why==='back'?now:Math.max(o.max||0,now)});
   for(const d of fix)saveDay(d)}
 const CLWHY={back:'the clock was set back',ahead:'the clock was ahead of the real time',future:'this day was used before it came'};
+function vToCheck(tc,KN){const day=k=>k===today()?'today':pkey(k).toLocaleDateString(undefined,{weekday:'short'});
+  const row=({k,q})=>{const net=qNet(q),coins=totals(kidOf(q)).coins,can=Math.min(net,coins),ea=qEarly(q),id=esc(q.id),kk=esc(k);
+    const why=[`${net} point${net===1?'':'s'} earned`,q.done<q.chunks?`${q.done} of ${q.chunks} chunks done`:'',ea.length?`${ea.length} sprint${ea.length>1?'s':''} finished early (${ea.map(x=>Math.max(1,Math.round(x.early/60000))+' min left').join(', ')})`:'',q.init?'says the teacher initialed':'',q.packed?'says packed in bag':''].filter(Boolean).join(' · ');
+    const acts=CHK.some===q.id?`<label style="display:flex;gap:6px;align-items:center">Take back<input id="qtbN" type="number" min="1" max="${can}" value="${Math.max(1,Math.ceil(can/2))}" style="width:80px" aria-label="Points to take back"></label><button class="hot" data-a="qtb" data-k="${kk}" data-q="${id}">Take back</button><button class="ghost" data-a="qcancel">Cancel</button>`
+      :`<button class="go" data-a="qok" data-k="${kk}" data-q="${id}">Confirm</button><button class="ghost" data-a="qsome" data-q="${id}" ${can<1?'disabled':''}>Take back some</button><button class="hot" data-a="qall" data-k="${kk}" data-q="${id}">${CHK.all===q.id?`Tap again: take back ${can}`:'Take back all'}</button>`;
+    return `<div class="rw qchk${ea.length?' qearly':''}"><span>${KN(q)}<b>${esc(q.subject)}</b> · ${esc(q.task||'')} <span class="muted">(${day(k)})</span><br><span class="muted" style="font-size:14px">${why}${can<net?` · only ${can} left to take`:''}</span></span><span class="row qacts">${acts}</span></div>`};
+  return `<div class="card" id="toCheck"><h2 style="font-size:24px">To check</h2><p class="muted" style="margin:4px 0">Points were paid right away. Check the homework in person, or have your kid text you a photo of it, then confirm. Take back points only for work that wasn't done. Quests wait here for ${CHKD} days.</p>${tc.length?tc.map(row).join(''):'<p class="muted">Nothing to check.</p>'}</div>`}
 function vClock(){const t=new Date(),lo=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-30));
   const bad=Object.values(S.days).filter(d=>d.key>=lo&&clockBad(d)).sort((a,b)=>a.key<b.key?1:-1);
   if(!bad.length)return'';
@@ -870,6 +889,7 @@ function vQuests(){
     ${q.steps?.length?`<div class="qsteps">${q.steps.map((x,i)=>`<button class="qstep" data-a="qstep" data-q="${esc(q.id)}" data-i="${i}" aria-pressed="${!!x.d}">${x.d?'✓':'○'} ${esc(x.t)}</button>`).join('')}</div>`:''}
     <div class="row">${done?'':`<button class="go" data-a="sprint" data-q="${esc(q.id)}">Start sprint ${q.done+1} of ${q.chunks} (+${v.sprint})</button>`}
     ${q.packed?'<span class="muted">Packed in bag</span>':`<button data-a="pack" data-q="${esc(q.id)}" ${done?'':'disabled'}>Packed in bag (+${v.pack})</button>`}
+    ${done?`<span class="muted qconf">${q.conf?.s==='ok'?'✓ Checked by a grown-up':q.conf?'A grown-up checked this':'A grown-up will check this'}</span>`:''}
     ${q.guide&&mCard(q.guide)?`<button data-a="mguide" data-g="${esc(q.guide)}">Math guide: ${esc(mCard(q.guide).t)}</button>`:''}
     ${q.done===0?`<button class="ghost" data-a="delq" data-q="${esc(q.id)}">Remove</button>`:''}</div></div>`}).join('');
   return `${trNew()?`<div class="card trOffer"><h2 style="font-size:26px">New here?</h2><p style="margin:4px 0 10px">Take a quick tour and try things out. It comes in 3 short parts, and nothing you do in it is saved.</p>${trPick()}</div>`:''}<div class="grid2"><div>
@@ -930,14 +950,15 @@ function vParent(){
   const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
   const open=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).filter(q=>!q.turned).map(q=>({k:x.key,q})));
   const ratio=ks.map(k=>{const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>evs(x,k.id));
-    return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
+    return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost'||e.kind==='takeback').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
   const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
-  const nT=checks.length+open.length;
+  const tc=toCheck(),nT=checks.length+open.length+tc.length;
   const SUB=[['today','Today'],['kids','Kids & rewards'],['skills','Skills check'],['settings','Settings'],['family','Family & data']];
   const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}${k==='today'&&hhNew()?` <span class="n hhN" aria-label="${hhNew()} new hard history reads">${hhNew()}</span>`:''}</button>`).join('')}</div>`;
   const body={
   today:()=>`${String(s.pin)===DEF.pin?`<div class="warn" style="margin:0 0 12px">The PIN is still 1234, the first one kids try. <button class="go" data-a="newPin" style="margin-left:6px">Choose your own PIN</button></div>`:!S.settings?.rec?`<div class="card" style="margin:0 0 12px"><b>No recovery code yet.</b> <span class="muted">It lets you back in if the PIN is forgotten.</span> <button class="ghost" data-a="newRec" style="margin-left:6px">Make a recovery code</button></div>`:''}${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
    ${multi?vKidsAll(d):''}
+   ${vToCheck(tc,KN)}
    ${vClock()}
    ${vHHParent()}
    ${vRcParent()}
@@ -979,6 +1000,7 @@ function vParent(){
    <div class="saveBar"><button class="go">Save settings</button></div></form>`,
   family:()=>`<div class="grid2"><div>
    ${vSync()}
+   <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
   </div><div>
@@ -2067,7 +2089,7 @@ function vGlobe(){if(GB.libs===3)return `<div class="card"><p>The globe couldn't
    <div class="card gbTime"><input id="gbSlider" type="range" min="0" max="1000" step="1" value="${GB.t}" aria-label="Year">
     <div class="gbTicks" aria-hidden="true"><span>3000 BC</span><span>500 BC</span><span>AD 1000</span><span>1800</span><span>Today</span></div>
     <div class="mBands" role="group" aria-label="Jump to an era">${GERAS.map(([n,y])=>`<button data-gbera="${y}">${esc(n)}</button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble. <button class="linkBtn" data-gbx="save">Save every era for offline use (about 5 MB)</button></p></div>`}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble.</p><p class="muted" id="pkG" style="font-size:14px;margin:8px 0 0">${pkLine(false)}</p></div>`}
 /* gestures on the globe: drag turns (or moves the flat map), pinch / wheel / buttons zoom, a tap picks a place */
 const GBG={pts:new Map(),moved:false,s:null};
 document.addEventListener('pointerdown',e=>{if(e.target.id!=='gbOver')return;GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});GBG.moved=false;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};gbStop()});
@@ -2094,10 +2116,53 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gbx],[data
   if(a==='play'){if(GB.play)return gbStop();use('gbplay');b.textContent='Pause';b.setAttribute('aria-pressed','true');
     const step=()=>{if(!$('#gbOver'))return gbStop();const k=snapFor(GB.year??-3000),i=k==='today'?-1:HYEARS.indexOf(k);const ny=i<0||i>=HYEARS.length-1?(i<0?HYEARS[0]:9999):HYEARS[i+1];gbSetYear(ny);if(ny>=9999)gbStop()};
     step();GB.play=setInterval(step,1600);return}
-  if(a==='save'){b.disabled=true;let n=0;const all=[...HYEARS.map(String),'today'];
-    (async()=>{for(const k of all){try{await fetch(k==='today'?'geo/today.json':`geo/hist/${k}.json`)}catch(x){}n++;b.textContent=`Saving… ${n} of ${all.length}`}b.textContent='Every era is saved on this device.';use('gbsave')})();return}
 });
 window.addEventListener('resize',()=>{if($('#gbOver'))gbDraw()});
+/* ---------- Offline maps pack ----------
+   Every border snapshot (geo/hist) and today's map (geo/today.json), listed in geo/pack.json, saved once into
+   its own cache, "hq1packc". The service worker keeps that cache when the app updates (other caches are replaced),
+   and serves those files from it first. Place cards and History lessons are already saved with the app itself. */
+const PK={st:null,busy:false,n:0,of:0,err:'',man:null};
+const pkMB=b=>(b/1048576).toFixed(1)+' MB';
+const pkAbs=u=>new URL(u,location.href).href;
+async function pkInfo(){if(PK.man)return PK.man;const r=await fetch('geo/pack.json',{cache:'no-cache'});if(!r.ok)throw new Error('no pack list');return PK.man=await r.json()}
+async function pkCheck(){
+  try{if(!window.caches)throw 0;const m=await pkInfo(),saved=lsJ('hq1pack'),c=await caches.open('hq1packc');
+    const keys=new Set((await c.keys()).map(k=>k.url)),have=m.files.filter(f=>keys.has(pkAbs(f.u))).length;
+    PK.have=have;PK.st=!have?'none':saved.v!==m.v?'old':have===m.files.length&&saved.done?'ok':'part'}
+  catch(e){PK.st='na'}
+  pkPaint()}
+function pkLine(par){
+  if(PK.st===null){PK.st='wait';setTimeout(pkCheck,0)}
+  const m=PK.man,sz=m?pkMB(m.bytes):'about 5 MB',err=PK.err?`<br><b style="color:var(--bad,#c0392b)">${esc(PK.err)}</b>`:'';
+  if(PK.busy)return `<span role="status">Downloading the offline maps pack… ${PK.n} of ${PK.of}</span> <progress value="${PK.n}" max="${PK.of}" style="width:140px;vertical-align:middle"></progress>`;
+  if(PK.st==='wait')return 'Checking the offline maps pack…';
+  if(PK.st==='na')return 'The offline maps pack can\'t be saved in this browser.';
+  if(PK.st==='ok')return `Offline maps pack saved on this device (${sz}). Every era works with no internet.${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
+  if(PK.st==='old')return `New maps are ready for the offline pack (${sz}). <button class="linkBtn" data-pk="get">Update it</button>${err}`;
+  if(PK.st==='part')return `The offline maps pack is partly saved (${PK.have} of ${m?m.files.length:'?'} maps). <button class="linkBtn" data-pk="get">Finish the download</button>${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
+  return `Save every era for offline use: the offline maps pack, every border map from 3000 BC to today (${sz}). Best on Wi-Fi. <button class="linkBtn" data-pk="get">Download it</button>${err}`}
+function pkPaint(){for(const [id,par] of [['pkG',false],['pkP',true]]){const el=document.getElementById(id);if(el)el.innerHTML=pkLine(par)}}
+async function pkGet(){
+  if(PK.busy)return;PK.err='';
+  let m;try{m=await pkInfo()}catch(e){PK.err='Couldn\'t reach the app\'s server. Check the internet connection and try again.';return pkPaint()}
+  if(navigator.connection&&navigator.connection.type==='cellular'&&!confirm(`This uses about ${pkMB(m.bytes)} of mobile data. Download anyway?`))return;
+  const saved=lsJ('hq1pack');let c=await caches.open('hq1packc');
+  if(saved.v!==m.v){await caches.delete('hq1packc');c=await caches.open('hq1packc')}
+  const keys=new Set((await c.keys()).map(k=>k.url)),todo=m.files.filter(f=>!keys.has(pkAbs(f.u))),need=todo.reduce((a,f)=>a+f.b,0);
+  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota&&e.quota-e.usage<need*1.5){PK.err=`Not enough free space on this device: the pack needs about ${pkMB(need*1.5)} and about ${pkMB(Math.max(0,e.quota-e.usage))} is free.`;return pkPaint()}}catch(x){}
+  lsW('hq1pack',{v:m.v,done:false});
+  PK.busy=true;PK.of=m.files.length;PK.n=m.files.length-todo.length;pkPaint();
+  for(const f of todo){
+    try{const r=await fetch(f.u+'?pk='+m.v,{cache:'no-store'});if(!r.ok)throw 0;await c.put(pkAbs(f.u),r)}
+    catch(x){PK.busy=false;PK.err='The download stopped. Check the internet connection, then tap to finish.';return pkCheck()}
+    PK.n++;pkPaint()}
+  lsW('hq1pack',{v:m.v,done:true,at:Date.now(),bytes:m.bytes});PK.busy=false;use('gbsave');
+  try{navigator.storage?.persist?.()}catch(x){}
+  pkCheck()}
+async function pkRemove(){if(!confirm('Remove the offline maps pack from this device? Maps will download again as they are opened.'))return;
+  try{await caches.delete('hq1packc')}catch(x){}try{localStorage.removeItem('hq1pack')}catch(x){}PK.err='';pkCheck()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||mode==='loading')return;if(b.dataset.pk==='get')pkGet();if(b.dataset.pk==='rm')pkRemove()});
 /* ---------- Geography G3: full place cards ----------
    Content is geo/cards.js (window.GEOCARDS), loaded the first time a card is needed and kept offline by the service worker.
    Markup in card text: [[id]] or [[id|label]] = a name with its own card (solid underline); {word} or {word|text} = a geography word (dotted underline, meaning bubble).
@@ -2389,7 +2454,7 @@ function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div 
 function askRate(){ov(`<h2>Nice work.</h2><p>How focused were you? Be honest: if a parent agrees, you get a bonus.</p><div class="acts"><button class="go" data-rate="3">Locked in</button><button class="go" data-rate="2">Mostly focused</button><button class="go" data-rate="1">Drifted a lot</button></div>`)}
 function pay(rate){
   const s=st(),d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid);if(!q){closeOv();return}
-  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false,...(T.t0?{ms:Math.max(0,Date.now()-T.t0)}:{}),...(T.first?{first:T.first}:{}),...(T.phone?{phone:1}:{}),...(T.still?{still:T.still}:{}),...(T.calm?{calm:T.calm}:{}),...(T.chk?{chk:T.chk.length}:{})});q.done=Math.min(q.chunks,q.done+1);
+  q.sprints=q.sprints||[];q.sprints.push({at:Date.now(),rate,checked:false,...(T.t0?{ms:Math.max(0,Date.now()-T.t0)}:{}),...(T.first?{first:T.first}:{}),...(T.phone?{phone:1}:{}),...(T.still?{still:T.still}:{}),...(T.calm?{calm:T.calm}:{}),...(T.chk?{chk:T.chk.length}:{}),...(T.early?{early:Math.round(T.early),len:T.len}:{})});q.done=Math.min(q.chunks,q.done+1);
   add(d,'sprint',`${q.subject}: sprint ${q.done} done`,s.vals.sprint,q.id);
   let fin=q.done>=q.chunks;if(fin)add(d,'quest',`${q.subject}: quest complete`,s.vals.quest,q.id);
   bump('finish');commit(d,null,kidOf(q));burst();chime(true);
@@ -2409,7 +2474,7 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.id==='tguide'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
-  else if(b.id==='td'){clearInterval(T.iv);const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(q&&q.done+1>=q.chunks&&tOn('check',kidOf(q)))askCheck();else askRate()}
+  else if(b.id==='td'){clearInterval(T.iv);if(T.kind==='work'&&!T.extra){const lf=T.left!==null?T.left:T.end-Date.now();if(lf>Math.max(60000,T.len*.1))T.early=lf}const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(q&&q.done+1>=q.chunks&&tOn('check',kidOf(q)))askCheck();else askRate()}
   else if(b.dataset.chk!=null){const i=Number(b.dataset.chk);T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];askCheck()}
   else if(b.id==='tchkok'){use('tcheck');askRate()}
   else if(b.id==='tstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===T.qid),i=nextStep(q);if(i>=0){q.steps[i]={...q.steps[i],d:1};use('tstep');saveDay(d);const el=$('#tstp');if(el)el.innerHTML=stepLine(q)}}
@@ -2417,7 +2482,7 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
     $('#tcw').innerHTML=`<p class="tstill">It's OK. The timer is paused. Pick one:</p><div class="acts">${CALMS.map(([n],i)=>`<button ${W2} data-calm="${i}">${esc(n)}</button>`).join('')}</div><p id="tcalmTip" class="tcalmTip"></p><div class="acts"><button class="go" id="tcalmok">I'm ready, keep going</button></div>`}
   else if(b.dataset.calm!=null){const c=CALMS[Number(b.dataset.calm)];const el=$('#tcalmTip');if(c&&el)el.textContent=c[1]}
   else if(b.id==='tcalmok'&&T.kind==='work'){if(T.left!==null){T.end=Date.now()+T.left;T.left=null;const tp=$('#tp');if(tp)tp.textContent='Pause'}$('#tcw').innerHTML=calmBtn()}
-  else if(b.id==='tmore'){const qid=T.qid,keep={t0:T.t0,first:T.first,phone:T.phone,still:T.still,stillAsked:true,calm:T.calm};bump('more');use('more');startTimer('work',qid,5,keep)}
+  else if(b.id==='tmore'){const qid=T.qid,keep={t0:T.t0,first:T.first,phone:T.phone,still:T.still,stillAsked:true,calm:T.calm,extra:1};bump('more');use('more');startTimer('work',qid,5,keep)}
   else if(b.dataset.rate)pay(Number(b.dataset.rate));
   else if(b.id==='tbrk'){bump('breaks');use('break');startTimer('break',T.qid,st().brk)}
   else if(b.id==='tnext'){bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(T.qid)}
@@ -2510,6 +2575,18 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='delKid'){const k=kids().find(x=>x.id===b.dataset.k);if(!k||kids().length<2)return;
     if(!(await ask('Remove '+kname(k),`Enter the PIN to remove ${kname(k)}. Their quests and points are hidden, not erased, and stay in backups.`)))return toast('Not removed.');
     use('kids');const base=kidList();S.gone=[...(S.gone||[]),k.id];saveKids(base.filter(x=>x.id!==k.id));toast(kname(k)+' removed.')}
+  if(a==='qsome'){CHK={some:b.dataset.q,all:null};render();setTimeout(()=>$('#qtbN')?.focus(),50);return}
+  if(a==='qcancel'){document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};return render()}
+  if(a==='qok'||a==='qtb'||a==='qall'){const k=b.dataset.k,td=today(),od=dayOf(k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q||q.conf)return;
+    if(a==='qall'&&CHK.all!==q.id){document.activeElement?.blur?.();pend=false;CHK={some:null,all:q.id};return render()}
+    const net=qNet(q),can=Math.min(net,totals(kidOf(q)).coins);let n=0;
+    if(a==='qtb'){n=Math.round(Number($('#qtbN')?.value));if(!(n>=1))return toast('Enter how many points to take back.');n=Math.min(n,can)}
+    if(a==='qall')n=can;
+    document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};use(a==='qok'?'qcheck':'qtake');
+    q.conf={s:a==='qok'?'ok':(a==='qall'||n>=net)?'none':'part',at:Date.now(),pts:n};
+    const d=k===td?od:dayOf(td);if(k!==td)saveDay(od);
+    if(n>0){add(d,'takeback',`${q.subject}: taken back`,-n,q.id,kidOf(q));d.events[d.events.length-1].id='tb_'+q.id}
+    if(n>0||k===td)saveDay(d);toast(a==='qok'?'Confirmed.':n>0?`${n} point${n>1?'s':''} taken back.`:'Marked as not done. No points were left to take back.');return}
   if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;use('selfcheck');sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
@@ -2547,7 +2624,7 @@ function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(
 function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.sprints||[])]){const o=sp.get(s.at);sp.set(s.at,o?{...o,checked:!!(o.checked||s.checked),rate:o.rate||s.rate}:{...s})}
   const sprints=[...sp.values()].sort((x,y)=>x.at-y.at);const chunks=Math.max(a.chunks||1,b.chunks||1);
   return{...a,...b,chunks,done:Math.min(chunks,Math.max(a.done||0,b.done||0,sprints.length)),packed:!!(a.packed||b.packed),init:!!(a.init||b.init),
-    turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
+    turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),conf:(a.conf&&b.conf)?((b.conf.at||0)>=(a.conf.at||0)?b.conf:a.conf):(a.conf||b.conf||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
 function merge(a,b){
   const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
   const sa=a.settings,sb=b.settings;let settings=!sa?(sb||null):!sb?sa:((sb.updatedAt||0)>(sa.updatedAt||0)?sb:sa);

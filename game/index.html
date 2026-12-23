@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scrap test">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a2140">
+<title>Scrap the pigeon: three-level test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{--ink:#2a2140;--plum:#463a63;--butter:#ffdc7c;--cream:#fff6dc;--coral:#ff6f59}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;font:600 17px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--cream);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;min-width:48px;border-radius:14px;background:var(--plum);padding:0 14px}
+button:focus-visible,canvas:focus-visible,#lift:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+canvas:focus-visible{outline-offset:-4px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#top{padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+#levels{gap:6px}
+#levels button[aria-pressed=true],#look[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+#tip{flex:1 1 280px;margin:0 8px;font-size:18px;line-height:1.2;text-wrap:balance}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{justify-content:center;gap:8px 20px;padding:8px 14px max(10px,env(safe-area-inset-bottom))}
+.dial{display:flex;align-items:center;gap:4px}
+.dial output{min-width:84px;text-align:center;line-height:1.05}
+.dial output b{display:block;font-size:26px;font-weight:800;color:var(--butter);font-variant-numeric:tabular-nums}
+.dial button{font-size:26px;font-weight:800;padding:0}
+#go{background:var(--coral);color:#2a0d12;font-size:22px;font-weight:800;min-width:140px;min-height:56px}
+#birds{display:flex;gap:3px;align-items:center}
+#birds i{width:16px;height:20px;border-radius:9px 9px 7px 7px;background:#879e94;border-top:7px solid #1f9a86}
+#birds i.used{opacity:.22}
+#lift{position:absolute;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:60px;height:min(62%,320px);border-radius:30px;background:#2a2140b8;touch-action:none;cursor:ns-resize}
+#lift i{position:absolute;left:6px;width:48px;height:48px;margin-bottom:-24px;border-radius:50%;background:var(--butter);color:var(--ink);display:grid;place-items:center;font:800 17px/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
+#side{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;display:grid;gap:8px;justify-items:end}
+#side button{background:#2a2140d9}
+#pick{display:grid;gap:6px;justify-items:stretch;background:#2a2140b8;border-radius:18px;padding:8px}
+#pick span{font-size:15px;text-align:center}
+#pick button{display:flex;align-items:center;gap:8px;min-height:52px;background:var(--plum)}
+#pick button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+#pick i{width:24px;height:24px;border-radius:50%;flex:none}
+#pick .sun{background:#ffb81c;box-shadow:0 0 0 3px #d9601f}
+#pick .moon{background:radial-gradient(circle at 72% 34%,#3a35a8 0 8px,#93a2ff 9px);box-shadow:0 0 0 3px #3a35a8}
+#cams,#views,#pad{pointer-events:none}#cams button{pointer-events:auto}
+#cams{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#pad{display:grid;grid-template:"i u o" 52px "l d r" 52px/52px 52px 52px;gap:6px}
+#pad button{padding:0;font-size:20px;font-weight:800;background:#2a2140d9}
+#pad [data-c=u]{grid-area:u}#pad [data-c=l]{grid-area:l}#pad [data-c=r]{grid-area:r}#pad [data-c=d]{grid-area:d}#pad [data-c=i]{grid-area:i;font-size:26px}#pad [data-c=o]{grid-area:o;font-size:26px}
+#views{display:flex;flex-wrap:wrap;gap:6px}#views button{background:#2a2140d9}
+#credit{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:6px;margin:0;font-size:13px;color:var(--ink);background:#fff6dcb8;border-radius:8px;padding:1px 8px;pointer-events:none}
+#bub{position:absolute;left:0;top:0;background:var(--cream);color:var(--ink);font-size:22px;font-weight:800;line-height:1.1;border-radius:18px 18px 18px 4px;padding:10px 16px;pointer-events:none;white-space:nowrap}
+#card{position:absolute;inset:0;display:grid;place-items:center;background:#2a214059}
+#card>div{background:var(--cream);color:var(--ink);border-radius:26px 26px 26px 6px;padding:22px 30px;text-align:center;max-width:min(88%,440px)}
+#card h1{font-size:34px;line-height:1.05;margin:0 0 6px}#card p{margin:0 0 16px;font-size:18px}
+#card .row{justify-content:center}
+#card button{background:#e6dbc0;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){#tip{order:5;flex-basis:100%;font-size:16px;margin:0}#bar{gap:6px 8px}.dial output{min-width:62px}#go{min-width:120px}}
+</style>
+</head>
+<body>
+<header id="top" class="row">
+  <div id="levels" class="row" role="group" aria-label="Level"></div>
+  <p id="tip" aria-live="polite"></p>
+  <div id="birds" role="img"></div>
+  <button id="snd">Sound on</button>
+  <button id="again">Start over</button>
+</header>
+<main id="stage">
+  <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
+  <div id="lift" role="slider" tabindex="0" aria-label="Angle" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="80"><i></i></div>
+  <div id="side"><button id="look" aria-pressed="false">Look around</button>
+    <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
+  <div id="cams" role="group" aria-label="Camera" hidden>
+    <div id="pad"><button data-c="u" aria-label="Camera up">▲</button><button data-c="l" aria-label="Camera left">◀</button><button data-c="r" aria-label="Camera right">▶</button><button data-c="d" aria-label="Camera down">▼</button><button data-c="i" aria-label="Zoom in">+</button><button data-c="o" aria-label="Zoom out">−</button></div>
+    <div id="views"><button data-v="all">Whole level</button><button data-v="start">Catapult</button><button data-v="nest">Nest</button><button data-v="portal">Portal</button><button data-v="top">From above</button></div>
+  </div>
+  <p id="credit">Sounds: elevenlabs.io</p>
+  <div id="bub" hidden></div>
+  <div id="card" hidden role="dialog" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><div class="row" id="cardB"></div></div></div>
+</main>
+<footer id="bar" class="row">
+  <div class="dial"><button data-d="t-" aria-label="Turn left">‹</button><output><b id="oT">0°</b>turn</output><button data-d="t+" aria-label="Turn right">›</button></div>
+  <div class="dial"><button data-d="a-" aria-label="Lower angle">−</button><output><b id="oA">45°</b>angle</output><button data-d="a+" aria-label="Raise angle">+</button></div>
+  <div class="dial"><button data-d="p-" aria-label="Less power">−</button><output><b id="oP">70%</b>power</output><button data-d="p+" aria-label="More power">+</button></div>
+  <button id="go">Launch</button>
+</footer>
+<div id="say" class="sr" aria-live="polite"></div>
+<script src="levels.js?v=4"></script>
+<script src="lines.js?v=4"></script>
+<script src="sim.js?v=4"></script>
+<script src="sounds.js?v=4"></script><script src="sound.js?v=4"></script>
+<script type="module" src="main.js?v=4"></script>
+</body>
+</html>
