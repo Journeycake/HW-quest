@@ -1,0 +1,28 @@
+# Pigeon catapult: three-level test
+
+A stand-alone 3D prototype. HW-quest doesn't link to it or load it, and it saves nothing. The plan is a game tab in the app later, opened by finished quests.
+
+Open `game/` through any web server (`npx serve`), or the PR's test copy at `/preview/pr-N/game/`.
+
+- `levels.js`: the three levels as plain data (walls, cork, portals, nest).
+- `sim.js`: physics, with no drawing. Each bird is an entry in `BIRDS`: about 14 balls joined by springy links, with limp limbs that trail in the wind, stepped at a fixed rate, so the same aim always gives the same flight.
+- `lines.js`: what Scrap, Noodle and Mop say.
+- `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
+- `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
+
+## The birds
+
+All three leave the spoon the same way, so the aiming dots are right for each. Each has one small quirk that no level needs:
+
+- **Noodle** can catch the edge of a nest with his neck when he is slow and just outside it (`HOOK`). He dangles for 0.7 seconds, then it pulls him in. One catch per flight.
+- **Mop** springs back as one piece off hard surfaces (`boing`), so he bounces higher.
+
+After changing a level or a bird, run the tests: they try every level with all three.
+
+After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old copy.
+
+Tests: `node tests/game-sim-test.js` flies about 6,000 shots with all three birds to check each level can be won and that level 3 needs a mid-flight portal move. `node tests/game-ui-test.js` plays all three levels with touch at iPad size.
+
+## Sounds
+
+The bird, flap, bump, straw and can clips were made with ElevenLabs sound effects on a free plan, which asks for credit (shown on the page) and does not allow commercial use. Before HW-quest is sold or carries ads, remake them on a paid plan or replace them. The portal breeze is made in code.
