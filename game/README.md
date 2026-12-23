@@ -8,6 +8,7 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `worlds/w2.js`: World 2, the Great Pyramid while it was being built. Each world after the first is a landmark at one moment in history.
 - `worlds/w3.js`: World 3, the Colosseum in AD 80.
 - `worlds/w4.js`: World 4, Machu Picchu about 1450.
+- `worlds/w5.js`: World 5, the Great Wall of China around 1570.
 - `themes.js`: how each of those places looks (sky, stone, far scenery, props), picked by the world's `theme`. It never changes the physics, so a level can reuse any look by name.
 - A hidden cuckoo nest sits in two levels of each world. Landing in one opens a secret level (`cuckoo` and `opens`). Found nests are forgotten when the page closes.
 - `sim.js`: physics, with no drawing. Scrap is 14 balls joined by springy links (`RODS`), with limp limbs that trail in the wind (`WIND`), stepped at a fixed rate, so the same aim always gives the same flight.
