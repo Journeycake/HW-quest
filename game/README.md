@@ -19,13 +19,14 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 
 ## The birds
 
-All of them leave the spoon the same way, so the aiming dots are right for each. Each has one small quirk that no level needs:
+All of them leave the spoon the same way, so the aiming dots are right for each. Each has one quirk that no level needs:
 
-- **Noodle** can catch the edge of a nest with his neck when he is slow and just outside it (`HOOK`). He dangles for 0.7 seconds, then it pulls him in. One catch per flight.
-- **Mop** springs back as one piece off hard surfaces (`boing`), so he bounces higher.
-- **Dumpling** rolls when he touches hard ground (`roll`), so he goes on farther after landing.
-- **Duchess** opens her tail as she falls and comes down a little slower (`chute`). She folds it above a portal and at high speed.
-- **Zip** is pulled into her first portal from a bit farther away (`tug`). It turns her but never speeds her up.
+- **Scrap** throws a tantrum when he stops short of the nest: two angry hops, straight up and down (`huff`), so they never bring him nearer.
+- **Noodle** can catch the edge of a nest with his neck when he is just outside it and not too fast (`HOOK`). His neck stretches to reach it, he dangles for about a second, then it pulls him in. One catch per flight.
+- **Mop** springs back as one piece off hard surfaces (`boing`), so he bounces much higher and goes on longer.
+- **Dumpling** rolls when he touches hard ground (`roll`), so he goes on a long way after landing.
+- **Duchess** opens her tail as she falls and floats down (`chute`), so she lands farther than the others. She folds it above a portal and at high speed.
+- **Zip** is pulled into her first portal from well outside it (`tug`), with sparks. It turns her but never speeds her up.
 
 To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
 

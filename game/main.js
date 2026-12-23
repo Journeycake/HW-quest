@@ -1,6 +1,6 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=15';
+import * as VIEW from './scene.js?v=16';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
@@ -114,7 +114,7 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 
 /* ---- animation ---- */
 function burst(p,n,star){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':['#8fa0ab','#cdd6da','#3fae7c'][i%3]})}}
-function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
+function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(q.on==='huff'){SND.huff();burst([q.p[0],q.p[1]-.5,q.p[2]],8);G.mood='ouch';G.moodT=.5;G.bubble=null;G.said=-9;remark('huff',1,1.3);continue}if(q.on==='zap'){SND.zap();burst(q.p,14,true);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
  if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else if(top.on==='jelly'){SND.jelly(top.n);VIEW.wobble(top.p)}else SND.hay();
  if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;

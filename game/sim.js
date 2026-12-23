@@ -3,7 +3,7 @@
 // Every launch steps at a fixed rate from the same pose, so the same aim always gives the same flight.
 (function(root){
 const DT=1/120,SUB=4,GRAV=10,VMAX=17,TOP=26,HOLE=1.15,PIVOT=[0,1.1,0],ARM=1.6;
-const HOOK={fast:11,reach:1.5,low:.3,over:.9,hang:.7}; // top speed he can catch at, how far out, how low and how high his body may be, seconds he dangles
+const HOOK={fast:13,reach:2.2,low:.3,over:1.4,hang:.95,grab:.45}; // top speed he can catch at, how far out, how low and how high his body may be, seconds he dangles, how far his neck stretches to reach the edge
 const NEST={r:1.55,wall:.4,h:.75}; // inside radius, rim thickness, rim height
 const CUCKOO=1.25; // the hidden cuckoo nest is a little smaller
 const nestsOf=L=>[{p:L.nest,r:NEST.r,win:'nest'},...(L.cuckoo?[{p:L.cuckoo,r:CUCKOO,win:'cuckoo'}]:[])];
@@ -74,19 +74,20 @@ const ROUND_WIND=[['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]];
 // One entry per bird. All fly off the spoon the same way; the differences are small quirks that no level needs.
 //   boing: how much speed his whole body keeps when it hits something hard, drag: how much sideways speed that costs. flap: wing balls and how hard each pushes.
 //   hook: balls that can catch the edge of a nest.
+//   huff: how high each angry hop goes when he stops short of the nest.
 //   roll: how much speed he keeps each time his body touches hard ground; it also turns him, so he rolls instead of flopping.
 //   give: under 1, hard bumps are softer.
-//   chute: how much of gravity her open tail takes away while she falls. tug: how many times farther away her first portal can pull her in.
+//   chute: how much of gravity her open tail takes away while she falls. brisk: the speed at which she folds it. tug: how many times farther away her first portal can pull her in.
 const BIRDS={
- scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{}),
+ scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{huff:[1.1,.6]}),
  noodle:bird('Noodle',NOODLE,NOODLE_RODS,[['chest','rump',.2],['head','rump',.55],['head','chest',.5],['head','neck',.3],['neck2','chest',.3],['neck3','chest',.36],['neck3','rump',.4],['neck2','rump',.36],['neck','rump',.3],
    ['kneeL','chest',.35],['kneeL','rump',.35],['kneeR','chest',.35],['kneeR','rump',.35],['footL','rump',.4],['footR','rump',.4],['tipL','chest',.38],['tipR','chest',.38],['footL','footR',.2]],
   [['head',2.2,0],['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{hook:['head','neck3','neck2']}),
  mop:bird('Mop',MOP,MOP_RODS,[['chest','rump',.1],['kneeL','chest',.55],['kneeL','rump',.55],['kneeR','chest',.55],['kneeR','rump',.55],['footL','rump',.6],['footR','rump',.6],['footL','chest',.6],['footR','chest',.6],['tipL','chest',.6],['tipR','chest',.6],['footL','footR',.2]],
-  [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.62,drag:.2,flap:[['tipL',1],['tipR',1]]}),
- dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9965,give:.5,flap:[['tipL',1],['tipR',1]]}),
- duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.4}),
- zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.35,give:.7,flap:[['tipL',1],['tipR',1]]})};
+  [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.76,drag:.2,flap:[['tipL',1],['tipR',1]]}),
+ dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9988,give:.5,flap:[['tipL',1],['tipR',1]]}),
+ duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.6,brisk:12}),
+ zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,flap:[['tipL',1],['tipR',1]]})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);
  return {name,balls,names,ix,rods:rods.map(([a,b,k])=>[ix[a],ix[b],len(sub(balls[a][0],balls[b][0])),k]),keep:keep.map(([a,b,d])=>[ix[a],ix[b],d]),wind,
   flap:[['tipL',1],['tipR',1],['elbowL',.5],['elbowR',.5]],...o,hook:(o.hook||[]).map(n=>ix[n])}}
@@ -98,7 +99,7 @@ function spoon(turn,angle,power,k){const t=turn*Math.PI/180,rest=Math.PI*(.93+.1
  return {arm,p:[PIVOT[0]+h*Math.cos(t),PIVOT[1]+ARM*Math.sin(arm),PIVOT[2]+h*Math.sin(t)]}}
 
 function Sim(L,portals,turn,angle,power,who){
- const K=this.k=BIRDS[who||'scrap'];this.grip=this.spring=null;this.hooked=false;this.hop=0;
+ const K=this.k=BIRDS[who||'scrap'];this.grip=this.spring=null;this.hooked=false;this.hop=0;this.huffs=0;this.zapped=false;
  this.L=L;this.g=L.grav||GRAV;this.nests=nestsOf(L);this.t=0;this.portals=portals.map(p=>({...p}));this.pending=[null,null];this.hits=[];this.jumps=0;this.nestT=0;this.stillT=0;this.done=null;
  const at=mix(spoon(turn,angle,power,1).p,[0,1,0],.5),d=dirOf(turn,angle),v=speedFor(power),ct=Math.cos(turn*Math.PI/180),st=Math.sin(turn*Math.PI/180);
  const spin=-(1.5+2.5*power),side=[-st,0,ct];
@@ -130,7 +131,7 @@ Sim.prototype={
   this.jumps++;this.last={from:i,to:1-i,f,g,t:this.t}},
  // portals tug gently at a bird that is right beside them, so a near miss still goes in
  tug(h){if(!this.portals.length||this.straddling()&&this.jumps)return;const far=this.jumps?1:this.k.tug||1; // Zip's static is used up by her first portal
-  const c=this.mid(),v=this.vel();for(const f of this.frames()){const d=sub(c,f.o),n=dot(d,f.n);if(n<0||n>1.7*far||dot(v,f.n)>1.5)continue;const lat=mix(d,f.n,-n),l=len(lat);if(l>(HOLE+.75)*far||l<.15)continue;for(const q of this.b)q.v=mix(q.v,lat,-(22*h)/l);
+  const c=this.mid(),v=this.vel();for(const f of this.frames()){const d=sub(c,f.o),n=dot(d,f.n);if(n<0||n>1.7*far||dot(v,f.n)>1.5)continue;const lat=mix(d,f.n,-n),l=len(lat);if(l>(HOLE+.75)*far||l<.15)continue;if(far>1&&!this.zapped&&(n>1.7||l>HOLE)){this.zapped=true;this.hits.push({n:5,p:c.slice(),to:f.o,on:'zap'})}for(const q of this.b)q.v=mix(q.v,lat,-(22*h)/l);
    if(far>1){const w=this.vel(),k=len(v)/(len(w)||1)-1;for(const q of this.b)q.v=mix(q.v,w,k)}}}, // her longer pull turns her, but gives no extra speed
  // push a ball out of the walls and the nest; returns the direction it was pushed
  // hopping: Noodle's twang carries him over the edge of the nest, so it can't trip him
@@ -158,7 +159,7 @@ Sim.prototype={
    this.tug(h);
    if(K.boing)this.fell=this.vel();
    // Duchess's quirk: her tail opens as she falls. She folds it at high speed and above a portal, so falls through portals still build up speed
-   if(K.chute&&!this.straddling()&&!this.overPortal()){const v=this.vel(),k=Math.max(0,Math.min(1,(-v[1]-1.5)/2))*Math.max(0,Math.min(1,(9.5-len(v))/2));if(k)for(const q of B)q.v[1]+=this.g*h*K.chute*k}
+   if(K.chute&&!this.straddling()&&!this.overPortal()){const v=this.vel(),k=Math.max(0,Math.min(1,(-v[1]-1.5)/2))*Math.max(0,Math.min(1,(K.brisk-len(v))/2));if(k)for(const q of B)q.v[1]+=this.g*h*K.chute*k}
    for(const q of B){q.v[1]-=this.g*h;q.old=q.p;q.p=mix(q.p,q.v,h)}
    for(let it=0;it<2;it++){
     for(const [a,b,d,k] of K.rods){const l=len(sub(B[a].p,B[b].p));rod(B[a],B[b],l>d*STRETCH?d*STRETCH:l+(d-l)*k)}
@@ -184,7 +185,7 @@ Sim.prototype={
     // only when his body is outside and not already on its way in
     if(rho<N.r+.1||rho>m+HOOK.reach||c[1]<N.p[1]+HOOK.low||c[1]>N.p[1]+NEST.h+HOOK.over||(v[0]*dx+v[2]*dz)/rho<-1)continue;
     for(const i of this.k.hook){const q=B[i],x=q.p[0]-N.p[0],z=q.p[2]-N.p[2],r=Math.hypot(x,z)||1e-6,y=q.p[1]-N.p[1];
-     if(Math.abs(r-m)>NEST.wall/2+q.r+.15||y<NEST.h-.3||y>NEST.h+q.r+.15)continue;
+     if(Math.abs(r-m)>NEST.wall/2+q.r+HOOK.grab||y<NEST.h-.3-HOOK.grab||y>NEST.h+q.r+HOOK.grab)continue;
      this.grip={i,N,t:0,at:[N.p[0]+x/r*m,N.p[1]+NEST.h+q.r*.6,N.p[2]+z/r*m]};this.hooked=true;this.hits.push({n:6,p:q.p.slice(),on:'hook'});return}}
    return}
   const g=this.grip,q=B[g.i];g.t+=DT;this.stillT=0;
@@ -207,6 +208,8 @@ Sim.prototype={
   for(const q of this.b){const k=inside?.92:sp<2?.993:.9997,d=inside?[0,0,0]:v;q.v=[d[0]+(q.v[0]-d[0])*k,d[1]+(q.v[1]-d[1])*k,d[2]+(q.v[2]-d[2])*k]}
   sp=len(this.vel());this.nestT=inside&&sp<2.5?this.nestT+DT:0;this.stillT=sp<.6?this.stillT+DT:0;
   if(this.done)return;
+  // Scrap's quirk: when he comes to a stop outside the nest he throws a tantrum, stamping straight up and down, so it never moves him nearer
+  if(this.k.huff&&this.huffs<this.k.huff.length&&this.stillT>.3&&!inside&&!this.straddling()){const up=Math.sqrt(2*this.g*this.k.huff[this.huffs++]);for(const q of this.b)q.v=[q.v[0],q.v[1]+up,q.v[2]];this.stillT=0;this.hits.push({n:7,p:c.slice(),on:'huff'})}
   if(this.nestT>.35)this.done=W.win;else if(c[1]<-10)this.done='gone';else if(this.stillT>.6)this.done='still';else if(this.t>(this.L.maxT||40))this.done='time'}
 };
 function rod(A,B,d){const x=B.p[0]-A.p[0],y=B.p[1]-A.p[1],z=B.p[2]-A.p[2],l=Math.hypot(x,y,z)||1e-6,k=(l-d)/l/(A.w+B.w),a=k*A.w,b=k*B.w;

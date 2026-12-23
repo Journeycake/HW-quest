@@ -2,13 +2,14 @@
 // Every list is dealt like cards: a line doesn't come back until the bird has said all the others.
 // Keep lines short (36 characters at most), kind to the player, and never about being hurt.
 //   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air.
-//   hook: Noodle's neck has caught the edge of a nest.
+//   hook: Noodle's neck has caught the edge of a nest. huff: Scrap stopped short and is stamping about it.
 //   still: landed, near: landed close to the nest, gone: fell off the roof, time: took too long.
 //   cuckoo: in a hidden cuckoo nest. win: in the nest, first: in on the first try, empty: no birds left.
 (function(root){
 const LINES={
  scrap:{ // disgruntled: everything was on purpose and somebody else's fault
   wait:['Any day now.','I had plans today, you know.','This spoon is not a chair.','Take your time. I am.','I can feel the wind judging me.','Is this thing even safe?','My lunch is getting cold.','I have seen faster statues.','Pull it back. Let it go. Easy.','I was told there would be bread.'],
+  huff:['Hmph!','Unacceptable!','I demand a redo!','The nest moved!','This roof is wrong!','Stomp! There.','Not! My! Fault!'],
   bump:['Rude.','Who put a wall there?','I meant to do that.','Oof. Politely, oof.','That wall started it.','Excuse me!','I am filing a complaint.','Bouncy. I hate bouncy.','Watch the feathers!','Again with the walls.'],
   cans:['Litter! Everywhere!','Not my cans.','I am not cleaning that up.','Strike.','Who drinks this much soup?'],
   portal:['I do not trust this.','That tickled. Stop it.','Doors. Use doors.','Where was I? Where am I?','My tail is still back there.','I left my dignity in there.','Nobody warned me it was cold.'],
