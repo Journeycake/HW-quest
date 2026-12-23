@@ -1,27 +1,30 @@
 // Pigeon catapult test: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=3';
+import * as VIEW from './scene.js?v=4';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,GRAV,v3}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LINES={still:['Meant to do that.','The roof was in my way.','Again. But with more style.','Ten out of ten landing.','Who put that there?','I was just looking around.'],gone:['See you downstairs!','I took the scenic route.','That is one way to leave.'],time:['I live here now.']};
+// a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
+const decks={},line=k=>{const all=window.LINES[G.bird][k],id=G.bird+k;let d=decks[id];if(!d||!d.length){const last=d&&d.last;d=decks[id]=all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(d.length>1&&d[d.length-1]===last)d.unshift(d.pop())}return d.last=d.pop()};
+// remarks in the air or while waiting: now and then, never on top of each other
+function remark(k,odds,secs){if(G.bubble||G.t-G.said<2.6||Math.random()>odds)return false;G.bubble=line(k);G.bubT=secs||1.5;G.said=G.t;return true}
 const LIM={turn:[-40,40],angle:[10,80],power:[10,100]},clamp=(v,[a,b])=>Math.max(a,Math.min(b,v));
-const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,line:0,acc:0,aiming:false,showAim:0,look:false};
+const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,bird:'scrap',said:-9,bubT:0,idle:0,acc:0,aiming:false,showAim:0,look:false};
 const cv=$('#cv');let drag=null;
 
 /* ---- turns ---- */
 function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid)G.learned=true;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
 function restart(){G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
-function ready(){G.phase='aim';G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;hud()}
-function launch(){if(G.phase!=='aim')return;SND.wake();G.phase='swing';G.swing=0;G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
+function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;hud()}
+function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
 function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100);G.phase='fly';G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
-function land(why){G.trail=G.newTrail;const c=G.sim.mid();
- if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble='Nailed it.';say('Scrap is in the nest.')}
- else{G.phase='down';G.mood=why==='still'?'dizzy':'smug';G.after=why==='gone'?1.3:1.9;SND.miss();const l=LINES[why];G.bubble=l[G.line++%l.length];say(G.bubble)}
+function land(why){G.trail=G.newTrail;const c=G.sim.mid(),N=G.level.nest;G.bubT=0;
+ if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say('Scrap is in the nest. '+G.bubble)}
+ else{G.phase='down';G.mood=why==='still'?'dizzy':'smug';G.after=why==='gone'?1.3:1.9;SND.miss();G.bubble=line(why==='still'&&Math.hypot(c[0]-N[0],c[2]-N[2])<4?'near':why);say(G.bubble)}
  hud()}
 function next(){if(G.birds>0)return ready();
- G.phase='card';G.sim=null;G.bubble=null;card('Out of birds',`The level starts over with ${G.level.birds} new tries. The dots still show your last shot.`,[['Try again',restart]]);hud()}
+ G.phase='card';G.sim=null;G.bubble=null;card('Out of birds',`“${line('empty')}” The level starts over with ${G.level.birds} new tries. The dots still show your last shot.`,[['Try again',restart]]);hud()}
 function won(){G.phase='card';const n=G.level.birds-G.birds,last=G.i===LEVELS.length-1;
- card(n===1?'First try!':'In the nest!',(n===1?'Scrap says he planned every bit of it.':`It took ${n} birds.`)+(last?' That was the last test level.':''),last?[['Play level 1',()=>load(0)],['Play this again',restart]]:[['Next level',()=>load(G.i+1)],['Play this again',restart]]);hud()}
+ card(n===1?'First try!':'In the nest!',(n===1?'It only took one bird.':`It took ${n} birds.`)+(last?' That was the last test level.':''),last?[['Play level 1',()=>load(0)],['Play this again',restart]]:[['Next level',()=>load(G.i+1)],['Play this again',restart]]);hud()}
 function card(t,p,bs){$('#cardT').textContent=t;$('#cardP').textContent=p;$('#cardB').replaceChildren(...bs.map(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='main';b.onclick=()=>{SND.wake();$('#card').hidden=true;f()};return b}));$('#card').hidden=false;const f=$('#cardB button');if(f)f.focus({preventScroll:true})}
 const say=s=>{$('#say').textContent=s};
 
@@ -31,16 +34,24 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  document.querySelectorAll('.dial button').forEach(b=>b.disabled=!aim);const l=$('#lift');l.hidden=!aim||G.look;l.setAttribute('aria-valuenow',G.angle);l.firstElementChild.textContent=G.angle+'°';l.firstElementChild.style.bottom=`calc(30px + (100% - 60px)*${(G.angle-10)/70})`;
  const mid=G.phase==='fly'||G.phase==='down';$('#go').textContent=mid?'Next bird':'Launch';$('#go').disabled=!(aim||mid);
  $('#look').hidden=!aim;$('#look').textContent=G.look?'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
+ $('#pick').hidden=!canMove();document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look);$('[data-v=portal]').hidden=!G.portals.length;
  const b=$('#birds');b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  document.querySelectorAll('#levels button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.i))}
-function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;if(v)VIEW.resetOrbit();hud()}
+function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
 LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Level '+(i+1)+': '+l.name);b.onclick=()=>{SND.wake();setLook(false);load(i)};$('#levels').append(b)});
 $('#again').onclick=()=>{SND.wake();setLook(false);restart()};
 $('#look').onclick=()=>{SND.wake();setLook(!G.look)};
+document.querySelectorAll('#pick button').forEach((b,i)=>b.onclick=()=>{SND.wake();if(!canMove())return;G.sel=i;G.idle=0;hud()});
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{SND.wake();VIEW.lookFrom(b.dataset.v,G.portals.length?frame(G.level,G.portals[G.sel]):null)});
+const CAM={l:[190,0],r:[-190,0],u:[0,150],d:[0,-150],i:[0,0,.35],o:[0,0,2.9]},turnCam=(k,dt)=>{const c=CAM[k];VIEW.orbit(c[0]*dt,c[1]*dt,c[2]?Math.pow(c[2],dt):0)};
+document.querySelectorAll('#pad button').forEach(b=>{ // hold to keep moving
+ b.addEventListener('pointerdown',()=>{SND.wake();G.cam=b.dataset.c;turnCam(G.cam,.08)});
+ ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>{G.cam=null}));
+ b.addEventListener('click',e=>{if(e.detail===0)turnCam(b.dataset.c,.2)})});
 $('#snd').onclick=()=>{SND.on=!SND.on;SND.wake();$('#snd').textContent=SND.on?'Sound on':'Sound off'};
 $('#go').onclick=()=>{if(G.phase==='aim')launch();else if(G.phase==='fly'||G.phase==='down'){if(G.phase==='fly')G.trail=G.newTrail;next()}};
-function set(k,v){if(G.phase!=='aim')return;G[k]=Math.round(clamp(v,LIM[k]));G.showAim=1.8;hud()}
+function set(k,v){if(G.phase!=='aim')return;G[k]=Math.round(clamp(v,LIM[k]));G.showAim=1.8;G.idle=0;hud()}
 const KEY={t:'turn',a:'angle',p:'power'},nudge=d=>set(KEY[d[0]],G[KEY[d[0]]]+(d[1]==='+'?1:-1));
 document.querySelectorAll('.dial button').forEach(b=>{let h; // hold to keep changing
  const stop=()=>{clearTimeout(h);clearInterval(h)};
@@ -49,7 +60,7 @@ document.querySelectorAll('.dial button').forEach(b=>{let h; // hold to keep cha
  b.addEventListener('click',e=>{if(e.detail===0)nudge(b.dataset.d)})}); // keyboard presses
 {const l=$('#lift');let on=null;const go=e=>{const r=l.getBoundingClientRect();set('angle',10+70*(r.bottom-30-e.clientY)/(r.height-60))};
  l.addEventListener('pointerdown',e=>{SND.wake();on=e.pointerId;try{l.setPointerCapture(on)}catch(_){}go(e)});l.addEventListener('pointermove',e=>{if(on===e.pointerId)go(e)});['pointerup','pointercancel'].forEach(n=>l.addEventListener(n,()=>{on=null}))}
-addEventListener('keydown',e=>{if(!$('#card').hidden||e.target.closest('button'))return;const m={ArrowUp:'a+',ArrowDown:'a-',ArrowRight:'t+',ArrowLeft:'t-',w:'p+',s:'p-'}[e.key];if(m){nudge(m);e.preventDefault()}else if(e.key===' '||e.key==='Enter'){$('#go').click();e.preventDefault()}});
+addEventListener('keydown',e=>{if(!$('#card').hidden||e.target.closest('button'))return;if(G.look){const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r','+':'i','=':'i','-':'o'}[e.key];if(c){turnCam(c,.1);e.preventDefault();return}}const m={ArrowUp:'a+',ArrowDown:'a-',ArrowRight:'t+',ArrowLeft:'t-',w:'p+',s:'p-'}[e.key];if(m){nudge(m);e.preventDefault()}else if(e.key===' '||e.key==='Enter'){$('#go').click();e.preventDefault()}});
 
 /* ---- touch: pull back to launch, slide sideways to turn, tap or drag on cork for portals ---- */
 const local=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
@@ -57,18 +68,19 @@ const canMove=()=>G.portals.length>0&&(G.phase==='aim'||(G.phase==='fly'&&G.lear
 const now=i=>G.sim&&G.sim.pending[i]||G.portals[i];
 function place(i,h){const p=snap(G.level,h.c,h.a,h.b,now(1-i));if(!p)return;const q=now(i);if(q.c===p.c&&Math.hypot(q.a-p.a,q.b-p.b)<.02)return;if(q.c!==p.c)SND.stick();if(G.phase==='fly')G.sim.movePortal(i,p);else G.portals[i]=p}
 const fingers=new Map();
-cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2)drag.pinch=span();return}
+cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
  const h=canMove()&&VIEW.pick(x,y);
  if(h){let hit=-1,bd=1.45;G.portals.forEach((_,i)=>{const p=now(i),d=p.c===h.c?Math.hypot(p.a-h.a,p.b-h.b):9;if(d<bd){bd=d;hit=i}});
-  if(hit>=0)G.sel=hit;drag={kind:'portal',id:e.pointerId,i:G.sel,x,y,h,tap:hit<0,off:hit>=0?[now(hit).a-h.a,now(hit).b-h.b]:[0,0]};
+  if(hit>=0&&hit!==G.sel){G.sel=hit;hud()}drag={kind:'portal',id:e.pointerId,i:G.sel,x,y,h,tap:hit<0,off:hit>=0?[now(hit).a-h.a,now(hit).b-h.b]:[0,0]};
   // in the air every moment counts, so a tap places the portal at once
   if(hit<0&&G.phase==='fly'){place(G.sel,h);drag.tap=false}}
  else if(G.look)drag={kind:'orbit',id:e.pointerId,x,y};
  else if(G.phase==='aim')drag={kind:'aim',id:e.pointerId,x,y,turn:G.turn,power:G.power};
  if(drag)try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+const middle=()=>{const [a,b]=[...fingers.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2]};
 const span=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 cv.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(!drag)return;
- if(drag.pinch&&fingers.size===2){const s=span();VIEW.orbit(0,0,drag.pinch/s);drag.pinch=s;return}
+ if(drag.pinch&&fingers.size===2){const s=span(),m=middle();VIEW.orbit(0,0,drag.pinch/s);VIEW.pan(m[0]-drag.mid[0],m[1]-drag.mid[1]);drag.pinch=s;drag.mid=m;return}
  if(drag.id!==e.pointerId)return;
  if(drag.kind==='orbit'){VIEW.orbit(x-drag.x,y-drag.y);drag.x=x;drag.y=y;return}
  if(drag.kind==='portal'){if(drag.tap){ // a long slide that began on empty cork is an aim or a look, not a tap
@@ -86,18 +98,21 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 
 /* ---- animation ---- */
 function burst(p,n,star){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':['#8fa0ab','#cdd6da','#3fae7c'][i%3]})}}
-function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
+function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
  if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else SND.hay();
- if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
+ if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
 function sitting(p){ // waiting in the spoon: wings tucked, legs out, head bobbing
  const n=Math.sin(G.t*2.2),c=Math.cos(G.turn*rad),s=Math.sin(G.turn*rad),q={kneeL:[.5,-.2,-.26],kneeR:[.5,-.2,.26],footL:[.84,-.16+.05*n,-.3],footR:[.84,-.16-.05*n,.3],elbowL:[-.34,.02,-.56],elbowR:[-.34,.02,.56],tipL:[-.84,-.1,-.5],tipR:[-.84,-.1,.5],head:[.42+.07*n,.78+.02*Math.abs(n),0],neck:[.33+.02*n,.42,0]};
  return NAMES.map(k=>{const o=q[k]||BALLS[k][0];return [p[0]+o[0]*c-o[2]*s,p[1]+.42+o[1],p[2]+o[0]*s+o[2]*c]})}
 function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G.showAim-=dt;
  G.bits=G.bits.filter(b=>{b.life-=dt;b.v[1]-=(b.star?7:3.5)*dt;const k=1-(b.star?.3:1.6)*dt;for(let i=0;i<3;i++){b.v[i]*=k;b.p[i]+=b.v[i]*dt}b.a+=b.va*dt;return b.life>0});
+ if(G.bubble&&G.bubT>0&&(G.bubT-=dt)<=0)G.bubble=null;
+ if(G.look&&G.cam)turnCam(G.cam,dt);
+ if(G.phase==='aim'){if(drag||G.look){G.idle=0;if(G.bubT>0)G.bubble=null}else if((G.idle+=dt)>9){G.idle=-6;if(remark('wait',1,2.8))SND.idle()}}
  if(G.phase==='swing'){G.swing+=dt/.14;if(G.swing>=1)fly()}
  if(G.phase==='fly'){G.acc+=dt;while(G.acc>=DT&&!G.sim.done){const j=G.sim.jumps;G.sim.step();G.acc-=DT;
-   if(G.sim.jumps!==j){SND.portal(G.sim.last.to);VIEW.jumpCut(G.sim.last)}
+   if(G.sim.jumps!==j){SND.portal(G.sim.last.to);VIEW.jumpCut(G.sim.last);remark(G.sim.jumps>3?'loop':'portal',G.sim.jumps>3?.35:.5)}
    G.trailT+=DT;if(G.trailT>.07&&G.newTrail.length<160){G.trailT=0;G.newTrail.push(G.sim.mid())}}
   hits();G.portals=G.sim.portals.map(p=>({...p}));
   {const f=G.sim.flapping();if(f&&!G.flapped&&G.sim.t>.5)SND.flap();G.flapped=f} // one flurry of wing noise per burst of panic
@@ -111,7 +126,7 @@ function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||
  const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-GRAV*t*t/2,r[2]+d[2]*v*t])}}
  return {t:G.t,portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:G.mood,follow,jumps:G.sim?G.sim.jumps:0,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<-3,
   cans:G.sim?G.sim.cans:(L.cans||[]).map(c=>({p:[c[0],c[1]+.25,c[2]],rot:0})),arc,trail:G.sim?G.newTrail:G.trail,bits:G.bits,shake:G.shake}}
-function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim.mid(),[x,y]=VIEW.toScreen([c[0],c[1]+1.3,c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
+function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?1.3:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
 let last=0,slow=0,q=1;
 function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  // if an older iPad can't keep up, draw fewer pixels rather than dropping frames
