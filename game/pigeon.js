@@ -43,7 +43,7 @@ export function makePigeon(plane){ // plane: cuts him off at a portal
  const leg=()=>{const a=add(bone,mat(FEET,.6),root),b=add(bone,mat(FEET,.6),root),k=orb(root,FEET,0,0,0,.06,.06,.06,.6),f=group(root);[-.6,0,.6,Math.PI].forEach((r,i)=>{const L=i===3?.11:.2,t=orb(f,FEET,Math.cos(r)*L*.85,-.05,-Math.sin(r)*L*.85,L,.05,.058,.6);t.rotation.y=r});return {a,b,k,f}};
  const legs=[leg(),leg()];
 
- const m=new T.Matrix4(),q=new T.Quaternion(),a=V(),b=V(),c=V(),fwd=V(),right=V(),upv=V(),hip=V(),lf=V(),lu=V(),lr=V(),look=V(1,0,0),P=[];for(let i=0;i<14;i++)P.push(V());let whip=0,whipV=0,last=null;
+ const m=new T.Matrix4(),q=new T.Quaternion(),a=V(),b=V(),c=V(),fwd=V(),right=V(),upv=V(),hip=V(),lf=V(),lu=V(),lr=V(),look=V(1,0,0),P=[];for(let i=0;i<14;i++)P.push(V());let whip=0,whipV=0,last=null,jig=0,jigV=0,wag=0,wagV=0,lastV=null;const clampS=(v,a,b)=>Math.max(a,Math.min(b,v));
  const basis=(o,x,y,z)=>{m.makeBasis(x,y,z);o.quaternion.setFromRotationMatrix(m)};
  const rod=(o,p,r)=>{a.subVectors(r,p);const l=a.length()||1e-4;o.position.copy(p);o.quaternion.setFromUnitVectors(Y,a.divideScalar(l));o.scale.set(1,l,1)};
  const plank=(o,p,r)=>{a.subVectors(r,p).normalize();b.copy(upv).addScaledVector(a,-upv.dot(a));if(b.lengthSq()<1e-4)b.copy(fwd);b.normalize();c.crossVectors(a,b);o.position.copy(p);basis(o,a,b,c)};
@@ -52,13 +52,17 @@ export function makePigeon(plane){ // plane: cuts him off at a portal
   balls.forEach((p,i)=>P[i].fromArray(p));const g=n=>P[IX[n]];
   fwd.subVectors(g('chest'),g('rump')).normalize();right.subVectors(g('sideR'),g('sideL'));right.addScaledVector(fwd,-right.dot(fwd)).normalize();upv.crossVectors(right,fwd);
   body.position.addVectors(g('chest'),g('rump')).multiplyScalar(.5);basis(body,fwd,upv,right);
+  // jelly: his body squashes with the physics, then his belly keeps wobbling and his tail keeps wagging after every bump
+  {const h=Math.min(dt,.03),kick=lastV?clampS(Math.hypot(vel[0]-lastV[0],vel[1]-lastV[1],vel[2]-lastV[2]),0,9):0,up_=lastV?clampS(vel[1]-lastV[1],-9,9):0;lastV=[vel[0],vel[1],vel[2]];
+   if(kick>1.2){jigV-=kick*.9;wagV+=up_*3.2}jigV+=(-jig*320-jigV*6)*h;jig=clampS(jig+jigV*h,-.3,.3);wagV+=(-wag*150-wagV*5)*h;wag=clampS(wag+wagV*h,-1.1,1.1);
+   const long=clampS(1+(g('chest').distanceTo(g('rump'))/.441-1)*1.3+jig,.66,1.32),fat=1/Math.sqrt(long);body.scale.set(long,fat,fat);tail.rotation.z=wag;tail.rotation.y=wag*.4}
   lu.subVectors(g('head'),g('neck')).normalize();lf.copy(fwd).addScaledVector(lu,-fwd.dot(lu));if(lf.lengthSq()<.02)lf.copy(upv).negate();lf.normalize();lr.crossVectors(lf,lu);
   head.position.copy(g('head'));basis(head,lf,lu,lr);
   neck.position.copy(g('neck'));a.copy(lu).add(upv).normalize();b.copy(fwd).addScaledVector(a,-fwd.dot(a)).normalize();basis(neck,b,a.clone(),c.crossVectors(b,a));
-  rod(throat,lr.copy(g('neck')),hip.copy(g('head')).addScaledVector(lu,-.12));
+  rod(throat,lr.copy(g('neck')),hip.copy(g('head')).addScaledVector(lu,-.12));{const thin=clampS(Math.sqrt(.3/Math.max(.1,throat.scale.y)),.62,1.1);throat.scale.x=throat.scale.z=thin}
   // the tall feather whips about after his head
   const hv=last?a.subVectors(g('head'),last).divideScalar(Math.max(dt,.004)).clampLength(0,20).dot(lf):0;last=(last||V()).copy(g('head'));whipV+=(-whip*140-whipV*7+hv*22)*Math.min(dt,.03);whip=Math.max(-1.2,Math.min(1.2,whip+whipV*Math.min(dt,.03)));tuft.rotation.z=whip;
-  ['L','R'].forEach((s,i)=>{const w=wings[i],l=legs[i];hip.copy(g('side'+s)).addScaledVector(right,i?.18:-.18);plank(w.u,hip,g('elbow'+s));plank(w.l,g('elbow'+s),g('tip'+s));
+  ['L','R'].forEach((s,i)=>{const w=wings[i],l=legs[i];hip.copy(g('side'+s)).addScaledVector(right,i?.18:-.18);plank(w.u,hip,g('elbow'+s));plank(w.l,g('elbow'+s),g('tip'+s));w.l.scale.x=clampS(g('elbow'+s).distanceTo(g('tip'+s))/.6,.75,1.45);
    const k=g('knee'+s),f=g('foot'+s);hip.copy(g('side'+s)).addScaledVector(upv,-.4);rod(l.a,hip,k);rod(l.b,k,f);l.k.position.copy(k);
    b.subVectors(k,f).normalize();c.copy(fwd).addScaledVector(b,-fwd.dot(b));if(c.lengthSq()<.02)c.copy(upv);c.normalize();l.f.position.copy(f);lr.crossVectors(c,b);basis(l.f,c,b,lr)});
   // face: pupils lag behind the motion, beak gapes when things go wrong, his brows shoot up

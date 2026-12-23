@@ -22,14 +22,17 @@ function carry(f,g){const vec=v=>{const r=-dot(v,f.r),u=dot(v,f.u),n=-dot(v,f.n)
 /* ---- Scrap: balls in his standing pose, facing +x ---- */
 const BALLS={ // position, radius, weight
  chest:[[.2,0,0],.46,3],rump:[[-.24,-.03,0],.42,3],sideL:[[0,.1,-.26],.2,1.5],sideR:[[0,.1,.26],.2,1.5],
- neck:[[.33,.42,0],.16,.5],head:[[.42,.78,0],.33,1],
- elbowL:[[-.12,.12,-.78],.09,.3],tipL:[[-.34,.06,-1.28],.09,.2],elbowR:[[-.12,.12,.78],.09,.3],tipR:[[-.34,.06,1.28],.09,.2],
- kneeL:[[0,-.55,-.2],.07,.3],footL:[[.05,-.88,-.21],.11,.4],kneeR:[[0,-.55,.2],.07,.3],footR:[[.05,-.88,.21],.11,.4]};
+ neck:[[.34,.45,0],.16,.4],head:[[.45,.87,0],.33,.9],
+ elbowL:[[-.12,.12,-.8],.09,.3],tipL:[[-.34,.06,-1.36],.09,.2],elbowR:[[-.12,.12,.8],.09,.3],tipR:[[-.34,.06,1.36],.09,.2],
+ kneeL:[[0,-.57,-.2],.07,.25],footL:[[.05,-.98,-.21],.11,.35],kneeR:[[0,-.57,.2],.07,.25],footR:[[.05,-.98,.21],.11,.35]};
 const NAMES=Object.keys(BALLS),IX={};NAMES.forEach((n,i)=>IX[n]=i);
-const RODS=[['chest','rump'],['chest','sideL'],['chest','sideR'],['rump','sideL'],['rump','sideR'],['sideL','sideR'],['chest','neck'],['neck','head'],
- ['sideL','elbowL'],['elbowL','tipL'],['sideR','elbowR'],['elbowR','tipR'],['sideL','kneeL'],['kneeL','footL'],['sideR','kneeR'],['kneeR','footR']]
- .map(([a,b])=>[IX[a],IX[b],len(sub(BALLS[a][0],BALLS[b][0]))]);
-const KEEP=[['head','rump',.68],['head','chest',.52],['neck','rump',.52],['kneeL','chest',.5],['kneeL','rump',.48],['kneeR','chest',.5],['kneeR','rump',.48],['footL','rump',.5],['footR','rump',.5],['tipL','chest',.45],['tipR','chest',.45],['footL','footR',.2]] // closest these may get
+// the last number is how springy the link is: 1 is a stick, small numbers stretch and snap back like elastic
+const RODS=[['chest','rump',.022],['chest','sideL',.12],['chest','sideR',.12],['rump','sideL',.12],['rump','sideR',.12],['sideL','sideR',.12],['chest','neck',.035],['neck','head',.012],
+ ['sideL','elbowL',.05],['elbowL','tipL',.02],['sideR','elbowR',.05],['elbowR','tipR',.02],['sideL','kneeL',.05],['kneeL','footL',.02],['sideR','kneeR',.05],['kneeR','footR',.02]]
+ .map(([a,b,k])=>[IX[a],IX[b],len(sub(BALLS[a][0],BALLS[b][0])),k]);
+const WIND=[['head',2.6,0],['tipL',5,1],['tipR',5,2.3],['footL',4,3.1],['footR',4,4.2]]; // who trails, how much, and when each one flutters
+const STRETCH=1.6; // no link may ever get longer than this many times its length
+const KEEP=[['chest','rump',.27],['head','rump',.62],['head','chest',.5],['neck','rump',.36],['neck','chest',.3],['kneeL','chest',.4],['kneeL','rump',.4],['kneeR','chest',.4],['kneeR','rump',.4],['footL','rump',.44],['footR','rump',.44],['tipL','chest',.45],['tipR','chest',.45],['footL','footR',.2]] // closest these may get
  .map(([a,b,d])=>[IX[a],IX[b],d]);
 
 const dirOf=(turn,angle)=>{const t=turn*Math.PI/180,a=angle*Math.PI/180;return [Math.cos(a)*Math.cos(t),Math.sin(a),Math.cos(a)*Math.sin(t)]};
@@ -85,18 +88,22 @@ Sim.prototype={
  step(more){if(this.done&&!more)return;const h=DT/SUB,B=this.b;
   for(let s=0;s<SUB;s++){
    // panic flapping: the wings push off his own chest, so it never changes where he is headed
-   if(len(this.vel())>4){const f=sub(B[0].p,B[1].p),r=sub(B[3].p,B[2].p),up=cross(r,f),l=len(up)||1,k=Math.sin(this.t*30)*260*h/l;
-    for(const n of ['tipL','tipR','elbowL','elbowR']){const q=B[IX[n]],c=B[0],e=k*(n[0]==='t'?1:.5);q.v=mix(q.v,up,e);c.v=mix(c.v,up,-e*q.m/c.m)}}
+   // it comes in short bursts, one wing out of time with the other, and in between he goes completely limp
+   if(this.t%1.05<.38&&len(this.vel())>4){const f=sub(B[0].p,B[1].p),r=sub(B[3].p,B[2].p),up=cross(r,f),l=len(up)||1;
+    for(const n of ['tipL','tipR','elbowL','elbowR']){const q=B[IX[n]],c=B[0],e=Math.sin(this.t*34+(n.endsWith('L')?0:1.9))*330*h/l*(n[0]==='t'?1:.5);q.v=mix(q.v,up,e);c.v=mix(c.v,up,-e*q.m/c.m)}}
+   // wind: his head, wingtips and feet trail behind and flutter like laundry; the body takes the equal push back
+   {const v=this.vel(),sp=len(v);if(sp>3&&!this.straddling()){const side=B[3],k=Math.min(sp,14)*h;
+    for(const [n,drag,ph] of WIND){const q=B[IX[n]],w=Math.sin(this.t*(13+ph)+ph*2),across=sub(side.p,B[2].p),e=mix(mix([0,0,0],v,-drag*k/sp),n==='head'?across:[0,1,0],w*drag*k*.8);for(const c of [B[0],B[1]])c.v=mix(c.v,e,-q.m/(B[0].m+B[1].m));q.v=mix(q.v,e,1)}}}
    this.tug(h);
    for(const q of B){q.v[1]-=GRAV*h;q.old=q.p;q.p=mix(q.p,q.v,h)}
    for(let it=0;it<2;it++){
-    for(const [a,b,d] of RODS)rod(B[a],B[b],d);
+    for(const [a,b,d,k] of RODS){const l=len(sub(B[a].p,B[b].p));rod(B[a],B[b],l>d*STRETCH?d*STRETCH:l+(d-l)*k)}
     for(const [a,b,d] of KEEP)if(len(sub(B[a].p,B[b].p))<d)rod(B[a],B[b],d)}
    for(const q of B){const n=q.hole===null?this.collide(q):null;const was=q.v;q.v=[(q.p[0]-q.old[0])/h,(q.p[1]-q.old[1])/h,(q.p[2]-q.old[2])/h];if(n)this.bounce(q,n,was)}
    for(const c of this.cans)this.can(c,h);
    this.t+=h;this.jump();this.applyMoves();this.mark()}
   this.rules()},
- bounce(q,n,was){const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:into<-1.2?(q.r>.25?.62:.4):0;let t=mix(q.v,n,-vn);const grip=n.soft?.93:.985;t=[t[0]*grip,t[1]*grip,t[2]*grip];
+ bounce(q,n,was){const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:into<-1.2?(q.r>.25?.62:.55):0;let t=mix(q.v,n,-vn);const grip=n.soft?.93:.985;t=[t[0]*grip,t[1]*grip,t[2]*grip];
   q.v=mix(t,n,Math.max(vn>0&&into<0?0:vn,-into*e));if(into<-2.2)this.hits.push({n:-into*q.m,p:q.p.slice(),on:n.nest?'nest':n.soft?'hay':'solid'})},
  can(c,h){for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5)this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}
   if(!c.wake)return;c.v[1]-=GRAV*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2)this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}c.rot+=len(c.v)*h*2.5},
@@ -104,7 +111,7 @@ Sim.prototype={
   if(sp>TOP)for(const q of this.b)q.v=mix(q.v,v,TOP/sp-1);
   const c=this.mid(),N=this.L.nest,inside=Math.hypot(c[0]-N[0],c[2]-N[2])<NEST.r&&c[1]>N[1]&&c[1]<N[1]+1.15;
   // straw is soft: once he is down inside the nest it slows him instead of bouncing him out
-  for(const q of this.b){const k=inside?.92:sp<2?.985:.9995,d=inside?[0,0,0]:v;q.v=[d[0]+(q.v[0]-d[0])*k,d[1]+(q.v[1]-d[1])*k,d[2]+(q.v[2]-d[2])*k]}
+  for(const q of this.b){const k=inside?.92:sp<2?.993:.9997,d=inside?[0,0,0]:v;q.v=[d[0]+(q.v[0]-d[0])*k,d[1]+(q.v[1]-d[1])*k,d[2]+(q.v[2]-d[2])*k]}
   sp=len(this.vel());this.nestT=inside&&sp<2.5?this.nestT+DT:0;this.stillT=sp<.6?this.stillT+DT:0;
   if(this.done)return;
   if(this.nestT>.35)this.done='nest';else if(c[1]<-10)this.done='gone';else if(this.stillT>.6)this.done='still';else if(this.t>40)this.done='time'}
