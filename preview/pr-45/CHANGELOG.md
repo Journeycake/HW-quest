@@ -6,6 +6,14 @@
 - Run `node tools/build-pack.js` after changing geo/hist or geo/today.json (tests/offline-pack-test.js fails if geo/pack.json is out of date).
 - SW cache hq-v46.
 
+## 2026-12-23 (Points part 2: parent check list)
+- New "To check" card at the top of Parent > Today. Every finished quest from the past 7 days waits there, newest first, with the points it earned, any sprints finished early, and the kid's "teacher initialed" and "packed in bag" claims.
+- Points are still paid right away. For each quest a parent taps Confirm, Take back some (enter a number, half is filled in), or Take back all (tap twice). Take-backs never go below zero, count toward the weekly 3-to-1 warning, and don't lower a day's goal or streak.
+- A sprint finished with more than a minute (and more than a tenth of the sprint) left is marked early. Finishing inside the "5 more minutes" isn't.
+- The decision is saved on the quest as q.conf ({s:'ok'|'part'|'none', at, pts}) and syncs; the later decision wins. qConfirmed(q) is the hook for later features such as game credits.
+- The kid's finished quest shows "A grown-up will check this", then "Checked by a grown-up". The Today badge counts quests to check.
+- Tests: tests/check-list-test.js (44 checks); tests/parent-tabs-test.js updated for the new badge count. SW cache hq-v44.
+
 ## 2026-12-22 (People cards batch 10)
 - 14 fuller person cards: Ho Chi Minh, Jomo Kenyatta, Patrice Lumumba, Emperor Meiji, Booker T. Washington, W. E. B. Du Bois, Elizabeth Cady Stanton, Harriet Beecher Stowe, Andrew Jackson, Eleanor Roosevelt, Marie Curie, Galileo, Jean-Jacques Dessalines, Kamehameha I. Every fact checked against two online sources. Wave 1 people goal reached: 150 person cards, 333 cards in all.
 
