@@ -9,7 +9,7 @@
 // cuckoo: where a hidden cuckoo nest sits. opens: the id of the secret level it leads to.
 // far: camera for "Whole level". loopView: camera for an endless fall. catchView: {cork, at, from}, camera after the first portal until one is on that cork. grav: gravity, if not 10. maxT: longest flight in seconds.
 (function(root){
-const WORLDS=typeof module!=='undefined'?[require('./worlds/w1.js'),require('./worlds/w2.js'),require('./worlds/w3.js')]:root.WORLDS;
+const WORLDS=typeof module!=='undefined'?[require('./worlds/w1.js'),require('./worlds/w2.js'),require('./worlds/w3.js'),require('./worlds/w4.js')]:root.WORLDS;
 const LEVELS=WORLDS.flatMap(w=>w.levels.map(l=>Object.assign(l,{world:w.id})));
 if(typeof module!=='undefined')module.exports=LEVELS;else root.LEVELS=LEVELS;
 })(this);
