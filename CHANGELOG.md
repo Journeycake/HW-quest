@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 (Civilization cards batch 11)
+- 28 civilization cards: Sweden, Denmark, Poland, Lithuania, Hungary, Armenia, Georgia, Serbia, Scotland, Crown of Aragon, Prussia, Germany, Italy, Bulgaria, Mossi Kingdoms, Nepal, Bhutan, Siam, Anuradhapura, Oman, Burma, Mexico, Haiti, Canada, Liberia, Brazil, Philippines, Netherlands. Every fact checked against two online sources; lines with only one source were dropped. Wave 1 civilization goal reached: 150 civ cards, 361 cards in all.
+- SW cache hq-v48.
+
 ## 2026-12-23 (Geography offline maps pack)
 - Offline maps pack: every border map from 3000 BC to today (51 files, 5.2 MB, listed in geo/pack.json) downloads once into its own cache, with a progress bar, a free-space check, resume after a dropped connection, and an update notice when the maps change. Shown on the Globe and in Parent > Family & data (size + Remove).
 - The service worker keeps the pack cache when the app updates and serves maps from it first; pack downloads skip the app cache.

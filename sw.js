@@ -1,4 +1,4 @@
-const C='hq-v46';
+const C='hq-v48';
 const PACK=C.replace(/hq-v\d+$/,'')+'hq1packc'; // the offline maps pack (geo/pack.json): kept across app updates, filled and removed by the app (test copies get their own prefix)
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','math/engine.js','math/library.js','math/library2.js','math/glossary.js','math/uses.js','math/examples.js','math/semantic.js','math/embeddings.json','geo/maps.js','geo/flags.js','geo/today.json','geo/cards.js','history/lessons.js','ef/bank.js','geo/earth-4096.jpg','geo/lib/d3-array.min.js','geo/lib/d3-geo.min.js','geo/lib/topojson-client.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
