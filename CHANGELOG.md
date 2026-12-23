@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 (English: offline dictionary and thesaurus)
+- New Dictionary section in Homework help > English (parents can hide it per kid). Type a word to get its meaning, an example, words that mean the same and opposites; tap any of those to look it up. Read aloud and "Add to my study cards" (a "Dictionary words" deck).
+- Built in, always offline: 275 school words with simple meanings written for HW-quest, by grade band (K–2, 3–5, 6–8, 9–12), including their / there / they're-type words (tools/dict/school*.js → dict/school.js).
+- Full dictionary: about 147,000 words and phrases from WordNet 3.1 (© Princeton University, free to use with credit; dict/WORDNET-LICENSE.txt). Looked up as needed when online, or saved once as an offline pack (25.1 MB, its own cache "hq1dictc", in the Dictionary and in Parent > Family & data). Senses WordNet tags as slang, disparaging, obscene or ethnic slurs, crude words and their phrases are left out.
+- Spelling help ("Did you mean…?", swapped letters count as one change) and base words (happier → happy, children → child, running → run).
+- Offline packs are now one shared mechanism (maps + dictionary). Build with `node tools/build-dict.js <WordNet dict dir>` (see the tool's header).
+- Tests: tests/dictionary-test.js (30); english, usage and offline-pack tests updated. SW cache hq-v49.
+
 ## 2026-12-23 (Geography offline maps pack)
 - Offline maps pack: every border map from 3000 BC to today (51 files, 5.2 MB, listed in geo/pack.json) downloads once into its own cache, with a progress bar, a free-space check, resume after a dropped connection, and an update notice when the maps change. Shown on the Globe and in Parent > Family & data (size + Remove).
 - The service worker keeps the pack cache when the app updates and serves maps from it first; pack downloads skip the app cache.
