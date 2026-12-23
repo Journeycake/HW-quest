@@ -1,7 +1,7 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=9';
-import {THEMES} from './themes.js?v=9';
+import {makePigeon} from './pigeon.js?v=13';
+import {THEMES} from './themes.js?v=13';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -66,7 +66,9 @@ function effects(){
  bits=new T.InstancedMesh(new T.SphereGeometry(1,8,6),std({}),70);bits.count=0;bits.frustumCulled=false;bits.castShadow=true;scene.add(bits)}
 
 /* ---- building a level ---- */
-export function build(L){level=L;dress(L);if(stat){scene.remove(stat);stat.traverse(o=>o.geometry&&o.geometry.dispose())}stat=new T.Group();scene.add(stat);const add=m=>{stat.add(m);return m};
+// takes something out of the scene and frees its graphics memory, which removing alone doesn't do
+function drop(o){scene.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.isInstancedMesh)m.dispose()})}
+export function build(L){level=L;dress(L);if(stat)drop(stat);stat=new T.Group();scene.add(stat);const add=m=>{stat.add(m);return m};
  for(const s of L.solids){const [x0,y0,z0,x1,y1,z1,k]=s;
   if(k==='roof'||k==='roof2'){add(box(x0,y1-.35,z0,x1,y1,z1,M.roof,2));add(box(x0+.15,y0,z0+.15,x1-.15,y1-.35,z1-.15,M.brick,3));
    for(const [a,b,c,d] of [[x0,z0-.02,x1,z0+.1],[x0,z1-.1,x1,z1+.02]])add(box(a,y1-.4,b,c,y1+.02,d,M.trim)).castShadow=false}
@@ -83,8 +85,8 @@ export function build(L){level=L;dress(L);if(stat){scene.remove(stat);stat.trave
   const nx=Math.round(k.hr*2),ny=Math.round(k.hu*2),tw=k.hr*2/nx,th=k.hu*2/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=-k.hr+tw*(i+.5),b=-k.hu+th*(j+.5),t=box(a-tw/2,b-th/2,0,a+tw/2,b+th/2,.035,inRange(L,{c:ci,a,b})?M.cork:M.corkFar,2);t.castShadow=false;g.add(t)}
   for(const [a,b,c,d] of [[-k.hr-.12,-k.hu-.12,k.hr+.12,-k.hu],[-k.hr-.12,k.hu,k.hr+.12,k.hu+.12],[-k.hr-.12,-k.hu,-k.hr,k.hu],[k.hr,-k.hu,k.hr+.12,k.hu]])g.add(box(a,b,0,c,d,.08,M.coral));
   const hit=new T.Mesh(new T.PlaneGeometry(k.hr*2+1,k.hu*2+1),new T.MeshBasicMaterial({visible:false}));hit.position.z=.05;hit.userData.c=ci;g.add(hit);return hit});
- ports.forEach(p=>scene.remove(p.g));ports=(L.portals||[]).map((_,i)=>portal(i));
- cans.forEach(c=>scene.remove(c));cans=(L.cans||[]).map((_,i)=>{const g=look&&look.can?look.can(i):new T.Group();if(!g.children.length)g.add(cyl(.19,.19,.5,M.steel,0,0,0),cyl(.196,.196,.3,i%2?M.teal:M.coral,0,0,0));scene.add(g);return g});
+ ports.forEach(p=>drop(p.g));ports=(L.portals||[]).map((_,i)=>portal(i));
+ cans.forEach(drop);cans=(L.cans||[]).map((_,i)=>{const g=look&&look.can?look.can(i):new T.Group();if(!g.children.length)g.add(cyl(.19,.19,.5,M.steel,0,0,0),cyl(.196,.196,.3,i%2?M.teal:M.coral,0,0,0));scene.add(g);return g});
  const xs=L.solids.filter(s=>/roof/.test(s[6])).flatMap(s=>[s[0],s[3]]);sunLight.target.position.set((Math.min(...xs)+Math.max(...xs))/2,0,0);sunLight.position.copy(sunLight.target.position).add(V(-16,34,-19))}
 function decor(L,add){ // scenery out of the way of play
  const at=(x,z,y)=>{const g=new T.Group();g.position.set(x,y||0,z);add(g);return g};
