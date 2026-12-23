@@ -37,4 +37,6 @@ Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to
 
 ## Sounds
 
+Each bird has its own voice: a table in `VOICES` (sound.js) with calls for launch, bumps, flying, missing, winning, waiting and falling, made only from that bird's own clips. Scrap squawks, scolds and mutters; Noodle honks upwards like a question; Mop laughs like a kookaburra and squawks like a parrot; Dumpling coos and hoots, low and slow; Duchess gives peacock calls and toots; Zip chirps and chatters very fast. Every call must be a real bird noise, and no two birds share a clip (a test checks). Flaps, bumps, straw, cans and the hidden cuckoo are shared. A new bird needs its own table and clips.
+
 The bird, flap, bump, straw and can clips were made with ElevenLabs sound effects on a free plan, which asks for credit (shown on the page) and does not allow commercial use. Before HW-quest is sold or carries ads, remake them on a paid plan or replace them. The portal breeze is made in code.

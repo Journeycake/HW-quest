@@ -27,8 +27,15 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  await touch(p,'touchEnd');check('all the bird sounds are ready after the first touch',await p.waitForFunction(()=>SND.ready()===Object.keys(CLIPS).length,null,{timeout:5000}).then(()=>true,()=>false));check('letting go launches and uses a bird',await G(p,'phase')==='swing'&&await G(p,'birds')===4);
  const cam0=await p.evaluate(()=>GAME.VIEW.info().cam);await step(p,1.2);await pic(p,'2-flight');const f=await p.evaluate(()=>({cam:GAME.VIEW.info().cam,at:GAME.G.sim.mid()}));
  check('the camera follows him',f.cam[0]>cam0[0]+4&&Math.hypot(...f.cam.map((v,i)=>v-f.at[i]))<11,f);
- await until(p,'G.phase!=="fly"',15);const how=await G(p,'phase');{const h=await p.evaluate(()=>SND.played);check('he squawks, flaps and thumps on the way',['flap','thump'].every(k=>h.includes(k))&&['squawk','yelp','honk','warble','scold','cluck'].some(k=>h.includes(k)),h)}
+ await until(p,'G.phase!=="fly"',15);const how=await G(p,'phase');{const h=await p.evaluate(()=>SND.played);check('he squawks, flaps and thumps on the way',['flap','thump'].every(k=>h.includes(k))&&['squawk','scold','cluck','grunt','grumble','purr','coo'].some(k=>h.includes(k)),h)}
  {const n=await p.evaluate(()=>{SND.on=false;SND.played.length=0;SND.launch();SND.thud(30);const n=SND.played.length;SND.on=true;return n});check('sound off is silent',n===0,n)}
+ {const r=await p.evaluate(()=>{const o={},empty=[],bodies=['thump','flap','straw','can','cuckoo','jelly'],have=new Set(Object.keys(CLIPS).map(k=>k.replace(/\d+$/,'')));
+   for(const k in SIM.BIRDS){const use=new Set(),v=SND.voices[k];if(!v){empty.push(k);continue}for(const part of ['launch','hard','mid','soft','fly','miss','win','idle','fall'])for(const f of v[part]||[()=>0]){SND.played.length=0;if(!(f()>0))empty.push(k+' '+part);SND.played.forEach(x=>use.add(x))}o[k]=[...use]}
+   const all=Object.values(o).flat();
+   // and through the game: pick each bird, then play every kind of moment
+   const strays=[];for(const k in o){SND.bird(k);SND.played.length=0;for(const m of ['hello','launch','miss','win','fall'])SND[m]();SND.thud(40);SND.played.forEach(x=>{if(!o[k].includes(x)&&!bodies.includes(x))strays.push(k+' '+x)});if(!SND.played.some(x=>o[k].includes(x)))strays.push(k+' silent')}
+   SND.bird('scrap');return {o,empty,strays,shared:all.filter((x,i)=>all.indexOf(x)!==i),unused:[...have].filter(x=>!all.includes(x)&&!bodies.includes(x))}});
+  check('every bird has a call for every moment',r.empty.length===0,r.empty);check('no two birds share a call',r.shared.length===0,r.shared);check('each bird uses only its own voice',r.strays.length===0,r.strays);check('no bird clip goes unused',r.unused.length===0,r.unused)}
  // a sure win, to test the end of a level
  await p.evaluate(()=>{GAME.load(0);const G=GAME.G;G.turn=11;G.angle=51;G.power=70;GAME.launch()});await until(p,'G.phase==="won"||G.phase==="down"',15);await step(p,.7);await pic(p,'3-landed');
  check('landing in the nest wins',await G(p,'phase')==='won',how);const inNest=await p.evaluate(()=>{const c=GAME.G.sim.mid(),n=GAME.G.level.nest;return Math.hypot(c[0]-n[0],c[2]-n[2])<1.6&&c[1]-n[1]<1});check('he settles down into the nest',inNest);

@@ -1,6 +1,6 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=14';
+import * as VIEW from './scene.js?v=15';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
@@ -44,7 +44,7 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  levelButtons()}
-function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);say(BIRDS[k].name+' is in the spoon.');hud()}
+function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);SND.hello();say(BIRDS[k].name+' is in the spoon.');hud()}
 Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#tray').append(b)});
 $('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;hud()};
 function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
