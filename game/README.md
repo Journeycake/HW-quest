@@ -6,6 +6,7 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 
 - `levels.js`: the three levels as plain data (walls, cork, portals, nest).
 - `sim.js`: physics, with no drawing. Scrap is 14 balls joined by springy links (`RODS`), with limp limbs that trail in the wind (`WIND`), stepped at a fixed rate, so the same aim always gives the same flight.
+- `lines.js`: what Scrap, Noodle and Mop say. Only Scrap is playable so far.
 - `pigeon.js`: Scrap's 3D model. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 

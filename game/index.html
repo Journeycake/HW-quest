@@ -40,6 +40,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #lift i{position:absolute;left:6px;width:48px;height:48px;margin-bottom:-24px;border-radius:50%;background:var(--butter);color:var(--ink);display:grid;place-items:center;font:800 17px/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 #side{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;display:grid;gap:8px;justify-items:end}
 #side button{background:#2a2140d9}
+#pick{display:grid;gap:6px;justify-items:stretch;background:#2a2140b8;border-radius:18px;padding:8px}
+#pick span{font-size:15px;text-align:center}
+#pick button{display:flex;align-items:center;gap:8px;min-height:52px;background:var(--plum)}
+#pick button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+#pick i{width:24px;height:24px;border-radius:50%;flex:none}
+#pick .sun{background:#ffb81c;box-shadow:0 0 0 3px #d9601f}
+#pick .moon{background:radial-gradient(circle at 72% 34%,#3a35a8 0 8px,#93a2ff 9px);box-shadow:0 0 0 3px #3a35a8}
+#cams,#views,#pad{pointer-events:none}#cams button{pointer-events:auto}
+#cams{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#pad{display:grid;grid-template:"i u o" 52px "l d r" 52px/52px 52px 52px;gap:6px}
+#pad button{padding:0;font-size:20px;font-weight:800;background:#2a2140d9}
+#pad [data-c=u]{grid-area:u}#pad [data-c=l]{grid-area:l}#pad [data-c=r]{grid-area:r}#pad [data-c=d]{grid-area:d}#pad [data-c=i]{grid-area:i;font-size:26px}#pad [data-c=o]{grid-area:o;font-size:26px}
+#views{display:flex;flex-wrap:wrap;gap:6px}#views button{background:#2a2140d9}
 #credit{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:6px;margin:0;font-size:13px;color:var(--ink);background:#fff6dcb8;border-radius:8px;padding:1px 8px;pointer-events:none}
 #bub{position:absolute;left:0;top:0;background:var(--cream);color:var(--ink);font-size:22px;font-weight:800;line-height:1.1;border-radius:18px 18px 18px 4px;padding:10px 16px;pointer-events:none;white-space:nowrap}
 #card{position:absolute;inset:0;display:grid;place-items:center;background:#2a214059}
@@ -62,7 +75,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
   <div id="lift" role="slider" tabindex="0" aria-label="Angle" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="80"><i></i></div>
-  <div id="side"><button id="look" aria-pressed="false">Look around</button></div>
+  <div id="side"><button id="look" aria-pressed="false">Look around</button>
+    <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
+  <div id="cams" role="group" aria-label="Camera" hidden>
+    <div id="pad"><button data-c="u" aria-label="Camera up">▲</button><button data-c="l" aria-label="Camera left">◀</button><button data-c="r" aria-label="Camera right">▶</button><button data-c="d" aria-label="Camera down">▼</button><button data-c="i" aria-label="Zoom in">+</button><button data-c="o" aria-label="Zoom out">−</button></div>
+    <div id="views"><button data-v="all">Whole level</button><button data-v="start">Catapult</button><button data-v="nest">Nest</button><button data-v="portal">Portal</button><button data-v="top">From above</button></div>
+  </div>
   <p id="credit">Sounds: elevenlabs.io</p>
   <div id="bub" hidden></div>
   <div id="card" hidden role="dialog" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><div class="row" id="cardB"></div></div></div>
@@ -74,9 +92,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="go">Launch</button>
 </footer>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="levels.js?v=3"></script>
-<script src="sim.js?v=3"></script>
-<script src="sounds.js?v=3"></script><script src="sound.js?v=3"></script>
-<script type="module" src="main.js?v=3"></script>
+<script src="levels.js?v=4"></script>
+<script src="lines.js?v=4"></script>
+<script src="sim.js?v=4"></script>
+<script src="sounds.js?v=4"></script><script src="sound.js?v=4"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>

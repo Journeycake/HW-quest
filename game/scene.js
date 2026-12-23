@@ -1,6 +1,6 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=3';
+import {makePigeon} from './pigeon.js?v=4';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -101,9 +101,18 @@ function portal(i){const g=new T.Group(),col=i?MOON:SUN,face=new T.Mesh(new T.Ci
  scene.add(g);return {g,face,sel,ar}}
 
 /* ---- camera ---- */
-const C={pos:V(-8,5,0),at:V(8,2,0),head:V(1,0,0),hold:0,orbit:{yaw:-2.6,pitch:.5,dist:24},mode:''};
-export const orbit=(dx,dy,z)=>{const o=C.orbit;o.yaw+=dx*.007;o.pitch=Math.max(.04,Math.min(1.35,o.pitch+dy*.006));if(z)o.dist=Math.max(9,Math.min(48,o.dist*z))};
-export function resetOrbit(){C.orbit={yaw:-2.3,pitch:.16,dist:level.nest[0]>25?34:26}}
+const C={pos:V(-8,5,0),at:V(8,2,0),head:V(1,0,0),hold:0,orbit:{yaw:-2.6,pitch:.5,dist:24,at:V(11,3.2,0)},mode:''};
+export const orbit=(dx,dy,z)=>{const o=C.orbit;o.yaw+=dx*.007;o.pitch=Math.max(-.6,Math.min(1.45,o.pitch+dy*.006));if(z)o.dist=Math.max(5,Math.min(50,o.dist*z))};
+// slide the view sideways and up, by screen pixels
+export function pan(dx,dy){const o=C.orbit,k=o.dist*.0016;o.at.x+=Math.sin(o.yaw)*-dx*k;o.at.z+=Math.cos(o.yaw)*dx*k;o.at.y+=dy*k;const n=level.nest;o.at.set(Math.max(-6,Math.min(n[0]+6,o.at.x)),Math.max(0,Math.min(14,o.at.y)),Math.max(-10,Math.min(10,o.at.z)))}
+export function resetOrbit(){lookFrom('all')}
+// ready-made views for Look around
+export function lookFrom(name,f){const far=level.nest[0]>25,o={yaw:-2.3,pitch:.16,dist:far?34:26,at:V(far?15:11,3.2,0)};
+ if(name==='top')Object.assign(o,{yaw:Math.PI,pitch:1.45,dist:far?44:32});
+ else if(name==='nest')Object.assign(o,{yaw:-2.5,pitch:.5,dist:8.5,at:arr(level.nest).add(V(0,.6,0))});
+ else if(name==='start')Object.assign(o,{yaw:-2.45,pitch:.3,dist:7,at:V(0,1.8,0)});
+ else if(name==='portal'&&f){const n=f.n;Object.assign(o,{yaw:Math.abs(n[1])>.5?-2.3:Math.atan2(n[2],n[0])+.35,pitch:n[1]>.5?.75:n[1]<-.5?-.45:.15,dist:8.5,at:arr(f.o)})}
+ C.orbit=o}
 function blocked(from,to){ // how much of the way from Scrap to the camera is clear of walls
  let best=1;for(const s of level.solids){if(s[6]==='glass')continue;let t0=0,t1=1;for(let a=0;a<3;a++){const o=from.getComponent(a),d=to.getComponent(a)-o,lo=s[a]-.35,hi=s[a+3]+.35;if(Math.abs(d)<1e-6){if(o<lo||o>hi){t0=2;break}continue}let u=(lo-o)/d,v=(hi-o)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}if(t0<=t1&&t0>.001&&t0<best)best=t0}return best}
 export function jumpCut(last){ // out of a portal: put the camera to one side of the exit, looking back at him
@@ -113,7 +122,7 @@ let lastS=null;
 function loopy(){const s=lastS;if(!s||!s.fr||s.fr.length<2||!level.loopView)return false;const [a,b]=s.fr;return Math.abs(a.n[1])+Math.abs(b.n[1])>1.9&&a.n[1]*b.n[1]<0&&Math.hypot(a.o[0]-b.o[0],a.o[2]-b.o[2])<2.6}
 const tmp=V(),tmp2=V();
 function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*Math.PI/180)/(W/H))*180/Math.PI:52;let fov=Math.min(82,aimFov),rate=5,look=8;
- if(s.look){const o=C.orbit,c=tmp2.set(level.nest[0]>25?15:11,3.2,0);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
+ if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
   if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
   else{if(h>1.5)C.head.lerp(tmp.set(v[0]/h,0,v[2]/h),1-Math.exp(-2.2*dt)).normalize();const far=s.settled?4.6:6.2,side=s.settled?.5:.18;
