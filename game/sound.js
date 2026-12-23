@@ -42,6 +42,9 @@ const S={
  thud(n){const k=Math.min(1,n/40);play('thump',{vol:.35+.65*k,rate:between(1.05,1.25)-.25*k});
   if(k>.5)voice(.3,'bump',HARD);else if(k>.2)voice(.22,'bump-mid',MID);else voice(.4,'bump-soft',SOFT)},
  can(){play('can',{vol:.5,rate:between(.85,1.3)})},
+ jelly(n){play('jelly',{vol:.5+.4*Math.min(1,n/40),rate:between(.75,1.35)});if(n>8)voice(.4,'bump-mid',MID)},
+ cuckoo(far){play('cuckoo',{vol:far?.22:.9,rate:between(.96,1.06)})}, // far: a faint call, the only clue that a hidden nest is about
+ found(){busy=-9;play('cuckoo',{vol:.9});play('cuckoo',{vol:.8,delay:.85,rate:1.08});play('flap',{delay:.05,vol:.4})},
  hay(){play('straw',{vol:.7});voice(.4,'bump-soft',SOFT)},
  portal(){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),w=between(.8,1.3);s.buffer=breeze;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(350*w,t);f.frequency.exponentialRampToValueAtTime(1500*w,t+.14);f.frequency.exponentialRampToValueAtTime(300*w,t+.4);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+.42);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.45);voice(.6,'fly',FLY)},

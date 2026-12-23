@@ -1,30 +1,35 @@
-// Pigeon catapult test: touch controls, turns and the animation loop.
+// Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=5';
-const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
+import * as VIEW from './scene.js?v=6';
+const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
 const decks={},line=k=>{const all=window.LINES[G.bird][k],id=G.bird+k;let d=decks[id];if(!d||!d.length){const last=d&&d.last;d=decks[id]=all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(d.length>1&&d[d.length-1]===last)d.unshift(d.pop())}return d.last=d.pop()};
 // remarks in the air or while waiting: now and then, never on top of each other
 function remark(k,odds,secs){if(G.bubble||G.t-G.said<2.6||Math.random()>odds)return false;G.bubble=line(k);G.bubT=secs||1.5;G.said=G.t;return true}
 const LIM={turn:[-40,40],angle:[10,80],power:[10,100]},clamp=(v,[a,b])=>Math.max(a,Math.min(b,v));
-const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,bird:'scrap',said:-9,bubT:0,idle:0,acc:0,aiming:false,showAim:0,look:false};
+const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,bird:'scrap',found:new Set(),from:0,said:-9,bubT:0,idle:0,acc:0,aiming:false,showAim:0,look:false};
 const cv=$('#cv');let drag=null;
 
 /* ---- turns ---- */
-function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid)G.learned=true;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
+function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid||G.level.world>1)G.learned=true;G.low=Math.min(0,G.level.nest[1])-2.5;G.call=4;if(!G.level.secret)G.from=i;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
 function restart(){G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
 function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;hud()}
 function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
 function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
 function land(why){G.trail=G.newTrail;const c=G.sim.mid(),N=G.level.nest;G.bubT=0;
- if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say(BIRDS[G.bird].name+' is in the nest. '+G.bubble)}
+ if(why==='cuckoo'){G.phase='won';G.mood='smug';G.after=1.9;G.found.add(G.level.opens);SND.found();burst(c,30,true);G.bubble=line('cuckoo');say(BIRDS[G.bird].name+' found a hidden cuckoo nest. '+G.bubble)}
+ else if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say(BIRDS[G.bird].name+' is in the nest. '+G.bubble)}
  else{G.phase='down';G.mood=why==='still'?'dizzy':'smug';G.after=why==='gone'?1.3:1.9;SND.miss();G.bubble=line(why==='still'&&Math.hypot(c[0]-N[0],c[2]-N[2])<4?'near':why);say(G.bubble)}
  hud()}
 function next(){if(G.birds>0)return ready();
  G.phase='card';G.sim=null;G.bubble=null;card('Out of birds',`“${line('empty')}” The level starts over with ${G.level.birds} new tries. The dots still show your last shot.`,[['Try again',restart]]);hud()}
-function won(){G.phase='card';const n=G.level.birds-G.birds,last=G.i===LEVELS.length-1;
- card(n===1?'First try!':'In the nest!',(n===1?'It only took one bird.':`It took ${n} birds.`)+(last?' That was the last test level.':''),last?[['Play level 1',()=>load(0)],['Play this again',restart]]:[['Next level',()=>load(G.i+1)],['Play this again',restart]]);hud()}
+function won(){G.phase='card';const L=G.level,n=L.birds-G.birds,took=n===1?'It only took one bird.':`It took ${n} birds.`,again=['Play this again',restart],back=()=>load(G.from),next=LEVELS.findIndex((l,i)=>i>G.i&&!l.secret);
+ if(G.sim.done==='cuckoo'){const s=LEVELS.findIndex(l=>l.id===L.opens);card('A cuckoo nest!',`You found a hidden nest. It opens a secret level: ${LEVELS[s].name}.`,[['Go to the secret level',()=>load(s)],['Stay here',restart]])}
+ else if(L.secret)card(n===1?'First try!':'Secret level done!',took,[['Back to level '+number(LEVELS[G.from]),back],again]);
+ else if(next<0)card(`World ${L.world} done!`,took+' That was the last level for now.',[['Play level 1',()=>load(LEVELS.findIndex(l=>l.world===L.world))],again]);
+ else if(LEVELS[next].world!==L.world)card(`World ${L.world} done!`,took,[[`Start World ${LEVELS[next].world}`,()=>load(next)],again]);
+ else card(n===1?'First try!':'In the nest!',took,[['Next level',()=>load(next)],again]);hud()}
 function card(t,p,bs){$('#cardT').textContent=t;$('#cardP').textContent=p;$('#cardB').replaceChildren(...bs.map(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='main';b.onclick=()=>{SND.wake();$('#card').hidden=true;f()};return b}));$('#card').hidden=false;const f=$('#cardB button');if(f)f.focus({preventScroll:true})}
 const say=s=>{$('#say').textContent=s};
 
@@ -38,11 +43,18 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  $('#flock').hidden=!aim||G.look;document.querySelectorAll('#flock button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
- document.querySelectorAll('#levels button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.i))}
+ levelButtons()}
 function setBird(k){if(G.phase!=='aim'||k===G.bird)return;G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);say(BIRDS[k].name+' is in the spoon.');hud()}
 Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#flock').append(b)});
 function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
-LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Level '+(i+1)+': '+l.name);b.onclick=()=>{SND.wake();setLook(false);load(i)};$('#levels').append(b)});
+// five numbered levels, then the world's two secret ones, which stay a ? until their nest is found
+const number=l=>LEVELS.filter(k=>k.world===l.world&&!k.secret).indexOf(l)+1;
+let shown=0;
+function levelButtons(){const w=G.level.world;if(shown!==w){shown=w;$('#world').value=w;$('#levels').replaceChildren(...LEVELS.flatMap((l,i)=>{if(l.world!==w)return[];const b=document.createElement('button');b.dataset.i=i;if(l.secret)b.className='secret';
+  b.onclick=()=>{SND.wake();if(l.secret&&!G.found.has(l.id)){$('#tip').textContent='A secret level. Find the hidden cuckoo nest in this world to open it.';SND.cuckoo(true);return}setLook(false);load(i)};return[b]}))}
+ document.querySelectorAll('#levels button').forEach(e=>{const i=+e.dataset.i,l=LEVELS[i],open=!l.secret||G.found.has(l.id);e.textContent=l.secret?(open?'★':'?'):number(l);e.classList.toggle('shut',!open);e.setAttribute('aria-pressed',i===G.i);e.setAttribute('aria-label',l.secret?(open?'Secret level: '+l.name:'Secret level, not found yet'):`Level ${number(l)}: ${l.name}`)})}
+$('#world').replaceChildren(...WORLDS.map(w=>{const o=document.createElement('option');o.value=w.id;o.textContent=`World ${w.id}: ${w.name}`;return o}));$('#world').hidden=WORLDS.length<2;
+$('#world').onchange=e=>{SND.wake();setLook(false);load(LEVELS.findIndex(l=>l.world===+e.target.value))};
 $('#again').onclick=()=>{SND.wake();setLook(false);restart()};
 $('#look').onclick=()=>{SND.wake();setLook(!G.look)};
 document.querySelectorAll('#pick button').forEach((b,i)=>b.onclick=()=>{SND.wake();if(!canMove())return;G.sel=i;G.idle=0;hud()});
@@ -102,7 +114,7 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 /* ---- animation ---- */
 function burst(p,n,star){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':['#8fa0ab','#cdd6da','#3fae7c'][i%3]})}}
 function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
- if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else SND.hay();
+ if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else if(top.on==='jelly'){SND.jelly(top.n);VIEW.wobble(top.p)}else SND.hay();
  if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
 function sitting(p){ // waiting in the spoon: wings tucked, legs out, head bobbing
@@ -118,21 +130,22 @@ function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G
  if(G.bubble&&G.bubT>0&&(G.bubT-=dt)<=0)G.bubble=null;
  if(G.look&&G.cam)turnCam(G.cam,dt);
  if(G.phase==='aim'){if(drag||G.look){G.idle=0;if(G.bubT>0)G.bubble=null}else if((G.idle+=dt)>9){G.idle=-6;if(remark('wait',1,2.8))SND.idle()}}
+ if(G.phase==='aim'&&G.level.cuckoo&&!G.found.has(G.level.opens)&&(G.call-=dt)<0){G.call=14+Math.random()*8;SND.cuckoo(true)}
  if(G.phase==='swing'){G.swing+=dt/.14;if(G.swing>=1)fly()}
  if(G.phase==='fly'){G.acc+=dt;while(G.acc>=DT&&!G.sim.done){const j=G.sim.jumps;G.sim.step();G.acc-=DT;
    if(G.sim.jumps!==j){SND.portal(G.sim.last.to);VIEW.jumpCut(G.sim.last);remark(G.sim.jumps>3?'loop':'portal',G.sim.jumps>3?.35:.5)}
    G.trailT+=DT;if(G.trailT>.07&&G.newTrail.length<160){G.trailT=0;G.newTrail.push(G.sim.mid())}}
   hits();G.portals=G.sim.portals.map(p=>({...p}));
   {const f=G.sim.flapping();if(f&&!G.flapped&&G.sim.t>.5)SND.flap();G.flapped=f} // one flurry of wing noise per burst of panic
-  if(!G.fell&&G.sim.mid()[1]<-2.5){G.fell=true;SND.fall()}
+  if(!G.fell&&G.sim.mid()[1]<G.low){G.fell=true;SND.fall()}
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   if(G.sim.done)land(G.sim.done)}
  else if(G.phase==='down'||G.phase==='won'){G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>-14)G.sim.step(true);G.acc-=DT}if(G.phase==='down')hits();G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
 function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||G.phase==='card'?1:0,sp=spoon(G.turn,G.angle,pw,k),L=G.level;
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);
- const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-GRAV*t*t/2,r[2]+d[2]*v*t])}}
- return {t:G.t,portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<-3,
+ const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-(L.grav||GRAV)*t*t/2,r[2]+d[2]*v*t])}}
+ return {t:G.t,portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
   cans:G.sim?G.sim.cans:(L.cans||[]).map(c=>({p:[c[0],c[1]+.25,c[2]],rot:0})),arc,trail:G.sim?G.newTrail:G.trail,bits:G.bits,shake:G.shake}}
 function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?1.3:G.bird==='noodle'?2.5:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
 let last=0,slow=0,q=1;
