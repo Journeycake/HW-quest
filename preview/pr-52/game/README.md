@@ -27,7 +27,7 @@ All of them leave the spoon the same way, so the aiming dots are right for each.
 - **Duchess** opens her tail as she falls and comes down a little slower (`chute`). She folds it above a portal and at high speed.
 - **Zip** is pulled into her first portal from a bit farther away (`tug`). It turns her but never speeds her up.
 
-To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and a voice pitch (`sound.js`).
+To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
 
 After changing a level or a bird, run the tests: they try every level with every bird.
 
@@ -36,5 +36,7 @@ After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old c
 Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to check that each level, secret level and cuckoo nest can be reached, and that level 5 needs a mid-flight portal move. `node tests/game-ui-test.js` plays the game with touch at iPad size. `node tests/game-worlds-test.js 2` and `node tests/game-worlds-ui-test.js` do the same for World 2 on; a new world adds its proofs to the lists at the top of each.
 
 ## Sounds
+
+Each bird has its own voice: a table in `VOICES` (sound.js) with calls for launch, bumps, flying, missing, winning, waiting and falling, made only from that bird's own clips. Scrap squawks, scolds and mutters; Noodle honks upwards like a question; Mop laughs like a kookaburra and squawks like a parrot; Dumpling coos and hoots, low and slow; Duchess gives peacock calls and toots; Zip chirps and chatters very fast. Every call must be a real bird noise, and no two birds share a clip (a test checks). Flaps, bumps, straw, cans and the hidden cuckoo are shared. A new bird needs its own table and clips.
 
 The bird, flap, bump, straw and can clips were made with ElevenLabs sound effects on a free plan, which asks for credit (shown on the page) and does not allow commercial use. Before HW-quest is sold or carries ads, remake them on a paid plan or replace them. The portal breeze is made in code.
