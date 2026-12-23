@@ -104,4 +104,33 @@ function machupicchu(h){const {T,tex,std,box,cyl,rnd}=h;
   can:i=>{const g=new T.Group();g.add(ball(i%3?M.spud:M.spud2,0,0,0,.24,.25,.28));return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(llama(1.6,-w+1.3,-.7,M.wool,1),llama(-.6,-w+1.2,.4,M.wool2,.72),llama(2.6,w-1.4,2.4,M.wool,.95));put(weld(T,G,true))}}}
 
-export const THEMES={pyramid,colosseum,machupicchu};
+/* ---- The Great Wall of China, about 1570: brick watchtowers along the ridges, with smoke and drums to pass on a signal. ---- */
+function greatwall(h){const {T,tex,std,box,cyl,rnd}=h;
+ const brick=blocks(h,[36,13,63],'#8b8272',8,4,9),pave=blocks(h,[38,15,70],'#a09684',4,4,6);
+ const skin=tex(256,256,(g,w,H)=>{g.fillStyle='#f2dfb6';g.fillRect(0,0,w,H);for(let i=0;i<120;i++){g.fillStyle='#e6cd9a55';g.beginPath();g.arc(rnd(i)*w,rnd(i+.5)*H,6+rnd(i+.2)*22,0,7);g.fill()}g.strokeStyle='#b8322f';g.lineWidth=26;g.strokeRect(0,0,w,H);g.fillStyle='#f0c052';for(let i=0;i<16;i++)for(const [x,y] of [[i*16+8,7],[i*16+8,H-7],[7,i*16+8],[w-7,i*16+8]]){g.beginPath();g.arc(x,y,3.4,0,7);g.fill()}g.strokeStyle='#c4483d';g.lineWidth=5;g.beginPath();g.arc(w/2,H/2,50,0,7);g.stroke()});
+ const hill=tex(256,256,(g,w,H)=>{g.fillStyle='#7f9a55';g.fillRect(0,0,w,H);for(let i=0;i<900;i++){g.fillStyle=['#8fa85f','#6d8a4b','#b59a4c','#96a85a'][i%4];g.beginPath();g.arc(rnd(i+.3)*w,rnd(i+.7)*H,2+rnd(i)*5,0,7);g.fill()}},true);
+ const M={brick:std({map:brick}),roof:std({map:pave}),board:std({map:brick}),plum:std({map:brick}),teal:std({color:'#a8342f'}),jelly:std({map:skin,roughness:.7}),trim:std({color:'#d9cfb8'}),hill:std({map:hill,roughness:1}),leaf:[ '#c8552f','#d98b34','#6f8f45','#a83c30'].map(c=>std({color:c,roughness:1})),lamp:std({color:'#e23c30',emissive:'#c22a18',emissiveIntensity:.45}),gold:std({color:'#f2c14e'}),dark:std({color:'#3a3238'}),smoke:new T.MeshBasicMaterial({color:'#f1ece6',transparent:true,opacity:.55,depthWrite:false})};
+ const far=new T.Group(),ease=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+ // the hills, flat under the play area, with a high ridge for the wall to run along
+ const lineZ=x=>16*Math.sin((x-40)/19)+9,ground=(x,z)=>{const d=Math.hypot((x-18)/1.25,z),up=ease(26,78,d),n=Math.sin(x*.061+1.3)*Math.cos(z*.073)+.55*Math.sin(x*.131-z*.097),r=Math.exp(-Math.pow((z-lineZ(x))/13,2))*ease(48,82,x);return -14+up*(9+7*n)+r*(13+6*Math.sin(x*.12))};
+ {const g=new T.PlaneGeometry(340,340,56,56);g.rotateX(-Math.PI/2);g.translate(30,0,0);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){p.setY(i,ground(p.getX(i),p.getZ(i)));u.setXY(i,p.getX(i)/14,p.getZ(i)/14)}g.computeVertexNormals();far.add(new T.Mesh(g,M.hill))}
+ // the wall itself, climbing and dropping with the ridge
+ const dir=(a,b,y0,y1,w,m,uv)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),o=box(-l/2,y0,-w/2,l/2,y1,w/2,m,uv),g=new T.Group();g.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);g.rotation.set(0,-Math.atan2(b[2]-a[2],b[0]-a[0]),Math.asin((b[1]-a[1])/l),'YXZ');g.add(o);far.add(g);return [g,l]};
+ const tower=(x,y,z,s)=>{const g=new T.Group();g.add(box(-3,-5,-3,3,5.4,3,M.brick,3),box(-3.3,5.4,-3.3,3.3,5.9,3.3,M.trim));for(let i=0;i<4;i++)for(const k of [-1,1]){g.add(box(-3.3+i*1.9,5.9,k*3-.3,-2.4+i*1.9,7,k*3+.3,M.brick,3),box(k*3-.3,5.9,-3.3+i*1.9,k*3+.3,7,-2.4+i*1.9,M.brick,3))}for(const q of [-1.7,0,1.7])g.add(box(-3.06,2,q-.42,-3,3.7,q+.42,M.dark),box(q-.42,2,-3.06,q+.42,3.7,-3,M.dark),box(q-.42,2,3,q+.42,3.7,3.06,M.dark));g.position.set(x,y,z);g.scale.setScalar(s);far.add(g)};
+ const pt=x=>[x,ground(x,lineZ(x))+1.5,lineZ(x)];
+ for(let x=56;x<150;x+=4){const a=pt(x),b=pt(x+4),[g,l]=dir(a,b,-4,2,4,M.brick,3);for(const k of [-1,1])for(let q=-l/2+.4;q<l/2-.5;q+=1.7)g.add(box(q,2,k*1.8-.2,q+.95,3,k*1.8+.2,M.trim))}
+ for(const [i,x] of [60,78,96,116,138].entries()){const p=pt(x);tower(p[0],p[1]+.6,p[2],1.05);
+  if(i===1||i===3)for(let k=0;k<9;k++){const m=new T.Mesh(new T.SphereGeometry(1,9,7),M.smoke),q=.8+k*.34;m.scale.set(q,q*.9,q);m.position.set(p[0]+k*k*.12,p[1]+9+k*1.9,p[2]-k*.5+(rnd(k+i)-.5));far.add(m)}}
+ // autumn trees
+ for(let i=0;i<165;i++){const x=-60+rnd(i)*190,z=-95+rnd(i+.5)*190;if(x>-18&&x<58&&Math.abs(z)<18||Math.abs(z-lineZ(x))<5&&x>52)continue;const q=1.3+rnd(i+.2)*1.7,m=new T.Mesh(new T.IcosahedronGeometry(1,1),M.leaf[Math.floor(rnd(i+.8)*4)]);m.scale.set(q,q*1.15,q);m.position.set(x,ground(x,z)+q*.8,z);far.add(m)}
+ const lantern=()=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.25,14,10),M.lamp);b.scale.y=.86;g.add(b,cyl(.12,.12,.07,M.gold,0,.22,0,12),cyl(.12,.12,.07,M.gold,0,-.22,0,12),cyl(.025,.05,.2,M.gold,0,-.34,0,6));return g};
+ return {fog:'#e9e0cf',mats:M,far:weld(T,far),
+  sky:skyTex(h,[[0,'#4a8fc6'],[.4,'#8fc2dc'],[.6,'#d3e4e0'],[.74,'#f8e6c4'],[.86,'#f2c79c'],[1,'#d9b08c']]),
+  can:()=>weld(T,lantern(),true),
+  decor(L,put){const G=new T.Group(),[x0,,z0,e,,z1]=L.solids[0];
+   // battlements along both sides, kept behind the catapult so they never touch a flight
+   for(const z of [z0+.25,z1-.25])for(let x=x0+.2;x<Math.min(e,3.4)-1;x+=1.7)G.add(box(x,0,z-.22,x+1,.95,z+.22,M.brick,2));
+   for(const [x,z] of [[-4.6,z0+1.3],[-4.6,z1-1.3]]){G.add(cyl(.06,.06,2.6,M.teal,x,1.3,z,8),box(x-.04,2.5,z-.04,x+.7,2.58,z+.04,M.teal));const l=lantern();l.scale.setScalar(1.5);l.position.set(x+.6,2.08,z);G.add(l)}
+   put(weld(T,G,true))}}}
+
+export const THEMES={pyramid,colosseum,machupicchu,greatwall};
