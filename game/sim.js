@@ -54,6 +54,7 @@ const v0=(d,v)=>[d[0]*v,d[1]*v,d[2]*v];
 Sim.prototype={
  mid(){return mix(mix([0,0,0],this.b[0].p,.5),this.b[1].p,.5)},
  vel(){return mix(mix([0,0,0],this.b[0].v,.5),this.b[1].v,.5)},
+ flapping(){return this.t%1.05<.38&&len(this.vel())>4},
  frames(){return this.portals.map(p=>frame(this.L,p))},
  straddling(){return this.b.some(q=>q.hole!==null)},
  movePortal(i,p){this.pending[i]={...p}}, // if Scrap is halfway through, the move waits until he is clear
@@ -89,7 +90,7 @@ Sim.prototype={
   for(let s=0;s<SUB;s++){
    // panic flapping: the wings push off his own chest, so it never changes where he is headed
    // it comes in short bursts, one wing out of time with the other, and in between he goes completely limp
-   if(this.t%1.05<.38&&len(this.vel())>4){const f=sub(B[0].p,B[1].p),r=sub(B[3].p,B[2].p),up=cross(r,f),l=len(up)||1;
+   if(this.flapping()){const f=sub(B[0].p,B[1].p),r=sub(B[3].p,B[2].p),up=cross(r,f),l=len(up)||1;
     for(const n of ['tipL','tipR','elbowL','elbowR']){const q=B[IX[n]],c=B[0],e=Math.sin(this.t*34+(n.endsWith('L')?0:1.9))*330*h/l*(n[0]==='t'?1:.5);q.v=mix(q.v,up,e);c.v=mix(c.v,up,-e*q.m/c.m)}}
    // wind: his head, wingtips and feet trail behind and flutter like laundry; the body takes the equal push back
    {const v=this.vel(),sp=len(v);if(sp>3&&!this.straddling()){const side=B[3],k=Math.min(sp,14)*h;

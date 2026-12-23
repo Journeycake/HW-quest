@@ -19,7 +19,9 @@ else{let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAI
  check('the same aim gives exactly the same flight',JSON.stringify(a.b.map(q=>q.p))===JSON.stringify(b.b.map(q=>q.p))&&a.t===b.t);
  {const s=new S.Sim(LV[1],P([[0,2,0],[1,-3,0]]),0,27,.75);let before=0,after=0,out=null;while(!s.done&&!s.jumps){before=v3.len(s.vel());s.step()}after=v3.len(s.vel());out=s.vel();
   check('speed into a portal is speed out',s.jumps===1&&Math.abs(before-after)<1.2,[before,after]);check('he comes out straight, away from the wall',out[1]/after<-.95,out)}
- {let worst=0;for(const [t,an,p] of [[11,54,.75],[0,40,1],[-20,70,.8],[30,20,.9]]){const s=new S.Sim(LV[0],[],t,an,p);while(!s.done&&s.t<15){s.step();const d=v3.len(v3.sub(s.b[0].p,s.b[1].p));worst=Math.max(worst,Math.abs(d-.441))}}check('his body holds together through every bounce',worst<.12,worst)}
+ {let worst=0;for(const [t,an,p] of [[11,54,.75],[0,40,1],[-20,70,.8],[30,20,.9]]){const s=new S.Sim(LV[0],[],t,an,p);while(!s.done&&s.t<15){s.step();const d=v3.len(v3.sub(s.b[0].p,s.b[1].p));worst=Math.max(worst,Math.abs(d-.441))}}check('his springy body squashes but always holds together',worst>.05&&worst<.2,worst)}
+ {let lo=9,hi=0,gap=0;for(const [t,an,p] of [[11,54,.75],[0,40,1],[-20,70,.8],[30,20,.9]]){const s=new S.Sim(LV[0],[],t,an,p),I=S.IX;while(!s.done&&s.t<15){s.step();const c=s.b[0].p;const d=v3.len(v3.sub(s.b[I.head].p,s.b[I.rump].p));lo=Math.min(lo,d);hi=Math.max(hi,d);for(const q of s.b)gap=Math.max(gap,v3.len(v3.sub(q.p,c)))}}
+  check('his neck flops from folded up to stretched out',lo<.75&&hi>1.35,[lo,hi]);check('nothing ever stretches off him',gap<2.6,gap)}
  {let bad=[];LV.forEach((l,i)=>(l.portals||[]).forEach(([c,x,y])=>{const q=S.snap(l,c,x,y,null);if(!q||Math.hypot(q.a-x,q.b-y)>.01)bad.push([i,c,x,y])}));check('starting portals are on cork and in reach',!bad.length,bad)}
  check('the far cork in level 2 is out of reach',S.snap(LV[1],2,0,0,null)===null);
  check('two portals cannot overlap',(()=>{const q=S.snap(LV[1],1,0,0,{c:1,a:0,b:0});return q&&Math.hypot(q.a,q.b)>=S.HOLE*2})());

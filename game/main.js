@@ -1,6 +1,6 @@
 // Pigeon catapult test: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=2';
+import * as VIEW from './scene.js?v=3';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,GRAV,v3}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LINES={still:['Meant to do that.','The roof was in my way.','Again. But with more style.','Ten out of ten landing.','Who put that there?','I was just looking around.'],gone:['See you downstairs!','I took the scenic route.','That is one way to leave.'],time:['I live here now.']};
@@ -87,8 +87,8 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 /* ---- animation ---- */
 function burst(p,n,star){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':['#8fa0ab','#cdd6da','#3fae7c'][i%3]})}}
 function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
- if(!top||top.n<5||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else SND.hay();
- if(top.n>12){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
+ if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else SND.hay();
+ if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
 function sitting(p){ // waiting in the spoon: wings tucked, legs out, head bobbing
  const n=Math.sin(G.t*2.2),c=Math.cos(G.turn*rad),s=Math.sin(G.turn*rad),q={kneeL:[.5,-.2,-.26],kneeR:[.5,-.2,.26],footL:[.84,-.16+.05*n,-.3],footR:[.84,-.16-.05*n,.3],elbowL:[-.34,.02,-.56],elbowR:[-.34,.02,.56],tipL:[-.84,-.1,-.5],tipR:[-.84,-.1,.5],head:[.42+.07*n,.78+.02*Math.abs(n),0],neck:[.33+.02*n,.42,0]};
@@ -100,10 +100,11 @@ function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G
    if(G.sim.jumps!==j){SND.portal(G.sim.last.to);VIEW.jumpCut(G.sim.last)}
    G.trailT+=DT;if(G.trailT>.07&&G.newTrail.length<160){G.trailT=0;G.newTrail.push(G.sim.mid())}}
   hits();G.portals=G.sim.portals.map(p=>({...p}));
+  {const f=G.sim.flapping();if(f&&!G.flapped&&G.sim.t>.5)SND.flap();G.flapped=f} // one flurry of wing noise per burst of panic
   if(!G.fell&&G.sim.mid()[1]<-2.5){G.fell=true;SND.fall()}
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   if(G.sim.done)land(G.sim.done)}
- else if(G.phase==='down'||G.phase==='won'){G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>-14)G.sim.step(true);G.acc-=DT}G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
+ else if(G.phase==='down'||G.phase==='won'){G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>-14)G.sim.step(true);G.acc-=DT}if(G.phase==='down')hits();G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
 function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||G.phase==='card'?1:0,sp=spoon(G.turn,G.angle,pw,k),L=G.level;
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);

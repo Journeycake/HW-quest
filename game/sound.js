@@ -1,27 +1,39 @@
-// All sounds are made in code: no files to load, and nothing borrowed.
+// Scrap's sounds: short bird clips from sounds.js, played with a different take, pitch and
+// length each time so he never sounds like a machine. The only thing made in code is the soft portal breeze.
 (function(root){
-let ac=null,out=null,on=true,noise=null;
+let ac=null,out=null,on=true,breeze=null,lastVoice=-9;const bank={},lastTake={};
 function wake(){ // iPad only lets sound start from a tap
- if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
-  noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
+  const squeeze=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.9;out.connect(squeeze).connect(ac.destination);
+  breeze=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=breeze.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  for(const k in root.CLIPS)decode(k,root.CLIPS[k])}
  if(ac.state!=='running')ac.resume().catch(()=>{})}
-const ok=()=>on&&ac&&ac.state==='running';
-function tone(f0,f1,dur,vol,type,delay){const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02);return o}
-function hiss(freq,dur,vol){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+dur)}
-// a coo is a low note with a fast throaty wobble
-function coo(f,dur,delay){const o=tone(f,f*.86,dur,.3,'triangle',delay),l=ac.createOscillator(),lg=ac.createGain(),t=ac.currentTime+(delay||0);l.frequency.value=27;lg.gain.value=f*.09;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+dur)}
+function decode(k,b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+ // MP3 adds a sliver of silence at the front; skipping it keeps a thump in time with the bump
+ ac.decodeAudioData(u.buffer,b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;bank[k]={b,from:Math.max(0,i/b.sampleRate-.004)}},()=>{})}
+// kind: 'squawk' plays one of squawk1, squawk2... but never the same take twice running
+function play(kind,o){o=o||{};const all=Object.keys(bank).filter(k=>k.replace(/\d+$/,'')===kind),fresh=all.filter(k=>k!==lastTake[kind]),list=fresh.length?fresh:all;if(!list.length)return;
+ const k=list[Math.floor(Math.random()*list.length)],c=bank[k],s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+(o.delay||0),r=(o.rate||1)*(.93+Math.random()*.14);lastTake[kind]=k;
+ s.buffer=c.b;s.playbackRate.setValueAtTime(r,t);if(o.slide)s.playbackRate.linearRampToValueAtTime(r*o.slide,t+(o.long||1));
+ const v=o.vol===undefined?1:o.vol;g.gain.setValueAtTime(v,t);if(o.long){g.gain.setValueAtTime(v,t+o.long*.6);g.gain.linearRampToValueAtTime(0,t+o.long)}
+ s.connect(g).connect(out);s.start(t,c.from);if(o.long)s.stop(t+o.long+.02);api.played.push(kind);if(api.played.length>60)api.played.shift()}
+// one beak, so one noise at a time
+function voice(gap,f){if(ac.currentTime-lastVoice<gap)return;lastVoice=ac.currentTime;f()}
+const squeak=v=>play('squawk',{rate:1.45+Math.random()*.5,long:.12+Math.random()*.12,vol:v});
 const S={
- launch(){hiss(900,.22,.5);tone(140,520,.16,.35,'square');coo(620,.4,.1)},
- thud(n){const k=Math.min(1,n/40);tone(150+60*Math.random(),55,.16,.25+.45*k);hiss(300,.09,.2*k+.05);if(k>.35)tone(760+240*Math.random(),380,.13,.2,'sawtooth',.03)},
- can(){tone(1250+500*Math.random(),900,.12,.1,'square')},
- hay(){hiss(1800,.25,.4)},
- portal(i){tone(i?300:520,i?900:210,.2,.22);tone(i?450:780,i?1350:320,.2,.1)},
- stick(){tone(420,300,.06,.2,'square')},
- miss(){coo(330,.28);coo(270,.5,.32)},
- fall(){tone(1100,160,1,.16,'triangle')},
- win(){coo(420,.16);coo(530,.16,.17);coo(640,.42,.34);[660,830,990].forEach((f,i)=>tone(f,f,.3,.12,'triangle',.4+i*.09))}};
-const api={wake,get on(){return on},set on(v){on=v}};
-for(const k in S)api[k]=(...a)=>{if(ok())S[k](...a)};
+ launch(){play('thump',{rate:1.5,vol:.5});voice(0,()=>play('squawk',{vol:.8,rate:1.08}));play('flap',{delay:.12,vol:.8})},
+ flap(){play('flap',{vol:.65,rate:1.05})},
+ thud(n){const k=Math.min(1,n/40);play('thump',{vol:.35+.65*k,rate:1.12-.25*k});
+  if(k>.5)voice(.3,()=>play('squawk',{vol:.5+.3*k,rate:1.2,long:.32}));else if(k>.2)voice(.22,()=>squeak(.6));else voice(.35,()=>play('grunt',{vol:.7,rate:1.25,long:.25}))},
+ can(){play('can',{vol:.5})},
+ hay(){play('straw',{vol:.7});voice(.4,()=>play('grunt',{vol:.7,rate:1.1}))},
+ portal(){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=breeze;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(1500,t+.14);f.frequency.exponentialRampToValueAtTime(300,t+.4);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+.42);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.45);voice(.3,()=>squeak(.45))},
+ stick(){play('thump',{rate:2.2,vol:.35,long:.12})},
+ miss(){voice(0,()=>play('grumble',{delay:.25}))},
+ fall(){voice(0,()=>{play('squawk',{slide:.7,long:.5,vol:.8});play('squawk',{delay:.5,slide:.7,long:.45,vol:.4,rate:.95});play('squawk',{delay:.95,slide:.7,long:.4,vol:.16,rate:.9})});play('flap',{delay:.2,vol:.4})},
+ win(){voice(0,()=>play('happy',{delay:.1}));play('flap',{delay:.05,vol:.4})}};
+const api={wake,played:[],ready:()=>Object.keys(bank).length,get on(){return on},set on(v){on=v;if(out)out.gain.value=v?.9:0}};
+for(const k in S)api[k]=(...a)=>{if(on&&ac&&ac.state==='running')S[k](...a)};
 root.SND=api;
 })(this);

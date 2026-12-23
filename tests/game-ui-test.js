@@ -23,10 +23,11 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  {const r=await p.$eval('#lift',e=>{const r=e.getBoundingClientRect();return [r.left+30,r.top,r.bottom]});await drag(p,r[0],r[2]-40,r[0],r[2]-30-(r[2]-r[1]-60)*44/70);check('the angle slider sets the angle',Math.abs(await G(p,'angle')-54)<=1,await G(p,'angle'))}
  for(let k=await G(p,'angle');k!==54;k=await G(p,'angle'))await p.click(`[data-d="${k<54?'a+':'a-'}"]`);
  await drag(p,600,300,600,479,false);await step(p,.1);await pic(p,'1-aim');const pw=await G(p,'power');check('pulling back sets the power',pw>60&&pw<90,pw);
- await touch(p,'touchEnd');check('letting go launches and uses a bird',await G(p,'phase')==='swing'&&await G(p,'birds')===4);
+ await touch(p,'touchEnd');check('all the bird sounds are ready after the first touch',await p.waitForFunction(()=>SND.ready()===Object.keys(CLIPS).length,null,{timeout:5000}).then(()=>true,()=>false));check('letting go launches and uses a bird',await G(p,'phase')==='swing'&&await G(p,'birds')===4);
  const cam0=await p.evaluate(()=>GAME.VIEW.info().cam);await step(p,1.2);await pic(p,'2-flight');const f=await p.evaluate(()=>({cam:GAME.VIEW.info().cam,at:GAME.G.sim.mid()}));
  check('the camera follows him',f.cam[0]>cam0[0]+4&&Math.hypot(...f.cam.map((v,i)=>v-f.at[i]))<11,f);
- await until(p,'G.phase!=="fly"',15);const how=await G(p,'phase');
+ await until(p,'G.phase!=="fly"',15);const how=await G(p,'phase');{const h=await p.evaluate(()=>SND.played);check('he squawks, flaps and thumps on the way',['squawk','flap','thump'].every(k=>h.includes(k)),h)}
+ {const n=await p.evaluate(()=>{SND.on=false;SND.played.length=0;SND.launch();SND.thud(30);const n=SND.played.length;SND.on=true;return n});check('sound off is silent',n===0,n)}
  // a sure win, to test the end of a level
  await p.evaluate(()=>{GAME.load(0);const G=GAME.G;G.turn=11;G.angle=51;G.power=70;GAME.launch()});await until(p,'G.phase==="won"||G.phase==="down"',15);await step(p,.7);await pic(p,'3-landed');
  check('landing in the nest wins',await G(p,'phase')==='won',how);const inNest=await p.evaluate(()=>{const c=GAME.G.sim.mid(),n=GAME.G.level.nest;return Math.hypot(c[0]-n[0],c[2]-n[2])<1.6&&c[1]-n[1]<1});check('he settles down into the nest',inNest);
@@ -39,7 +40,7 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  await p.click('#look');await step(p,1);const c0=await p.evaluate(()=>GAME.VIEW.info().cam);await drag(p,300,560,500,560);await step(p,.6);const c1=await p.evaluate(()=>GAME.VIEW.info().cam);check('Look around: a drag moves the view',Math.hypot(...c0.map((v,i)=>v-c1[i]))>3&&await G(p,'phase')==='aim');await pic(p,'4-look');await p.click('#look');
  await p.evaluate(()=>{GAME.G.learned=false;GAME.load(1);GAME.G.angle=27;GAME.G.power=75;GAME.launch()});await until(p,'G.sim',2);await step(p,.1);{const q=await corkAt(p,0,-1.5,0);await touch(p,'touchStart',...q);await touch(p,'touchEnd')}await step(p,.05);ps=await G(p,'portals');check('level 2: portals stay put in the air before the trick is taught',ps[0].a===2&&ps[1].a===3,ps);
 
- await p.evaluate(()=>GAME.load(2));await step(p,1);await p.evaluate(()=>{GAME.place(1,{c:1,a:0,b:0});GAME.G.angle=36;GAME.G.power=80});await p.click('#go');
+ await p.evaluate(()=>GAME.load(2));await step(p,1);await p.evaluate(()=>{GAME.place(1,{c:1,a:0,b:0});GAME.G.angle=36;GAME.G.power=70});await p.click('#go');
  check('level 3: he falls round and round',await until(p,'G.sim&&G.sim.jumps>=4',12));await step(p,.2);await pic(p,'5-loop');
  {const q=await corkAt(p,2,0,0),r=await p.evaluate(()=>[innerWidth,innerHeight]);check('the escape cork is on screen during the loop',q[0]>40&&q[0]<r[0]-40&&q[1]>70&&q[1]<r[1]-90,q);await touch(p,'touchStart',...q);await touch(p,'touchEnd')}
  await until(p,'G.sim.last.g.n[0]===1||G.phase!=="fly"',4);check('one tap mid-flight moves the moon portal',(await G(p,'portals'))[1].c===2);await step(p,.4);await pic(p,'6-escape');
