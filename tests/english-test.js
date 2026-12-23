@@ -29,7 +29,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
 
  /* ---- spelling ---- */
  const A=await dev(BASE);await eng(A);
- check('English opens on Spelling & words with three sections',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Spelling & words|Reading|Writing'&&/Look, say, cover, write, check/.test(await text(A)));
+ check('English opens on Spelling & words with four sections',(await A.$$eval('.eSec button',x=>x.map(e=>e.textContent))).join('|')==='Spelling & words|Reading|Writing|Dictionary'&&/Look, say, cover, write, check/.test(await text(A)));
  await A.fill('#spNewN','Week 5');await A.click('#spNewF button');await w(A);
  check('new list opens the word editor with spelling-friendly box',await A.getAttribute('#sF','autocorrect')==='off'&&!(await A.getAttribute('#sB','required')));
  await A.fill('#sF','because');await A.click('#sCardF button');await w(A);
@@ -133,10 +133,10 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const pd=(await L(P)).decks[0];check('parent spelling list made with words, no = needed',pd.kind==='spell'&&pd.cards.length===2&&pd.by==='parent');
  check('parent list shows it as a spelling list',/spelling list · 2 words/.test(await text(P)));
  await P.click('[data-a=pdEdit]');await w(P);check('Open goes to English > Spelling & words',await P.getAttribute('.hSub [data-h=english]','aria-selected')==='true'&&await has(P,'#sCardF'));
- await unlock(P);await psub(P,'kids');await P.uncheck('input[name=hs][value=read]');await P.uncheck('input[name=hs][value=write]');await P.click('#hhF button.go');await w(P,250);
- await eng(P);check('with Reading and Writing hidden, English shows Spelling only, no section row',!(await has(P,'.eSec'))&&(await has(P,'#spNewF')||await has(P,'#sCardF')));
+ await unlock(P);await psub(P,'kids');await P.uncheck('input[name=hs][value=read]');await P.uncheck('input[name=hs][value=write]');await P.uncheck('input[name=hs][value=dict]');await P.click('#hhF button.go');await w(P,250);
+ await eng(P);check('with Reading, Writing and Dictionary hidden, English shows Spelling only, no section row',!(await has(P,'.eSec'))&&(await has(P,'#spNewF')||await has(P,'#sCardF')));
  await unlock(P);await psub(P,'kids');await P.uncheck('input[name=hs][value=spell]');await P.click('#hhF button.go');await w(P,250);
- await P.click('#tabs button[data-t=help]');await w(P);check('all three sections hidden hides English',!(await P.$$eval('.hSub button',x=>x.map(e=>e.dataset.h))).includes('english'));
+ await P.click('#tabs button[data-t=help]');await w(P);check('all four sections hidden hides English',!(await P.$$eval('.hSub button',x=>x.map(e=>e.dataset.h))).includes('english'));
  await P.click('button[data-a=lock]').catch(()=>{});
 
  /* ---- timer ---- */

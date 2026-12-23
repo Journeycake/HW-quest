@@ -47,7 +47,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('service worker is running',await G(A,()=>!!navigator.serviceWorker.controller));
  await G(A,async()=>{for(const k of await caches.keys())if(k!=='hq1packc')await caches.delete(k)});
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- check('app updates keep the pack cache',/ks\.filter\(k=>k!==C\)\.filter\(k=>k!==PACK\)/.test(sw)&&/PACK=C\.replace/.test(sw));
+ check('app updates keep the pack cache',/ks\.filter\(k=>k!==C\)\.filter\(k=>k!==PACK(&&k!==DPACK)?\)/.test(sw)&&/PACK=C\.replace/.test(sw));
  /* offline: an era never opened before still loads, from the pack */
  await A.context().setOffline(true);
  const off=await G(A,async()=>{try{const r=await fetch('geo/hist/1492.json');const j=await r.json();return r.ok&&j.type==='Topology'}catch(e){return 'err '+e.message}});

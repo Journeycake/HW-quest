@@ -676,7 +676,7 @@ const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Sta
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
-  ['english','Open English'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
+  ['english','Open English'],['dict','Open the Dictionary'],['dictlook','Look up a word'],['dictmore','Show more meanings of a word'],['dictstudy','Make a study card from the Dictionary'],['dictdl','Download the full dictionary'],['spell','Practice spelling words'],['read','Start a reading'],['readaloud','Have a piece read aloud'],['readdone','Finish a reading'],['write','Start a writing plan'],['stuckwrite','Writing starters'],['writedone','Finish the writing checklist'],['englishsprint','English help during a sprint'],
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],['historysprint','History help during a sprint'],
@@ -1000,7 +1000,8 @@ function vParent(){
    <div class="saveBar"><button class="go">Save settings</button></div></form>`,
   family:()=>`<div class="grid2"><div>
    ${vSync()}
-   <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(true)}</p></div>
+   <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(PKS.maps,true)}</p></div>
+   <div class="card"><h2 style="font-size:24px">Full dictionary</h2><p class="muted" style="margin:4px 0 0">About 147,000 words and phrases for the English Dictionary, saved on this device so any word works with no internet. The school words are always saved with the app.</p><p id="pkDP" style="margin:8px 0 0">${pkLine(PKS.dict,true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
   </div><div>
@@ -1460,7 +1461,7 @@ function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())
    but the kid types each word and the app checks it (look, say, cover, write, check).
    Reading and Writing keep the pasted text, recaps and drafts on this device only (never synced) and forget them after KEEPD days untouched.
    Reading and Writing pay no points of their own: they are used inside a sprint, and the sprint pays. */
-const EN=[['spell','Spelling & words'],['read','Reading'],['write','Writing']],KEEPD=14;
+const EN=[['spell','Spelling & words'],['read','Reading'],['write','Writing'],['dict','Dictionary']],KEEPD=14;
 let etab='spell';
 const ens=k=>{const h=hidden(k);return EN.filter(([id])=>!h.includes(id))};
 const isSpell=d=>d?.kind==='spell';
@@ -1479,7 +1480,81 @@ function spDiff(typed,word){const a=spNorm(typed),w=String(word),b=spNorm(w),n=a
   return [...w].map((ch,k)=>keep.has(k)?esc(ch):`<mark>${esc(ch)}</mark>`).join('')}
 function vEnglish(){const v=ens();if(!v.length)return '';if(!v.some(([id])=>id===etab))etab=v[0][0];
   const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="English sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-e="${id}" aria-pressed="${etab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+(etab==='read'?vRead():etab==='write'?vWrite():vSpell())}
+  return bar+(etab==='read'?vRead():etab==='write'?vWrite():etab==='dict'?vDict():vSpell())}
+
+/* ---- Dictionary & thesaurus (English) ----
+   Built in: dict/school.js (window.DICTS), our own simple meanings for school words, by grade band.
+   Optional: the full dictionary (WordNet 3.1, dict/full/<letter>.json), saved with the "full dictionary" pack or fetched
+   as needed when online. Lookups stay on the device; nothing typed is sent anywhere (letter files are fetched whole). */
+const DI={q:'',w:null,more:false,full:{},words:null,wait:0};
+const DBAND={2:'K–2',5:'3–5',8:'6–8',12:'9–12'};
+const DPOS={adj:'adjective',adv:'adverb',conj:'conjunction (joining word)',prep:'preposition',pron:'pronoun',det:'determiner',contr:'contraction (short form)',helper:'helping verb',vform:'verb',qword:'question word'},dPos=p=>DPOS[p]||p;
+const dNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[‘’ʼ`]/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
+let DSI=null;const dSchool=()=>{if(!window.DICTS)return null;if(!DSI){DSI=new Map();for(const e of DICTS.W)DSI.set(e[0].toLowerCase(),e)}return DSI};
+function dictLoad(cb){if(window.DICTS)return cb&&cb();(DI.cbs=DI.cbs||[]).push(cb);if(DI.ld)return;DI.ld=1;
+  const s=document.createElement('script');s.src='dict/school.js';s.onload=()=>{const c=DI.cbs||[];DI.cbs=[];c.forEach(f=>f&&f())};s.onerror=()=>{DI.ld=0;DI.err='The school words could not load. Check the internet connection and try again.';sPaint()};document.head.appendChild(s)}
+async function dFull(w){const c=/^[a-z]/.test(w)?w[0]:'_';if(DI.full[c]!==undefined)return DI.full[c]?.[w]||null;
+  try{const r=await fetch(`dict/full/${c}.json`);if(!r.ok)throw 0;DI.full[c]=await r.json()}catch(e){DI.full[c]=null;setTimeout(()=>{delete DI.full[c]},30000)}
+  return DI.full[c]?.[w]||null}
+/* base forms to try for an inflected word: ran → run, cities → city, happier → happy, running → run */
+const DIRR={ran:'run',went:'go',gone:'go',was:'be',were:'be',is:'be',are:'be',am:'be',been:'be',did:'do',done:'do',does:'do',had:'have',has:'have',saw:'see',seen:'see',took:'take',taken:'take',ate:'eat',eaten:'eat',wrote:'write',written:'write',came:'come',gave:'give',given:'give',knew:'know',known:'know',thought:'think',brought:'bring',bought:'buy',taught:'teach',caught:'catch',found:'find',felt:'feel',left:'leave',made:'make',said:'say',told:'tell',got:'get',gotten:'get',began:'begin',begun:'begin',drew:'draw',drawn:'draw',flew:'fly',flown:'fly',grew:'grow',grown:'grow',threw:'throw',thrown:'throw',spoke:'speak',spoken:'speak',chose:'choose',chosen:'choose',froze:'freeze',frozen:'freeze',stole:'steal',stolen:'steal',rode:'ride',ridden:'ride',sang:'sing',sung:'sing',swam:'swim',swum:'swim',drank:'drink',drunk:'drink',fell:'fall',fallen:'fall',held:'hold',kept:'keep',slept:'sleep',meant:'mean',met:'meet',paid:'pay',sold:'sell',sent:'send',spent:'spend',stood:'stand',understood:'understand',won:'win',lost:'lose',built:'build',fought:'fight',sought:'seek',children:'child',men:'man',women:'woman',people:'person',mice:'mouse',teeth:'tooth',feet:'foot',geese:'goose',better:'good',best:'good',worse:'bad',worst:'bad',data:'datum'};
+function dForms(w){const o=[w];if(DIRR[w])o.push(DIRR[w]);const add=x=>{if(x&&x.length>1&&!o.includes(x))o.push(x)};
+  const R=[[/ies$/,'y'],[/ied$/,'y'],[/ier$/,'y'],[/iest$/,'y'],[/(ss|sh|ch|x|z|o)es$/,'$1'],[/s$/,''],[/ed$/,''],[/ed$/,'e'],[/d$/,''],[/ing$/,''],[/ing$/,'e'],[/er$/,''],[/er$/,'e'],[/est$/,''],[/est$/,'e'],[/ly$/,''],[/ily$/,'y']];
+  for(const [re,to] of R)if(re.test(w)){const b=w.replace(re,to);add(b);const dd=b.match(/(.)\1$/);if(dd&&!/(ss|ll|ff|zz)$/.test(b))add(b.slice(0,-1))}
+  return o}
+/* edit distance with swapped neighbours counting as one change (becuase → because), giving up past max */
+function dEdit(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,p=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<lo)lo=v}if(lo>max)return max+1;pp=p;p=c}return p[b.length]}
+async function dWordList(){if(DI.words)return DI.words;try{const r=await fetch('dict/full/words.json');if(r.ok)DI.words=await r.json()}catch(e){}return DI.words}
+async function dSuggest(w){const sch=[...(dSchool()?.keys()||[])],out=new Map();
+  const scan=(list,max)=>{for(const x of list){if(x[0]!==w[0]&&w.length>3&&dEdit(x,w,1)>1)continue;const d=dEdit(x,w,max);if(d<=max&&!out.has(x))out.set(x,d)}};
+  scan(sch,2);const wl=PKS.dict.st==='ok'||navigator.onLine?await dWordList():null;if(wl)scan(wl.filter(x=>Math.abs(x.length-w.length)<=2),2);
+  return [...out.entries()].sort((a,b)=>a[1]-b[1]||(dSchool()?.has(b[0])?1:0)-(dSchool()?.has(a[0])?1:0)).slice(0,6).map(x=>x[0])}
+async function dLook(raw){const w=dNorm(raw);DI.w=null;DI.more=false;DI.all=false;DI.sug=null;DI.err='';if(!w){DI.q='';return dPaint()}
+  DI.q=w;const tok=++DI.wait;dPaint('Looking it up…');const S=dSchool(),forms=dForms(w);
+  let hit=null;for(const f of forms){const s=S?.get(f);if(s){hit={w:f,s};break}}
+  for(const f of hit?[hit.w]:forms){const full=await dFull(f);if(tok!==DI.wait)return;if(full){hit={...(hit||{w:f}),full};break}}
+  if(hit){const base=forms.slice(1).find(f=>f!==hit.w&&S?.has(f));if(base)hit.base=base;else if(!hit.s)for(const f of forms.slice(1)){if(f===hit.w)continue;if(await dFull(f)){hit.base=f;break}}}
+  if(tok!==DI.wait)return;
+  if(hit){DI.w=hit;use('dictlook');bump('views',['dict',hit.s?'school':'full'])}else DI.sug=await dSuggest(w);
+  if(tok!==DI.wait)return;dPaint()}
+const dChips=(xs,label)=>xs&&xs.length?`<p style="margin:6px 0 0"><b>${label}:</b> ${xs.map(x=>`<button class="ghost dChip" data-dict="look" data-w="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>`:'';
+function dEntry(){const h=DI.w;if(!h)return '';const s=h.s,full=h.full||[],sayTxt=[h.w,s?s[3]:full[0]?.[1]||''].join('. ');
+  const top=`<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:30px;margin:0">${esc(h.w)}</h2>${'speechSynthesis' in window?`<button class="ghost" data-dict="say" data-t="${esc(sayTxt)}">Read aloud</button>`:''}</div>`;
+  const baseL=h.base?`<p style="margin:2px 0 6px">Base word: <button class="ghost dChip" data-dict="look" data-w="${esc(h.base)}">${esc(h.base)}</button></p>`:'';
+  const sch=s?`<p class="muted" style="margin:2px 0 6px">${esc(dPos(s[1]))} · school word, grades ${DBAND[s[2]]}</p><p style="font-size:20px;margin:0">${esc(s[3])}</p><p class="muted" style="margin:6px 0 0"><i>${esc(s[4])}</i></p>${dChips(s[5],'Words that mean the same')}${dChips(s[6],'Opposites')}`:'';
+  const nF=full.length,showFull=!s||DI.more;
+  const more=nF?(showFull?`<div class="dMore"${s?' style="margin-top:12px;border-top:2px solid var(--line);padding-top:10px"':''}>${s?'<h3 class="mH" style="margin:0 0 6px">More meanings</h3>':''}${full.slice(0,DI.all?40:6).map((x,i)=>`<div style="margin:0 0 10px"><p style="margin:0"><b>${i+1}.</b> <span class="muted">${esc(dPos(x[0]))}</span> ${esc(x[1])}</p>${x[2]?`<p class="muted" style="margin:2px 0 0"><i>"${esc(x[2])}"</i></p>`:''}${dChips(x[3],'Same')}${dChips(x[4],'Opposite')}</div>`).join('')}${nF>6&&!DI.all?`<button class="linkBtn" data-dict="all">Show all ${nF} meanings</button>`:''}</div>`
+      :`<p style="margin:10px 0 0"><button class="linkBtn" data-dict="more">More meanings (${nF})</button></p>`)
+    :(s&&!h.full?`<p class="muted" style="margin:10px 0 0;font-size:14px">${PKS.dict.st==='ok'?'':'More meanings come with the full dictionary.'}</p>`:'');
+  return `<div class="card dEntry">${top}${baseL}${sch}${more}<div class="row" style="margin-top:12px"><button data-dict="study">Add to my study cards</button></div></div>`}
+function dResult(note){if(note)return `<p class="muted">${esc(note)}</p>`;if(DI.err)return `<p><b>${esc(DI.err)}</b></p>`;
+  if(DI.w)return dEntry();
+  if(DI.q){const sg=DI.sug||[];return `<div class="card"><p style="margin:0">No word "${esc(DI.q)}" found${PKS.dict.st==='ok'?'':' in the school words'}.</p>${sg.length?`<p style="margin:8px 0 0"><b>Did you mean:</b> ${sg.map(x=>`<button class="ghost dChip" data-dict="look" data-w="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>`:''}${PKS.dict.st==='ok'?'':`<p class="muted" style="margin:8px 0 0;font-size:14px">The full dictionary has many more words. ${navigator.onLine?'It looks words up while you are online, or you can':'You can'} save it on this device below.</p>`}</div>`}
+  const S=dSchool();if(!S)return '';const pick=[...S.values()].filter(e=>e[2]<=8);const day=Math.floor(Date.now()/864e5),e=pick[day%pick.length];
+  return e?`<div class="card"><p class="muted" style="margin:0 0 4px">Word of the day</p><button class="linkBtn" data-dict="look" data-w="${esc(e[0])}" style="font-size:22px">${esc(e[0])}</button><p style="margin:4px 0 0">${esc(e[3])}</p></div>`:''}
+function dPaint(note){const el=document.getElementById('dRes');if(el)el.innerHTML=dResult(note)}
+function vDict(){if(!window.DICTS){dictLoad(()=>sPaint());return `<div class="card"><p class="muted">${DI.err?esc(DI.err):'Opening the dictionary…'}</p></div>`}
+  return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Dictionary</h2><p class="muted" style="margin:4px 0 8px">Look up what a word means, words that mean the same, and opposites. Spelling isn't sure? Type your best try.</p>
+    <form id="dF" class="add" autocomplete="off"><input id="dIn" type="search" value="${esc(DI.q)}" placeholder="Type a word" aria-label="Word to look up" autocapitalize="off" spellcheck="false" maxlength="40"><button class="go">Look it up</button></form>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">${DICTS.W.length} school words with simple meanings are built in.</p></div>
+    <div class="card"><h3 class="mH" style="margin:0 0 6px">Full dictionary</h3><p id="pkD" style="margin:0">${pkLine(PKS.dict,false)}</p></div></div>
+   <div id="dRes" aria-live="polite">${dResult()}</div></div>
+   <p class="muted" style="font-size:12px;margin:10px 0 0">The full dictionary is built from WordNet 3.1, © Princeton University (free to use with credit). School-word meanings are written for HW-quest.</p>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='dF')return;e.preventDefault();const v=$('#dIn').value;dLook(v)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dict]');if(!b||mode==='loading')return;const a=b.dataset.dict;
+  if(a==='look'){const w=b.dataset.w;const i=$('#dIn');if(i)i.value=w;return dLook(w)}
+  if(a==='more'){DI.more=true;use('dictmore');return dPaint()}
+  if(a==='all'){DI.all=true;return dPaint()}
+  if(a==='say'){say(b.dataset.t);return}
+  if(a==='study'){const h=DI.w;if(!h)return;const back=h.s?h.s[3]:(h.full?.[0]?.[1]||'');dStudy(h.w,back)}});
+function dStudy(f,b){const k=sKid();b=String(b||'').trim();if(!b)return;let d=myDecks(k).find(x=>x.subj==='English'&&x.name==='Dictionary words');
+  if(d&&(d.cards||[]).some(x=>x.f===f))return toast('That word is already in your Dictionary words deck.');
+  if(d&&(d.cards||[]).length>=CMAX)return toast('That deck is full. Make a new deck in Study.');
+  if(!d){const n=newDeck('Dictionary words',k,'kid',[{f,b}]);saveDeck({...deckOf(n.id),subj:'English'})}
+  else{const now=Date.now();saveDeck({...d,cards:[...(d.cards||[]),{id:'c'+uid(),f,b,c:now,u:now}]})}
+  use('dictstudy');toast('Added to your Dictionary words deck in Study.')}
 
 /* ---- Spelling & words ---- */
 function vSpell(){const k=sKid();
@@ -1637,7 +1712,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset?.wp&&WS.sl
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.wc===undefined)return;const W=wrGet();if(!W)return;W.checks={...(W.checks||{}),[t.dataset.wc]:t.checked};wrSet(W);if(WX.checks.every((_,i)=>W.checks[i])){use(WX===WXE?'writedone':WX.feat+'done')}sPaint()});
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy blocked. Select the text and copy it.')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r],[data-w]');if(!b||mode==='loading')return;
-  if(b.dataset.e){if(b.dataset.e===etab)return;rdStop();etab=b.dataset.e;SD.rd=null;SD.edit=null;bump('views',['etab',etab]);use(etab==='spell'?'spell':etab==='read'?'read':'write');return sPaint()}
+  if(b.dataset.e){if(b.dataset.e===etab)return;rdStop();etab=b.dataset.e;SD.rd=null;SD.edit=null;bump('views',['etab',etab]);use(etab==='spell'?'spell':etab==='read'?'read':etab==='dict'?'dict':'write');return sPaint()}
   const r=b.dataset.r;if(r){const R=lsGet(rdKey());
     if(r==='say')return rdSay();
     rdStop();
@@ -2079,7 +2154,7 @@ function vGlobe(){if(GB.libs===3)return `<div class="card"><p>The globe couldn't
    <div class="card gbTime"><input id="gbSlider" type="range" min="0" max="1000" step="1" value="${GB.t}" aria-label="Year">
     <div class="gbTicks" aria-hidden="true"><span>3000 BC</span><span>500 BC</span><span>AD 1000</span><span>1800</span><span>Today</span></div>
     <div class="mBands" role="group" aria-label="Jump to an era">${GERAS.map(([n,y])=>`<button data-gbera="${y}">${esc(n)}</button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble.</p><p class="muted" id="pkG" style="font-size:14px;margin:8px 0 0">${pkLine(false)}</p></div>`}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble.</p><p class="muted" id="pkG" style="font-size:14px;margin:8px 0 0">${pkLine(PKS.maps,false)}</p></div>`}
 /* gestures on the globe: drag turns (or moves the flat map), pinch / wheel / buttons zoom, a tap picks a place */
 const GBG={pts:new Map(),moved:false,s:null};
 document.addEventListener('pointerdown',e=>{if(e.target.id!=='gbOver')return;GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});GBG.moved=false;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};gbStop()});
@@ -2108,51 +2183,64 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gbx],[data
     step();GB.play=setInterval(step,1600);return}
 });
 window.addEventListener('resize',()=>{if($('#gbOver'))gbDraw()});
-/* ---------- Offline maps pack ----------
-   Every border snapshot (geo/hist) and today's map (geo/today.json), listed in geo/pack.json, saved once into
-   its own cache, "hq1packc". The service worker keeps that cache when the app updates (other caches are replaced),
-   and serves those files from it first. Place cards and History lessons are already saved with the app itself. */
-const PK={st:null,busy:false,n:0,of:0,err:'',man:null};
+/* ---------- Offline packs ----------
+   maps: every border snapshot (geo/hist) and today's map (geo/today.json), listed in geo/pack.json, cache "hq1packc".
+   dict: the full dictionary (dict/full), listed in dict/pack.json, cache "hq1dictc".
+   Each is saved once into its own cache. The service worker keeps those caches when the app updates (other caches are
+   replaced) and serves those files from them first. Place cards, History lessons and school words are saved with the app. */
+const PKS={
+  maps:{man:'geo/pack.json',cache:'hq1packc',ls:'hq1pack',use:'gbsave',els:[['pkG',false],['pkP',true]],guess:'about 5 MB',name:'offline maps pack',unit:'maps',
+    ok:'Every era works with no internet.',newer:'New maps are ready for the offline pack',
+    offer:sz=>`Save every era for offline use: the offline maps pack, every border map from 3000 BC to today (${sz}). Best on Wi-Fi.`,
+    rm:'Remove the offline maps pack from this device? Maps will download again as they are opened.'},
+  dict:{man:'dict/pack.json',cache:'hq1dictc',ls:'hq1dict',use:'dictdl',els:[['pkD',false],['pkDP',true]],guess:'about 25 MB',name:'full dictionary',unit:'parts',
+    ok:'Any word works with no internet.',newer:'A newer full dictionary is ready',
+    offer:sz=>`Save the full dictionary on this device: about 147,000 words and phrases with meanings, synonyms and opposites (${sz}). Best on Wi-Fi.`,
+    rm:'Remove the full dictionary from this device? The built-in school words stay.'}};
+for(const P of Object.values(PKS))Object.assign(P,{st:null,busy:false,n:0,of:0,err:'',m:null,have:0});
+const PK=PKS.maps;
 const pkMB=b=>(b/1048576).toFixed(1)+' MB';
 const pkAbs=u=>new URL(u,location.href).href;
-async function pkInfo(){if(PK.man)return PK.man;const r=await fetch('geo/pack.json',{cache:'no-cache'});if(!r.ok)throw new Error('no pack list');return PK.man=await r.json()}
-async function pkCheck(){
-  try{if(!window.caches)throw 0;const m=await pkInfo(),saved=lsJ('hq1pack'),c=await caches.open('hq1packc');
+const pkCap=s=>s[0].toUpperCase()+s.slice(1);
+async function pkInfo(P){if(P.m)return P.m;const r=await fetch(P.man,{cache:'no-cache'});if(!r.ok)throw new Error('no pack list');return P.m=await r.json()}
+async function pkCheck(P){
+  try{if(!window.caches)throw 0;const m=await pkInfo(P),saved=lsJ(P.ls),c=await caches.open(P.cache);
     const keys=new Set((await c.keys()).map(k=>k.url)),have=m.files.filter(f=>keys.has(pkAbs(f.u))).length;
-    PK.have=have;PK.st=!have?'none':saved.v!==m.v?'old':have===m.files.length&&saved.done?'ok':'part'}
-  catch(e){PK.st='na'}
-  pkPaint()}
-function pkLine(par){
-  if(PK.st===null){PK.st='wait';setTimeout(pkCheck,0)}
-  const m=PK.man,sz=m?pkMB(m.bytes):'about 5 MB',err=PK.err?`<br><b style="color:var(--bad,#c0392b)">${esc(PK.err)}</b>`:'';
-  if(PK.busy)return `<span role="status">Downloading the offline maps pack… ${PK.n} of ${PK.of}</span> <progress value="${PK.n}" max="${PK.of}" style="width:140px;vertical-align:middle"></progress>`;
-  if(PK.st==='wait')return 'Checking the offline maps pack…';
-  if(PK.st==='na')return 'The offline maps pack can\'t be saved in this browser.';
-  if(PK.st==='ok')return `Offline maps pack saved on this device (${sz}). Every era works with no internet.${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
-  if(PK.st==='old')return `New maps are ready for the offline pack (${sz}). <button class="linkBtn" data-pk="get">Update it</button>${err}`;
-  if(PK.st==='part')return `The offline maps pack is partly saved (${PK.have} of ${m?m.files.length:'?'} maps). <button class="linkBtn" data-pk="get">Finish the download</button>${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
-  return `Save every era for offline use: the offline maps pack, every border map from 3000 BC to today (${sz}). Best on Wi-Fi. <button class="linkBtn" data-pk="get">Download it</button>${err}`}
-function pkPaint(){for(const [id,par] of [['pkG',false],['pkP',true]]){const el=document.getElementById(id);if(el)el.innerHTML=pkLine(par)}}
-async function pkGet(){
-  if(PK.busy)return;PK.err='';
-  let m;try{m=await pkInfo()}catch(e){PK.err='Couldn\'t reach the app\'s server. Check the internet connection and try again.';return pkPaint()}
+    P.have=have;P.st=!have?'none':saved.v!==m.v?'old':have===m.files.length&&saved.done?'ok':'part'}
+  catch(e){P.st='na'}
+  pkPaint(P)}
+function pkLine(P,par){
+  if(P.st===null){P.st='wait';setTimeout(()=>pkCheck(P),0)}
+  const k=Object.keys(PKS).find(x=>PKS[x]===P),m=P.m,sz=m?pkMB(m.bytes):P.guess,err=P.err?`<br><b style="color:var(--bad,#c0392b)">${esc(P.err)}</b>`:'';
+  const btn=(a,t,cls)=>`<button class="${cls||'linkBtn'}" data-pk="${a}" data-pkn="${k}"${cls?' style="min-height:36px"':''}>${t}</button>`;
+  if(P.busy)return `<span role="status">Downloading the ${P.name}… ${P.n} of ${P.of}</span> <progress value="${P.n}" max="${P.of}" style="width:140px;vertical-align:middle"></progress>`;
+  if(P.st==='wait')return `Checking the ${P.name}…`;
+  if(P.st==='na')return `The ${P.name} can't be saved in this browser.`;
+  if(P.st==='ok')return `${pkCap(P.name)} saved on this device (${sz}). ${P.ok}${par?' '+btn('rm','Remove it','ghost'):''}${err}`;
+  if(P.st==='old')return `${P.newer} (${sz}). ${btn('get','Update it')}${err}`;
+  if(P.st==='part')return `The ${P.name} is partly saved (${P.have} of ${m?m.files.length:'?'} ${P.unit}). ${btn('get','Finish the download')}${par?' '+btn('rm','Remove it','ghost'):''}${err}`;
+  return `${P.offer(sz)} ${btn('get','Download it')}${err}`}
+function pkPaint(P){for(const [id,par] of P.els){const el=document.getElementById(id);if(el)el.innerHTML=pkLine(P,par)}}
+async function pkGet(P){
+  if(P.busy)return;P.err='';
+  let m;try{m=await pkInfo(P)}catch(e){P.err='Couldn\'t reach the app\'s server. Check the internet connection and try again.';return pkPaint(P)}
   if(navigator.connection&&navigator.connection.type==='cellular'&&!confirm(`This uses about ${pkMB(m.bytes)} of mobile data. Download anyway?`))return;
-  const saved=lsJ('hq1pack');let c=await caches.open('hq1packc');
-  if(saved.v!==m.v){await caches.delete('hq1packc');c=await caches.open('hq1packc')}
+  const saved=lsJ(P.ls);let c=await caches.open(P.cache);
+  if(saved.v!==m.v){await caches.delete(P.cache);c=await caches.open(P.cache)}
   const keys=new Set((await c.keys()).map(k=>k.url)),todo=m.files.filter(f=>!keys.has(pkAbs(f.u))),need=todo.reduce((a,f)=>a+f.b,0);
-  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota&&e.quota-e.usage<need*1.5){PK.err=`Not enough free space on this device: the pack needs about ${pkMB(need*1.5)} and about ${pkMB(Math.max(0,e.quota-e.usage))} is free.`;return pkPaint()}}catch(x){}
-  lsW('hq1pack',{v:m.v,done:false});
-  PK.busy=true;PK.of=m.files.length;PK.n=m.files.length-todo.length;pkPaint();
+  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota&&e.quota-e.usage<need*1.5){P.err=`Not enough free space on this device: the pack needs about ${pkMB(need*1.5)} and about ${pkMB(Math.max(0,e.quota-e.usage))} is free.`;return pkPaint(P)}}catch(x){}
+  lsW(P.ls,{v:m.v,done:false});
+  P.busy=true;P.of=m.files.length;P.n=m.files.length-todo.length;pkPaint(P);
   for(const f of todo){
     try{const r=await fetch(f.u+'?pk='+m.v,{cache:'no-store'});if(!r.ok)throw 0;await c.put(pkAbs(f.u),r)}
-    catch(x){PK.busy=false;PK.err='The download stopped. Check the internet connection, then tap to finish.';return pkCheck()}
-    PK.n++;pkPaint()}
-  lsW('hq1pack',{v:m.v,done:true,at:Date.now(),bytes:m.bytes});PK.busy=false;use('gbsave');
+    catch(x){P.busy=false;P.err='The download stopped. Check the internet connection, then tap to finish.';return pkCheck(P)}
+    P.n++;pkPaint(P)}
+  lsW(P.ls,{v:m.v,done:true,at:Date.now(),bytes:m.bytes});P.busy=false;use(P.use);
   try{navigator.storage?.persist?.()}catch(x){}
-  pkCheck()}
-async function pkRemove(){if(!confirm('Remove the offline maps pack from this device? Maps will download again as they are opened.'))return;
-  try{await caches.delete('hq1packc')}catch(x){}try{localStorage.removeItem('hq1pack')}catch(x){}PK.err='';pkCheck()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||mode==='loading')return;if(b.dataset.pk==='get')pkGet();if(b.dataset.pk==='rm')pkRemove()});
+  pkCheck(P)}
+async function pkRemove(P){if(!confirm(P.rm))return;
+  try{await caches.delete(P.cache)}catch(x){}try{localStorage.removeItem(P.ls)}catch(x){}P.err='';pkCheck(P)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||mode==='loading')return;const P=PKS[b.dataset.pkn||'maps'];if(!P)return;if(b.dataset.pk==='get')pkGet(P);if(b.dataset.pk==='rm')pkRemove(P)});
 /* ---------- Geography G3: full place cards ----------
    Content is geo/cards.js (window.GEOCARDS), loaded the first time a card is needed and kept offline by the service worker.
    Markup in card text: [[id]] or [[id|label]] = a name with its own card (solid underline); {word} or {word|text} = a geography word (dotted underline, meaning bubble).
