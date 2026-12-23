@@ -2,7 +2,7 @@
 // To change their looks, edit this file only; the physics never reads it.
 // Both are built facing +z at the concept model's size, then turned and shrunk to fit the balls in sim.js.
 import * as T from './lib/three.min.js';
-import {kit,makePigeon} from './pigeon.js?v=10';
+import {kit,makePigeon} from './pigeon.js?v=11';
 const {BIRDS}=window.SIM,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1,0),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SIZE=.7; // concept units to metres
 const shell=k=>{const q=[];for(let i=0;i<=18;i++){const t=i/18;q.push(new T.Vector2(.5*Math.pow(1-t,.58),t*k))}return new T.LatheGeometry(q,28).rotateX(Math.PI/2)};
