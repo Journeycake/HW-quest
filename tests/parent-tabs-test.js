@@ -32,7 +32,7 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  const A=await dev(LEGACY);await unlock(A);
  check('opens on Today',await sel(A)==='today');
  check('five sub tabs with the chosen names',(await A.$$eval('.sub button',x=>x.map(e=>e.childNodes[0].textContent.trim()))).join('|')==='Today|Kids & rewards|Skills check|Settings|Family & data');
- check('badge counts the waiting turn-in from yesterday',(await A.textContent('.sub button[data-p=today] .n'))==='1');
+ check('badge counts the waiting turn-in and the quest to check from yesterday',(await A.textContent('.sub button[data-p=today] .n'))==='2');
  check('Today has self-checks, turn-ins and point cost only',await has(A,'h2:text-is("Self-checks to review")')&&await has(A,'h2:text-is("Turned in?")')&&await has(A,'h2:text-is("Point cost")')&&!(await has(A,'#setF'))&&!(await has(A,'#kidF'))&&!(await has(A,'#restIn')));
  check('lock button on Today',await has(A,'button[data-a=lock]'));
  await sub(A,'kids');check('Kids & rewards has the Kids and Rewards cards',await has(A,'#kidF')&&await has(A,'#rwF')&&!(await has(A,'#setF'))&&await has(A,'button[data-a=lock]'));
@@ -50,6 +50,8 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  check('stays on Settings after saving',await sel(A)==='settings');
  // turn-in from Today clears the badge
  await sub(A,'today');await A.click('button[data-a=tin]');await A.waitForTimeout(250);
+ check('badge drops to the quest left to check',(await A.textContent('.sub button[data-p=today] .n'))==='1');
+ await A.click('button[data-a=qok]');await A.waitForTimeout(250);
  check('badge gone once nothing is waiting',!(await has(A,'.sub .n')));
  // other main tabs and back keeps the sub tab; locking resets to Today
  await sub(A,'kids');await A.click('#tabs button[data-t=help]');await A.click('#tabs button[data-t=parent]');await A.waitForTimeout(150);
