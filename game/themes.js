@@ -133,4 +133,36 @@ function greatwall(h){const {T,tex,std,box,cyl,rnd}=h;
    for(const [x,z] of [[-4.6,z0+1.3],[-4.6,z1-1.3]]){G.add(cyl(.06,.06,2.6,M.teal,x,1.3,z,8),box(x-.04,2.5,z-.04,x+.7,2.58,z+.04,M.teal));const l=lantern();l.scale.setScalar(1.5);l.position.set(x+.6,2.08,z);G.add(l)}
    put(weld(T,G,true))}}}
 
-export const THEMES={pyramid,colosseum,machupicchu,greatwall};
+/* ---- The Golden Gate Bridge, about 1936: towers up, main cables spun, and the road still being hung, with a safety net below. ---- */
+function goldengate(h){const {T,tex,std,box,cyl,rnd}=h;
+ const plate=tex(256,256,(g,w,H)=>{g.fillStyle='#c4502f';g.fillRect(0,0,w,H);for(let i=0;i<70;i++){g.fillStyle=i%2?'#cb5835':'#bb4a2b';g.fillRect(rnd(i)*w,rnd(i+.5)*H,10+rnd(i+.2)*30,40)}for(const q of [0,128]){g.fillStyle='#a53f24';g.fillRect(q,0,16,H);g.fillRect(0,q,w,16);g.fillStyle='#e07a55';for(let k=0;k<16;k++){g.beginPath();g.arc(q+8,k*16+8,3.4,0,7);g.fill();g.beginPath();g.arc(k*16+8,q+8,3.4,0,7);g.fill()}}},true);
+ const deck=tex(256,256,(g,w,H)=>{g.fillStyle='#a9a59c';g.fillRect(0,0,w,H);for(let i=0;i<700;i++){g.fillStyle=rnd(i)>.5?'#b3afa6':'#9e9a91';g.fillRect(rnd(i+.3)*w,rnd(i+.7)*H,4,3)}g.fillStyle='#858178';g.fillRect(0,0,w,4);g.fillRect(0,0,4,H)},true);
+ const net=tex(128,128,(g,w,H)=>{g.clearRect(0,0,w,H);g.strokeStyle='#8a5a22';g.lineWidth=30;g.strokeRect(0,0,w,H);g.strokeStyle='#e8b252';g.lineWidth=20;g.strokeRect(0,0,w,H);g.fillStyle='#8a5a22';for(const x of [0,w])for(const y of [0,H]){g.beginPath();g.arc(x,y,15,0,7);g.fill()}},true);net.repeat.set(11,9);
+ const orange=std({color:'#c4502f'}),hillA=std({color:'#8f9a5c',roughness:1}),hillB=std({color:'#a89a63',roughness:1});
+ const M={brick:std({map:plate}),roof:std({map:deck}),board:std({map:plate}),plum:std({map:plate}),teal:orange,jelly:std({map:net,transparent:true,alphaTest:.12,side:T.DoubleSide,roughness:1}),trim:std({color:'#d8703f'}),wood:std({color:'#9a6f45'}),dark:std({color:'#4a4a50'}),hat:std({color:'#8a5a34',roughness:.6}),hat2:std({color:'#e9d7a8',roughness:.6}),white:std({color:'#f4efe4'}),mist:new T.MeshBasicMaterial({color:'#f6f3ee',transparent:true,opacity:.6,depthWrite:false})};
+ const far=new T.Group(),SEA=-30,A=92,B=-76,Z=10.5,TOP=46;
+ {const w=new T.Mesh(new T.PlaneGeometry(460,460),std({color:'#3f8a9b',roughness:.45}));w.rotation.x=-Math.PI/2;w.position.set(20,SEA,0);far.add(w)}
+ // the two towers: legs that get thinner in steps, with cross-pieces between them
+ for(const x of [A,B]){const lv=[[SEA,-2,3.4],[-2,14,3],[14,26,2.6],[26,37,2.2],[37,TOP,1.8]];
+  for(const [y0,y1,q] of lv)for(const k of [-1,1])far.add(box(x-q,y0,k*Z-q*.72,x+q,y1,k*Z+q*.72,M.brick,5));
+  for(const y of [12,24,35,44])far.add(box(x-1.4,y,-Z,x+1.4,y+2.8,Z,M.brick,5));far.add(box(x-6,SEA,-Z-6,x+6,SEA+5,Z+6,M.roof,6))}
+ // the main cables, and the thin ropes that hold up the finished stretches of road
+ const mid=(A+B)/2,hgt=x=>x>A?TOP-(x-A)*.62:x<B?TOP-(B-x)*.62:9+(TOP-9)*Math.pow((x-mid)/((A-B)/2),2);
+ for(const k of [-1,1]){const pts=[];for(let i=0;i<=40;i++){const x=B-60+i*(A-B+120)/40;pts.push(new T.Vector3(x,hgt(x),k*Z))}far.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.42,6),orange));
+  for(let x=B-54;x<A+60;x+=6){if(x>-14&&x<64||Math.abs(x-A)<4||Math.abs(x-B)<4)continue;const y=hgt(x);if(y>0)far.add(cyl(.09,.09,y+1,orange,x,(y-1)/2,k*Z,5))}}
+ for(const [a,b] of [[66,154],[-140,-14]]){far.add(box(a,-2,-9.6,b,-1,9.6,M.roof,6));for(const k of [-1,1])for(let x=a;x<b-5;x+=6){far.add(box(x,-6.4,k*9.6-.25,x+6,-5.9,k*9.6+.25,orange),box(x,-6,k*9.6-.22,x+.5,-2,k*9.6+.22,orange));const d=new T.Mesh(new T.BoxGeometry(7,.36,.36),orange);d.position.set(x+3,-4,k*9.6);d.rotation.z=(x/6&1?1:-1)*.6;far.add(d)}}
+ // the hills on the north side, fog coming in from the ocean, and a ferry
+ for(let i=0;i<20;i++){const m=new T.Mesh(new T.SphereGeometry(1,18,9),i%3?hillA:hillB);m.position.set(166+rnd(i)*40,SEA-3,-120+i*12.5);m.scale.set(26+rnd(i+.3)*16,26+rnd(i+.6)*32,18+rnd(i+.9)*10);far.add(m)}
+ for(let i=0;i<34;i++){const a=rnd(i)*6.283,d=48+rnd(i+.5)*85,x=20+Math.cos(a)*d*1.2,z=Math.sin(a)*d;if(Math.abs(z)<26)continue;const m=new T.Mesh(new T.SphereGeometry(1,12,6),M.mist);m.position.set(x,SEA+2+rnd(i+.2)*5,z);m.scale.set(12+rnd(i+.7)*14,1.8+rnd(i+.9)*2,7+rnd(i+.3)*7);far.add(m)}
+ {const g=new T.Group();g.add(box(-9,0,-2.6,9,2,2.6,M.white),box(-7,2,-2.2,7,4,2.2,M.white),box(-6.6,2.7,-2.26,6.6,3.3,2.26,M.dark),box(-3,4,-1.4,3,5.2,1.4,M.white),cyl(.7,.7,3,M.dark,0,6.4,0,10));g.position.set(62,SEA,-46);g.rotation.y=.5;far.add(g)}
+ const hat=m=>{const g=new T.Group(),d=new T.Mesh(new T.SphereGeometry(.23,14,8,0,Math.PI*2,0,Math.PI/2),m);d.scale.y=1.05;d.position.y=-.13;g.add(d,cyl(.31,.31,.05,m,0,-.13,0,16),box(-.23,-.1,-.03,.23,.13,.03,m));return g};
+ return {fog:'#e6e4dc',mats:M,far:weld(T,far),
+  sky:skyTex(h,[[0,'#3f86bf'],[.4,'#86b9d6'],[.6,'#c9dfe3'],[.74,'#f4ead6'],[.86,'#f3d3b0'],[1,'#c9cfd0']]),
+  can:i=>weld(T,hat(i%3?M.hat:M.hat2),true),
+  decor(L,put){const G=new T.Group(),z=Math.min(-L.solids[0][2],L.solids[0][5])-1.2;
+   // a drum of cable, a barrel of rivets and a hard hat somebody left behind
+   for(const k of [-.55,.55])G.add(new T.Mesh(new T.CylinderGeometry(.95,.95,.12,22).rotateX(Math.PI/2).translate(-3.4,.95,-z+k),M.wood));G.add(new T.Mesh(new T.CylinderGeometry(.62,.62,1,18).rotateX(Math.PI/2).translate(-3.4,.95,-z),M.dark));
+   G.add(cyl(.42,.42,1,M.wood,-1.2,.5,-z,14),cyl(.44,.44,.08,M.dark,-1.2,.25,-z,14),cyl(.44,.44,.08,M.dark,-1.2,.78,-z,14),cyl(.42,.42,1,M.wood,-2.6,.5,z,14),cyl(.44,.44,.08,M.dark,-2.6,.78,z,14));const c=hat(M.hat);c.position.set(-2.6,1.16,z);G.add(c);
+   put(weld(T,G,true))}}}
+
+export const THEMES={pyramid,colosseum,machupicchu,greatwall,goldengate};

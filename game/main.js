@@ -1,6 +1,6 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=9';
+import * as VIEW from './scene.js?v=10';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,GRAV,v3}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said

@@ -7,7 +7,8 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
 const PLAY={2:[[[0,0,0],[1,0,0]],0,40,58,2,[2,0,0],1],
  3:[[[0,0,-1.4],[1,0,0]],0,55,70,1,[2,0,0],0],
  4:[[[0,0,0],[1,0,0]],0,60,50,3,[2,0,0],1],
- 5:[[[0,0,0],[1,0,0]],0,40,50,3,[2,0,0],1]};
+ 5:[[[0,0,0],[1,0,0]],0,40,50,3,[2,0,0],1],
+ 6:[[[0,0,0],[1,0,0]],0,40,50,3,[2,0,0],1]};
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1180,height:740},hasTouch:true});await c.route('https://fonts.g**',r=>r.abort());const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_FAILED/.test(m.text())&&errs.push(m.text()));
  await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto(`http://localhost:${PORT}/game/index.html`);await p.waitForFunction(()=>window.GAME);
  const only=+process.argv[2];const settle=async()=>{await p.waitForTimeout(80);await p.evaluate(()=>{for(let i=0;i<6;i++)GAME.VIEW.draw(GAME.view(),.4);GAME.render(1/60)})},pic=n=>shots?p.screenshot({path:`${shots}/${n}.jpg`,type:'jpeg',quality:85}):0;
