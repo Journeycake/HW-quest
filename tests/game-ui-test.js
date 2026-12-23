@@ -9,7 +9,7 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  const step=(p,t)=>p.evaluate(t=>{for(let i=0;i<t*60;i++){GAME.advance(1/60);if(i%10===0)GAME.render(1/6)}GAME.render(1/60)},t);
  const G=(p,k)=>p.evaluate(k=>GAME.G[k],k);
  const touch=(p,type,x,y)=>p.cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y,id:1}]});
- const drag=async(p,x0,y0,x1,y1,finish)=>{await touch(p,'touchStart',x0,y0);for(let i=1;i<=5;i++)await touch(p,'touchMove',x0+(x1-x0)*i/5,y0+(y1-y0)*i/5);if(finish!==false)await touch(p,finish||'touchEnd')};
+ const drag=async(p,x0,y0,x1,y1,finish)=>{await touch(p,'touchStart',x0,y0);for(let i=1;i<=5;i++){await touch(p,'touchMove',x0+(x1-x0)*i/5,y0+(y1-y0)*i/5);await p.waitForTimeout(40)}if(finish!==false)await touch(p,finish||'touchEnd')};
  const corkAt=(p,c,a,b)=>p.evaluate(([c,a,b])=>{const f=SIM.frame(GAME.G.level,{c,a,b}),q=GAME.VIEW.toScreen(f.o),r=document.querySelector('#cv').getBoundingClientRect();return [q[0]+r.left,q[1]+r.top]},[c,a,b]);
  const until=(p,js,max)=>p.evaluate(([js,max])=>{const f=new Function('G','return '+js);let n=0;while(!f(GAME.G)&&n++<max*60){GAME.advance(1/60);if(n%20===0)GAME.render(1/3)}GAME.render(1/60);return !!f(GAME.G)},[js,max]);
  const pic=(p,n)=>shots?p.screenshot({path:`${shots}/${n}.jpg`,type:'jpeg',quality:85}):0;
