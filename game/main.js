@@ -132,7 +132,7 @@ function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G
   if(!G.fell&&G.sim.mid()[1]<G.low){G.fell=true;SND.fall()}
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   if(G.sim.done)land(G.sim.done)}
- else if(G.phase==='down'||G.phase==='won'){G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>-14)G.sim.step(true);G.acc-=DT}if(G.phase==='down')hits();G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
+ else if(G.phase==='down'||G.phase==='won'){G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>(G.level.floor||-14))G.sim.step(true);G.acc-=DT}if(G.phase==='down')hits();G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
 function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||G.phase==='card'?1:0,sp=spoon(G.turn,G.angle,pw,k),L=G.level;
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);
