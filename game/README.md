@@ -27,7 +27,7 @@ All of them leave the spoon the same way, so the aiming dots are right for each.
 - **Duchess** opens her tail as she falls and comes down a little slower (`chute`). She folds it above a portal and at high speed.
 - **Zip** is pulled into her first portal from a bit farther away (`tug`). It turns her but never speeds her up.
 
-To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and a voice pitch (`sound.js`).
+To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
 
 After changing a level or a bird, run the tests: they try every level with every bird.
 
