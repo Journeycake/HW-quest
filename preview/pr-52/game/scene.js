@@ -1,8 +1,8 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=15';
-import {MAKE as LATER} from './birds2.js?v=15';
-import {THEMES} from './themes.js?v=15';
+import {MAKE as FIRST} from './birds.js?v=16';
+import {MAKE as LATER} from './birds2.js?v=16';
+import {THEMES} from './themes.js?v=16';
 const MAKE={...FIRST,...LATER};
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);

@@ -100,6 +100,8 @@ const S={
  flap(){play('flap',{vol:.65,rate:1.05});if(Math.random()<.55)voice(.5,'fly')},
  thud(n){const k=Math.min(1,n/40);play('thump',{vol:.35+.65*k,rate:between(1.05,1.25)-.25*k});
   if(k>.5)voice(.3,'hard');else if(k>.2)voice(.22,'mid');else voice(.4,'soft')},
+ huff(){busy=-9;voice(0,'hard');play('flap',{vol:.5,rate:1.15});play('thump',{vol:.4,rate:1.3})}, // Scrap's angry hop
+ zap(){busy=-9;voice(0,'launch')}, // Zip's static catches a portal
  can(){play('can',{vol:.5,rate:between(.85,1.3)})},
  jelly(n){play('jelly',{vol:.5+.4*Math.min(1,n/40),rate:between(.75,1.35)});if(n>8)voice(.4,'mid')},
  cuckoo(far){play('cuckoo',{vol:far?.22:.9,rate:between(.96,1.06)})}, // far: a faint call, the only clue that a hidden nest is about
