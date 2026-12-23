@@ -1,9 +1,9 @@
-// What each bird says on screen. Only Scrap can be played in this test; Noodle and Mop are ready for later.
+// What each bird says on screen. Only Scrap can be played so far; Noodle and Mop are ready for later.
 // Every list is dealt like cards: a line doesn't come back until the bird has said all the others.
 // Keep lines short (36 characters at most), kind to the player, and never about being hurt.
 //   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air.
 //   still: landed, near: landed close to the nest, gone: fell off the roof, time: took too long.
-//   win: in the nest, first: in on the first try, empty: no birds left.
+//   cuckoo: in a hidden cuckoo nest. win: in the nest, first: in on the first try, empty: no birds left.
 (function(root){
 const LINES={
  scrap:{ // disgruntled: everything was on purpose and somebody else's fault
@@ -16,6 +16,7 @@ const LINES={
   near:['I can smell it from here.','So close I am annoyed.','The nest moved. I saw it.','Somebody measured wrong.','One more hop. Not today.','I was being modest.'],
   gone:['See you downstairs!','I took the scenic route.','That is one way to leave.','I needed some air anyway.','Tell the roof I said bye.','The street has better snacks.','I can fly. I chose not to.'],
   time:['I live here now.','Wake me up when it is over.','Still going. Still grumpy.'],
+  cuckoo:['This one is taken.','Whose eggs are these?','I am not babysitting.','Wrong nest. Better nest.','Nobody mention this to my nest.'],
   win:['Nailed it.','Finally. A decent chair.','I did all the work.','Do not make it weird.','Fine. That was good.','Home, lumpy home.','I am not smiling. You are.','Took you long enough.','Tell everyone. Quietly.','My nest. No visitors.'],
   first:['First try. Obviously.','I planned every bit of it.','You may applaud. Briefly.','That was mostly me.'],
   empty:['I need a snack and a new plan.','We do not speak of this round.','That was the practice one.','Again. I have nowhere to be.','I blame the spoon.']},
@@ -29,6 +30,7 @@ const LINES={
   near:['Is that a nest? Oh well!','What is that twiggy thing?','I waved at it!','Ooh, someone lives there.'],
   gone:['Wheee! Where are you going?','The roof ran out!','Bye, roof! Hi, street!','Down is a fun one.','I found the outside!'],
   time:['Are we still playing?','I forgot to stop.'],
+  cuckoo:['These eggs are looking at me!','Is this nest a different nest?','Hello! Are you my cousin?','I found a clock bird!','Ooh, tiny blue rocks.'],
   win:['Whose nest is this?','Sticks! My favourite!','Did we win? What did we win?','It is so round in here.','I was looking for this! I think.','Oh, THIS is the nest.','Can I keep it?'],
   first:['Was that hard? I missed it.','I did it with my eyes open!','Is it always this easy?'],
   empty:['Where did all of me go?','I counted to five. Then what?','Let us do the first one again!','Was I supposed to aim?']},
@@ -42,6 +44,7 @@ const LINES={
   near:['I can almost lick it!','So close my fluff is in!','The nest wants me. I can tell.','One more floof!'],
   gone:['Fluff overboard!','I am a fluffy comet!','Wheeeee-bleh!','Save me a snack!','Look how small you got!'],
   time:['I could do this all day!','Is it bath time?'],
+  cuckoo:['EGGS! HELLO, EGGS!','Surprise nest! Best nest!','I sat on something. Sorry!','Cuckoo! No, you are cuckoo!','Can we keep it?'],
   win:['Fluff has landed!','I licked the nest. It is mine.','Snuggle time!','Best sticks ever!','Bleh! That means yay!','It fits my whole fluff!','Party in the nest!'],
   first:['One lick, one landing!','Fluff knows the way!','First try! Tongue high five!'],
   empty:['More more more!','My fluff needs a reboot.','I dropped my tongue somewhere.','Again! I was just warming up!']}};
