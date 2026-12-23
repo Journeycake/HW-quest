@@ -1,8 +1,8 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=16';
-import {MAKE as LATER} from './birds2.js?v=16';
-import {THEMES} from './themes.js?v=16';
+import {MAKE as FIRST} from './birds.js?v=17';
+import {MAKE as LATER} from './birds2.js?v=17';
+import {THEMES} from './themes.js?v=17';
 const MAKE={...FIRST,...LATER};
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
@@ -157,9 +157,12 @@ function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*M
    tmp.copy(C.perch);rate=6;look=14}
   else{if(h>1.5)C.head.lerp(tmp.set(v[0]/h,0,v[2]/h),1-Math.exp(-2.2*dt)).normalize();const far=s.settled?4.6:6.2,side=s.settled?.5:.18;
    tmp.copy(p).addScaledVector(C.head,-far);tmp.x+=-C.head.z*far*side;tmp.z+=C.head.x*far*side;tmp.y+=s.settled?2:2.5;if(s.fallen)tmp.y+=5;
-   const k=blocked(p,tmp);if(k<1)tmp.lerpVectors(p,tmp,Math.max(.3,k));rate=C.hold>0?.6:s.settled?2.5:5;look=14}}
+   const k=blocked(p,tmp);
+   // landed right by a wall: step round to a side with room, so his act can be seen
+   if(s.settled&&!s.fallen&&(C.perch||k<.8)){if(!C.perch){let best=-1;const a0=Math.atan2(tmp.z-p.z,tmp.x-p.x);for(const d of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]){const q=V(p.x+Math.cos(a0+d)*4.4,p.y+2.1,p.z+Math.sin(a0+d)*4.4),f=blocked(p,q);if(f>best+.01){best=f;C.perch=q}}}tmp.copy(C.perch)}
+   else if(k<1)tmp.lerpVectors(p,tmp,Math.max(.3,k));rate=C.hold>0?.6:s.settled?2.5:5;look=14}}
  else{const t=s.turn*Math.PI/180*.75,b=port?11:9.6;tmp.set(-Math.cos(t)*b,port?7:5.7,-Math.sin(t)*b);tmp2.set(Math.cos(t)*7,1.7,Math.sin(t)*7);rate=4;look=6;C.head.set(Math.cos(t),0,Math.sin(t))}
- if(!s.hook)C.perch=null;if(C.hold>0)C.hold-=dt;
+ if(!s.hook&&!s.settled||s.fallen)C.perch=null;if(C.hold>0)C.hold-=dt;
  const jump=C.mode==='';C.mode='on';C.pos.lerp(tmp,jump?1:1-Math.exp(-rate*dt));C.at.lerp(tmp2,jump?1:1-Math.exp(-look*dt));
  cam.position.copy(C.pos);if(s.shake>.02){cam.position.x+=Math.sin(s.t*71)*s.shake;cam.position.y+=Math.cos(s.t*83)*s.shake}cam.lookAt(C.at);if(Math.abs(cam.fov-fov)>.1){cam.fov=fov;cam.updateProjectionMatrix()}
  scene.userData.dome.position.copy(cam.position)}
