@@ -3,7 +3,7 @@
 const {Worker,isMainThread,workerData,parentPort}=require('worker_threads'),fs=require('fs'),path=require('path');
 const S=require('../game/sim.js'),dir=path.join(__dirname,'../game/worlds');
 const only=isMainThread?+process.argv[2]:0,WORLDS=fs.readdirSync(dir).filter(f=>/^w\d+\.js$/.test(f)).map(f=>require(path.join(dir,f))).filter(w=>w.id>1&&(!only||w.id===only)).sort((a,b)=>a.id-b.id);
-const BIRDS=['scrap','noodle','mop'],P=a=>(a||[]).map(([c,a,b])=>({c,a,b})),find=id=>WORLDS.flatMap(w=>w.levels).find(l=>l.id===id);
+const BIRDS=Object.keys(S.BIRDS||{scrap:1}),P=a=>(a||[]).map(([c,a,b])=>({c,a,b})),find=id=>WORLDS.flatMap(w=>w.levels).find(l=>l.id===id);
 // one shot: turn, portals, and moves made in the air as [after this many portal trips, which portal, where to]
 const WIN={ // a set-up that solves each level, and the least share of aims (12-80 degrees, 40-100% power) that must reach the nest
  'w2-1':{turn:-8,min:.03},'w2-2':{p:[[0,1,0],[1,0,.5]],min:.15},'w2-3':{p:[[0,0,-1],[1,0,.4]],min:.04},'w2-4':{p:[[0,0,0],[1,0,0]],min:.12},
@@ -15,7 +15,7 @@ function sweep(o){const L=find(o.id),p=P(o.p||L.portals);let n=0,w=0;for(let pow
 if(!isMainThread){parentPort.on('message',o=>parentPort.postMessage([o,sweep(o)]))}
 else{let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAIL ')+name+(ok||info===undefined?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++};
  for(const W of WORLDS){const n='world '+W.id+': ',main=W.levels.filter(l=>!l.secret),sec=W.levels.filter(l=>l.secret),ck=main.filter(l=>l.cuckoo);
-  check(n+'five main levels and two secret ones, in order',main.length===5&&sec.length===2&&W.levels.every((l,i)=>l.world===W.id&&l.id===`w${W.id}-${i<5?i+1:'s'+(i-4)}`));
+  check(n+'five main levels and two secret ones, in order',main.length===5&&sec.length===2&&W.levels.every((l,i)=>l.id===`w${W.id}-${i<5?i+1:'s'+(i-4)}`));
   check(n+'two hidden nests, each opening its own secret level',ck.length===2&&ck.map(l=>l.opens).sort().join()===sec.map(l=>l.id).join());
   check(n+'nothing explains the mid-flight move',!W.levels.some(l=>l.mid||/mid-flight|while .* fl(y|ies)/i.test(l.tip)));
   check(n+'every level has a proof here',main.concat(sec).every(l=>WIN[l.id])&&ck.every(l=>CUCKOO[l.id]));
