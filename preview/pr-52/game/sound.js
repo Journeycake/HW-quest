@@ -42,6 +42,7 @@ scrap:{ // a grumpy city pigeon: squawks, scolds and mutters
  fly:[()=>say('scold',.55,1.3,{long:.6}),()=>say('purr',.6,1.4),()=>squeak(.45),()=>run('cluck',3,.5,.13,1.1),()=>say('coo',.6,1.4,{slide:.7}),()=>say('grumble',.55,1.3,{long:.5}),()=>{squeak(.4);return squeak(.45,.2)}],
  miss:[()=>say('grumble',1,1,{delay:.25}),()=>say('scold',.85,1,{delay:.2}),()=>say('dizzy',1,1,{delay:.2}),()=>{say('grunt',1,1,{delay:.2});return say('coo',1,.85,{delay:.6,slide:.8})},()=>{run('cluck',2,.6,.2,.8);return say('grumble',1,.9,{delay:.5})},()=>say('grumble',1,1.2,{delay:.25,slide:.75})],
  win:[()=>{say('coo',1,1,{delay:.05});return say('coo',1,1.15,{delay:.5})},()=>{say('grunt',.8);return say('purr',1,1.1,{delay:.35})},()=>{say('purr',1,1.1);return say('coo',1,1.2,{delay:.4})}],
+ silly:[()=>{run('grunt',4,.7,.17,.9,.14);return say('squawk',.7,1.3,{delay:.8,long:.3})},()=>{say('grumble',.7,1.35,{long:.5});say('cluck',.7,.7,{delay:.55});return say('cluck',.7,.6,{delay:.85})},()=>run('scold',2,.6,.42,1.5,-.3),()=>{say('purr',.7,.75);return squeak(.6,.4)}],
  idle:[()=>say('coo',.5),()=>say('purr',.5),()=>say('grumble',.4,1.05),()=>say('cluck',.4),()=>say('grunt',.5,.9)],
  fall:away('squawk',[1,1.3,.8])},
 noodle:{ // a confused young goose: nearly every honk goes up like a question
@@ -52,6 +53,7 @@ noodle:{ // a confused young goose: nearly every honk goes up like a question
  fly:[()=>say('goose',.6,1.15,{slide:1.3}),()=>{say('goose',.45,1.3,{long:.16});return say('goose',.5,1.1,{delay:.4,slide:1.3})},()=>say('honk',.55,1.15),()=>say('goose',.5,.85,{slide:1.4})],
  miss:[()=>{say('goose',.6,.9,{delay:.25,long:.25});return say('goose',.75,.85,{delay:.8,slide:1.35})},()=>say('honk',.75,.85,{delay:.25}),()=>say('goose',.75,.75,{delay:.25,slide:1.4})],
  win:[()=>{say('goose',.7,1,{delay:.05});say('goose',.75,1.15,{delay:.5});return say('goose',.8,1.3,{delay:.95})},()=>{say('honk',.7,1.15);return say('goose',.8,1.2,{delay:.7,slide:1.25})}],
+ silly:[()=>say('goose',.8,.7,{slide:2}),()=>{say('goose',.5,1.6,{long:.12});say('goose',.5,1.6,{delay:.35,long:.12});return say('goose',.75,.8,{delay:.75,slide:1.6})},()=>run('honk',3,.65,.28,.85,.28),()=>{say('honk',.7,.75);return say('goose',.6,1.55,{delay:.65,slide:.7})}],
  idle:[()=>say('goose',.4,1,{slide:1.3}),()=>say('goose',.4,1.3,{long:.2}),()=>say('honk',.35,.95)],
  fall:away('goose',[1,1.25,.85])},
 mop:{ // a silly kookaburra and parrot: he laughs at everything
@@ -62,6 +64,7 @@ mop:{ // a silly kookaburra and parrot: he laughs at everything
  fly:[()=>say('laugh',.65,1.25),()=>say('cackle',.55,1.2,{long:.7}),()=>say('goofy',.5,1.3),()=>say('laugh',.6,1.05,{long:1,slide:1.25})],
  miss:[()=>say('laugh',.8,.9,{delay:.2}),()=>say('cackle',.8,.95,{delay:.2}),()=>{say('goofy',.7,.8,{delay:.2,slide:.8});return say('laugh',.7,1.1,{delay:.9,long:.8})}],
  win:[()=>{say('laugh',.7,1.1);return say('cackle',.85,1.1,{delay:1.1})},()=>{say('goofy',.7,1.2);return say('cackle',.85,1.15,{delay:.5})}],
+ silly:[()=>{say('laugh',.75,1.35,{long:.8});return say('cackle',.8,1.3,{delay:.75})},()=>{run('goofy',3,.6,.24,1.2,.18);return say('cackle',.75,1.45,{delay:.8,long:.6})},()=>say('cackle',.8,.8,{slide:1.9}),()=>{say('laugh',.8,.8,{slide:1.8,long:1.1});return say('goofy',.7,1.5,{delay:1.1})}],
  idle:[()=>say('laugh',.4,1,{long:.7}),()=>say('goofy',.35,1.1),()=>say('laugh',.4,1.2)],
  fall:away('goofy',[1,1.25,.85])},
 dumpling:{ // a sleepy dove: coos and hoots, low, slow and never in a hurry
@@ -72,6 +75,7 @@ dumpling:{ // a sleepy dove: coos and hoots, low, slow and never in a hurry
  fly:[()=>say('dove',.65,1.05),()=>say('hoot',.65,.95),()=>say('dove',.6,.9,{slide:1.15})],
  miss:[()=>say('dove',.85,.8,{delay:.25,slide:.8}),()=>say('hoot',.85,.8,{delay:.25,slide:.85}),()=>{say('dove',.7,.9,{delay:.2,long:.3});return say('dove',.8,.8,{delay:.75,slide:.8})}],
  win:[()=>{say('dove',.8,1);return say('dove',.85,1.15,{delay:.85})},()=>{say('hoot',.8,1);return say('dove',.85,1.1,{delay:.9})}],
+ silly:[()=>{say('dove',.8,.65,{slide:.8});return say('hoot',.35,1.9,{delay:1.1,slide:.6})},()=>say('hoot',.85,1.5,{slide:.45}),()=>{say('dove',.7,.7,{long:.5});say('dove',.7,.62,{delay:.75,long:.5});return say('hoot',.35,2,{delay:1.4,long:.3})}],
  idle:[()=>say('dove',.5,.9),()=>say('hoot',.45,.9),()=>say('dove',.45,.8)],
  fall:away('dove',[1,1.15,.85])},
 duchess:{ // a haughty peacock: grand calls and little toots, much offended by bumps
@@ -82,6 +86,7 @@ duchess:{ // a haughty peacock: grand calls and little toots, much offended by b
  fly:[()=>say('peacock',.55,1.1),()=>say('toot',.55,1.1,{slide:1.15}),()=>run('toot',2,.5,.35,1.05,.12)],
  miss:[()=>say('peacock',.8,.85,{delay:.25,slide:.75}),()=>say('toot',.8,.85,{delay:.25,slide:.8}),()=>{say('toot',.6,1,{delay:.2,long:.25});return say('peacock',.75,.9,{delay:.6,slide:.8})}],
  win:[()=>{say('toot',.75);return say('toot',.8,1.2,{delay:.5})},()=>{say('toot',.75,1.1);return say('peacock',.8,1.1,{delay:.5})}],
+ silly:[()=>{run('toot',3,.7,.17,1.1,.12);return say('peacock',.8,1.15,{delay:.6})},()=>say('peacock',.75,1.5,{slide:.55}),()=>{say('toot',.7,1.5,{long:.14});say('toot',.7,1.2,{delay:.2,long:.14});return say('toot',.75,.8,{delay:.4,slide:1.3})},()=>run('toot',5,.6,.11,1.3,.06)],
  idle:[()=>say('toot',.35,.95),()=>say('peacock',.35,.95),()=>say('toot',.35,1.15,{long:.3})],
  fall:away('peacock',[1,1.2,.88])},
 zip:{ // a little chatterer who can't sit still: tiny, quick and always one more
@@ -92,6 +97,7 @@ zip:{ // a little chatterer who can't sit still: tiny, quick and always one more
  fly:[()=>say('chitter',.6,1.2),()=>say('chirp',.55,1.1,{slide:1.4}),()=>say('chitter',.55,1,{slide:1.3}),()=>run('chirp',4,.5,.12,1.1,.08)],
  miss:[()=>say('chitter',.75,.9,{delay:.2,slide:.75}),()=>say('chirp',.75,.85,{delay:.2,slide:.7}),()=>{say('chirp',.6,1,{delay:.2,long:.2});return say('chitter',.75,.95,{delay:.5})}],
  win:[()=>{say('chitter',.8,1.1);return say('chitter',.8,1.3,{delay:.6})},()=>{run('chirp',3,.6,.12,1,.15);return say('chitter',.85,1.2,{delay:.42})}],
+ silly:[()=>{run('chirp',6,.55,.09,.9,.13);return say('chitter',.8,1.5,{delay:.6})},()=>say('chitter',.8,.75,{slide:2}),()=>{say('chitter',.6,1.5,{long:.25});say('chirp',.7,1.8,{delay:.32});return say('chirp',.75,.7,{delay:.52,slide:2})},()=>run('chirp',7,.55,.075,1.7,-.07)],
  idle:[()=>say('chitter',.35),()=>say('chirp',.4,1.1),()=>run('chirp',2,.35,.18,1,.15)],
  fall:away('chitter',[1,1.2,.88])}};
 let who='scrap';
@@ -112,6 +118,7 @@ const S={
  stick(){play('thump',{rate:2.2,vol:.35,long:.12})},
  hello(){busy=-9;voice(0,'idle')}, // the bird just picked says something
  idle(){voice(1,'idle')},
+ silly(now){if(now)busy=-9;voice(.2,'silly')}, // to go with an act: see acts.js
  miss(){busy=-9;voice(0,'miss')},
  fall(){busy=-9;voice(0,'fall');play('flap',{delay:.2,vol:.4})},
  win(){busy=-9;voice(0,'win');play('flap',{delay:.05,vol:.4})}};

@@ -13,7 +13,8 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `themes.js`: how each of those places looks (sky, stone, far scenery, props), picked by the world's `theme`. It never changes the physics, so a level can reuse any look by name.
 - A hidden cuckoo nest sits in two levels of each world. Landing in one opens a secret level (`cuckoo` and `opens`). Found nests are forgotten when the page closes.
 - `sim.js`: physics, with no drawing. Each bird is an entry in `BIRDS`: about 14 balls joined by springy links, with limp limbs that trail in the wind, stepped at a fixed rate, so the same aim always gives the same flight.
-- `lines.js`: what Scrap, Noodle and Mop say.
+- `lines.js`: what each bird says.
+- `acts.js`: each bird's little performances: two in the spoon when nobody touches anything, one in the nest, one after a miss. Only for show; the physics never reads it, and it plays gentler if the iPad asks for less motion.
 - `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 
@@ -28,7 +29,7 @@ All of them leave the spoon the same way, so the aiming dots are right for each.
 - **Duchess** opens her tail as she falls and floats down (`chute`), so she lands farther than the others. She folds it above a portal and at high speed.
 - **Zip** is pulled into her first portal from well outside it (`tug`), with sparks. It turns her but never speeds her up.
 
-To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
+To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), acts (`ACTS` and `REACH` in `acts.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
 
 After changing a level or a bird, run the tests: they try every level with every bird.
 
