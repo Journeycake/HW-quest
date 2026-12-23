@@ -5,6 +5,12 @@ const skyTex=(h,stops)=>h.tex(8,512,(g,w,H)=>{const s=g.createLinearGradient(0,0
 // rows of cut stone; lines are kept soft so cork and portals stand out in front
 const blocks=(h,base,line,rows,cols,vary)=>h.tex(256,256,(g,w,H)=>{g.fillStyle=line;g.fillRect(0,0,w,H);const bh=H/rows,bw=w/cols;for(let r=0;r<rows;r++)for(let i=-1;i<cols;i++){const n=h.rnd(r*11+((i+cols)%cols)*3+rows);g.fillStyle=`hsl(${base[0]} ${base[1]}% ${base[2]+(n-.5)*vary}%)`;g.fillRect(i*bw+(r&1?bw/2:0)+1.5,r*bh+1.5,bw-3,bh-3)}},true);
 
+// joins everything in a group into one mesh per material, so far scenery costs a handful of draws instead of hundreds
+function weld(T,g,shadow){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map();g.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(inv.clone().multiply(o.matrixWorld));if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(q)});
+ const out=new T.Group();out.position.copy(g.position);out.rotation.copy(g.rotation);out.scale.copy(g.scale);
+ for(const [m,list] of by){const geo=new T.BufferGeometry();for(const [k,n] of [['position',3],['normal',3],['uv',2]]){const a=new Float32Array(list.reduce((t,q)=>t+q.attributes[k].array.length,0));let i=0;for(const q of list){a.set(q.attributes[k].array,i);i+=q.attributes[k].array.length}geo.setAttribute(k,new T.BufferAttribute(a,n))}const x=new T.Mesh(geo,m);x.castShadow=x.receiveShadow=!!shadow;out.add(x)}
+ return out}
+
 /* ---- Great Pyramid of Giza, about 4,500 years ago, half built. The other Giza pyramids and the Sphinx came later, so they are not here. ---- */
 function pyramid(h){const {T,tex,std,box,cyl,rnd}=h;
  const lime=blocks(h,[42,30,84],'#c9bb9c',6,3,8),mud=blocks(h,[20,34,42],'#5d3f30',10,5,9);
@@ -30,11 +36,11 @@ function pyramid(h){const {T,tex,std,box,cyl,rnd}=h;
   for(let i=0;i<34;i++){const x=-34+rnd(i)*96,z=34+rnd(i+.5)*34,w=4+rnd(i+.2)*4,hh=2.6+rnd(i+.7)*2.2;if(x>46)continue;const b=box(x,-14,z,x+w,-14+hh,z+4+rnd(i+.9)*3,M.board,4);b.castShadow=false;far.add(b)}
   // stone waiting to be moved
   for(let i=0;i<20;i++){const x=-20+rnd(i+.6)*70,z=-26-rnd(i+.1)*22,b=box(x,-14,z,x+3,-12,z+2.4,M.brick,4);b.castShadow=false;far.add(b)}}
- return {fog:'#f0d9ae',mats:M,far,
+ return {fog:'#f0d9ae',mats:M,far:weld(T,far),
   sky:skyTex(h,[[0,'#2f86bd'],[.42,'#6fbbd6'],[.6,'#bfe0dc'],[.74,'#f8e3b4'],[.86,'#efc58d'],[1,'#d8a878']]),
-  can:()=>{const g=new T.Group(),j=jar(0,-.27,0,.68);g.add(j);return g},
-  decor(L,add){const e=L.solids[0][3];add(palm(-3.6,0,-5.6,.85));add(jar(-1.8,0,-6));add(jar(-1,0,-5.7,.8));add(jar(-4.6,0,5.8,1.1));
+  can:()=>{const g=new T.Group(),j=jar(0,-.27,0,.68);g.add(j);return weld(T,g,true)},
+  decor(L,put){const G=new T.Group(),add=m=>G.add(m),e=L.solids[0][3];add(palm(-3.6,0,-5.6,.85));add(jar(-1.8,0,-6));add(jar(-1,0,-5.7,.8));add(jar(-4.6,0,5.8,1.1));
    // a stone block on a wooden sledge
-   if(e>3){const g=new T.Group();g.position.set(1.6,0,5.9);g.add(box(-1.2,0,-.65,1.4,.18,-.42,M.teal,1),box(-1.2,0,.42,1.4,.18,.65,M.teal,1),box(-.9,.18,-.6,.9,1.1,.6,M.brick,2.4));add(g)}}}}
+   if(e>3){const g=new T.Group();g.position.set(1.6,0,5.9);g.add(box(-1.2,0,-.65,1.4,.18,-.42,M.teal,1),box(-1.2,0,.42,1.4,.18,.65,M.teal,1),box(-.9,.18,-.6,.9,1.1,.6,M.brick,2.4));add(g)}put(weld(T,G,true))}}}
 
 export const THEMES={pyramid};

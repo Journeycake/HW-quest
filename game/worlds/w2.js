@@ -15,7 +15,7 @@ const world={id:2,name:'The Great Pyramid',theme:'pyramid',levels:[
   solids:[[-6,ROOF,-8,24,0,8,'roof'],...shaft(18,2,2.2,.5,0,12,'brick'),[13.6,15,-3,22.4,15.6,6,'beam'],[7,0,-7,7.6,5,7,'board']],
   cans:[],
   cork:[{o:[11.6,0,-1],n:[0,1,0],u:[1,0,0],hr:3,hu:2.4},{o:[18,15,1.5],n:[0,-1,0],u:[1,0,0],hr:4,hu:4}],
-  portals:[[0,2,0],[1,2.4,-2.4]],nest:[18,0,2],far:{at:[11,6,0],dist:36}},
+  portals:[[0,1.2,0],[1,2.8,-2.85]],nest:[18,0,2],far:{at:[11,6,0],dist:36}},
  {id:'w2-3',name:'Back door',tip:'The builders\' hut only opens at the back. Find a way to fly in from behind.',birds:5,range:32,
   solids:[[-6,ROOF,-8,30,0,8,'roof'],[14,0,-4,14.6,7.2,4,'board'],[14.6,5,-4,23,5.6,4,'board'],[14.6,0,-4,23,5,-3.4,'board'],[14.6,0,3.4,23,5,4,'board'],[14.7,0,-2.4,16.1,2.4,2.4,'hay'],[30,ROOF,-8,31,11,8,'brick']],
   cans:[],
