@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Pigeon test">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2a2140">
-<title>Pigeon catapult: World 1 test</title>
+<title>Pigeon catapult test</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 :root{--ink:#2a2140;--plum:#463a63;--butter:#ffdc7c;--cream:#fff6dc;--coral:#ff6f59}
@@ -36,17 +36,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .dial button{font-size:26px;font-weight:800;padding:0}
 #go{background:var(--coral);color:#2a0d12;font-size:22px;font-weight:800;min-width:140px;min-height:56px}
 #birds{display:flex;gap:3px;align-items:center}
-#birds i{width:16px;height:20px;border-radius:9px 9px 7px 7px;background:#879e94;border-top:7px solid #1f9a86}
-#birds.noodle i{background:#24aca1;border-top-color:#ffd257}#birds.mop i{background:#ee443a;border-top-color:#ff9d2e}
+#birds i{width:16px;height:20px;border-radius:9px 9px 7px 7px;background:var(--b);border-top:7px solid var(--t)}
 #birds i.used{opacity:.22}
 #lift{position:absolute;left:max(14px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:60px;height:min(62%,320px);border-radius:30px;background:#2a2140b8;touch-action:none;cursor:ns-resize}
 #lift i{position:absolute;left:6px;width:48px;height:48px;margin-bottom:-24px;border-radius:50%;background:var(--butter);color:var(--ink);display:grid;place-items:center;font:800 17px/1 "Baloo 2",ui-rounded,system-ui,sans-serif}
 #side{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;display:grid;gap:8px;justify-items:end}
 #side button{background:#2a2140d9}
-#flock{position:absolute;left:max(14px,env(safe-area-inset-left));top:14px;display:flex;gap:6px}
+#flock{position:absolute;left:max(14px,env(safe-area-inset-left));top:14px;z-index:1}
 #flock button{display:flex;align-items:center;gap:8px;background:#2a2140d9}
 #flock button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
-#flock i{width:22px;height:22px;border-radius:50%;background:#8aa197;border-top:7px solid #1f9a86;flex:none}#flock .noodle{background:#24aca1;border-top-color:#ffd257}#flock .mop{background:#ee443a;border-top-color:#ff9d2e}
+#tray{display:grid;grid-template-columns:repeat(2,minmax(134px,1fr));gap:6px;margin-top:6px;padding:8px;background:#2a2140e6;border-radius:18px}
+#tray button{min-height:52px;background:var(--plum)}
+#flock i{width:22px;height:22px;border-radius:50%;background:var(--b);border-top:7px solid var(--t);flex:none}
+/* each bird's body and trim color, for the picker and the birds left */
+.scrap{--b:#8aa197;--t:#1f9a86}.noodle{--b:#24aca1;--t:#ffd257}.mop{--b:#ee443a;--t:#ff9d2e}.dumpling{--b:#f6e7c8;--t:#d3b27c}.duchess{--b:#fbf7f4;--t:#a98bdc}.zip{--b:#9a63e2;--t:#ffe45c}
 #pick{display:grid;gap:6px;justify-items:stretch;background:#2a2140b8;border-radius:18px;padding:8px}
 #pick span{font-size:15px;text-align:center}
 #pick button{display:flex;align-items:center;gap:8px;min-height:52px;background:var(--plum)}
@@ -83,7 +86,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
   <div id="lift" role="slider" tabindex="0" aria-label="Angle" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="80"><i></i></div>
-  <div id="flock" role="group" aria-label="Bird"></div>
+  <div id="flock"><button id="bird" aria-expanded="false" aria-controls="tray"><i></i><span></span></button><div id="tray" role="group" aria-label="Choose a bird" hidden></div></div>
   <div id="side"><button id="look" aria-pressed="false">Look around</button>
     <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
   <div id="cams" role="group" aria-label="Camera" hidden>
@@ -101,15 +104,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="go">Launch</button>
 </footer>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="worlds/w1.js?v=11"></script>
-<script src="worlds/w2.js?v=11"></script>
-<script src="worlds/w3.js?v=11"></script>
-<script src="worlds/w4.js?v=11"></script>
-<script src="worlds/w5.js?v=11"></script>
-<script src="levels.js?v=11"></script>
-<script src="lines.js?v=11"></script>
-<script src="sim.js?v=11"></script>
-<script src="sounds.js?v=11"></script><script src="sound.js?v=11"></script>
-<script type="module" src="main.js?v=11"></script>
+<script src="worlds/w1.js?v=12"></script>
+<script src="worlds/w2.js?v=12"></script>
+<script src="worlds/w3.js?v=12"></script>
+<script src="worlds/w4.js?v=12"></script>
+<script src="worlds/w5.js?v=12"></script>
+<script src="worlds/w6.js?v=12"></script>
+<script src="levels.js?v=12"></script>
+<script src="lines.js?v=12"></script>
+<script src="sim.js?v=12"></script>
+<script src="sounds.js?v=12"></script><script src="sound.js?v=12"></script>
+<script type="module" src="main.js?v=12"></script>
 </body>
 </html>

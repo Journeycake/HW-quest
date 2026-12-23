@@ -9,21 +9,27 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `worlds/w3.js`: World 3, the Colosseum in AD 80.
 - `worlds/w4.js`: World 4, Machu Picchu about 1450.
 - `worlds/w5.js`: World 5, the Great Wall of China around 1570.
+- `worlds/w6.js`: World 6, the Golden Gate Bridge being built, about 1936.
 - `themes.js`: how each of those places looks (sky, stone, far scenery, props), picked by the world's `theme`. It never changes the physics, so a level can reuse any look by name.
 - A hidden cuckoo nest sits in two levels of each world. Landing in one opens a secret level (`cuckoo` and `opens`). Found nests are forgotten when the page closes.
 - `sim.js`: physics, with no drawing. Each bird is an entry in `BIRDS`: about 14 balls joined by springy links, with limp limbs that trail in the wind, stepped at a fixed rate, so the same aim always gives the same flight.
 - `lines.js`: what Scrap, Noodle and Mop say.
-- `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
+- `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 
 ## The birds
 
-All three leave the spoon the same way, so the aiming dots are right for each. Each has one small quirk that no level needs:
+All of them leave the spoon the same way, so the aiming dots are right for each. Each has one small quirk that no level needs:
 
 - **Noodle** can catch the edge of a nest with his neck when he is slow and just outside it (`HOOK`). He dangles for 0.7 seconds, then it pulls him in. One catch per flight.
 - **Mop** springs back as one piece off hard surfaces (`boing`), so he bounces higher.
+- **Dumpling** rolls when he touches hard ground (`roll`), so he goes on farther after landing.
+- **Duchess** opens her tail as she falls and comes down a little slower (`chute`). She folds it above a portal and at high speed.
+- **Zip** is pulled into her first portal from a bit farther away (`tug`). It turns her but never speeds her up.
 
-After changing a level or a bird, run the tests: they try every level with all three.
+To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), two colors (`index.html`) and a voice pitch (`sound.js`).
+
+After changing a level or a bird, run the tests: they try every level with every bird.
 
 After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old copy.
 

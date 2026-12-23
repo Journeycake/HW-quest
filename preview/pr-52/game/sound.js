@@ -17,9 +17,11 @@ function deal(name,items){let b=bags[name];if(!b||b.size!==items.length)b=bags[n
  if(!b.left.length){b.left=items.slice();for(let i=b.left.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b.left[i],b.left[j]]=[b.left[j],b.left[i]]}if(b.left.length>1&&b.left[b.left.length-1]===b.last)b.left.unshift(b.left.pop())}
  return b.last=b.left.pop()}
 const between=(a,b)=>a+Math.random()*(b-a);
+// each bird's own pitch, for the sounds that come out of a beak
+const PITCH={dumpling:.78,duchess:1.1,zip:1.28},BODY=/^(thump|flap|straw|can|cuckoo|jelly)$/;let pitch=1;
 // kind: 'squawk' plays one of squawk1, squawk2... rate: pitch, slide: pitch drifts to this many times by the end
 function play(kind,o){o=o||{};const list=Object.keys(bank).filter(k=>k.replace(/\d+$/,'')===kind);if(!list.length)return 0;
- const c=bank[deal('clip-'+kind,list)],s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+(o.delay||0),r=(o.rate||1)*between(.88,1.14),len=(c.b.duration-c.from)/r,end=Math.min(len,o.long||9);
+ const c=bank[deal('clip-'+kind,list)],s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+(o.delay||0),r=(o.rate||1)*(BODY.test(kind)?1:pitch)*between(.88,1.14),len=(c.b.duration-c.from)/r,end=Math.min(len,o.long||9);
  s.buffer=c.b;s.playbackRate.setValueAtTime(r,t);s.playbackRate.linearRampToValueAtTime(r*(o.slide||between(.9,1.12)),t+end);
  const v=(o.vol===undefined?1:o.vol)*between(.82,1);g.gain.setValueAtTime(v,t);if(o.long&&o.long<len){g.gain.setValueAtTime(v,t+end*.6);g.gain.linearRampToValueAtTime(0,t+end)}
  s.connect(g).connect(out);s.start(t,c.from);if(o.long)s.stop(t+end+.02);api.played.push(kind);if(api.played.length>80)api.played.shift();return (o.delay||0)+end}
@@ -53,7 +55,7 @@ const S={
  miss(){busy=-9;voice(0,'miss',MISS)},
  fall(){busy=-9;voice(0,'fall',[1,1.3,.8].map(r=>()=>{play('squawk',{slide:.7,long:.5,vol:.8,rate:r});play(r>1?'yelp':'squawk',{delay:.5,slide:.7,long:.45,vol:.4,rate:r*.95});return play('squawk',{delay:.95,slide:.7,long:.4,vol:.16,rate:r*.9})}));play('flap',{delay:.2,vol:.4})},
  win(){busy=-9;voice(0,'win',WIN);play('flap',{delay:.05,vol:.4})}};
-const api={wake,played:[],acts:[],ready:()=>Object.keys(bank).length,get on(){return on},set on(v){on=v;if(out)out.gain.value=v?.9:0}};
+const api={wake,bird(k){pitch=PITCH[k]||1},played:[],acts:[],ready:()=>Object.keys(bank).length,get on(){return on},set on(v){on=v;if(out)out.gain.value=v?.9:0}};
 for(const k in S)api[k]=(...a)=>{if(on&&ac&&ac.state==='running')S[k](...a)};
 root.SND=api;
 })(this);

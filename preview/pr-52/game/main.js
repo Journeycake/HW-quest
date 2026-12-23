@@ -1,6 +1,6 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=11';
+import * as VIEW from './scene.js?v=12';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
@@ -40,12 +40,13 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  const mid=G.phase==='fly'||G.phase==='down';$('#go').textContent=mid?'Next bird':'Launch';$('#go').disabled=!(aim||mid);
  $('#look').hidden=!aim;$('#look').textContent=G.look?'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
  $('#pick').hidden=!canMove();document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look);$('[data-v=portal]').hidden=!G.portals.length;
- $('#flock').hidden=!aim||G.look;document.querySelectorAll('#flock button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
+ $('#flock').hidden=!aim||G.look;if(!aim||G.look)G.tray=false;$('#tray').hidden=!G.tray;if(G.tray)l.hidden=true;{const b=$('#bird');b.setAttribute('aria-expanded',!!G.tray);b.firstChild.className=G.bird;b.lastChild.textContent=BIRDS[G.bird].name+(G.tray?' ▴':' ▾');b.setAttribute('aria-label','Bird: '+BIRDS[G.bird].name+'. Change bird')}document.querySelectorAll('#tray button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  levelButtons()}
-function setBird(k){if(G.phase!=='aim'||k===G.bird)return;G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);say(BIRDS[k].name+' is in the spoon.');hud()}
-Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#flock').append(b)});
+function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);say(BIRDS[k].name+' is in the spoon.');hud()}
+Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#tray').append(b)});
+$('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;hud()};
 function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
 // five numbered levels, then the world's two secret ones, which stay a ? until their nest is found
 const number=l=>LEVELS.filter(k=>k.world===l.world&&!k.secret).indexOf(l)+1;
@@ -83,7 +84,7 @@ const canMove=()=>G.portals.length>0&&(G.phase==='aim'||(G.phase==='fly'&&G.lear
 const now=i=>G.sim&&G.sim.pending[i]||G.portals[i];
 function place(i,h){const p=snap(G.level,h.c,h.a,h.b,now(1-i));if(!p)return;const q=now(i);if(q.c===p.c&&Math.hypot(q.a-p.a,q.b-p.b)<.02)return;if(q.c!==p.c)SND.stick();if(G.phase==='fly')G.sim.movePortal(i,p);else G.portals[i]=p}
 const fingers=new Map();
-cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
+cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;if(G.tray){G.tray=false;hud()}e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
  const h=canMove()&&VIEW.pick(x,y);
  if(h){let hit=-1,bd=1.45;G.portals.forEach((_,i)=>{const p=now(i),d=p.c===h.c?Math.hypot(p.a-h.a,p.b-h.b):9;if(d<bd){bd=d;hit=i}});
   if(hit>=0&&hit!==G.sel){G.sel=hit;hud()}drag={kind:'portal',id:e.pointerId,i:G.sel,x,y,h,tap:hit<0,off:hit>=0?[now(hit).a-h.a,now(hit).b-h.b]:[0,0]};
@@ -123,7 +124,13 @@ function sitting(p){ // waiting in the spoon: wings tucked, legs out, head bobbi
   // his neck sways like a slow cobra that has forgotten why
   noodle:{kneeL:[.42,-.2,-.2],kneeR:[.42,-.2,.2],footL:[.8,-.16+.05*n,-.24],footR:[.8,-.16-.05*n,.24],elbowL:[-.08,-.06,-.36],elbowR:[-.08,-.06,.36],tipL:[-.2,-.3,-.4],tipR:[-.2,-.3,.4],neck:[.2,.34,.02*m],neck2:[.23+.03*n,.62,.07*m],neck3:[.22+.06*n,.9,.15*m],head:[.27+.08*n,1.22,.25*m]},
   // he can't sit still
-  mop:{kneeL:[.42,-.42,-.42],kneeR:[.42,-.42,.42],footL:[.62,-.42+.08*Math.sin(t*7),-.66],footR:[.62,-.42-.08*Math.sin(t*7),.66],tipL:[.04,.05+.05*Math.sin(t*7),-.74],tipR:[.04,.05-.05*Math.sin(t*7),.74]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5))}[G.bird];
+  mop:{kneeL:[.42,-.42,-.42],kneeR:[.42,-.42,.42],footL:[.62,-.42+.08*Math.sin(t*7),-.66],footR:[.62,-.42-.08*Math.sin(t*7),.66],tipL:[.04,.05+.05*Math.sin(t*7),-.74],tipR:[.04,.05-.05*Math.sin(t*7),.74]},
+  // slumped, wings and feet hanging, breathing slowly
+  dumpling:{kneeL:[.48,-.4,-.32],kneeR:[.48,-.4,.32],footL:[.74,-.46,-.4],footR:[.74,-.46,.4],tipL:[.06,-.12+.02*m,-.8],tipR:[.06,-.12+.02*m,.8]},
+  // upright, toes together, looking down on everyone
+  duchess:{kneeL:[.46,-.2,-.16],kneeR:[.46,-.2,.16],footL:[.8,-.18,-.14],footR:[.8,-.18,.14],elbowL:[-.1,-.04,-.42],elbowR:[-.1,-.04,.42],tipL:[-.26,-.26,-.44],tipR:[-.26,-.26,.44],neck:[.19,.43,0],head:[.23+.02*m,.84,.05*m],tail:[-.44,.6,0]},
+  // buzzing
+  zip:{kneeL:[.42,-.34,-.24],kneeR:[.42,-.34,.24],footL:[.74,-.3+.05*Math.sin(t*23),-.36],footR:[.74,-.3-.05*Math.sin(t*23),.36],tipL:[.03,.06+.05*Math.sin(t*19),-.68],tipR:[.03,.06-.05*Math.sin(t*19),.68]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5)),dumpling:.62,duchess:.4,zip:.5+.012*Math.sin(t*41)}[G.bird];
  return K.names.map(k=>{const o=q[k]||K.balls[k][0];return [p[0]+o[0]*c-o[2]*s,p[1]+y+o[1],p[2]+o[0]*s+o[2]*c]})}
 function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G.showAim-=dt;
  G.bits=G.bits.filter(b=>{b.life-=dt;b.v[1]-=(b.star?7:3.5)*dt;const k=1-(b.star?.3:1.6)*dt;for(let i=0;i<3;i++){b.v[i]*=k;b.p[i]+=b.v[i]*dt}b.a+=b.va*dt;return b.life>0});
