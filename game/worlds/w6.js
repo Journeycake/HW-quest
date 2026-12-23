@@ -29,5 +29,6 @@ const world={id:6,name:'Golden Gate',theme:'goldengate',levels:[
   solids:[[-6,-2,-7,5,0,7,'roof'],[6,-3.4,-7,13,-3,7,'jelly'],[14,-5.4,-7,21,-5,7,'jelly'],[22,-7.4,-7,29,-7,7,'jelly'],[30,-11,-7,42,-8,7,'roof2'],[37.6,-8,-7,39,3,7,'hay']],
   cans:[...heap(17.5,-5,-4,3),...heap(17.5,-5,4,3)],cork:[],nest:[34.4,-8,0],far:{at:[18,-2,0],dist:44}}
 ]};
+world.levels.forEach(l=>l.floor=-32); // open water a long way down
 if(typeof module!=='undefined')module.exports=world;else(root.WORLDS=root.WORLDS||[]).push(world);
 })(this);
