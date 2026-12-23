@@ -1,51 +1,44 @@
 // Scrap in 3D: a disgruntled grey-green city pigeon with one head feather that never lies flat.
-// Follows the project's concept model, with fewer, simpler feathers so an iPad keeps up.
+// Follows the project's concept model: smooth body, clean belly patch, two-layer teal collar.
+// To change his look, edit this file only; the physics never reads it.
 // Each frame his parts are placed on the balls that sim.js moves around.
 import * as T from './lib/three.min.js';
 const {IX}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),X=V(1,0,0),Y=V(0,1,0);
-const GREY=['#879e94','#82998f','#8ca399'],PALE=['#d3dbca','#cfd8c6','#d6ddcd'],BIB=['#1f9a86','#25a590','#1b8f80'],WING=['#7b948a','#6f887e','#657e74'];
-const ball=new T.SphereGeometry(1,20,14),leaf=new T.SphereGeometry(1,8,5).translate(0,.8,0),quill=new T.SphereGeometry(1,10,8).translate(1,0,0);
+const C='#8aa197',D='#6c857b',WING='#7c948a',TEAL='#1f9a86';
+const ball=new T.SphereGeometry(1,30,22),small=new T.SphereGeometry(1,14,10),quill=new T.SphereGeometry(1,10,8).translate(1,0,0);
 
 export function makePigeon(plane){ // plane: cuts him off at a portal
- let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647; // same feathers every time
  const root=new T.Group(),clip=plane?[plane]:null,mats={};
  const mat=(c,r=.8)=>mats[c+r]=mats[c+r]||new T.MeshStandardMaterial({color:c,roughness:r,clippingPlanes:clip,clipShadows:true,side:clip?T.DoubleSide:T.FrontSide});
  const add=(g,m,p)=>{const o=new T.Mesh(g,m);o.castShadow=true;p.add(o);return o};
- const orb=(p,c,x,y,z,sx,sy=sx,sz=sx,r)=>{const m=add(ball,mat(c,r),p);m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m};
+ const orb=(p,c,x,y,z,sx,sy=sx,sz=sx,r)=>{const m=add(Math.max(sx,sy,sz)>.24?ball:small,mat(c,r),p);m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m};
  const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
- // smooth overlapping feathers laid flat over an egg shape, swept back towards the tail; skip(d) leaves gaps
- const fluff=(p,n,x,y,z,rx,ry,rz,len,wid,cols,lift,skip,sweep=V(-.75,-.65,0))=>{const m=new T.InstancedMesh(leaf,mat('#ffffff',.7),n),mx=new T.Matrix4(),c=new T.Color();let k=0;
-  for(let i=0;i<n;i++){const yy=1-2*(i+.5)/n,rr=Math.sqrt(1-yy*yy),a=i*2.39996,d=V(Math.cos(a)*rr,yy,Math.sin(a)*rr);if(skip&&skip(d))continue;
-   const nr=V(d.x/rx,d.y/ry,d.z/rz).normalize(),dir=sweep.clone().addScaledVector(nr,-sweep.dot(nr));if(dir.length()<.05)dir.set(-1,0,0);dir.normalize().addScaledVector(nr,lift).normalize();
-   const side=dir.clone().cross(nr).normalize(),up=side.clone().cross(dir);mx.makeBasis(side,dir,up).scale(V(wid,len,wid*.14));mx.setPosition(x+d.x*rx*.985,y+d.y*ry*.985,z+d.z*rz*.985);
-   m.setMatrixAt(k,mx);m.setColorAt(k,c.set(cols[Math.floor(R()*cols.length)]));k++}
-  m.count=k;m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;p.add(m)};
  /* body, facing +x */
  const body=group(root);
- orb(body,'#84998f',-.02,0,0,.62,.53,.52);fluff(body,430,-.02,0,0,.62,.53,.52,.105,.072,GREY,.045,d=>d.x>.7&&Math.abs(d.y)<.5);
- orb(body,'#cfd8c6',.17,-.05,0,.46,.45,.44);fluff(body,240,.17,-.05,0,.465,.455,.445,.09,.062,PALE,.04,d=>d.x<.12);
- const plume=(p,c,l,w,t)=>{const m=add(quill,mat(c,.85),p);m.scale.set(l/2,t||.03,w);return m};
- const tail=group(body,-.5,-.02,0);for(let i=0;i<5;i++){const f=plume(tail,WING[i%3],.68-.05*Math.abs(i-2),.11);f.rotation.set(0,Math.PI+(i-2)*.27,.16-.04*Math.abs(i-2));f.position.y=.01*i}
- /* neck: a bib of teal and orange feathers around a short bendy tube */
- const neck=group(root);orb(neck,'#1f9a86',0,0,0,.27,.26,.27);fluff(neck,130,0,-.02,0,.32,.2,.32,.1,.07,BIB,.12,null,V(0,-1,0));
- const throat=add(new T.CylinderGeometry(.2,.22,1,14),mat('#1f9a86'),root);
+ orb(body,C,-.02,0,0,.63,.54,.53);orb(body,'#dbe3d3',.16,-.05,0,.48,.45,.42);
+ const plume=(p,c,l,w,t)=>{const m=add(quill,mat(c),p);m.scale.set(l/2,t||.04,w);return m};
+ const tail=group(body,-.5,0,0);for(let i=0;i<3;i++){const f=plume(tail,D,.62-.05*Math.abs(i-1),.12,.045);f.rotation.set(0,Math.PI+(i-1)*.3,.14)}
+ /* neck: a short bendy tube under two tidy rings of rounded feathers */
+ const neck=group(root);orb(neck,TEAL,0,-.01,0,.3,.17,.31);
+ const ruff=(n,y,rad,len,wid,c,out)=>{for(let i=0;i<n;i++){const h=group(neck,0,y,0);h.rotation.y=i/n*Math.PI*2;const f=add(small,mat(c),h);f.position.set(rad,-len*.55,0);f.scale.set(.036,len,wid);f.rotation.z=out}};
+ ruff(16,.05,.3,.13,.08,TEAL,.5);ruff(16,.11,.265,.11,.073,'#35b8a2',.6);
+ const throat=add(new T.CylinderGeometry(.19,.21,1,16),mat(TEAL),root);
  /* head */
  const head=group(root),in_=group(head);
- orb(in_,'#879e94',0,0,0,.35,.335,.35,.7);
- const beak=group(in_,.33,-.13,0),cone=new T.ConeGeometry(.5,1.25,16).rotateZ(-Math.PI/2).translate(.45,0,0),up=add(cone,mat('#f58a1f',.5),beak),lo=add(cone,mat('#e2761a',.5),beak);
- beak.rotation.z=-.32;up.scale.set(.31,.17,.32);lo.scale.set(.25,.11,.25);lo.position.y=-.05;orb(beak,'#fff3e2',.01,.075,0,.08,.065,.11);
+ orb(in_,C,0,0,0,.35,.33,.35);
+ const shell=k=>{const q=[];for(let i=0;i<=18;i++){const t=i/18;q.push(new T.Vector2(.5*Math.pow(1-t,.58),t*k))}return new T.LatheGeometry(q,28).rotateZ(-Math.PI/2)};
+ const beak=group(in_,.25,-.1,0),up=group(beak),lo=group(beak,0,-.045,0),b1=add(shell(1.05),mat('#f58a1f',.42),up),b2=add(shell(.85),mat('#ee7f17',.42),lo);
+ beak.rotation.z=-.26;b1.scale.set(.37,.23,.39);b2.scale.set(.37,.15,.32);[-1,1].forEach(q=>orb(up,'#a9520f',.155,.086,q*.06,.022,.008,.013));
  const eye=(z,r,y)=>{const g=group(in_,.27,y,z);g.rotation.y=-Math.sign(z)*.35;orb(g,'#ffffff',0,0,0,r*.8,r,r,.25);const pu=group(g);orb(pu,'#15201c',r*.62,0,0,r*.3,r*.47,r*.47,.15);orb(pu,'#ffffff',r*.88,r*.17,r*.12,r*.1,r*.13,r*.13,.2);
-  const lid=add(new T.SphereGeometry(1.1,18,9,0,Math.PI*2,0,Math.PI/2),mat('#6e867d'),g);lid.scale.set(r*.84,r,r);const sw=add(new T.TorusGeometry(r*.5,r*.1,6,18,5),mat('#15201c',.15),g);sw.rotation.y=Math.PI/2;sw.position.x=r*.86;
+  const lid=add(new T.SphereGeometry(1.1,18,9,0,Math.PI*2,0,Math.PI/2),mat(D),g);lid.scale.set(r*.84,r,r);const sw=add(new T.TorusGeometry(r*.5,r*.1,6,18,5),mat('#15201c',.15),g);sw.rotation.y=Math.PI/2;sw.position.x=r*.86;
   return {pu,lid,sw}};
  const eyes=[eye(-.15,.175,.06),eye(.165,.125,.04)];
- const brow=(z,y,w,t)=>{const b=orb(in_,'#4d615a',.35,y,z,.045,.033,w);b.rotation.x=t;return b},brows=[brow(-.165,.225,.15,-.24),brow(.175,.205,.13,.3)];
- [-1,1].forEach(q=>{const m=orb(in_,'#5f776e',.29,-.2,q*.15,.02,.016,.06);m.rotation.x=q*.9}); // the frown
- const tuft=group(in_,0,.28,0),big=orb(tuft,'#6e867d',-.02,.31,0,.04,.34,.065);big.rotation.z=.14;const sm=orb(tuft,'#8ba398',-.06,.1,-.08,.035,.15,.05);sm.rotation.x=-.7;
+ const brow=(z,y,w,t)=>{const b=orb(in_,'#4d615a',.35,y,z,.045,.033,w);b.rotation.x=t;return b},brows=[brow(-.165,.225,.15,.26),brow(.175,.205,.13,-.32)];
+ const tuft=group(in_,0,.28,0),big=orb(tuft,D,-.02,.31,0,.04,.34,.065);big.rotation.z=.14;const sm=orb(tuft,C,-.06,.1,-.08,.035,.15,.05);sm.rotation.x=-.7;
  /* wings and legs */
- const wing=()=>{const u=group(root),l=group(root),fan=(p,n,x0,dx,len,a0,da,w)=>{for(let i=0;i<n;i++){const f=plume(p,WING[i%3],len-i*.04,w);f.position.set(x0+dx*i,-.012*i,0);f.userData.a=a0+da*i}};
-  const pad=add(ball,mat('#7b948a'),u);pad.scale.set(.36,.09,.24);pad.position.x=.2;fan(u,4,.08,.13,.55,.95,-.1,.12);fan(l,6,.02,.035,.72,.1,.24,.1);return {u,l}};
- const wings=[wing(),wing()];wings.forEach((w,i)=>[w.u,w.l].forEach(g=>g.children.forEach(f=>{if(f.userData.a!==undefined)f.rotation.y=(i?-1:1)*f.userData.a})));
+ const wing=()=>{const u=group(root),l=group(root),pad=orb(u,WING,.26,0,0,.36,.075,.23);[0,1,2].forEach(i=>{const f=plume(l,i===1?WING:D,.7-.07*Math.abs(i-1),.13,.05);f.position.set(-.08,-.01*i,0);f.userData.a=-.24+.24*i});return {u,l,pad}};
+ const wings=[wing(),wing()];wings.forEach((w,i)=>w.l.children.forEach(f=>{f.rotation.y=(i?-1:1)*f.userData.a}));
  const bone=new T.CylinderGeometry(.05,.045,1,8).translate(0,.5,0),FEET='#f0742a';
  const leg=()=>{const a=add(bone,mat(FEET,.6),root),b=add(bone,mat(FEET,.6),root),k=orb(root,FEET,0,0,0,.06,.06,.06,.6),f=group(root);[-.6,0,.6,Math.PI].forEach((r,i)=>{const L=i===3?.11:.2,t=orb(f,FEET,Math.cos(r)*L*.85,-.05,-Math.sin(r)*L*.85,L,.05,.058,.6);t.rotation.y=r});return {a,b,k,f}};
  const legs=[leg(),leg()];
@@ -62,7 +55,7 @@ export function makePigeon(plane){ // plane: cuts him off at a portal
   lu.subVectors(g('head'),g('neck')).normalize();lf.copy(fwd).addScaledVector(lu,-fwd.dot(lu));if(lf.lengthSq()<.02)lf.copy(upv).negate();lf.normalize();lr.crossVectors(lf,lu);
   head.position.copy(g('head'));basis(head,lf,lu,lr);
   neck.position.copy(g('neck'));a.copy(lu).add(upv).normalize();b.copy(fwd).addScaledVector(a,-fwd.dot(a)).normalize();basis(neck,b,a.clone(),c.crossVectors(b,a));
-  rod(throat,a.copy(g('chest')).addScaledVector(upv,.2),hip.copy(g('head')).addScaledVector(lu,-.12));
+  rod(throat,lr.copy(g('neck')),hip.copy(g('head')).addScaledVector(lu,-.12));
   // the tall feather whips about after his head
   const hv=last?a.subVectors(g('head'),last).divideScalar(Math.max(dt,.004)).clampLength(0,20).dot(lf):0;last=(last||V()).copy(g('head'));whipV+=(-whip*140-whipV*7+hv*22)*Math.min(dt,.03);whip=Math.max(-1.2,Math.min(1.2,whip+whipV*Math.min(dt,.03)));tuft.rotation.z=whip;
   ['L','R'].forEach((s,i)=>{const w=wings[i],l=legs[i];hip.copy(g('side'+s)).addScaledVector(right,i?.18:-.18);plank(w.u,hip,g('elbow'+s));plank(w.l,g('elbow'+s),g('tip'+s));
@@ -71,7 +64,7 @@ export function makePigeon(plane){ // plane: cuts him off at a portal
   // face: pupils lag behind the motion, beak gapes when things go wrong, his brows shoot up
   q.copy(head.quaternion).invert();a.set(-vel[0],-vel[1],-vel[2]).multiplyScalar(.09).clampLength(0,1).applyQuaternion(q);if(mood==='calm'||mood==='smug')a.set(0,-.45+Math.sin(t*1.3)*.1,Math.sin(t*.8)*.5);look.lerp(a,Math.min(1,dt*9));
   const scared=mood==='ouch'||mood==='fly',gape=mood==='ouch'?.75:mood==='fly'?.4+.12*Math.sin(t*22):mood==='dizzy'?.16:0;up.rotation.z=gape*.4;lo.rotation.z=-gape;
-  brows[0].position.y=scared?.3:.225;brows[1].position.y=scared?.28:.205;brows[0].rotation.x=scared?.3:-.24;brows[1].rotation.x=scared?-.3:.3;
+  brows[0].position.y=scared?.3:.225;brows[1].position.y=scared?.28:.205;brows[0].rotation.x=scared?-.3:.26;brows[1].rotation.x=scared?.3:-.32;
   eyes.forEach((e,i)=>{e.pu.rotation.set(0,-look.z*.55,look.y*.55);e.pu.scale.setScalar(mood==='ouch'?.72:1);e.pu.visible=mood!=='dizzy';e.sw.visible=mood==='dizzy';e.sw.rotation.x=t*6*(i?1:-1);
    const blink=(mood==='calm'||mood==='smug')&&t%3.7<.13;e.lid.visible=!scared;e.lid.rotation.z=blink?-1.35:mood==='smug'?-.3:mood==='dizzy'?.35:-.08})}
  return {root,update}}

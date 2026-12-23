@@ -1,6 +1,6 @@
 // Pigeon catapult test: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=1';
+import * as VIEW from './scene.js?v=2';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,GRAV,v3}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LINES={still:['Meant to do that.','The roof was in my way.','Again. But with more style.','Ten out of ten landing.','Who put that there?','I was just looking around.'],gone:['See you downstairs!','I took the scenic route.','That is one way to leave.'],time:['I live here now.']};

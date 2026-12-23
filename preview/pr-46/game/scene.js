@@ -1,6 +1,6 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=1';
+import {makePigeon} from './pigeon.js?v=2';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -149,7 +149,7 @@ export function draw(s,dt){
  if(s.balls){birds[0].root.visible=true;birds[0].update(s.balls,s.mood,s.t,s.vel,dt);birdPlanes[0].copy(FAR);
   if(s.hole!==null&&s.fr.length){const a=s.fr[s.hole],b=s.fr[1-s.hole],K=carry(a,b);birdPlanes[0].setFromNormalAndCoplanarPoint(arr(a.n),arr(a.o));birdPlanes[1].setFromNormalAndCoplanarPoint(arr(b.n),arr(b.o));birds[1].root.visible=true;birds[1].update(s.balls.map(K.pt),s.mood,s.t,K.vec(s.vel),dt)}}
  cans.forEach((c,i)=>{const q=s.cans[i];if(!q)return;c.position.fromArray(q.p);c.rotation.set(q.rot*.7,0,q.rot)});
- const near=s.follow?5:2.5;spots(dots,s.trail.slice(0,s.follow?-4:undefined).filter(p=>Math.hypot(p[0]-C.pos.x,p[1]-C.pos.y,p[2]-C.pos.z)>near));spots(arc,s.arc,(i,n)=>1-.6*i/n);
+ const near=s.follow?5:2.5;spots(dots,s.trail.filter(p=>!(s.follow&&Math.hypot(p[0]-s.follow[0],p[1]-s.follow[1],p[2]-s.follow[2])<1.4)&&Math.hypot(p[0]-C.pos.x,p[1]-C.pos.y,p[2]-C.pos.z)>near));spots(arc,s.arc,(i,n)=>1-.6*i/n);
  const n=Math.min(70,s.bits.length);for(let i=0;i<n;i++){const b=s.bits[i],k=Math.min(1,b.life*2);obj.position.fromArray(b.p);obj.rotation.set(b.a,b.a*1.3,0);b.star?obj.scale.setScalar(.12*k):obj.scale.set(.2*k,.02,.075*k);obj.updateMatrix();bits.setMatrixAt(i,obj.matrix);bits.setColorAt(i,col.set(b.col))}bits.count=n;bits.instanceMatrix.needsUpdate=true;if(bits.instanceColor)bits.instanceColor.needsUpdate=true;
  if(stat.userData.flag&&!calm)stat.userData.flag.rotation.y=Math.sin(s.t*2.4)*.25;
  moveCamera(s,dt);gl.render(scene,cam)}
