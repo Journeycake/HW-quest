@@ -2,6 +2,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..'),PORT=8867,shots=process.env.SHOTS;
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+const choose=async(p,k)=>{await p.click('#bird');await p.click(`[data-b=${k}]`)};
 let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'  -> '+JSON.stringify(i)));ok?pass++:fail++};
 (async()=>{const b=await chromium.launch();
  async function open(w,h){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true});await c.route('https://fonts.g**',r=>r.abort());const p=await c.newPage();p.errs=[];p.outside=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('request',r=>{if(!/localhost|fonts\.g/.test(r.url()))p.outside.push(r.url())});
@@ -54,14 +55,17 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  {const q=await corkAt(p,2,0,0),r=await p.evaluate(()=>[innerWidth,innerHeight]);check('the escape cork is on screen during the loop',q[0]>40&&q[0]<r[0]-40&&q[1]>70&&q[1]<r[1]-90,q);await touch(p,'touchStart',...q);await touch(p,'touchEnd')}
  await until(p,'G.sim.last.g.n[0]===1||G.phase!=="fly"',4);check('one tap mid-flight moves the moon portal',(await G(p,'portals'))[1].c===2);await step(p,.4);await pic(p,'6-escape');
  await until(p,'G.phase==="won"||G.phase==="down"',12);check('and shoots him across to the nest',await G(p,'phase')==='won');
- // the other two birds
- for(const [k,name] of [['noodle','Noodle'],['mop','Mop']]){await p.evaluate(()=>GAME.load(0));await step(p,.3);await p.click(`[data-b=${k}]`);check(name+' can be picked',await G(p,'bird')===k&&await p.getAttribute(`[data-b=${k}]`,'aria-pressed')==='true'&&await G(p,'birds')===5);
+ // the bird menu
+ await p.evaluate(()=>GAME.load(0));await step(p,.3);await p.click('#bird');check('the bird menu lists every bird, big enough for fingers',await p.$$eval('#tray button',x=>x.length===Object.keys(SIM.BIRDS).length&&x.every(e=>e.offsetHeight>=44&&e.offsetWidth>=44)));
+ check('the open menu and the angle slider never overlap',!await p.isVisible('#lift'));await p.touchscreen.tap(700,400);check('touching the game closes the menu',!await p.isVisible('#tray')&&await p.isVisible('#lift'));
+ // the other birds
+ for(const [k,name] of [['noodle','Noodle'],['mop','Mop'],['dumpling','Dumpling'],['duchess','Duchess'],['zip','Zip']]){await p.evaluate(()=>GAME.load(0));await step(p,.3);await choose(p,k);check(name+' can be picked',await G(p,'bird')===k&&await p.getAttribute(`[data-b=${k}]`,'aria-pressed')==='true'&&await G(p,'birds')===5);
   const how=await p.evaluate(bird=>{for(let turn=7;turn<13;turn+=2)for(let a=30;a<76;a+=3)for(let w=55;w<95;w+=5){const s=new SIM.Sim(LEVELS[0],[],turn,a,w/100,bird);while(!s.done&&s.t<12)s.step();if(s.done==='nest'&&!s.hooked)return [turn,a,w]}},k);
   await p.evaluate(([t,a,w])=>{const G=GAME.G;G.turn=t;G.angle=a;G.power=w;GAME.launch()},how);await step(p,.6);await pic(p,'9-'+k);check('birds cannot be swapped in the air',!await p.isVisible('#flock'));await until(p,'G.phase==="won"||G.phase==="down"',15);
   check(name+' lands in the nest and says his own line',await p.evaluate(k=>GAME.G.phase==='won'&&[...LINES[k].win,...LINES[k].first].includes(GAME.G.bubble),k),how);
   await p.evaluate(()=>{GAME.load(1);GAME.place(1,{c:1,a:-3,b:0});GAME.place(0,{c:0,a:2,b:.4});const G=GAME.G;G.angle=27;G.power=75;GAME.launch()});check(name+' goes through a portal',await until(p,'G.sim&&G.sim.jumps>0',8));await step(p,.1);await pic(p,'9-'+k+'-portal')}
- await p.evaluate(()=>{GAME.load(0);const G=GAME.G;GAME.load(0)});await p.click('[data-b=noodle]');await p.evaluate(()=>{const G=GAME.G;G.turn=7;G.angle=48;G.power=64;GAME.launch()});check('Noodle hooks the nest and says so',await until(p,'G.sim&&G.sim.grip&&LINES.noodle.hook.includes(G.bubble)',8));await step(p,.4);await pic(p,'9-hook');check('and the hook ends in the nest',await until(p,'G.phase==="won"',8));
- await p.evaluate(()=>{GAME.load(0)});await p.click('[data-b=scrap]');await p.evaluate(()=>GAME.load(4));
+ await p.evaluate(()=>{GAME.load(0);const G=GAME.G;GAME.load(0)});await choose(p,'noodle');await p.evaluate(()=>{const G=GAME.G;G.turn=7;G.angle=48;G.power=64;GAME.launch()});check('Noodle hooks the nest and says so',await until(p,'G.sim&&G.sim.grip&&LINES.noodle.hook.includes(G.bubble)',8));await step(p,.4);await pic(p,'9-hook');check('and the hook ends in the nest',await until(p,'G.phase==="won"',8));
+ await p.evaluate(()=>{GAME.load(0)});await choose(p,'scrap');await p.evaluate(()=>GAME.load(4));
 
  // hidden nests and secret levels
  const btn=i=>p.locator(`#levels [data-i="${i}"]`);

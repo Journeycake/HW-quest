@@ -6,14 +6,20 @@ const P=a=>a.map(([c,a,b])=>({c,a,b}));
 function shot(L,p,turn,angle,power,loops,to,bird){const s=new S.Sim(L,P(p),turn,angle,power,bird);let moved=false;while(!s.done&&s.t<(L.grav?30:16)){if(loops&&!moved&&s.jumps>=loops){moved=true;s.movePortal(1,to)}s.step()}return s}
 function sweep(o,bird){const L=LV[o.level];let n=0,w=0;for(let power=.4;power<=1.001;power+=.06)for(let angle=12;angle<=80;angle+=4){n++;if(shot(L,o.p,o.turn||0,angle,power,o.loops,o.to,bird).done===(o.want||'nest'))w++}return {n,w}}
 const D={c:2,a:0,b:0};
-// Noodle and Mop: their quirks work, stay small, and never pull them apart
+// every bird after Scrap: the quirks work, stay small, and never pull anyone apart
 function birds(check){const flat={solids:[[-50,-5,-50,50,0,50,'roof']],nest:[45,0,45]};
  const rebound=bird=>{const s=new S.Sim(flat,[],0,60,.8,bird);let down=false,top=0;while(!s.done&&s.t<20){s.step();const y=s.mid()[1];if(!down)down=s.t>.5&&y<1.2&&s.vel()[1]>0;else top=Math.max(top,y)}return top-.6};
  const h={};for(const b of Object.keys(S.BIRDS))h[b]=rebound(b);check('Mop bounces at least twice as high as Scrap, but not wildly',h.mop>Math.max(.4,h.scrap*2)&&h.mop<4,h);
  let caught=0,held=0,free=0;for(let power=.4;power<=1;power+=.06)for(let angle=12;angle<=80;angle+=4){const s=shot(LV[0],[],7,angle,power,0,null,'noodle');if(s.hooked){caught++;if(s.done==='nest')held++}else if(s.done==='nest')free++}
  check('Noodle hooks the nest now and then, and it pulls him in',caught>=5&&held/caught>.8,[caught,held]);check('Noodle wins far more by aim than by his hook',free>held*3,[free,held]);
  {const s=new S.Sim(LV[0],[],7,48,.64,'noodle');let up=0;while(!s.done&&s.t<16){s.step();if(s.grip)up+=S.DT}check('he dangles for a moment before he twangs in',s.done==='nest'&&up>.5&&up<1,[s.done,up])}
- for(const b of ['noodle','mop']){let gap=0,ok=true;for(const [t,a,p] of [[11,54,.75],[0,40,1],[-20,70,.8],[30,20,.9]]){const s=new S.Sim(LV[0],[],t,a,p,b);while(!s.done&&s.t<15){s.step();const c=s.mid();for(const q of s.b){gap=Math.max(gap,v3.len(v3.sub(q.p,c)));ok=ok&&q.p.every(Number.isFinite)}}}check(b+': nothing ever stretches off him',ok&&gap<2.6,gap)
+ // how far and how long each one goes after touching down, and how long the fall takes
+ const run={};for(const b of Object.keys(S.BIRDS)){const s=new S.Sim({...flat,solids:[[-50,-5,-50,200,0,50,'roof']]},[],0,60,.8,b);let top=0,down=0,x=0;while(!s.done&&s.t<30){s.step();const m=s.mid();if(!top&&s.t>.2&&s.vel()[1]<0)top=s.t;if(top&&!down&&m[1]<1.3){down=s.t;x=m[0]}}run[b]={roll:s.mid()[0]-x,fall:down-top,after:s.t-down,done:s.done}}
+ check('Dumpling rolls farther than Scrap, then stops by himself',run.dumpling.roll>run.scrap.roll*1.5&&run.dumpling.after<9&&run.dumpling.done==='still',run);
+ {const s=new S.Sim({...flat,solids:[[-50,-5,-50,200,0,50,'roof']]},[],0,45,.6,'dumpling');let up=0,turns=0;while(!s.done&&s.t<30){s.step();if(s.t>2.2&&s.t<4){const y=s.b[0].p[1]-s.b[1].p[1];if(up&&Math.sign(y)!==up)turns++;up=Math.sign(y)}}check('and he really turns over as he goes',turns>=2,turns)}
+ check('Duchess falls a little slower than Scrap',run.duchess.fall>run.scrap.fall*1.03&&run.duchess.fall<run.scrap.fall*1.35,run);
+ {const L={solids:[[20,-9,-9,21,20,9,'roof']],nest:[45,0,45],range:40,cork:[{o:[20,6,0],n:[-1,0,0],u:[0,1,0],hr:6,hu:6},{o:[20,6,0],n:[-1,0,0],u:[0,1,0],hr:6,hu:6}]},inn=b=>{let n=0;for(let t=0;t<=12;t+=.5){const s=new S.Sim(L,P([[0,0,0],[1,-4,3]]),t,45,.95,b);while(!s.done&&s.t<4&&!s.jumps)s.step();if(s.jumps)n++}return n},z=inn('zip'),c=inn('scrap');check('a portal catches Zip from farther away than Scrap',z>c&&z<c*2,[z,c])}
+ for(const b of Object.keys(S.BIRDS).slice(1)){let gap=0,ok=true;for(const [t,a,p] of [[11,54,.75],[0,40,1],[-20,70,.8],[30,20,.9]]){const s=new S.Sim(LV[0],[],t,a,p,b);while(!s.done&&s.t<15){s.step();const c=s.mid();for(const q of s.b){gap=Math.max(gap,v3.len(v3.sub(q.p,c)));ok=ok&&q.p.every(Number.isFinite)}}}check(b+': nothing ever stretches off him',ok&&gap<2.6,gap)
   const x=shot(LV[4],[[0,0,0],[1,0,0]],3,45,.75,0,null,b),y=shot(LV[4],[[0,0,0],[1,0,0]],3,45,.75,0,null,b);check(b+': the same aim gives exactly the same flight',x.t===y.t&&JSON.stringify(x.b.map(q=>q.p))===JSON.stringify(y.b.map(q=>q.p)))}}
 const JOBS=[
  {name:'level 1 can be won with a turn to the right',level:0,p:[],turn:11,ok:r=>r.w/r.n>.2},

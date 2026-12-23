@@ -86,7 +86,7 @@ const BIRDS={
   [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.62,drag:.2,flap:[['tipL',1],['tipR',1]]}),
  dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9965,give:.5,flap:[['tipL',1],['tipR',1]]}),
  duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.4}),
- zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.5,give:.7,flap:[['tipL',1],['tipR',1]]})};
+ zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.35,give:.7,flap:[['tipL',1],['tipR',1]]})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);
  return {name,balls,names,ix,rods:rods.map(([a,b,k])=>[ix[a],ix[b],len(sub(balls[a][0],balls[b][0])),k]),keep:keep.map(([a,b,d])=>[ix[a],ix[b],d]),wind,
   flap:[['tipL',1],['tipR',1],['elbowL',.5],['elbowR',.5]],...o,hook:(o.hook||[]).map(n=>ix[n])}}
@@ -130,7 +130,8 @@ Sim.prototype={
   this.jumps++;this.last={from:i,to:1-i,f,g,t:this.t}},
  // portals tug gently at a bird that is right beside them, so a near miss still goes in
  tug(h){if(!this.portals.length||this.straddling()&&this.jumps)return;const far=this.jumps?1:this.k.tug||1; // Zip's static is used up by her first portal
-  const c=this.mid(),v=this.vel();for(const f of this.frames()){const d=sub(c,f.o),n=dot(d,f.n);if(n<0||n>1.7*far||dot(v,f.n)>1.5)continue;const lat=mix(d,f.n,-n),l=len(lat);if(l>(HOLE+.75)*far||l<.15)continue;for(const q of this.b)q.v=mix(q.v,lat,-(22*h)/l)}},
+  const c=this.mid(),v=this.vel();for(const f of this.frames()){const d=sub(c,f.o),n=dot(d,f.n);if(n<0||n>1.7*far||dot(v,f.n)>1.5)continue;const lat=mix(d,f.n,-n),l=len(lat);if(l>(HOLE+.75)*far||l<.15)continue;for(const q of this.b)q.v=mix(q.v,lat,-(22*h)/l);
+   if(far>1){const w=this.vel(),k=len(v)/(len(w)||1)-1;for(const q of this.b)q.v=mix(q.v,w,k)}}}, // her longer pull turns her, but gives no extra speed
  // push a ball out of the walls and the nest; returns the direction it was pushed
  // hopping: Noodle's twang carries him over the edge of the nest, so it can't trip him
  collide(q,hopping){let hit=null;

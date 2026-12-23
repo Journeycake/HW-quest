@@ -2,6 +2,7 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..'),PORT=8868,shots=process.env.SHOTS;
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+const choose=async(p,k)=>{await p.click('#bird');await p.click(`[data-b=${k}]`)};
 let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'  -> '+JSON.stringify(i)));ok?pass++:fail++};
 // the last level of each world, won with a portal tapped into place in the air: [portals, turn, angle, power, trips before the tap, cork tapped, which portal it moves]
 const PLAY={2:[[[0,0,0],[1,0,0]],0,40,58,2,[2,0,0],1],
@@ -28,12 +29,12 @@ const PLAY={2:[[[0,0,0],[1,0,0]],0,40,58,2,[2,0,0],1],
   check(n+'one tap in the air sends him to the nest',await p.evaluate(()=>GAME.G.phase)==='won',[at,await p.evaluate(()=>[GAME.G.phase,GAME.G.sim&&GAME.G.sim.mid()])]);await pic(`w${w.id}-won`)}
  // every other bird is picked by hand and wins the last level of each world, moving the portal in the air
  const birds=(await p.evaluate(()=>Object.keys(SIM.BIRDS))).filter(k=>k!=='scrap');
- for(const w of worlds.slice(1).filter(w=>!only||w.id===only))for(const bird of birds){const [ports,turn,,,trips,cork,sel]=PLAY[w.id];await p.selectOption('#world',String(w.id));await p.click(`[data-b=${bird}]`);
+ for(const w of worlds.slice(1).filter(w=>!only||w.id===only))for(const bird of birds){const [ports,turn,,,trips,cork,sel]=PLAY[w.id];await p.selectOption('#world',String(w.id));await choose(p,bird);
   // an aim whose neighbours win too, so a frame's difference in timing can't spoil it
   const aim=await p.evaluate(([id,bird,ports,turn,trips,[c,a,b],sel])=>{const i=LEVELS.findIndex(l=>l.id===id),L=LEVELS[i],P=ports.map(([c,a,b])=>({c,a,b})),memo={},win=(an,pw)=>memo[an+','+pw]??=(()=>{const s=new SIM.Sim(L,P,turn,an,pw/100,bird);let m=false;while(!s.done&&s.t<18){if(!m&&s.jumps>=trips){m=true;s.movePortal(sel,{c,a,b})}s.step()}return s.done==='nest'})();
    let best=null,most=0;for(let an=20;an<=76;an+=4)for(let pw=44;pw<=96;pw+=4)if(win(an,pw)){const n=[[0,1],[0,-1],[1,0],[-1,0]].filter(([x,y])=>win(an+x,pw+y)).length;if(n>most){most=n;best=[an,pw];if(n===4)return best}}return best},[`w${w.id}-5`,bird,ports,turn,trips,cork,sel]);
   const r=aim&&await p.evaluate(([id,ports,turn,aim,trips,[c,a,b],sel])=>{GAME.load(LEVELS.findIndex(l=>l.id===id));const G=GAME.G;ports.forEach(([c,a,b],i)=>GAME.place(i,{c,a,b}));G.turn=turn;[G.angle,G.power]=aim;GAME.launch();let k=0,m=false;while(G.phase!=='won'&&G.phase!=='down'&&k++<1300){GAME.advance(1/60);if(!m&&G.sim&&G.sim.jumps>=trips){m=true;GAME.place(sel,{c,a,b})}if(k%20===0)GAME.VIEW.draw(GAME.view(),1/3)}GAME.render(1/60);return [G.bird,G.phase]},[`w${w.id}-5`,ports,turn,aim,trips,cork,sel]);
   check(`world ${w.id}: ${bird} can be picked and wins the last level`,r&&r[0]===bird&&r[1]==='won',[aim,r]);if(shots)await settle();await pic(`w${w.id}-${bird}`)}
- await p.evaluate(()=>GAME.load(0));await p.click('[data-b=scrap]');
+ await p.evaluate(()=>GAME.load(0));await choose(p,'scrap');
  await p.selectOption('#world','1');await settle();await pic('w1-after');check('going back to World 1 works',await p.evaluate(()=>GAME.G.level.id)==='w1-1');
  check('no script errors',!errs.length,errs);console.log(`\n${pass} passed, ${fail} failed`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});

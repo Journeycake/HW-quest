@@ -1,4 +1,4 @@
-// Noodle and Mop in 3D, following the project's approved concept model. Scrap is in pigeon.js.
+// Noodle and Mop in 3D, following the project's approved concept model. Scrap is in pigeon.js, the later birds are in birds2.js and share the parts below.
 // To change their looks, edit this file only; the physics never reads it.
 // Both are built facing +z at the concept model's size, then turned and shrunk to fit the balls in sim.js.
 import * as T from './lib/three.min.js';
@@ -9,11 +9,13 @@ const shell=k=>{const q=[];for(let i=0;i<=18;i++){const t=i/18;q.push(new T.Vect
 const BEAK=shell(1.05),JAW=shell(.85),BONE=new T.CylinderGeometry(.05,.045,1,8).translate(0,.5,0);
 
 /* ---- parts both birds share ---- */
-function parts(plane){const k=kit(plane),{root,mat,add,orb,group}=k;
+export function parts(plane){const k=kit(plane),{root,mat,add,orb,group}=k;
  // a group that follows the physics (x forward) holding one drawn the concept's way (z forward)
  const part=s=>{const g=group(root),in_=group(g);in_.rotation.y=Math.PI/2;in_.scale.setScalar(s||SIZE);return {g,in_}};
- const eye=(p,x,y,z,r,px,py,pr)=>{const g=group(p,x,y,z);orb(g,'#ffffff',0,0,0,r,r,r*.8,.25);const pu=group(g);orb(pu,'#15201c',0,0,r*.62,r*pr,r*pr,r*.3,.15);orb(pu,'#ffffff',-.13*r,.16*r,r*.86,r*.12,r*.12,r*.12,.2);
-  const sw=add(new T.TorusGeometry(r*.5,r*.1,6,18,5),mat('#15201c',.15),g);sw.position.z=r*.86;return {g,pu,sw,r,px:px*r,py:py*r}};
+ const eye=(p,x,y,z,r,px,py,pr,lid)=>{const g=group(p,x,y,z);orb(g,'#ffffff',0,0,0,r,r,r*.8,.25);const pu=group(g);orb(pu,'#15201c',0,0,r*.62,r*pr,r*pr,r*.3,.15);orb(pu,'#ffffff',-.13*r,.16*r,r*.86,r*.12,r*.12,r*.12,.2);
+  const sw=add(new T.TorusGeometry(r*.5,r*.1,6,18,5),mat('#15201c',.15),g);sw.position.z=r*.86;
+  let shut=null;if(lid){shut=add(new T.SphereGeometry(1.08,24,12,0,Math.PI*2,0,Math.PI*lid[0]),mat(lid[1]),g);shut.scale.set(r,r,r*.86);shut.rotation.set(.25,0,lid[2]||0)}
+  return {g,pu,sw,shut,r,px:px*r,py:py*r}};
  const beak=(p,x,y,z,s,c,open)=>{const g=group(p,x,y,z),up=group(g),lo=group(g,0,-.14,0),a=add(BEAK,mat(c,.42),up),b=add(JAW,mat(c,.42),lo);a.scale.set(1.05,.62,1);b.scale.set(.86,.4,1);up.rotation.x=.1;lo.rotation.x=open+.1;[-1,1].forEach(q=>orb(up,'#a9520f',q*.16,.235,.42,.035,.02,.06,.8));g.scale.setScalar(s);return {g,up,lo,open:open+.1}};
  const legs=c=>[0,1].map(()=>{const a=add(BONE,mat(c,.6),root),b=add(BONE,mat(c,.6),root),kn=orb(root,c,0,0,0,.058,.058,.058,.6),f=group(root);[-.6,0,.6,Math.PI].forEach((r,i)=>{const L=i===3?.11:.2,t=orb(f,c,Math.cos(r)*L*.85,-.05,-Math.sin(r)*L*.85,L,.05,.058,.6);t.rotation.y=r});return {a,b,kn,f}});
  return {...k,part,eye,beak,legs}}
@@ -32,7 +34,7 @@ function knock(){let was=null;return vel=>{const r=was?[clamp(Math.hypot(vel[0]-
 const GAPE={ouch:.6,fly:.32,dizzy:.12,calm:0,smug:0};
 // pupils: they lag behind the motion, shrink at a bump and turn into swirls when he is dizzy
 function gaze(){const look=V();return (eyes,head,mood,t,vel,dt)=>{A.set(-vel[0],-vel[1],-vel[2]).multiplyScalar(.09).clampLength(0,1).applyQuaternion(Q.copy(head.getWorldQuaternion(Q)).invert());if(mood==='calm'||mood==='smug')A.set(Math.sin(t*.8)*.35,Math.sin(t*1.3)*.2,0);look.lerp(A,Math.min(1,dt*9));
- eyes.forEach((e,i)=>{const dizzy=mood==='dizzy',lim=e.r*(1-.1)*.45;e.pu.visible=!dizzy;e.sw.visible=dizzy;e.sw.rotation.z=t*6*(i?1:-1);e.pu.position.set(clamp(e.px+look.x*e.r*.3,-lim,lim),clamp(e.py+look.y*e.r*.3,-lim,lim),0);e.pu.scale.setScalar(mood==='ouch'?.72:1)})}}
+ eyes.forEach((e,i)=>{const dizzy=mood==='dizzy',lim=e.r*(1-.1)*.45;e.pu.visible=!dizzy;e.sw.visible=dizzy;e.sw.rotation.z=t*6*(i?1:-1);e.pu.position.set(clamp(e.px+look.x*e.r*.3,-lim,lim),clamp(e.py+look.y*e.r*.3,-lim,lim),0);e.pu.scale.setScalar(mood==='ouch'?.72:1);if(e.shut)e.shut.rotation.x=.25-(mood==='ouch'?1.1:mood==='fly'?e.wake||0:0)})}}
 
 /* ---- Noodle: clueless, teal, mostly neck ---- */
 function makeNoodle(plane){const {root,mat,add,orb,group,part,eye,beak,legs}=parts(plane),K=BIRDS.noodle,C1='#24aca1',D='#127a75';
@@ -93,3 +95,4 @@ function makeMop(plane){const {root,mat,add,orb,group,part,eye,beak,legs}=parts(
   const g=GAPE[mood]*.5+(mood==='fly'?.08*Math.sin(t*20):0);bk.up.rotation.x=.1-g*.8}
  return {root,update}}
 export const MAKE={scrap:makePigeon,noodle:makeNoodle,mop:makeMop};
+export {face,stick,pose,spring,knock,gaze,GAPE,HAIR,fuzz,V,Y,clamp};
