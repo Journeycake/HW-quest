@@ -77,4 +77,31 @@ function colosseum(h){const {T,tex,std,box,cyl,rnd}=h;
   can:()=>{const g=new T.Group();g.add(cyl(.2,.26,.34,M.crust,0,0,0,16));for(let k=0;k<4;k++){const b=box(-.24,.13,-.018,.24,.185,.018,M.cut);b.rotation.y=k*Math.PI/4;g.add(b)}return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),e=L.solids[0][3],w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(column(3.6,-w+.9,2.4),column(3.6,w-.9,2.4),amphora(-1.9,0,-w+1,1),amphora(-1.2,0,-w+1.3,.8));if(e>4&&w>5)G.add(amphora(1.4,0,w-1,1),amphora(2.1,0,w-1.1,.85));put(weld(T,G,true))}}}
 
-export const THEMES={pyramid,colosseum};
+/* ---- Machu Picchu, Peru, about 1450: granite fitted without mortar, farm terraces, thatched roofs and grass rope bridges above the clouds. ---- */
+function machupicchu(h){const {T,tex,std,box,cyl,rnd}=h;
+ // stones of many sizes, cut to fit each other
+ const stone=tex(256,256,(g,w,H)=>{g.fillStyle='#6f7470';g.fillRect(0,0,w,H);let y=0,r=0;for(const bh of [48,36,52,40,44,36]){let x=0,i=0;while(x<w){const bw=Math.min(w-x,28+Math.round(rnd(r*13+i)*46)),e=w-x-bw<20?w-x:bw,n=rnd(r*7+i*3+1);g.fillStyle=`hsl(${70+n*40} ${5+n*5}% ${62+n*13}%)`;g.beginPath();g.roundRect(x+1.5,y+1.5,e-3,bh-3,6);g.fill();x+=e;i++}y+=bh;r++}},true);
+ const grass=tex(256,256,(g,w,H)=>{g.fillStyle='#7fa552';g.fillRect(0,0,w,H);for(let i=0;i<1500;i++){g.fillStyle=['#8db45d','#6f9447','#9abd68'][i%3];g.fillRect(rnd(i+.3)*w,rnd(i+.7)*H,2,5)}},true);
+ const rope=tex(256,64,(g,w,H)=>{g.fillStyle='#b98f4e';g.fillRect(0,0,w,H);for(let i=0;i<32;i++){g.fillStyle=i%2?'#d9b56c':'#8d6632';g.fillRect(i*8,0,6,H)}g.fillStyle='#6f4d27';for(const y of [6,29,52])g.fillRect(0,y,w,5)},true);
+ const rock=std({color:'#6f9457',roughness:1}),cliff=std({color:'#8b9484',roughness:1}),blue=std({color:'#7fa38f',roughness:1});
+ const M={brick:std({map:stone}),roof:std({map:grass}),board:std({map:stone}),plum:std({map:stone}),teal:std({color:'#8a6238'}),jelly:std({map:rope,roughness:1}),trim:std({color:'#c9cdc2'}),thatch:std({color:'#b79a55',roughness:1}),wool:std({color:'#f1e6d2',roughness:1}),wool2:std({color:'#a8744a',roughness:1}),dark:std({color:'#3b2d2a'}),red:std({color:'#c43f4a'}),spud:std({color:'#b5854c'}),spud2:std({color:'#7c4a78'}),mist:new T.MeshBasicMaterial({color:'#f4f6f1',transparent:true,opacity:.62,depthWrite:false})};
+ const far=new T.Group();
+ const peak=(x,z,r,hh,m,k)=>{let g=new T.ConeGeometry(r,hh,13,7);const p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),a=Math.round(Math.atan2(Z,X)*100),t=(Y/hh+.5),q=1+(rnd(a*.37+Math.round(Y)*1.7+k)-.5)*.42,b=1+.9*t*(1-t);p.setXYZ(i,X*q*b,Y+(t<.99&&t>.01?(rnd(a+Y+k)-.5)*hh*.05:0),Z*q*b)}g=g.toNonIndexed();g.computeVertexNormals();const o=new T.Mesh(g,m);o.position.set(x,-26+hh/2,z);far.add(o)};
+ // the steep peak behind the town, its smaller neighbour, and the ranges around
+ peak(112,12,34,92,rock,1);peak(98,-26,20,48,rock,2);
+ for(let i=0;i<15;i++){const a=i*.419+.2,d=118+rnd(i)*26;if(Math.cos(a)>.86)continue;peak(16+Math.cos(a)*d,Math.sin(a)*d,34+rnd(i+.4)*20,52+rnd(i+.8)*44,i%3?rock:blue,i+5)}
+ // a sea of cloud down in the valley
+ {const v=new T.Mesh(new T.PlaneGeometry(420,420),std({color:'#e4ebe3',roughness:1}));v.rotation.x=-Math.PI/2;v.position.y=-14;far.add(v)}
+ for(let i=0;i<46;i++){const a=rnd(i)*6.283,d=30+rnd(i+.5)*75,x=16+Math.cos(a)*d*1.2,z=Math.sin(a)*d;if(x>-22&&x<62&&Math.abs(z)<17)continue;const m=new T.Mesh(new T.SphereGeometry(1,12,6),M.mist);m.position.set(x,-13+rnd(i+.2)*3,z);m.scale.set(9+rnd(i+.7)*10,1.6+rnd(i+.9)*1.6,6+rnd(i+.3)*6);far.add(m)}
+ // the town on its ridge: farm terraces with thatched houses above
+ const town=(x,z,dir)=>{for(let i=0;i<7;i++)far.add(box(x,-16+i*2.1,dir>0?z+i*3:z-30,x+44-i*2,-13.9+i*2.1,dir>0?z+30:z-i*3,M.brick,5),box(x,-13.9+i*2.1,dir>0?z+i*3:z-30,x+44-i*2,-13.7+i*2.1,dir>0?z+30:z-i*3,M.roof,4));
+  for(let i=0;i<9;i++){const hx=x+2+(i%5)*6.6,hz=dir>0?z+19.5+(i>4?6:0):z-23.5-(i>4?6:0);far.add(box(hx,.8,hz,hx+5,3.6,hz+4,M.brick,4));const s=new T.Shape();s.moveTo(-.5,0);s.lineTo(4.5,0);s.lineTo(2,3.4);s.closePath();const r=new T.Mesh(new T.ExtrudeGeometry(s,{depth:5.8,bevelEnabled:false}),M.thatch);r.rotation.y=-Math.PI/2;r.position.set(hx+5.4,3.6,hz);far.add(r)}};
+ town(30,26,1);town(-6,-28,-1);
+ const ball=(m,x,y,z,a,b,c)=>{const o=new T.Mesh(new T.SphereGeometry(1,12,9),m);o.position.set(x,y,z);o.scale.set(a,b,c);return o};
+ const llama=(x,z,turn,m,s)=>{const g=new T.Group();g.add(ball(m,0,1.15,0,.62,.4,.36),ball(m,.62,1.75,0,.17,.62,.17),ball(m,.78,2.32,0,.27,.17,.16),ball(m,-.62,1.3,0,.16,.2,.13));for(const [a,b] of [[.36,.17],[.36,-.17],[-.36,.17],[-.36,-.17]])g.add(cyl(.09,.07,.95,m,a,.47,b,7));for(const k of [-1,1]){const e=ball(m,.66,2.55,k*.1,.05,.17,.05);g.add(e,ball(M.dark,.93,2.38,k*.115,.035,.035,.03),cyl(.03,.03,.18,M.red,.66,2.38,k*.17,6))}g.add(ball(M.dark,1.04,2.3,0,.04,.03,.05),box(-.4,1.44,-.38,.36,1.58,.38,M.red));g.position.set(x,0,z);g.rotation.y=turn;g.scale.setScalar(s);return g};
+ return {fog:'#dfe9e2',mats:M,far:weld(T,far),
+  sky:skyTex(h,[[0,'#2f7fc4'],[.4,'#74b6dc'],[.6,'#c4e2e6'],[.74,'#eef3e6'],[.86,'#f6e9cf'],[1,'#dfe6da']]),
+  can:i=>{const g=new T.Group();g.add(ball(i%3?M.spud:M.spud2,0,0,0,.24,.25,.28));return weld(T,g,true)},
+  decor(L,put){const G=new T.Group(),w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(llama(1.6,-w+1.3,-.7,M.wool,1),llama(-.6,-w+1.2,.4,M.wool2,.72),llama(2.6,w-1.4,2.4,M.wool,.95));put(weld(T,G,true))}}}
+
+export const THEMES={pyramid,colosseum,machupicchu};
