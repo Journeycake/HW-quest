@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 (Geography search box)
+- Search box at the top of Geography finds any place, people or person card by name (accents and ʻokina ignored, best match first) and opens it. Tests: tests/geo-search-test.js.
+
 ## 2026-12-22 (People cards batch 10)
 - 14 fuller person cards: Ho Chi Minh, Jomo Kenyatta, Patrice Lumumba, Emperor Meiji, Booker T. Washington, W. E. B. Du Bois, Elizabeth Cady Stanton, Harriet Beecher Stowe, Andrew Jackson, Eleanor Roosevelt, Marie Curie, Galileo, Jean-Jacques Dessalines, Kamehameha I. Every fact checked against two online sources. Wave 1 people goal reached: 150 person cards, 333 cards in all.
 
