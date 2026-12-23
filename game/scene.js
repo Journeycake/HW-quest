@@ -1,6 +1,7 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=5';
+import {makePigeon} from './pigeon.js?v=6';
+import {THEMES} from './themes.js?v=6';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -24,7 +25,7 @@ function textures(){
  TX.sky=tex(8,512,(g,w,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#3f9db0');s.addColorStop(.42,SKY[0]);s.addColorStop(.6,'#bfe0c4');s.addColorStop(.72,SKY[1]);s.addColorStop(.84,SKY[2]);s.addColorStop(1,'#c98a8a');g.fillStyle=s;g.fillRect(0,0,w,h)});
 }
 const std=o=>new T.MeshStandardMaterial({roughness:.85,...o});
-let M={};
+let M={},BASE={},look=null,place=null,scenery=null;const looks={};
 function box(x0,y0,z0,x1,y1,z1,mat,uv){const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0),m=new T.Mesh(g,mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
  if(uv){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i)+m.position.x,y=p.getY(i)+m.position.y,z=p.getZ(i)+m.position.z;if(Math.abs(n.getY(i))>.5)u.setXY(i,x/uv,z/uv);else if(Math.abs(n.getX(i))>.5)u.setXY(i,z/uv,y/uv);else u.setXY(i,x/uv,y/uv)}}
  m.castShadow=m.receiveShadow=true;return m}
@@ -37,10 +38,14 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  const dome=new T.Mesh(new T.SphereGeometry(200,24,16),new T.MeshBasicMaterial({map:TX.sky,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-1;scene.add(dome);scene.userData.dome=dome;
  scene.add(new T.HemisphereLight('#dff3ff','#b77d7a',1.55));sunLight=new T.DirectionalLight('#ffe2ae',2.5);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.bias=-.0006;sunLight.shadow.normalBias=.04;const sc=sunLight.shadow.camera;sc.left=sc.bottom=-26;sc.right=sc.top=26;sc.far=90;scene.add(sunLight,sunLight.target);
  M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),jelly:new T.MeshStandardMaterial({color:'#e8508f',transparent:true,opacity:.82,roughness:.12,emissive:'#7a1f58',emissiveIntensity:.35}),moss:['#3e5238','#6c8450','#97a865'].map(c=>std({color:c})),egg:std({color:'#8fd0cf',roughness:.4}),speck:std({color:'#5a3b2a'}),blue:std({color:'#6f86a6'}),pale:std({color:'#e9e6da'}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
- city();catapult();effects();
+ BASE=M;scenery=new T.Group();scene.add(scenery);city(scenery);catapult();effects();
  birds=[makePigeon(birdPlanes[0]),makePigeon(birdPlanes[1])];birds.forEach(b=>scene.add(b.root));
 }
-function city(){ // far-off buildings and street, one instanced mesh each
+// each world can bring its own sky, materials, far scenery and props (themes.js); without one it is today's city
+function dress(L){const w=(window.WORLDS||[]).find(w=>w.id===L.world),k=w&&THEMES[w.theme]?w.theme:'';if(k===place)return;place=k;look=null;M=BASE;if(k){look=looks[k]=looks[k]||THEMES[k]({T,tex,std,box,cyl,rnd,V});M={...BASE,...look.mats}}
+ for(const q in looks)if(looks[q].far)looks[q].far.visible=false;scenery.visible=!look;if(look){if(!look.far.parent)scene.add(look.far);look.far.visible=true}
+ scene.userData.dome.material.map=look?look.sky:TX.sky;scene.fog.color.set(look?look.fog:'#f3cfa0')}
+function city(scene){ // far-off buildings and street, one instanced mesh each
  const n=170,g=new T.BoxGeometry(1,1,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2);
  const m=new T.InstancedMesh(g,std({map:TX.win}),n),d=new T.Object3D(),c=new T.Color(),cols=['#d98f7a','#c97a86','#8f86b8','#7fb3a8','#e6b27a','#a98cb0'];let k=0;
  for(let i=0;k<n&&i<900;i++){const a=rnd(i)*6.283,r=30+rnd(i+.5)*85,x=16+Math.cos(a)*r*1.15,z=Math.sin(a)*r;if(x>-16&&x<54&&Math.abs(z)<19)continue;const w=6+rnd(i+.2)*7,h=9+rnd(i+.8)*(r>60?26:13)*(x>50?1.15:.8);d.position.set(x,-14+h/2,z);d.scale.set(w,h,6+rnd(i+.4)*7);d.rotation.y=0;d.updateMatrix();m.setMatrixAt(k,d.matrix);m.setColorAt(k,c.set(cols[i%6]));k++}
@@ -61,7 +66,7 @@ function effects(){
  bits=new T.InstancedMesh(new T.SphereGeometry(1,8,6),std({}),70);bits.count=0;bits.frustumCulled=false;bits.castShadow=true;scene.add(bits)}
 
 /* ---- building a level ---- */
-export function build(L){level=L;if(stat){scene.remove(stat);stat.traverse(o=>o.geometry&&o.geometry.dispose())}stat=new T.Group();scene.add(stat);const add=m=>{stat.add(m);return m};
+export function build(L){level=L;dress(L);if(stat){scene.remove(stat);stat.traverse(o=>o.geometry&&o.geometry.dispose())}stat=new T.Group();scene.add(stat);const add=m=>{stat.add(m);return m};
  for(const s of L.solids){const [x0,y0,z0,x1,y1,z1,k]=s;
   if(k==='roof'||k==='roof2'){add(box(x0,y1-.35,z0,x1,y1,z1,M.roof,2));add(box(x0+.15,y0,z0+.15,x1-.15,y1-.35,z1-.15,M.brick,3));
    for(const [a,b,c,d] of [[x0,z0-.02,x1,z0+.1],[x0,z1-.1,x1,z1+.02]])add(box(a,y1-.4,b,c,y1+.02,d,M.trim)).castShadow=false}
@@ -72,14 +77,14 @@ export function build(L){level=L;if(stat){scene.remove(stat);stat.traverse(o=>o.
   else if(k==='jelly'){const m=add(box(...s.slice(0,6),M.jelly));m.userData.jelly=0;m.userData.y=m.position.y}
   else if(k==='hay')add(box(...s.slice(0,6),M.hay,2.4));
   else {add(box(...s.slice(0,6),M.brick,3));add(box(x0-.12,y1-.02,z0-.12,x1+.12,y1+.14,z1+.12,M.trim))}}
- decor(L,add);nest(L.nest,NEST.r,add);if(L.cuckoo)nest(L.cuckoo,CUCKOO,add,true);
+ (look?look.decor:decor)(L,add);nest(L.nest,NEST.r,add);if(L.cuckoo)nest(L.cuckoo,CUCKOO,add,true);
  // cork: a framed board; tiles out of the portals' reach are grey
  cork=L.cork.map((k,ci)=>{const f=frame(L,{c:ci,a:0,b:0}),g=new T.Group();g.position.copy(arr(f.o));g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(arr(f.r),arr(f.u),arr(f.n)));add(g);
   const nx=Math.round(k.hr*2),ny=Math.round(k.hu*2),tw=k.hr*2/nx,th=k.hu*2/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=-k.hr+tw*(i+.5),b=-k.hu+th*(j+.5),t=box(a-tw/2,b-th/2,0,a+tw/2,b+th/2,.035,inRange(L,{c:ci,a,b})?M.cork:M.corkFar,2);t.castShadow=false;g.add(t)}
   for(const [a,b,c,d] of [[-k.hr-.12,-k.hu-.12,k.hr+.12,-k.hu],[-k.hr-.12,k.hu,k.hr+.12,k.hu+.12],[-k.hr-.12,-k.hu,-k.hr,k.hu],[k.hr,-k.hu,k.hr+.12,k.hu]])g.add(box(a,b,0,c,d,.08,M.coral));
   const hit=new T.Mesh(new T.PlaneGeometry(k.hr*2+1,k.hu*2+1),new T.MeshBasicMaterial({visible:false}));hit.position.z=.05;hit.userData.c=ci;g.add(hit);return hit});
  ports.forEach(p=>scene.remove(p.g));ports=(L.portals||[]).map((_,i)=>portal(i));
- cans.forEach(c=>scene.remove(c));cans=(L.cans||[]).map((_,i)=>{const g=new T.Group();g.add(cyl(.19,.19,.5,M.steel,0,0,0),cyl(.196,.196,.3,i%2?M.teal:M.coral,0,0,0));scene.add(g);return g});
+ cans.forEach(c=>scene.remove(c));cans=(L.cans||[]).map((_,i)=>{const g=look&&look.can?look.can(i):new T.Group();if(!g.children.length)g.add(cyl(.19,.19,.5,M.steel,0,0,0),cyl(.196,.196,.3,i%2?M.teal:M.coral,0,0,0));scene.add(g);return g});
  const xs=L.solids.filter(s=>/roof/.test(s[6])).flatMap(s=>[s[0],s[3]]);sunLight.target.position.set((Math.min(...xs)+Math.max(...xs))/2,0,0);sunLight.position.copy(sunLight.target.position).add(V(-16,34,-19))}
 function decor(L,add){ // scenery out of the way of play
  const at=(x,z,y)=>{const g=new T.Group();g.position.set(x,y||0,z);add(g);return g};
