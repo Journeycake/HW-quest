@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 (Geography offline maps pack)
+- Offline maps pack: every border map from 3000 BC to today (51 files, 5.2 MB, listed in geo/pack.json) downloads once into its own cache, with a progress bar, a free-space check, resume after a dropped connection, and an update notice when the maps change. Shown on the Globe and in Parent > Family & data (size + Remove).
+- The service worker keeps the pack cache when the app updates and serves maps from it first; pack downloads skip the app cache.
+- Run `node tools/build-pack.js` after changing geo/hist or geo/today.json (tests/offline-pack-test.js fails if geo/pack.json is out of date).
+- SW cache hq-v46.
+
 ## 2026-12-23 (Points part 2: parent check list)
 - New "To check" card at the top of Parent > Today. Every finished quest from the past 7 days waits there, newest first, with the points it earned, any sprints finished early, and the kid's "teacher initialed" and "packed in bag" claims.
 - Points are still paid right away. For each quest a parent taps Confirm, Take back some (enter a number, half is filled in), or Take back all (tap twice). Take-backs never go below zero, count toward the weekly 3-to-1 warning, and don't lower a day's goal or streak.
