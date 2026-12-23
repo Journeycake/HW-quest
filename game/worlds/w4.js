@@ -28,8 +28,8 @@ const world={id:4,name:'Machu Picchu',theme:'machupicchu',levels:[
   solids:[[-6,ROOF,-7,6,0,7,'roof'],[9,ROOF,-8,14,-1,8,'roof2'],[14,ROOF,-8,19,1,8,'roof2'],[19,ROOF,-8,24,3,8,'roof2'],[24,ROOF,-8,25,7,8,'brick']],
   cans:[...heap(12.4,-1,-4,4),...heap(12.4,-1,4,4),...heap(15.4,1,0,5),...heap(20,3,-4,3),...heap(20,3,4,3)],cork:[],nest:[21.6,3,0],far:{at:[12,1,0],dist:28}},
  {id:'w4-s2',secret:true,name:'Bridge party',tip:'Secret level! So many bridges. Bounce from one to the next.',birds:8,maxT:24,
-  solids:[[-6,ROOF,-7,5,0,7,'roof'],[6,-4,-7,13,-3.6,7,'jelly'],[14.2,-3,-7,21,-2.6,7,'jelly'],[22.2,-4,-7,29,-3.6,7,'jelly'],[30,ROOF,-7,41,-3,7,'roof2'],[33.2,-3,-1.8,36.8,-2.4,1.8,'crate'],[37,-3,-7,38.4,6,7,'hay']],
-  cans:[...heap(18,-2.6,-4,3),...heap(18,-2.6,4,3)],cork:[],nest:[35,-2.4,0],far:{at:[17,0,0],dist:42}}
+  solids:[[-6,ROOF,-7,5,0,7,'roof'],[6,-4,-7,13,-3.6,7,'jelly'],[14.2,-3,-7,21,-2.6,7,'jelly'],[22.2,-4,-7,29,-3.6,7,'jelly'],[30,ROOF,-7,41,-4.4,7,'roof2'],[37,-4.4,-7,38.4,6,7,'hay']],
+  cans:[...heap(18,-2.6,-4,3),...heap(18,-2.6,4,3)],cork:[],nest:[35,-4.4,0],far:{at:[17,0,0],dist:42}}
 ]};
 if(typeof module!=='undefined')module.exports=world;else(root.WORLDS=root.WORLDS||[]).push(world);
 })(this);
