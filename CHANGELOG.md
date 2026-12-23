@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 (People cards batch 10)
+- 14 fuller person cards: Ho Chi Minh, Jomo Kenyatta, Patrice Lumumba, Emperor Meiji, Booker T. Washington, W. E. B. Du Bois, Elizabeth Cady Stanton, Harriet Beecher Stowe, Andrew Jackson, Eleanor Roosevelt, Marie Curie, Galileo, Jean-Jacques Dessalines, Kamehameha I. Every fact checked against two online sources. Wave 1 people goal reached: 150 person cards, 333 cards in all.
+
 ## 2026-12-22 (People cards batch 9)
 - 12 fuller person cards: John Brown, Crazy Horse, Malcolm X, Franklin D. Roosevelt, Winston Churchill, Anne Frank, Adolf Hitler, Joseph Stalin, Mao Zedong, Emiliano Zapata, Giuseppe Garibaldi, Otto von Bismarck. Every fact checked against two online sources; 136 person cards, 319 cards in all.
 
