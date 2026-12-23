@@ -1917,7 +1917,17 @@ function vGeoMaps(){if(GG.kid!==sKid()){GG.kid=sKid();GG.lvl=null;GG.set=null;GG
   return GG.rd?vGeoQuiz():GG.ex?vGeoExplore():vGeoPick()}
 function vGeography(){const h=hidden(),v=GE.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===gtab))gtab=v[0][0];
   const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Geography sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-gt="${id}" aria-pressed="${gtab===id}">${l}</button>`).join('')}</div>`:'';
-  return bar+(gtab==='gword'?vWords('Geography'):gtab==='gglobe'?vGlobe():vGeoMaps())}
+  return vGeoSearch()+bar+(gtab==='gword'?vWords('Geography'):gtab==='gglobe'?vGlobe():vGeoMaps())}
+/* Geography search: find any place, people or person card by name (accents and ʻokina ignored) */
+let GSQ='';
+function vGeoSearch(){const q=hiNorm(GSQ);let res='';
+  if(q.length>=2){if(!window.GEOCARDS){cardsLoad(()=>sPaint());res='<p class="muted" style="margin:8px 0 0">Loading…</p>'}
+    else{const CA=gcAll(),m=Object.entries(CA).filter(([,c])=>hiNorm(c.n+' '+(c.s||'')).includes(q)).sort((x,y)=>(hiNorm(x[1].n).startsWith(q)?0:1)-(hiNorm(y[1].n).startsWith(q)?0:1)||x[1].n.localeCompare(y[1].n));
+      res=m.length?`<div class="row gsRes" style="flex-wrap:wrap;gap:8px;margin-top:8px">${m.slice(0,30).map(([id,c])=>`<button class="go gsCard" data-gs="open" data-id="${esc(id)}">${esc(c.n)} <span class="muted" style="font-size:13px">· ${c.k==='person'?'Person':esc(c.kl||'')}${c.w?' · '+esc(c.w):''}</span></button>`).join('')}</div>${m.length>30?`<p class="muted" style="margin:6px 0 0">${m.length-30} more. Type more letters to narrow it down.</p>`:''}`
+        :`<p class="muted gsNone" style="margin:8px 0 0">No cards match “${esc(GSQ.trim())}” yet.</p>`}}
+  return `<div class="card gSearch" style="margin:0 0 12px"><input class="gsIn" type="search" placeholder="Search places and people" aria-label="Search places and people" value="${esc(GSQ)}" data-gs="q" style="width:100%">${res}</div>`}
+document.addEventListener('input',e=>{const t=e.target.closest('[data-gs=q]');if(!t)return;GSQ=t.value;const pos=t.selectionStart;sPaint();const n=document.querySelector('[data-gs=q]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gs=open]');if(!b)return;gcOpen(b.dataset.id)});
 document.addEventListener('click',e=>{if(mode==='loading')return;
   const t=e.target.closest('[data-gt],[data-glv],[data-gset],[data-gmode],[data-gq],[data-gc],.gMap [data-g],.gMap [data-o]');if(!t)return;
   if(t.dataset.gt){if(t.dataset.gt===gtab)return;gtab=t.dataset.gt;bump('views',['gtab',gtab]);return sPaint()}
