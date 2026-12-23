@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 (Civilization cards batch 11)
+- 28 civilization cards: Sweden, Denmark, Poland, Lithuania, Hungary, Armenia, Georgia, Serbia, Scotland, Crown of Aragon, Prussia, Germany, Italy, Bulgaria, Mossi Kingdoms, Nepal, Bhutan, Siam, Anuradhapura, Oman, Burma, Mexico, Haiti, Canada, Liberia, Brazil, Philippines, Netherlands. Every fact checked against two online sources; lines with only one source were dropped. Wave 1 civilization goal reached: 150 civ cards, 361 cards in all.
+- SW cache hq-v45.
+
 ## 2026-12-22 (People cards batch 10)
 - 14 fuller person cards: Ho Chi Minh, Jomo Kenyatta, Patrice Lumumba, Emperor Meiji, Booker T. Washington, W. E. B. Du Bois, Elizabeth Cady Stanton, Harriet Beecher Stowe, Andrew Jackson, Eleanor Roosevelt, Marie Curie, Galileo, Jean-Jacques Dessalines, Kamehameha I. Every fact checked against two online sources. Wave 1 people goal reached: 150 person cards, 333 cards in all.
 
