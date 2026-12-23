@@ -66,7 +66,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('play steps to the next map',await G(A,()=>__geo.GB.snap===1914||__geo.GB.year===1914));
  await w(A,1700);check('and keeps going',await G(A,()=>__geo.GB.year===1920));
  await A.click('[data-gbx=play]');await w(A,1800);check('pause stops it',await G(A,()=>__geo.GB.year===1920));
- await A.click('[data-gbx=save]');await w(A,4000);check('save every era for offline',/Every era is saved/.test(await A.textContent('[data-gbx=save]')));
+ await A.click('[data-pk=get]');for(let i=0;i<40&&!/saved on this device/.test(await A.textContent('#pkG'));i++)await w(A,250);check('save every era for offline (offline maps pack)',/saved on this device/.test(await A.textContent('#pkG')));
  const P=await dev(BASE);await unlock(P);await P.click('.sub button[data-p=kids]');await w(P,200);
  check('parent can hide the Globe',await has(P,'input[name=hs][value=gglobe]'));
  await A.waitForTimeout(3300);

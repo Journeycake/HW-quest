@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23 (Geography offline maps pack)
+- Offline maps pack: every border map from 3000 BC to today (51 files, 5.2 MB, listed in geo/pack.json) downloads once into its own cache, with a progress bar, a free-space check, resume after a dropped connection, and an update notice when the maps change. Shown on the Globe and in Parent > Family & data (size + Remove).
+- The service worker keeps the pack cache when the app updates and serves maps from it first; pack downloads skip the app cache.
+- Run `node tools/build-pack.js` after changing geo/hist or geo/today.json (tests/offline-pack-test.js fails if geo/pack.json is out of date).
+- SW cache hq-v46.
+
 ## 2026-12-22 (People cards batch 10)
 - 14 fuller person cards: Ho Chi Minh, Jomo Kenyatta, Patrice Lumumba, Emperor Meiji, Booker T. Washington, W. E. B. Du Bois, Elizabeth Cady Stanton, Harriet Beecher Stowe, Andrew Jackson, Eleanor Roosevelt, Marie Curie, Galileo, Jean-Jacques Dessalines, Kamehameha I. Every fact checked against two online sources. Wave 1 people goal reached: 150 person cards, 333 cards in all.
 

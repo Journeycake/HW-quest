@@ -668,7 +668,7 @@ const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Sta
   ['science','Open Science'],['scilab','Start a science write-up'],['scilabdone','Finish a science write-up checklist'],['scimap','Make a process map'],['sciwords','Make science word cards'],['sciencesprint','Science help during a sprint'],
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],['historysprint','History help during a sprint'],
-  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Save every era for offline'],
+  ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Download the offline maps pack'],
   ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe'],
   ['history','Open History'],['histlesson','Open a History lesson'],['histdone','Finish a History lesson'],['histstudy','Make study cards from a History lesson'],['histtl','Open the world timeline'],['histdeeper','Go deeper in History from a place card']];
 const use=f=>bump('uses',['feat',f]);
@@ -979,6 +979,7 @@ function vParent(){
    <div class="saveBar"><button class="go">Save settings</button></div></form>`,
   family:()=>`<div class="grid2"><div>
    ${vSync()}
+   <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form></div>
   </div><div>
@@ -2057,7 +2058,7 @@ function vGlobe(){if(GB.libs===3)return `<div class="card"><p>The globe couldn't
    <div class="card gbTime"><input id="gbSlider" type="range" min="0" max="1000" step="1" value="${GB.t}" aria-label="Year">
     <div class="gbTicks" aria-hidden="true"><span>3000 BC</span><span>500 BC</span><span>AD 1000</span><span>1800</span><span>Today</span></div>
     <div class="mBands" role="group" aria-label="Jump to an era">${GERAS.map(([n,y])=>`<button data-gbera="${y}">${esc(n)}</button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble. <button class="linkBtn" data-gbx="save">Save every era for offline use (about 5 MB)</button></p></div>`}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Historical borders: historical-basemaps by A. Ourednik (GPL-3.0). Old borders are approximate, and maps exist only for some years, so the slider shows the latest map at or before the decade you pick. Earth image: NASA Blue Marble.</p><p class="muted" id="pkG" style="font-size:14px;margin:8px 0 0">${pkLine(false)}</p></div>`}
 /* gestures on the globe: drag turns (or moves the flat map), pinch / wheel / buttons zoom, a tap picks a place */
 const GBG={pts:new Map(),moved:false,s:null};
 document.addEventListener('pointerdown',e=>{if(e.target.id!=='gbOver')return;GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});GBG.moved=false;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};gbStop()});
@@ -2084,10 +2085,53 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gbx],[data
   if(a==='play'){if(GB.play)return gbStop();use('gbplay');b.textContent='Pause';b.setAttribute('aria-pressed','true');
     const step=()=>{if(!$('#gbOver'))return gbStop();const k=snapFor(GB.year??-3000),i=k==='today'?-1:HYEARS.indexOf(k);const ny=i<0||i>=HYEARS.length-1?(i<0?HYEARS[0]:9999):HYEARS[i+1];gbSetYear(ny);if(ny>=9999)gbStop()};
     step();GB.play=setInterval(step,1600);return}
-  if(a==='save'){b.disabled=true;let n=0;const all=[...HYEARS.map(String),'today'];
-    (async()=>{for(const k of all){try{await fetch(k==='today'?'geo/today.json':`geo/hist/${k}.json`)}catch(x){}n++;b.textContent=`Saving… ${n} of ${all.length}`}b.textContent='Every era is saved on this device.';use('gbsave')})();return}
 });
 window.addEventListener('resize',()=>{if($('#gbOver'))gbDraw()});
+/* ---------- Offline maps pack ----------
+   Every border snapshot (geo/hist) and today's map (geo/today.json), listed in geo/pack.json, saved once into
+   its own cache, "hq1packc". The service worker keeps that cache when the app updates (other caches are replaced),
+   and serves those files from it first. Place cards and History lessons are already saved with the app itself. */
+const PK={st:null,busy:false,n:0,of:0,err:'',man:null};
+const pkMB=b=>(b/1048576).toFixed(1)+' MB';
+const pkAbs=u=>new URL(u,location.href).href;
+async function pkInfo(){if(PK.man)return PK.man;const r=await fetch('geo/pack.json',{cache:'no-cache'});if(!r.ok)throw new Error('no pack list');return PK.man=await r.json()}
+async function pkCheck(){
+  try{if(!window.caches)throw 0;const m=await pkInfo(),saved=lsJ('hq1pack'),c=await caches.open('hq1packc');
+    const keys=new Set((await c.keys()).map(k=>k.url)),have=m.files.filter(f=>keys.has(pkAbs(f.u))).length;
+    PK.have=have;PK.st=!have?'none':saved.v!==m.v?'old':have===m.files.length&&saved.done?'ok':'part'}
+  catch(e){PK.st='na'}
+  pkPaint()}
+function pkLine(par){
+  if(PK.st===null){PK.st='wait';setTimeout(pkCheck,0)}
+  const m=PK.man,sz=m?pkMB(m.bytes):'about 5 MB',err=PK.err?`<br><b style="color:var(--bad,#c0392b)">${esc(PK.err)}</b>`:'';
+  if(PK.busy)return `<span role="status">Downloading the offline maps pack… ${PK.n} of ${PK.of}</span> <progress value="${PK.n}" max="${PK.of}" style="width:140px;vertical-align:middle"></progress>`;
+  if(PK.st==='wait')return 'Checking the offline maps pack…';
+  if(PK.st==='na')return 'The offline maps pack can\'t be saved in this browser.';
+  if(PK.st==='ok')return `Offline maps pack saved on this device (${sz}). Every era works with no internet.${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
+  if(PK.st==='old')return `New maps are ready for the offline pack (${sz}). <button class="linkBtn" data-pk="get">Update it</button>${err}`;
+  if(PK.st==='part')return `The offline maps pack is partly saved (${PK.have} of ${m?m.files.length:'?'} maps). <button class="linkBtn" data-pk="get">Finish the download</button>${par?` <button class="ghost" data-pk="rm" style="min-height:36px">Remove it</button>`:''}${err}`;
+  return `Save every era for offline use: the offline maps pack, every border map from 3000 BC to today (${sz}). Best on Wi-Fi. <button class="linkBtn" data-pk="get">Download it</button>${err}`}
+function pkPaint(){for(const [id,par] of [['pkG',false],['pkP',true]]){const el=document.getElementById(id);if(el)el.innerHTML=pkLine(par)}}
+async function pkGet(){
+  if(PK.busy)return;PK.err='';
+  let m;try{m=await pkInfo()}catch(e){PK.err='Couldn\'t reach the app\'s server. Check the internet connection and try again.';return pkPaint()}
+  if(navigator.connection&&navigator.connection.type==='cellular'&&!confirm(`This uses about ${pkMB(m.bytes)} of mobile data. Download anyway?`))return;
+  const saved=lsJ('hq1pack');let c=await caches.open('hq1packc');
+  if(saved.v!==m.v){await caches.delete('hq1packc');c=await caches.open('hq1packc')}
+  const keys=new Set((await c.keys()).map(k=>k.url)),todo=m.files.filter(f=>!keys.has(pkAbs(f.u))),need=todo.reduce((a,f)=>a+f.b,0);
+  try{const e=await navigator.storage?.estimate?.();if(e&&e.quota&&e.quota-e.usage<need*1.5){PK.err=`Not enough free space on this device: the pack needs about ${pkMB(need*1.5)} and about ${pkMB(Math.max(0,e.quota-e.usage))} is free.`;return pkPaint()}}catch(x){}
+  lsW('hq1pack',{v:m.v,done:false});
+  PK.busy=true;PK.of=m.files.length;PK.n=m.files.length-todo.length;pkPaint();
+  for(const f of todo){
+    try{const r=await fetch(f.u+'?pk='+m.v,{cache:'no-store'});if(!r.ok)throw 0;await c.put(pkAbs(f.u),r)}
+    catch(x){PK.busy=false;PK.err='The download stopped. Check the internet connection, then tap to finish.';return pkCheck()}
+    PK.n++;pkPaint()}
+  lsW('hq1pack',{v:m.v,done:true,at:Date.now(),bytes:m.bytes});PK.busy=false;use('gbsave');
+  try{navigator.storage?.persist?.()}catch(x){}
+  pkCheck()}
+async function pkRemove(){if(!confirm('Remove the offline maps pack from this device? Maps will download again as they are opened.'))return;
+  try{await caches.delete('hq1packc')}catch(x){}try{localStorage.removeItem('hq1pack')}catch(x){}PK.err='';pkCheck()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||mode==='loading')return;if(b.dataset.pk==='get')pkGet();if(b.dataset.pk==='rm')pkRemove()});
 /* ---------- Geography G3: full place cards ----------
    Content is geo/cards.js (window.GEOCARDS), loaded the first time a card is needed and kept offline by the service worker.
    Markup in card text: [[id]] or [[id|label]] = a name with its own card (solid underline); {word} or {word|text} = a geography word (dotted underline, meaning bubble).
