@@ -1,7 +1,7 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=4';
-const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,v3}=window.SIM;
+import {MAKE} from './birds.js?v=6';
+const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
 const rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
@@ -36,10 +36,13 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  textures();scene=new T.Scene();scene.fog=new T.Fog('#f3cfa0',55,150);cam=new T.PerspectiveCamera(50,1,.1,320);
  const dome=new T.Mesh(new T.SphereGeometry(200,24,16),new T.MeshBasicMaterial({map:TX.sky,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-1;scene.add(dome);scene.userData.dome=dome;
  scene.add(new T.HemisphereLight('#dff3ff','#b77d7a',1.55));sunLight=new T.DirectionalLight('#ffe2ae',2.5);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.bias=-.0006;sunLight.shadow.normalBias=.04;const sc=sunLight.shadow.camera;sc.left=sc.bottom=-26;sc.right=sc.top=26;sc.far=90;scene.add(sunLight,sunLight.target);
- M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
+ M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),jelly:new T.MeshStandardMaterial({color:'#e8508f',transparent:true,opacity:.82,roughness:.12,emissive:'#7a1f58',emissiveIntensity:.35}),moss:['#3e5238','#6c8450','#97a865'].map(c=>std({color:c})),egg:std({color:'#8fd0cf',roughness:.4}),speck:std({color:'#5a3b2a'}),blue:std({color:'#6f86a6'}),pale:std({color:'#e9e6da'}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
  city();catapult();effects();
- birds=[makePigeon(birdPlanes[0]),makePigeon(birdPlanes[1])];birds.forEach(b=>scene.add(b.root));
+ setBird('scrap');
 }
+// each bird is modelled the first time it is picked, then kept
+const flock={};
+export function setBird(k){if(birds)birds.forEach(b=>b.root.visible=false);birds=flock[k]=flock[k]||birdPlanes.map(p=>{const b=MAKE[k](p);b.root.visible=false;scene.add(b.root);return b})}
 function city(){ // far-off buildings and street, one instanced mesh each
  const n=170,g=new T.BoxGeometry(1,1,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2);
  const m=new T.InstancedMesh(g,std({map:TX.win}),n),d=new T.Object3D(),c=new T.Color(),cols=['#d98f7a','#c97a86','#8f86b8','#7fb3a8','#e6b27a','#a98cb0'];let k=0;
@@ -69,9 +72,10 @@ export function build(L){level=L;if(stat){scene.remove(stat);stat.traverse(o=>o.
   else if(k==='beam')add(box(...s.slice(0,6),M.teal));
   else if(k==='board')add(box(...s.slice(0,6),M.plum));
   else if(k==='crate')add(box(...s.slice(0,6),M.wood,1.6));
+  else if(k==='jelly'){const m=add(box(...s.slice(0,6),M.jelly));m.userData.jelly=0;m.userData.y=m.position.y}
   else if(k==='hay')add(box(...s.slice(0,6),M.hay,2.4));
   else {add(box(...s.slice(0,6),M.brick,3));add(box(x0-.12,y1-.02,z0-.12,x1+.12,y1+.14,z1+.12,M.trim))}}
- decor(L,add);nest(L,add);
+ decor(L,add);nest(L.nest,NEST.r,add);if(L.cuckoo)nest(L.cuckoo,CUCKOO,add,true);
  // cork: a framed board; tiles out of the portals' reach are grey
  cork=L.cork.map((k,ci)=>{const f=frame(L,{c:ci,a:0,b:0}),g=new T.Group();g.position.copy(arr(f.o));g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(arr(f.r),arr(f.u),arr(f.n)));add(g);
   const nx=Math.round(k.hr*2),ny=Math.round(k.hu*2),tw=k.hr*2/nx,th=k.hu*2/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=-k.hr+tw*(i+.5),b=-k.hu+th*(j+.5),t=box(a-tw/2,b-th/2,0,a+tw/2,b+th/2,.035,inRange(L,{c:ci,a,b})?M.cork:M.corkFar,2);t.castShadow=false;g.add(t)}
@@ -82,14 +86,23 @@ export function build(L){level=L;if(stat){scene.remove(stat);stat.traverse(o=>o.
  const xs=L.solids.filter(s=>/roof/.test(s[6])).flatMap(s=>[s[0],s[3]]);sunLight.target.position.set((Math.min(...xs)+Math.max(...xs))/2,0,0);sunLight.position.copy(sunLight.target.position).add(V(-16,34,-19))}
 function decor(L,add){ // scenery out of the way of play
  const at=(x,z,y)=>{const g=new T.Group();g.position.set(x,y||0,z);add(g);return g};
- const v=at(4.9,6.1);v.add(cyl(.32,.32,1.1,M.steel,0,.55,0),cyl(.5,.5,.12,M.steel,0,1.25,0));
+ const R=L.solids.find(s=>s[6]==='roof')||[0,0,-7,6,0,7],v=at(Math.min(4.9,R[3]-.9),Math.min(6.1,R[5]-.9));v.add(cyl(.32,.32,1.1,M.steel,0,.55,0),cyl(.5,.5,.12,M.steel,0,1.25,0));
  // washing line with odd socks
- const line=at(2.2,-5.6);line.add(cyl(.05,.05,2.6,M.wood,-2.2,1.3,0),cyl(.05,.05,2.6,M.wood,2.2,1.3,0));const r=cyl(.015,.015,4.4,M.trim,0,2.5,0,5);r.rotation.z=Math.PI/2;line.add(r);['coral','teal','trim','plum','coral'].forEach((c,i)=>{const s=new T.Group();s.position.set(-1.6+i*.8,2.45,0);s.add(box(-.13,-.7,-.05,.13,0,.05,M[c]),box(-.13,-.8,-.05,.34,-.58,.05,M[c]));s.rotation.x=.1*Math.sin(i*2);line.add(s)})}
-function nest(L,add){const g=new T.Group();g.position.copy(arr(L.nest));add(g);const R=NEST.r+NEST.wall/2;
- const base=new T.Mesh(new T.CylinderGeometry(NEST.r+.1,NEST.r-.1,.12,24),M.straw[0]);base.position.y=.06;base.receiveShadow=true;g.add(base);
- const tw=new T.CylinderGeometry(.045,.035,1.5,5),d=new T.Object3D();M.straw.forEach((m,j)=>{const n=90,im=new T.InstancedMesh(tw,m,n);for(let i=0;i<n;i++){const q=i+j*200,a=rnd(q)*6.283,y=.06+rnd(q+.3)*(NEST.h-.08),r=R+(rnd(q+.6)-.5)*NEST.wall*1.1;d.position.set(Math.cos(a)*r,y,Math.sin(a)*r);d.rotation.set(Math.PI/2+(rnd(q+.1)-.5)*.5,0,a+(rnd(q+.9)-.5)*.5,'YXZ');d.rotation.set(0,0,0);d.lookAt(d.position.x-Math.sin(a+(rnd(q+.9)-.5)*.7),d.position.y+(rnd(q+.1)-.5)*.6,d.position.z+Math.cos(a+(rnd(q+.9)-.5)*.7));d.rotateX(Math.PI/2);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.castShadow=im.receiveShadow=true;g.add(im)});
+ const line=at(1,-5.6);line.add(cyl(.05,.05,2.6,M.wood,-2.2,1.3,0),cyl(.05,.05,2.6,M.wood,2.2,1.3,0));const r=cyl(.015,.015,4.4,M.trim,0,2.5,0,5);r.rotation.z=Math.PI/2;line.add(r);['coral','teal','trim','plum','coral'].forEach((c,i)=>{const s=new T.Group();s.position.set(-1.6+i*.8,2.45,0);s.add(box(-.13,-.7,-.05,.13,0,.05,M[c]),box(-.13,-.8,-.05,.34,-.58,.05,M[c]));s.rotation.x=.1*Math.sin(i*2);line.add(s)})}
+function nest(where,r0,add,hidden){const g=new T.Group(),mats=hidden?M.moss:M.straw;g.position.copy(arr(where));add(g);const R=r0+NEST.wall/2;
+ const base=new T.Mesh(new T.CylinderGeometry(r0+.1,r0-.1,.12,24),mats[0]);base.position.y=.06;base.receiveShadow=true;g.add(base);
+ const tw=new T.CylinderGeometry(.045,.035,1.5,5),d=new T.Object3D();mats.forEach((m,j)=>{const n=90,im=new T.InstancedMesh(tw,m,n);for(let i=0;i<n;i++){const q=i+j*200,a=rnd(q)*6.283,y=.06+rnd(q+.3)*(NEST.h-.08),r=R+(rnd(q+.6)-.5)*NEST.wall*1.1;d.position.set(Math.cos(a)*r,y,Math.sin(a)*r);d.rotation.set(Math.PI/2+(rnd(q+.1)-.5)*.5,0,a+(rnd(q+.9)-.5)*.5,'YXZ');d.rotation.set(0,0,0);d.lookAt(d.position.x-Math.sin(a+(rnd(q+.9)-.5)*.7),d.position.y+(rnd(q+.1)-.5)*.6,d.position.z+Math.cos(a+(rnd(q+.9)-.5)*.7));d.rotateX(Math.PI/2);d.updateMatrix();im.setMatrixAt(i,d.matrix)}im.castShadow=im.receiveShadow=true;g.add(im)});
+ if(hidden){cuckooBird(g,R);return} // no flag: this one has to be spotted
  // flag, so the goal is easy to find from far away
  const p=cyl(.05,.05,3.4,M.trim,0,1.7,R+.1);g.add(p);const s=new T.Shape();s.moveTo(0,0);s.lineTo(1.3,-.42);s.lineTo(0,-.85);const f=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.04,bevelEnabled:false}),M.coral);f.position.set(0,3.4,R+.1);f.castShadow=true;g.add(f);g.userData.flag=f;stat.userData.flag=f}
+// speckled eggs along the rim and a small round cuckoo keeping watch
+function cuckooBird(g,R){const ball=(r,m,x,y,z,sx,sy)=>{const o=new T.Mesh(new T.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx||1,sy||1,1);o.castShadow=true;return o};
+ for(const a of [2.2,2.55,2.9]){const e=ball(.19,M.egg,Math.cos(a)*R,NEST.h+.08,Math.sin(a)*R,1,1.3);g.add(e);for(let k=0;k<5;k++){const b=k*1.3+a,y=(rnd(k+a)-.5)*.24;g.add(ball(.035,M.speck,e.position.x+Math.cos(b)*.17,e.position.y+y,e.position.z+Math.sin(b)*.17))}}
+ const b=new T.Group();b.position.set(R*.75,NEST.h+.3,R*.66);b.rotation.y=2.4;b.add(ball(.32,M.blue,0,0,0,1.25),ball(.24,M.pale,.1,-.07,0,1.2),ball(.21,M.blue,.28,.36,0));
+ for(const z of [-1,1])b.add(ball(.07,M.pale,.43,.42,z*.11),ball(.035,M.speck,.49,.42,z*.12));const k=new T.Mesh(new T.ConeGeometry(.06,.22,8),M.spoon);k.position.set(.56,.34,0);k.rotation.z=-Math.PI/2;b.add(k);b.add(box(-.95,-.06,-.1,-.3,.02,.1,M.blue));g.add(b)}
+// jelly blocks shiver when he lands on them
+export function wobble(p){let near=null,bd=1.2;stat.children.forEach(m=>{if(m.userData.jelly===undefined)return;m.geometry.boundingBox||m.geometry.computeBoundingBox();const d=m.geometry.boundingBox.distanceToPoint(tmp.fromArray(p).sub(m.position));if(d<bd){bd=d;near=m}});if(near)near.userData.jelly=1}
+function shiver(t,dt){stat.children.forEach(m=>{const u=m.userData;if(!u.jelly)return;u.jelly=u.jelly<.02?0:u.jelly*Math.exp(-3*dt);const k=1+u.jelly*.07*Math.sin(t*26);m.scale.set(2-k,k,2-k)})}
 // sun has rays, moon is a crescent, so colour is never the only clue
 function portal(i){const g=new T.Group(),col=i?MOON:SUN,face=new T.Mesh(new T.CircleGeometry(HOLE,40),new T.MeshBasicMaterial({map:i?TX.moon:TX.sun}));face.position.z=.06;
  const rm=std({color:col,emissive:col,emissiveIntensity:.35,roughness:.4}),rim=new T.Mesh(new T.TorusGeometry(HOLE,.1,10,44),rm);rim.position.z=.08;g.add(face,rim);
@@ -104,11 +117,11 @@ function portal(i){const g=new T.Group(),col=i?MOON:SUN,face=new T.Mesh(new T.Ci
 const C={pos:V(-8,5,0),at:V(8,2,0),head:V(1,0,0),hold:0,orbit:{yaw:-2.6,pitch:.5,dist:24,at:V(11,3.2,0)},mode:''};
 export const orbit=(dx,dy,z)=>{const o=C.orbit;o.yaw+=dx*.007;o.pitch=Math.max(-.6,Math.min(1.45,o.pitch+dy*.006));if(z)o.dist=Math.max(5,Math.min(50,o.dist*z))};
 // slide the view sideways and up, by screen pixels
-export function pan(dx,dy){const o=C.orbit,k=o.dist*.0016;o.at.x+=Math.sin(o.yaw)*-dx*k;o.at.z+=Math.cos(o.yaw)*dx*k;o.at.y+=dy*k;const n=level.nest;o.at.set(Math.max(-6,Math.min(n[0]+6,o.at.x)),Math.max(0,Math.min(14,o.at.y)),Math.max(-10,Math.min(10,o.at.z)))}
+export function pan(dx,dy){const o=C.orbit,k=o.dist*.0016,z=level.solids.filter(s=>/roof/.test(s[6]));o.at.x+=Math.sin(o.yaw)*-dx*k;o.at.z+=Math.cos(o.yaw)*dx*k;o.at.y+=dy*k;const n=level.nest;o.at.set(Math.max(-6,Math.min(n[0]+6,o.at.x)),Math.max(Math.min(0,n[1]),Math.min(14,o.at.y)),Math.max(Math.min(...z.map(s=>s[2])),Math.min(Math.max(...z.map(s=>s[5])),o.at.z)))}
 export function resetOrbit(){lookFrom('all')}
 // ready-made views for Look around
-export function lookFrom(name,f){const far=level.nest[0]>25,o={yaw:-2.3,pitch:.16,dist:far?34:26,at:V(far?15:11,3.2,0)};
- if(name==='top')Object.assign(o,{yaw:Math.PI,pitch:1.45,dist:far?44:32});
+export function lookFrom(name,f){const L=level.far||{},far=level.nest[0]>25,o={yaw:L.yaw||-2.3,pitch:L.pitch||.16,dist:L.dist||(far?34:26),at:L.at?arr(L.at):V(far?15:11,3.2,0)};
+ if(name==='top')Object.assign(o,{yaw:Math.PI,pitch:1.45,dist:Math.max(32,o.dist*1.25)});
  else if(name==='nest')Object.assign(o,{yaw:-2.5,pitch:.5,dist:8.5,at:arr(level.nest).add(V(0,.6,0))});
  else if(name==='start')Object.assign(o,{yaw:-2.45,pitch:.3,dist:7,at:V(0,1.8,0)});
  else if(name==='portal'&&f){const n=f.n;Object.assign(o,{yaw:Math.abs(n[1])>.5?-2.3:Math.atan2(n[2],n[0])+.35,pitch:n[1]>.5?.75:n[1]<-.5?-.45:.15,dist:8.5,at:arr(f.o)})}
@@ -125,11 +138,16 @@ function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*M
  if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
   if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
+  // down in a hidden nest, look in from above: walls around it would block any other view
+  else if(level.cuckoo&&Math.hypot(p.x-level.cuckoo[0],p.z-level.cuckoo[2])<1.7&&p.y<level.cuckoo[1]+3){tmp.set(level.cuckoo[0]-1.5,level.cuckoo[1]+6.8,level.cuckoo[2]+.9);rate=5}
+  else if(s.hook){ // dangling from a nest: step round to whichever side has a clear view, and stay there
+   if(!C.perch){let best=-1;const a0=Math.atan2(C.pos.z-p.z,C.pos.x-p.x);for(const d of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4,3.1]){const q=V(p.x+Math.cos(a0+d)*4.2,p.y+2.3,p.z+Math.sin(a0+d)*4.2),k=blocked(p,q);if(k>best+.01){best=k;C.perch=q}}}
+   tmp.copy(C.perch);rate=6;look=14}
   else{if(h>1.5)C.head.lerp(tmp.set(v[0]/h,0,v[2]/h),1-Math.exp(-2.2*dt)).normalize();const far=s.settled?4.6:6.2,side=s.settled?.5:.18;
    tmp.copy(p).addScaledVector(C.head,-far);tmp.x+=-C.head.z*far*side;tmp.z+=C.head.x*far*side;tmp.y+=s.settled?2:2.5;if(s.fallen)tmp.y+=5;
    const k=blocked(p,tmp);if(k<1)tmp.lerpVectors(p,tmp,Math.max(.3,k));rate=C.hold>0?.6:s.settled?2.5:5;look=14}}
  else{const t=s.turn*Math.PI/180*.75,b=port?11:9.6;tmp.set(-Math.cos(t)*b,port?7:5.7,-Math.sin(t)*b);tmp2.set(Math.cos(t)*7,1.7,Math.sin(t)*7);rate=4;look=6;C.head.set(Math.cos(t),0,Math.sin(t))}
- if(C.hold>0)C.hold-=dt;
+ if(!s.hook)C.perch=null;if(C.hold>0)C.hold-=dt;
  const jump=C.mode==='';C.mode='on';C.pos.lerp(tmp,jump?1:1-Math.exp(-rate*dt));C.at.lerp(tmp2,jump?1:1-Math.exp(-look*dt));
  cam.position.copy(C.pos);if(s.shake>.02){cam.position.x+=Math.sin(s.t*71)*s.shake;cam.position.y+=Math.cos(s.t*83)*s.shake}cam.lookAt(C.at);if(Math.abs(cam.fov-fov)>.1){cam.fov=fov;cam.updateProjectionMatrix()}
  scene.userData.dome.position.copy(cam.position)}
@@ -148,7 +166,7 @@ export function resize(){const r=cv.getBoundingClientRect();W=Math.max(1,r.width
 export function quality(q){ratio=q;resize()}
 const obj=new T.Object3D(),col=new T.Color(),FAR=new T.Plane(V(0,1,0),1e4);
 const spots=(m,list,f)=>{const n=Math.min(list.length,m.instanceMatrix.count);for(let i=0;i<n;i++){obj.position.fromArray(list[i]);obj.rotation.set(0,0,0);obj.scale.setScalar(f?f(i,n):1);obj.updateMatrix();m.setMatrixAt(i,obj.matrix)}m.count=n;m.instanceMatrix.needsUpdate=true};
-export function draw(s,dt){
+export function draw(s,dt){if(!calm)shiver(s.t,dt);
  s.fr=s.portals.map(p=>frame(level,p));lastS=s;
  ports.forEach((p,i)=>{const f=s.fr[i];p.g.position.copy(arr(f.o));p.g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(arr(f.r),arr(f.u),arr(f.n)));if(!calm)p.face.rotation.z=s.t*(i?-1.4:1.4);p.sel.visible=s.selected===i;if(!calm)p.sel.rotation.z=s.t*.5;p.ar.visible=s.aiming||s.look});
  // catapult
