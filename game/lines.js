@@ -1,7 +1,8 @@
-// What each bird says on screen. Only Scrap can be played in this test; Noodle and Mop are ready for later.
+// What each bird says on screen.
 // Every list is dealt like cards: a line doesn't come back until the bird has said all the others.
 // Keep lines short (36 characters at most), kind to the player, and never about being hurt.
 //   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air.
+//   hook: Noodle's neck has caught the edge of a nest.
 //   still: landed, near: landed close to the nest, gone: fell off the roof, time: took too long.
 //   win: in the nest, first: in on the first try, empty: no birds left.
 (function(root){
@@ -24,6 +25,7 @@ const LINES={
   bump:['Oh! A wall!','Hi, wall!','Was that the sky?','I found something hard!','Boing? Boing!','Which way is up?','I think I turned left.','Was that me?'],
   cans:['New friends!','They fell over. Me too!','Is it music time?','Hello, tiny barrels.'],
   portal:['I was there. Now I am here!','Which one am I?','Is it tomorrow?','The wall ate me! Nice wall.','My neck went first!','Do that again! What was that?'],
+  hook:['My neck found something!','Wait. I am stuck. Yay!','Who is holding my neck?','I got here first! Partly.'],
   loop:['There is that floor again!','Am I winning?','I keep meeting myself.','So many ceilings today.'],
   still:['Is this the nest?','I made it! Where am I?','This nest is very flat.','I landed on my idea.','Did I do the thing?','The ground came to see me!','I will just live here, then.','What nest?','Wow. Floor.','I think I am upside up.'],
   near:['Is that a nest? Oh well!','What is that twiggy thing?','I waved at it!','Ooh, someone lives there.'],

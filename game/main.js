@@ -1,7 +1,7 @@
 // Pigeon catapult test: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=4';
-const {Sim,frame,snap,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,GRAV,v3}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
+import * as VIEW from './scene.js?v=5';
+const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
 const decks={},line=k=>{const all=window.LINES[G.bird][k],id=G.bird+k;let d=decks[id];if(!d||!d.length){const last=d&&d.last;d=decks[id]=all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(d.length>1&&d[d.length-1]===last)d.unshift(d.pop())}return d.last=d.pop()};
@@ -16,9 +16,9 @@ function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid)G.learned=true;G.trail=[
 function restart(){G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
 function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;hud()}
 function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
-function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100);G.phase='fly';G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
+function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
 function land(why){G.trail=G.newTrail;const c=G.sim.mid(),N=G.level.nest;G.bubT=0;
- if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say('Scrap is in the nest. '+G.bubble)}
+ if(why==='nest'){G.phase='won';G.mood='smug';G.after=1.6;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say(BIRDS[G.bird].name+' is in the nest. '+G.bubble)}
  else{G.phase='down';G.mood=why==='still'?'dizzy':'smug';G.after=why==='gone'?1.3:1.9;SND.miss();G.bubble=line(why==='still'&&Math.hypot(c[0]-N[0],c[2]-N[2])<4?'near':why);say(G.bubble)}
  hud()}
 function next(){if(G.birds>0)return ready();
@@ -35,9 +35,12 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  const mid=G.phase==='fly'||G.phase==='down';$('#go').textContent=mid?'Next bird':'Launch';$('#go').disabled=!(aim||mid);
  $('#look').hidden=!aim;$('#look').textContent=G.look?'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
  $('#pick').hidden=!canMove();document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look);$('[data-v=portal]').hidden=!G.portals.length;
- const b=$('#birds');b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
+ $('#flock').hidden=!aim||G.look;document.querySelectorAll('#flock button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
+ const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  document.querySelectorAll('#levels button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.i))}
+function setBird(k){if(G.phase!=='aim'||k===G.bird)return;G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);say(BIRDS[k].name+' is in the spoon.');hud()}
+Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#flock').append(b)});
 function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
 LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Level '+(i+1)+': '+l.name);b.onclick=()=>{SND.wake();setLook(false);load(i)};$('#levels').append(b)});
 $('#again').onclick=()=>{SND.wake();setLook(false);restart()};
@@ -98,13 +101,18 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 
 /* ---- animation ---- */
 function burst(p,n,star){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':['#8fa0ab','#cdd6da','#3fae7c'][i%3]})}}
-function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
+function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
  if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else SND.hay();
  if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
 function sitting(p){ // waiting in the spoon: wings tucked, legs out, head bobbing
- const n=Math.sin(G.t*2.2),c=Math.cos(G.turn*rad),s=Math.sin(G.turn*rad),q={kneeL:[.5,-.2,-.26],kneeR:[.5,-.2,.26],footL:[.84,-.16+.05*n,-.3],footR:[.84,-.16-.05*n,.3],elbowL:[-.34,.02,-.56],elbowR:[-.34,.02,.56],tipL:[-.84,-.1,-.5],tipR:[-.84,-.1,.5],head:[.42+.07*n,.78+.02*Math.abs(n),0],neck:[.33+.02*n,.42,0]};
- return NAMES.map(k=>{const o=q[k]||BALLS[k][0];return [p[0]+o[0]*c-o[2]*s,p[1]+.42+o[1],p[2]+o[0]*s+o[2]*c]})}
+ const t=G.t,n=Math.sin(t*2.2),c=Math.cos(G.turn*rad),s=Math.sin(G.turn*rad),K=BIRDS[G.bird],m=Math.sin(t*1.5),q={
+  scrap:{kneeL:[.5,-.2,-.26],kneeR:[.5,-.2,.26],footL:[.84,-.16+.05*n,-.3],footR:[.84,-.16-.05*n,.3],elbowL:[-.34,.02,-.56],elbowR:[-.34,.02,.56],tipL:[-.84,-.1,-.5],tipR:[-.84,-.1,.5],head:[.42+.07*n,.78+.02*Math.abs(n),0],neck:[.33+.02*n,.42,0]},
+  // his neck sways like a slow cobra that has forgotten why
+  noodle:{kneeL:[.42,-.2,-.2],kneeR:[.42,-.2,.2],footL:[.8,-.16+.05*n,-.24],footR:[.8,-.16-.05*n,.24],elbowL:[-.08,-.06,-.36],elbowR:[-.08,-.06,.36],tipL:[-.2,-.3,-.4],tipR:[-.2,-.3,.4],neck:[.2,.34,.02*m],neck2:[.23+.03*n,.62,.07*m],neck3:[.22+.06*n,.9,.15*m],head:[.27+.08*n,1.22,.25*m]},
+  // he can't sit still
+  mop:{kneeL:[.42,-.42,-.42],kneeR:[.42,-.42,.42],footL:[.62,-.42+.08*Math.sin(t*7),-.66],footR:[.62,-.42-.08*Math.sin(t*7),.66],tipL:[.04,.05+.05*Math.sin(t*7),-.74],tipR:[.04,.05-.05*Math.sin(t*7),.74]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5))}[G.bird];
+ return K.names.map(k=>{const o=q[k]||K.balls[k][0];return [p[0]+o[0]*c-o[2]*s,p[1]+y+o[1],p[2]+o[0]*s+o[2]*c]})}
 function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G.showAim-=dt;
  G.bits=G.bits.filter(b=>{b.life-=dt;b.v[1]-=(b.star?7:3.5)*dt;const k=1-(b.star?.3:1.6)*dt;for(let i=0;i<3;i++){b.v[i]*=k;b.p[i]+=b.v[i]*dt}b.a+=b.va*dt;return b.life>0});
  if(G.bubble&&G.bubT>0&&(G.bubT-=dt)<=0)G.bubble=null;
@@ -124,9 +132,9 @@ function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);
  const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-GRAV*t*t/2,r[2]+d[2]*v*t])}}
- return {t:G.t,portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:G.mood,follow,jumps:G.sim?G.sim.jumps:0,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<-3,
+ return {t:G.t,portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<-3,
   cans:G.sim?G.sim.cans:(L.cans||[]).map(c=>({p:[c[0],c[1]+.25,c[2]],rot:0})),arc,trail:G.sim?G.newTrail:G.trail,bits:G.bits,shake:G.shake}}
-function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?1.3:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
+function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?1.3:G.bird==='noodle'?2.5:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
 let last=0,slow=0,q=1;
 function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  // if an older iPad can't keep up, draw fewer pixels rather than dropping frames

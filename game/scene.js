@@ -1,6 +1,6 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=4';
+import {MAKE} from './birds.js?v=5';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -38,8 +38,11 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  scene.add(new T.HemisphereLight('#dff3ff','#b77d7a',1.55));sunLight=new T.DirectionalLight('#ffe2ae',2.5);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.bias=-.0006;sunLight.shadow.normalBias=.04;const sc=sunLight.shadow.camera;sc.left=sc.bottom=-26;sc.right=sc.top=26;sc.far=90;scene.add(sunLight,sunLight.target);
  M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
  city();catapult();effects();
- birds=[makePigeon(birdPlanes[0]),makePigeon(birdPlanes[1])];birds.forEach(b=>scene.add(b.root));
+ setBird('scrap');
 }
+// each bird is modelled the first time it is picked, then kept
+const flock={};
+export function setBird(k){if(birds)birds.forEach(b=>b.root.visible=false);birds=flock[k]=flock[k]||birdPlanes.map(p=>{const b=MAKE[k](p);b.root.visible=false;scene.add(b.root);return b})}
 function city(){ // far-off buildings and street, one instanced mesh each
  const n=170,g=new T.BoxGeometry(1,1,1),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2,u.getY(i)*2);
  const m=new T.InstancedMesh(g,std({map:TX.win}),n),d=new T.Object3D(),c=new T.Color(),cols=['#d98f7a','#c97a86','#8f86b8','#7fb3a8','#e6b27a','#a98cb0'];let k=0;
@@ -125,11 +128,14 @@ function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*M
  if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
   if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
+  else if(s.hook){ // dangling from a nest: step round to whichever side has a clear view, and stay there
+   if(!C.perch){let best=-1;const a0=Math.atan2(C.pos.z-p.z,C.pos.x-p.x);for(const d of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4,3.1]){const q=V(p.x+Math.cos(a0+d)*4.2,p.y+2.3,p.z+Math.sin(a0+d)*4.2),k=blocked(p,q);if(k>best+.01){best=k;C.perch=q}}}
+   tmp.copy(C.perch);rate=6;look=14}
   else{if(h>1.5)C.head.lerp(tmp.set(v[0]/h,0,v[2]/h),1-Math.exp(-2.2*dt)).normalize();const far=s.settled?4.6:6.2,side=s.settled?.5:.18;
    tmp.copy(p).addScaledVector(C.head,-far);tmp.x+=-C.head.z*far*side;tmp.z+=C.head.x*far*side;tmp.y+=s.settled?2:2.5;if(s.fallen)tmp.y+=5;
    const k=blocked(p,tmp);if(k<1)tmp.lerpVectors(p,tmp,Math.max(.3,k));rate=C.hold>0?.6:s.settled?2.5:5;look=14}}
  else{const t=s.turn*Math.PI/180*.75,b=port?11:9.6;tmp.set(-Math.cos(t)*b,port?7:5.7,-Math.sin(t)*b);tmp2.set(Math.cos(t)*7,1.7,Math.sin(t)*7);rate=4;look=6;C.head.set(Math.cos(t),0,Math.sin(t))}
- if(C.hold>0)C.hold-=dt;
+ if(!s.hook)C.perch=null;if(C.hold>0)C.hold-=dt;
  const jump=C.mode==='';C.mode='on';C.pos.lerp(tmp,jump?1:1-Math.exp(-rate*dt));C.at.lerp(tmp2,jump?1:1-Math.exp(-look*dt));
  cam.position.copy(C.pos);if(s.shake>.02){cam.position.x+=Math.sin(s.t*71)*s.shake;cam.position.y+=Math.cos(s.t*83)*s.shake}cam.lookAt(C.at);if(Math.abs(cam.fov-fov)>.1){cam.fov=fov;cam.updateProjectionMatrix()}
  scene.userData.dome.position.copy(cam.position)}
