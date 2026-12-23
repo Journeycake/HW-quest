@@ -7,10 +7,13 @@ const BIRDS=Object.keys(S.BIRDS||{scrap:1}),P=a=>(a||[]).map(([c,a,b])=>({c,a,b}
 // one shot: turn, portals, and moves made in the air as [after this many portal trips, which portal, where to]
 const WIN={ // a set-up that solves each level, and the least share of aims (12-80 degrees, 40-100% power) that must reach the nest
  'w2-1':{turn:-8,min:.03},'w2-2':{p:[[0,1,0],[1,0,.5]],min:.15},'w2-3':{p:[[0,0,-1],[1,0,.4]],min:.04},'w2-4':{p:[[0,0,0],[1,0,0]],min:.12},
- 'w2-5':{p:[[0,0,0],[1,0,0]],moves:[[2,1,[2,0,0]]],min:.08},'w2-s1':{min:.08},'w2-s2':{min:.15}};
-const CUCKOO={'w2-3':{turn:0,min:.03},'w2-4':{turn:-30,min:.04}};
+ 'w2-5':{p:[[0,0,0],[1,0,0]],moves:[[2,1,[2,0,0]]],min:.08},'w2-s1':{min:.08},'w2-s2':{min:.15},
+ 'w3-1':{p:[[0,0,0],[1,0,0]],min:.1},'w3-2':{p:[[0,0,0],[1,0,1]],min:.06},'w3-3':{min:.02},'w3-4':{p:[[0,0,0],[1,0,2]],min:.06},
+ 'w3-5':{p:[[0,0,-1.4],[1,0,0]],moves:[[1,0,[2,0,0]]],min:.05},'w3-s1':{min:.05},'w3-s2':{min:.08}};
+const CUCKOO={'w2-3':{turn:0,min:.03},'w2-4':{turn:-30,min:.04},'w3-1':{p:[[0,0,0],[1,-4.5,0]],min:.05},'w3-4':{p:[[0,0,0],[1,5,2]],min:.03}};
 // things that must not work, so there is a puzzle to solve; most is the largest share that may still get lucky
-const NOT={'w2-1':[{turn:0,most:.05}],'w2-2':[{p:[],most:.01},{most:.03}],'w2-3':[{p:[],most:.01},{most:.02}],'w2-4':[{p:[],most:.01},{most:.02}],'w2-5':[{p:[[0,0,0],[2,0,0]],most:.03},{p:[[0,0,0],[1,0,0]],most:.01}]};
+const NOT={'w2-1':[{turn:0,most:.05}],'w2-2':[{p:[],most:.01},{most:.03}],'w2-3':[{p:[],most:.01},{most:.02}],'w2-4':[{p:[],most:.01},{most:.02}],'w2-5':[{p:[[0,0,0],[2,0,0]],most:.03},{p:[[0,0,0],[1,0,0]],most:.01}],
+ 'w3-1':[{p:[],most:.03},{most:.03}],'w3-2':[{turn:40,p:[],most:.02},{most:.02}],'w3-3':[{turn:20,most:.01}],'w3-4':[{p:[],most:.02},{most:.02}],'w3-5':[{p:[[0,0,-1.4],[1,0,0]],most:.02},{p:[],most:.01}]};
 function sweep(o){const L=find(o.id),p=P(o.p||L.portals);let n=0,w=0;for(let power=.4;power<=1.001;power+=.1)for(let angle=12;angle<=80;angle+=4){n++;const s=new S.Sim(L,o.p&&!o.p.length?[]:p,o.turn||0,angle,power,o.bird),mv=(o.moves||[]).slice();while(!s.done&&s.t<18){while(mv.length&&s.jumps>=mv[0][0]){const m=mv.shift();s.movePortal(m[1],P([m[2]])[0])}s.step()}if(s.done===o.goal)w++}return {n,w}}
 if(!isMainThread){parentPort.on('message',o=>parentPort.postMessage([o,sweep(o)]))}
 else{let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAIL ')+name+(ok||info===undefined?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++};

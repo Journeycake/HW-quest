@@ -43,4 +43,38 @@ function pyramid(h){const {T,tex,std,box,cyl,rnd}=h;
    // a stone block on a wooden sledge
    if(e>3){const g=new T.Group();g.position.set(1.6,0,5.9);g.add(box(-1.2,0,-.65,1.4,.18,-.42,M.teal,1),box(-1.2,0,.42,1.4,.18,.65,M.teal,1),box(-.9,.18,-.6,.9,1.1,.6,M.brick,2.4));add(g)}put(weld(T,G,true))}}}
 
-export const THEMES={pyramid};
+/* ---- The Colosseum, Rome, AD 80, brand new. The rooms and lifts under its floor were added later, so nothing here goes below it. ---- */
+function colosseum(h){const {T,tex,std,box,cyl,rnd}=h;
+ const trav=blocks(h,[34,34,80],'#c4ae90',6,3,8);
+ const tiles=tex(256,256,(g,w,H)=>{g.fillStyle='#a9664f';g.fillRect(0,0,w,H);for(let r=0;r<4;r++)for(let i=0;i<4;i++){const n=rnd(r*4+i+9);g.fillStyle=`hsl(${14+n*6} ${34+n*8}% ${54+n*7}%)`;g.fillRect(i*64+2,r*64+2,60,60)}},true);
+ const roofs=tex(128,128,(g,w,H)=>{g.fillStyle='#b9553a';g.fillRect(0,0,w,H);for(let i=0;i<8;i++){g.fillStyle='#8f3f2c';g.fillRect(i*16,0,3,H);g.fillStyle='#cf6b4b';g.fillRect(i*16+6,0,5,H)}},true);
+ const cloth=tex(256,64,(g,w,H)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff1d6':'#c8323c';g.fillRect(i*32,0,32,H)}},true);
+ // one bay of the outside wall: an arch between two half columns; the top floor has a small window instead
+ const bay=(c,x,y,w,H,top)=>{c.fillStyle='#ecdcbd';c.fillRect(x,y,w,H);c.fillStyle='#4c3a3d';if(top)c.fillRect(x+w*.4,y+H*.36,w*.2,H*.24);else{c.beginPath();c.arc(x+w/2,y+H*.46,w*.26,Math.PI,0);c.lineTo(x+w*.76,y+H*.9);c.lineTo(x+w*.24,y+H*.9);c.fill()}
+  c.fillStyle='#fff3d9';c.fillRect(x,y+H*.12,w*.1,H*.88);c.fillRect(x+w*.9,y+H*.12,w*.1,H*.88);c.fillStyle='#cdb794';c.fillRect(x,y,w,H*.05);c.fillRect(x,y+H*.95,w,H*.05);c.fillStyle='#fdf0d3';c.fillRect(x,y+H*.05,w,H*.06)};
+ const wall=tex(512,512,(g,w,H)=>{for(let r=0;r<4;r++)for(let i=0;i<4;i++)bay(g,i*128,r*128,128,128,r===0)},true);
+ const M={brick:std({map:trav}),roof:std({map:tiles}),board:std({map:trav}),plum:std({map:trav}),teal:std({color:'#8a5a38'}),jelly:std({map:cloth,roughness:1}),trim:std({color:'#fff4de'}),tile:std({map:roofs}),plaster:std({color:'#f0d3a6'}),plaster2:std({color:'#e5b98d'}),clay:std({color:'#c07148'}),pine:std({color:'#4d7a4b'}),trunk:std({color:'#7a5a44'}),crust:std({color:'#c98a3f'}),cut:std({color:'#8a5522'}),grass:std({color:'#a3ad72',roughness:1})};
+ const far=new T.Group();
+ {const d=new T.Mesh(new T.PlaneGeometry(420,420),M.grass);d.rotation.x=-Math.PI/2;d.position.y=-14;far.add(d);
+  // the amphitheatre: an oval, wider than deep, four floors high, with masts and a ring of awning on top
+  const C=new T.Group();C.position.set(104,-14,16);C.scale.set(.83,1,1);const R=42,H=27;
+  const u=(m,k)=>{const a=m.geometry.attributes.uv;for(let i=0;i<a.count;i++)a.setX(i,a.getX(i)*k);return m};
+  const o=u(new T.Mesh(new T.CylinderGeometry(R,R,H,80,1,true),std({map:wall})),20),q=new T.Mesh(new T.CylinderGeometry(R-1.2,R-14,H-3,64,1,true),std({color:'#dcc6a2',side:T.BackSide}));o.position.y=H/2;q.position.y=H/2+1.5;C.add(o,q);
+  const rim=new T.Mesh(new T.RingGeometry(R-1.4,R+.7,80),M.trim);rim.rotation.x=-Math.PI/2;rim.position.y=H;C.add(rim);
+  const aw=u(new T.Mesh(new T.CylinderGeometry(R-15,R-.6,3.2,64,1,true),std({map:cloth,side:T.DoubleSide})),6);aw.scale.y=-1;aw.position.y=H+1.4;C.add(aw);
+  for(let i=0;i<60;i++){const a=i*Math.PI/30;C.add(cyl(.16,.16,6,M.trunk,Math.cos(a)*(R+.3),H+1.4,Math.sin(a)*(R+.3),5))}far.add(C);
+  // the city: plastered houses with tiled roofs
+  const gable=(x,z,w,l,hh,i)=>{const m=i%3?M.plaster:M.plaster2;far.add(box(x,-14,z,x+w,-14+hh,z+l,m));const s=new T.Shape();s.moveTo(-.5,0);s.lineTo(l+.5,0);s.lineTo(l/2,l*.24);s.closePath();const r=new T.Mesh(new T.ExtrudeGeometry(s,{depth:w+1,bevelEnabled:false}),M.tile);const a=r.geometry.attributes.uv;for(let k=0;k<a.count;k++)a.setXY(k,a.getX(k)/3,a.getY(k)/3);r.rotation.y=-Math.PI/2;r.position.set(x+w+.5,-14+hh,z);far.add(r)};
+  let n=0;for(let i=0;i<260&&n<86;i++){const x=-40+rnd(i)*150,z=-74+rnd(i+.5)*148;if(x>-16&&x<52&&Math.abs(z)<21||Math.hypot((x-100)/.83,z-16)<54)continue;gable(x,z,6+rnd(i+.2)*6,6+rnd(i+.6)*5,4+rnd(i+.8)*6,i);n++}
+  // umbrella pines
+  for(let i=0;i<34;i++){const x=-44+rnd(i+.15)*140,z=(rnd(i+.35)>.5?1:-1)*(23+rnd(i+.55)*46);if(Math.hypot((x-100)/.83,z-16)<50)continue;const hh=8+rnd(i+.75)*5;far.add(cyl(.3,.45,hh,M.trunk,x,-14+hh/2,z,6));for(let k=0;k<3;k++){const m=new T.Mesh(new T.SphereGeometry(1,10,6),M.pine);m.scale.set(3-.5*k,.95,3-.5*k);m.position.set(x+(rnd(i+k)-.5)*2,-14+hh+k*.65,z+(rnd(i*k+.3)-.5)*2);far.add(m)}}
+  for(let i=0;i<9;i++){const a=.35+i*.72,m=new T.Mesh(new T.SphereGeometry(1,18,8),M.grass);m.position.set(16+Math.cos(a)*132,-15,Math.sin(a)*132);m.scale.set(40,9+rnd(i)*9,30);far.add(m)}}
+ const amphora=(x,y,z,s)=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.27,14,10),M.clay);b.scale.y=1.9;b.position.y=.56;g.add(b,cyl(.08,.13,.4,M.clay,0,1.14,0,10),cyl(.14,.1,.07,M.clay,0,1.36,0,12));for(const k of [-1,1]){const t=new T.Mesh(new T.TorusGeometry(.15,.03,6,10),M.clay);t.position.set(k*.15,1.1,0);g.add(t)}g.position.set(x,y,z);g.scale.setScalar(s);return g};
+ const column=(x,z,hh)=>{const g=new T.Group();g.add(box(-.5,0,-.5,.5,.2,.5,M.trim),cyl(.32,.36,hh,M.trim,0,.2+hh/2,0,18),box(-.48,hh+.2,-.48,.48,hh+.44,.48,M.trim));g.position.set(x,0,z);return g};
+ return {fog:'#f3dcc0',mats:M,far:weld(T,far),
+  sky:skyTex(h,[[0,'#3a7fc0'],[.42,'#7fb8dc'],[.6,'#cfe3e4'],[.73,'#fde2bf'],[.85,'#f3bd97'],[1,'#c99a86']]),
+  // a round Roman loaf, cut to break into eight
+  can:()=>{const g=new T.Group();g.add(cyl(.2,.26,.34,M.crust,0,0,0,16));for(let k=0;k<4;k++){const b=box(-.24,.13,-.018,.24,.185,.018,M.cut);b.rotation.y=k*Math.PI/4;g.add(b)}return weld(T,g,true)},
+  decor(L,put){const G=new T.Group(),e=L.solids[0][3],w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(column(3.6,-w+.9,2.4),column(3.6,w-.9,2.4),amphora(-1.9,0,-w+1,1),amphora(-1.2,0,-w+1.3,.8));if(e>4&&w>5)G.add(amphora(1.4,0,w-1,1),amphora(2.1,0,w-1.1,.85));put(weld(T,G,true))}}}
+
+export const THEMES={pyramid,colosseum};

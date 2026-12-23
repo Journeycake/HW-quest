@@ -1,7 +1,7 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {makePigeon} from './pigeon.js?v=6';
-import {THEMES} from './themes.js?v=6';
+import {makePigeon} from './pigeon.js?v=7';
+import {THEMES} from './themes.js?v=7';
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
@@ -131,15 +131,18 @@ export function lookFrom(name,f){const L=level.far||{},far=level.nest[0]>25,o={y
 function blocked(from,to){ // how much of the way from Scrap to the camera is clear of walls
  let best=1;for(const s of level.solids){if(s[6]==='glass')continue;let t0=0,t1=1;for(let a=0;a<3;a++){const o=from.getComponent(a),d=to.getComponent(a)-o,lo=s[a]-.35,hi=s[a+3]+.35;if(Math.abs(d)<1e-6){if(o<lo||o>hi){t0=2;break}continue}let u=(lo-o)/d,v=(hi-o)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}if(t0<=t1&&t0>.001&&t0<best)best=t0}return best}
 export function jumpCut(last){ // out of a portal: put the camera to one side of the exit, looking back at him
- if(loopy())return;const o=arr(last.g.o),n=arr(last.g.n);if(Math.abs(n.y)>.5){const p=o.clone().addScaledVector(n,Math.min(3,Math.abs(n.y)*3)).addScaledVector(C.head,-6.5);p.y=Math.max(p.y,o.y+(n.y<0?-3.4:3));C.pos.copy(p)}else{const r=arr(last.g.r);C.pos.copy(o).addScaledVector(n,4.2).addScaledVector(r,3.6);C.pos.y+=1.4;C.head.copy(n)}C.at.copy(o).addScaledVector(n,1);C.hold=.4}
+ if(loopy()||lastS&&catching(lastS))return;const o=arr(last.g.o),n=arr(last.g.n);if(Math.abs(n.y)>.5){const p=o.clone().addScaledVector(n,Math.min(3,Math.abs(n.y)*3)).addScaledVector(C.head,-6.5);p.y=Math.max(p.y,o.y+(n.y<0?-3.4:3));C.pos.copy(p)}else{const r=arr(last.g.r);C.pos.copy(o).addScaledVector(n,4.2).addScaledVector(r,3.6);C.pos.y+=1.4;C.head.copy(n)}C.at.copy(o).addScaledVector(n,1);C.hold=.4}
 let lastS=null;
 // one portal above the other makes an endless fall, so the camera steps back to show both, and the cork to escape by
 function loopy(){const s=lastS;if(!s||!s.fr||s.fr.length<2||!level.loopView)return false;const [a,b]=s.fr;return Math.abs(a.n[1])+Math.abs(b.n[1])>1.9&&a.n[1]*b.n[1]<0&&Math.hypot(a.o[0]-b.o[0],a.o[2]-b.o[2])<2.6}
+// a level where he falls down a hole after the first portal: look at the cork at the bottom until a portal is there to catch him
+function catching(s){const w=level.catchView;return !!w&&s.moves.every(p=>p.c!==w.cork)}
 const tmp=V(),tmp2=V();
 function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*Math.PI/180)/(W/H))*180/Math.PI:52;let fov=Math.min(82,aimFov),rate=5,look=8;
  if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
-  if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
+  if(s.jumps&&catching(s)){tmp.fromArray(level.catchView.from);p.lerp(arr(level.catchView.at),.8);rate=5}
+  else if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
   // down in a hidden nest, look in from above: walls around it would block any other view
   else if(level.cuckoo&&Math.hypot(p.x-level.cuckoo[0],p.z-level.cuckoo[2])<1.7&&p.y<level.cuckoo[1]+3){tmp.set(level.cuckoo[0]-1.5,level.cuckoo[1]+6.8,level.cuckoo[2]+.9);rate=5}
   else{if(h>1.5)C.head.lerp(tmp.set(v[0]/h,0,v[2]/h),1-Math.exp(-2.2*dt)).normalize();const far=s.settled?4.6:6.2,side=s.settled?.5:.18;
