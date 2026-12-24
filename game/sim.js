@@ -4,6 +4,8 @@
 (function(root){
 const DT=1/120,SUB=4,GRAV=10,VMAX=17,TOP=26,HOLE=1.15,PIVOT=[0,1.1,0],ARM=1.6;
 const NEST={r:1.55,wall:.4,h:.75}; // inside radius, rim thickness, rim height
+const CUCKOO=1.25; // the hidden cuckoo nest is a little smaller
+const nestsOf=L=>[{p:L.nest,r:NEST.r,win:'nest'},...(L.cuckoo?[{p:L.cuckoo,r:CUCKOO,win:'cuckoo'}]:[])];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 const len=a=>Math.hypot(a[0],a[1],a[2]);
@@ -42,7 +44,7 @@ function spoon(turn,angle,power,k){const t=turn*Math.PI/180,rest=Math.PI*(.93+.1
  return {arm,p:[PIVOT[0]+h*Math.cos(t),PIVOT[1]+ARM*Math.sin(arm),PIVOT[2]+h*Math.sin(t)]}}
 
 function Sim(L,portals,turn,angle,power){
- this.L=L;this.t=0;this.portals=portals.map(p=>({...p}));this.pending=[null,null];this.hits=[];this.jumps=0;this.nestT=0;this.stillT=0;this.done=null;
+ this.L=L;this.g=L.grav||GRAV;this.nests=nestsOf(L);this.t=0;this.portals=portals.map(p=>({...p}));this.pending=[null,null];this.hits=[];this.jumps=0;this.nestT=0;this.stillT=0;this.done=null;
  const at=mix(spoon(turn,angle,power,1).p,[0,1,0],.5),d=dirOf(turn,angle),v=speedFor(power),ct=Math.cos(turn*Math.PI/180),st=Math.sin(turn*Math.PI/180);
  const spin=-(1.5+2.5*power),side=[-st,0,ct];
  this.b=NAMES.map((n,i)=>{const [q,r,m]=BALLS[n],o=[q[0]*ct-q[2]*st,q[1],q[0]*st+q[2]*ct],w=cross(side,o);
@@ -78,12 +80,12 @@ Sim.prototype={
   for(const s of this.L.solids){const p=q.p,cx=Math.max(s[0],Math.min(s[3],p[0])),cy=Math.max(s[1],Math.min(s[4],p[1])),cz=Math.max(s[2],Math.min(s[5],p[2]));
    const dx=p[0]-cx,dy=p[1]-cy,dz=p[2]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2>=q.r*q.r)continue;
    if(d2>1e-12){const d=Math.sqrt(d2),k=(q.r-d)/d;q.p=[p[0]+dx*k,p[1]+dy*k,p[2]+dz*k];hit=[dx/d,dy/d,dz/d]}
-   else{let best=1e9,n=null;for(let a=0;a<3;a++)for(const e of [-1,1]){const g=e<0?p[a]-s[a]:s[a+3]-p[a];if(g<best){best=g;n=[0,0,0];n[a]=e}}q.p=mix(p,n,best+q.r);hit=n}if(s[6]==='hay')hit.soft=true}
-  const N=this.L.nest,dx=q.p[0]-N[0],dz=q.p[2]-N[2],y=q.p[1]-N[1],rho=Math.hypot(dx,dz)||1e-6;
-  if(y<NEST.h+q.r&&y>-.3&&rho<NEST.r+NEST.wall+q.r){ // the rim is a ring with a rounded top
-   const m=NEST.r+NEST.wall/2,h=NEST.h-NEST.wall/2,e=rho-m,u=y-h;let nr,ny,g;
+   else{let best=1e9,n=null;for(let a=0;a<3;a++)for(const e of [-1,1]){const g=e<0?p[a]-s[a]:s[a+3]-p[a];if(g<best){best=g;n=[0,0,0];n[a]=e}}q.p=mix(p,n,best+q.r);hit=n}if(s[6]==='hay')hit.soft=true;if(s[6]==='jelly')hit.jelly=true}
+  for(const W of this.nests){const N=W.p,dx=q.p[0]-N[0],dz=q.p[2]-N[2],y=q.p[1]-N[1],rho=Math.hypot(dx,dz)||1e-6;
+  if(y<NEST.h+q.r&&y>-.3&&rho<W.r+NEST.wall+q.r){ // the rim is a ring with a rounded top
+   const m=W.r+NEST.wall/2,h=NEST.h-NEST.wall/2,e=rho-m,u=y-h;let nr,ny,g;
    if(u>0){g=Math.hypot(e,u)||1e-6;nr=e/g;ny=u/g}else{g=Math.abs(e);nr=e<0?-1:1;ny=0}
-   const push=NEST.wall/2+q.r-g;if(push>0){const n=[nr*dx/rho,ny,nr*dz/rho];q.p=mix(q.p,n,push);hit=n;hit.nest=hit.soft=true}}
+   const push=NEST.wall/2+q.r-g;if(push>0){const n=[nr*dx/rho,ny,nr*dz/rho];q.p=mix(q.p,n,push);hit=n;hit.nest=hit.soft=true}}}
   return hit},
  // more: keep flopping after the shot is decided, so he never freezes mid-air
  step(more){if(this.done&&!more)return;const h=DT/SUB,B=this.b;
@@ -96,7 +98,7 @@ Sim.prototype={
    {const v=this.vel(),sp=len(v);if(sp>3&&!this.straddling()){const side=B[3],k=Math.min(sp,14)*h;
     for(const [n,drag,ph] of WIND){const q=B[IX[n]],w=Math.sin(this.t*(13+ph)+ph*2),across=sub(side.p,B[2].p),e=mix(mix([0,0,0],v,-drag*k/sp),n==='head'?across:[0,1,0],w*drag*k*.8);for(const c of [B[0],B[1]])c.v=mix(c.v,e,-q.m/(B[0].m+B[1].m));q.v=mix(q.v,e,1)}}}
    this.tug(h);
-   for(const q of B){q.v[1]-=GRAV*h;q.old=q.p;q.p=mix(q.p,q.v,h)}
+   for(const q of B){q.v[1]-=this.g*h;q.old=q.p;q.p=mix(q.p,q.v,h)}
    for(let it=0;it<2;it++){
     for(const [a,b,d,k] of RODS){const l=len(sub(B[a].p,B[b].p));rod(B[a],B[b],l>d*STRETCH?d*STRETCH:l+(d-l)*k)}
     for(const [a,b,d] of KEEP)if(len(sub(B[a].p,B[b].p))<d)rod(B[a],B[b],d)}
@@ -104,21 +106,21 @@ Sim.prototype={
    for(const c of this.cans)this.can(c,h);
    this.t+=h;this.jump();this.applyMoves();this.mark()}
   this.rules()},
- bounce(q,n,was){const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:into<-1.2?(q.r>.25?.62:.55):0;let t=mix(q.v,n,-vn);const grip=n.soft?.93:.985;t=[t[0]*grip,t[1]*grip,t[2]*grip];
-  q.v=mix(t,n,Math.max(vn>0&&into<0?0:vn,-into*e));if(into<-2.2)this.hits.push({n:-into*q.m,p:q.p.slice(),on:n.nest?'nest':n.soft?'hay':'solid'})},
+ bounce(q,n,was){const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:n.jelly?(into<-.8?.97:0):into<-1.2?(q.r>.25?.62:.55):0;let t=mix(q.v,n,-vn);const grip=n.soft?.93:.985;t=[t[0]*grip,t[1]*grip,t[2]*grip];
+  q.v=mix(t,n,Math.max(vn>0&&into<0?0:vn,-into*e));if(into<-2.2)this.hits.push({n:-into*q.m,p:q.p.slice(),on:n.nest?'nest':n.soft?'hay':n.jelly?'jelly':'solid'})},
  can(c,h){for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5)this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}
-  if(!c.wake)return;c.v[1]-=GRAV*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2)this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}c.rot+=len(c.v)*h*2.5},
+  if(!c.wake)return;c.v[1]-=this.g*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2)this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}c.rot+=len(c.v)*h*2.5},
  rules(){let v=this.vel(),sp=len(v);
   if(sp>TOP)for(const q of this.b)q.v=mix(q.v,v,TOP/sp-1);
-  const c=this.mid(),N=this.L.nest,inside=Math.hypot(c[0]-N[0],c[2]-N[2])<NEST.r&&c[1]>N[1]&&c[1]<N[1]+1.15;
+  const c=this.mid(),W=this.nests.find(({p:N,r})=>Math.hypot(c[0]-N[0],c[2]-N[2])<r&&c[1]>N[1]&&c[1]<N[1]+1.15),inside=!!W;
   // straw is soft: once he is down inside the nest it slows him instead of bouncing him out
   for(const q of this.b){const k=inside?.92:sp<2?.993:.9997,d=inside?[0,0,0]:v;q.v=[d[0]+(q.v[0]-d[0])*k,d[1]+(q.v[1]-d[1])*k,d[2]+(q.v[2]-d[2])*k]}
   sp=len(this.vel());this.nestT=inside&&sp<2.5?this.nestT+DT:0;this.stillT=sp<.6?this.stillT+DT:0;
   if(this.done)return;
-  if(this.nestT>.35)this.done='nest';else if(c[1]<-10)this.done='gone';else if(this.stillT>.6)this.done='still';else if(this.t>40)this.done='time'}
+  if(this.nestT>.35)this.done=W.win;else if(c[1]<-10)this.done='gone';else if(this.stillT>.6)this.done='still';else if(this.t>(this.L.maxT||40))this.done='time'}
 };
 function rod(A,B,d){const x=B.p[0]-A.p[0],y=B.p[1]-A.p[1],z=B.p[2]-A.p[2],l=Math.hypot(x,y,z)||1e-6,k=(l-d)/l/(A.w+B.w),a=k*A.w,b=k*B.w;
  A.p=[A.p[0]+x*a,A.p[1]+y*a,A.p[2]+z*a];B.p=[B.p[0]-x*b,B.p[1]-y*b,B.p[2]-z*b]}
-const api={Sim,frame,snap,inRange,carry,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,HOLE,PIVOT,ARM,NEST,GRAV,v3:{dot,sub,cross,mix,len}};
+const api={Sim,frame,snap,inRange,carry,spoon,dirOf,speedFor,BALLS,NAMES,IX,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
 if(typeof module!=='undefined')module.exports=api;else root.SIM=api;
 })(this);
