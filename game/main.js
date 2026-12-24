@@ -1,21 +1,31 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=19';
-import {makeActor} from './acts.js?v=19';
-const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
+import * as VIEW from './scene.js?v=20';
+import {makeActor} from './acts.js?v=20';
+const {Sim,GEAR,equip,inRange,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
 const decks={},line=k=>{const all=window.LINES[G.bird][k],id=G.bird+k;let d=decks[id];if(!d||!d.length){const last=d&&d.last;d=decks[id]=all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(d.length>1&&d[d.length-1]===last)d.unshift(d.pop())}return d.last=d.pop()};
 // remarks in the air or while waiting: now and then, never on top of each other
 function remark(k,odds,secs){if(G.bubble||G.t-G.said<2.6||Math.random()>odds)return false;G.bubble=line(k);G.bubT=secs||1.5;G.said=G.t;return true}
 const LIM={turn:[-40,40],angle:[10,80],power:[10,100]},clamp=(v,[a,b])=>Math.max(a,Math.min(b,v));
-const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,bird:'scrap',found:new Set(),from:0,said:-9,bubT:0,idle:0,acc:0,show:0,aiming:false,showAim:0,look:false};
+const G={i:0,level:LEVELS[0],portals:[],sel:-1,birds:5,turn:0,angle:45,power:70,phase:'aim',sim:null,trail:[],newTrail:[],bits:[],bubble:null,shake:0,t:0,swing:0,after:0,mood:'calm',moodT:0,learned:false,bird:'scrap',found:new Set(),from:0,said:-9,bubT:0,idle:0,acc:0,show:0,gear:{},aiming:false,showAim:0,look:false};
 const cv=$('#cv');let drag=null;
 const ACT=makeActor(calm); // plays the birds' little performances (acts.js)
 
 /* ---- turns ---- */
-function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid||G.level.world>1)G.learned=true;G.low=Math.min(0,G.level.nest[1])-2.5;G.call=4;if(!G.level.secret)G.from=i;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
-function restart(){G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
+function load(i){G.i=i;G.level=equip(LEVELS[i],owned(LEVELS[i].world));fitPower();if(G.level.mid||G.level.world>1)G.learned=true;G.low=Math.min(0,G.level.nest[1])-2.5;G.call=4;if(!G.level.secret)G.from=i;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
+function restart(){G.birds=G.level.birds;G.portals=starts();G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
+// upgrades belong to the world they were switched on in, so each world keeps its own
+const owned=w=>G.gear[w]=G.gear[w]||[];
+function fitPower(){LIM.power[1]=Math.round((G.level.power||1)*100);G.power=Math.min(G.power,LIM.power[1])}
+// where the portals start, nudged inwards if bigger ones wouldn't fit there
+const starts=()=>(G.level.portals||[]).reduce((o,[c,a,b])=>[...o,snap(G.level,c,a,b,o[0])||{c,a,b}],[]);
+function setGear(list){if(G.phase!=='aim')return;const w=G.level.world,was=owned(w);G.gear[w]=Object.keys(GEAR).filter(k=>list.includes(k));G.level=equip(LEVELS[G.i],G.gear[w]);fitPower();
+ // keep the portals where the player put them, unless they no longer fit or reach
+ const home=starts();G.portals=G.portals.reduce((o,p,i)=>[...o,snap(G.level,p.c,p.a,p.b,o[0])||home[i]],[]);if(G.portals.length&&!snapOk())G.portals=home;
+ VIEW.build(G.level);G.idle=0;const add=G.gear[w].filter(k=>!was.includes(k));if(add.length)SND.stick();say(add.length===1?GEAR[add[0]].name+' is on.':G.gear[w].length+' upgrades are on.');hud()}
+const snapOk=()=>{const [a,b]=G.portals;return a.c!==b.c||Math.hypot(a.a-b.a,a.b-b.b)>=G.level.hole*2};
 function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;ACT.reset();hud()}
 function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;ACT.stop();G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
 function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';ACT.reset();G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
@@ -42,13 +52,21 @@ function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right')
  const mid=G.phase==='fly'||G.phase==='down';$('#go').textContent=mid?'Next bird':'Launch';$('#go').disabled=!(aim||mid);
  $('#look').hidden=!aim;$('#look').textContent=G.look?'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
  $('#pick').hidden=!canMove();document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look);$('[data-v=portal]').hidden=!G.portals.length;
- $('#flock').hidden=!aim||G.look;if(!aim||G.look)G.tray=false;$('#tray').hidden=!G.tray;if(G.tray)l.hidden=true;{const b=$('#bird');b.setAttribute('aria-expanded',!!G.tray);b.firstChild.className=G.bird;b.lastChild.textContent=BIRDS[G.bird].name+(G.tray?' ▴':' ▾');b.setAttribute('aria-label','Bird: '+BIRDS[G.bird].name+'. Change bird')}document.querySelectorAll('#tray button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
+ $('#flock').hidden=!aim||G.look;if(!aim||G.look)G.tray=G.kit=false;$('#tray').hidden=!G.tray;$('#gear').hidden=!G.kit;if(G.tray||G.kit)l.hidden=true;gearButtons();{const b=$('#bird');b.setAttribute('aria-expanded',!!G.tray);b.firstChild.className=G.bird;b.lastChild.textContent=BIRDS[G.bird].name+(G.tray?' ▴':' ▾');b.setAttribute('aria-label','Bird: '+BIRDS[G.bird].name+'. Change bird')}document.querySelectorAll('#tray button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  levelButtons()}
 function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();ACT.start(k,'wait',BIRDS[k].names);say(BIRDS[k].name+' is in the spoon.');hud()}
 Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#tray').append(b)});
-$('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;hud()};
+$('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;G.kit=false;hud()};
+$('#kit').onclick=()=>{SND.wake();G.kit=!G.kit;G.tray=false;hud()};
+// what each upgrade does on this level, or why it changes nothing here
+const farCork=()=>{const L=LEVELS[G.i];return L.cork.some((k,c)=>[-1,0,1].some(i=>[-1,0,1].some(j=>!inRange(L,{c,a:i*(k.hr-.25),b:j*(k.hu-.25)}))))};
+const EFFECT={power:()=>'Power goes up to 125%',bounce:()=>'Springs up higher off hard spots',nest:()=>'More room to land',portal:()=>G.portals.length?'Easier to fly into':'No portals on this level',reach:()=>!G.portals.length?'No portals on this level':farCork()?'Portals stick to the far cork too':'All the cork here is already in reach'};
+Object.keys(GEAR).forEach(k=>{const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span'),i=document.createElement('i');n.textContent=GEAR[k].name;b.append(i,n,t);b.dataset.g=k;b.onclick=()=>{SND.wake();const has=owned(G.level.world);setGear(has.includes(k)?has.filter(q=>q!==k):[...has,k])};$('#gear').append(b)});
+{const b=document.createElement('button');b.id='allgear';b.onclick=()=>{SND.wake();setGear(owned(G.level.world).length===Object.keys(GEAR).length?[]:Object.keys(GEAR))};$('#gear').append(b)}
+function gearButtons(){const has=owned(G.level.world),n=has.length;$('#kit').textContent='Upgrades'+(n?': '+n:'')+(G.kit?' ▴':' ▾');$('#kit').setAttribute('aria-expanded',!!G.kit);if(!G.kit)return;$('#gearT').textContent=`World ${G.level.world} upgrades, free while we test`;
+ document.querySelectorAll('#gear [data-g]').forEach(b=>{const on=has.includes(b.dataset.g);b.setAttribute('aria-pressed',on);b.firstChild.textContent=on?'✓':'';b.lastChild.textContent=EFFECT[b.dataset.g]()});$('#allgear').textContent=n===Object.keys(GEAR).length?'Take all off':'Put all on'}
 function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
 // five numbered levels, then the world's two secret ones, which stay a ? until their nest is found
 const number=l=>LEVELS.filter(k=>k.world===l.world&&!k.secret).indexOf(l)+1;
@@ -87,7 +105,7 @@ const now=i=>G.sim&&G.sim.pending[i]||G.portals[i];
 function place(i,h){const p=snap(G.level,h.c,h.a,h.b,now(1-i));if(!p)return;const q=now(i);if(q.c===p.c&&Math.hypot(q.a-p.a,q.b-p.b)<.02)return;if(q.c!==p.c)SND.stick();if(G.phase==='fly')G.sim.movePortal(i,p);else G.portals[i]=p}
 const fingers=new Map();
 cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;if((G.phase==='won'||G.phase==='down')&&G.show<=0){e.preventDefault();G.after=0;return} // a tap skips the act
- if(G.tray){G.tray=false;hud()}e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
+ if(G.tray||G.kit){G.tray=G.kit=false;hud()}e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
  const h=canMove()&&VIEW.pick(x,y);
  if(h){let hit=-1,bd=1.45;G.portals.forEach((_,i)=>{const p=now(i),d=p.c===h.c?Math.hypot(p.a-h.a,p.b-h.b):9;if(d<bd){bd=d;hit=i}});
   if(hit>=0&&hit!==G.sel){G.sel=hit;hud()}drag={kind:'portal',id:e.pointerId,i:G.sel,x,y,h,tap:hit<0,off:hit>=0?[now(hit).a-h.a,now(hit).b-h.b]:[0,0]};
@@ -107,7 +125,7 @@ cv.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;const 
   if(!canMove())return;const h=VIEW.pick(x,y);if(h)place(drag.i,{c:h.c,a:h.a+drag.off[0],b:h.b+drag.off[1]});return}
  if(G.phase!=='aim')return;
  const full=Math.min(240,cv.clientHeight*.45),down=y-drag.y;G.turn=Math.round(clamp(drag.turn-(x-drag.x)*.11,LIM.turn));
- G.aiming=down>20;G.power=G.aiming?Math.round(clamp((down-10)/(full-10)*100,LIM.power)):drag.power;G.showAim=1.8;hud()});
+ G.aiming=down>20;G.power=G.aiming?Math.round(clamp((down-10)/(full-10)*LIM.power[1],LIM.power)):drag.power;G.showAim=1.8;hud()});
 function end(e,ok){fingers.delete(e.pointerId);if(!drag)return;if(drag.pinch&&fingers.size<2)drag.pinch=0;if(drag.id!==e.pointerId)return;const d=drag;drag=null;
  if(d.kind==='portal'&&d.tap&&ok&&canMove())place(d.i,d.h);
  if(d.kind!=='aim')return;const fire=G.aiming;G.aiming=false;if(ok&&fire)launch();else if(G.phase==='aim'){G.power=d.power;if(!ok)G.turn=d.turn;hud()}}
@@ -118,7 +136,7 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 /* ---- animation ---- */
 function burst(p,n,star,cols){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':(cols||['#8fa0ab','#cdd6da','#3fae7c'])[i%3%(cols||[1,1,1]).length]})}}
 function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='smash'){const w=VIEW.wreck(q.what);SND.smash(w.snd);burst(q.p,q.what==='pane'?26:10,false,w.cols);remark(q.what==='pie'?'pie':'smash',.7);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(q.on==='huff'){SND.huff();burst([q.p[0],q.p[1]-.5,q.p[2]],8);G.mood='ouch';G.moodT=.5;G.bubble=null;G.said=-9;remark('huff',1,1.3);continue}if(q.on==='zap'){SND.zap();burst(q.p,14,true);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
- if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid')SND.thud(top.n);else if(top.on==='jelly'){SND.jelly(top.n);VIEW.wobble(top.p)}else SND.hay();
+ if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid'){SND.thud(top.n);if(G.level.bouncy)SND.boing(top.n)}else if(top.on==='jelly'){SND.jelly(top.n);VIEW.wobble(top.p)}else SND.hay();
  if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
 function sitting(p,landed){ // waiting in the spoon: wings tucked, legs out, head bobbing. landed: his balls after a landing, for the act he does there
@@ -157,7 +175,8 @@ function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);
  const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-(L.grav||GRAV)*t*t/2,r[2]+d[2]*v*t])}}
- return {t:G.t,moves:G.portals.map((_,i)=>now(i)),portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:ACT.mood||G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
+ const IX=BIRDS[G.bird].ix,leg=q=>[balls[IX['knee'+q]],balls[IX['foot'+q]]];
+ return {t:G.t,feet:balls?[leg('L'),leg('R')]:null,moves:G.portals.map((_,i)=>now(i)),portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:ACT.mood||G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
   cans:G.sim?G.sim.cans:(L.cans||[]).map(SIM.thing),arc,trail:G.sim?G.newTrail:G.trail,bits:G.bits,shake:G.shake}}
 function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?ACT.weight>.3?{noodle:2.2,scrap:1.9,duchess:1.9}[G.bird]||1.6:1.3:G.bird==='noodle'?2.5:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
 let last=0,slow=0,q=1;

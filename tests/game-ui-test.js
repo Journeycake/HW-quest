@@ -87,6 +87,21 @@ let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?
  await p.evaluate(()=>{GAME.load(0);const G=GAME.G;GAME.load(0)});await choose(p,'noodle');await p.evaluate(()=>{const G=GAME.G;G.turn=7;G.angle=48;G.power=64;GAME.launch()});check('Noodle hooks the nest and says so',await until(p,'G.sim&&G.sim.grip&&LINES.noodle.hook.includes(G.bubble)',8));await step(p,.4);await pic(p,'9-hook');check('and the hook ends in the nest',await until(p,'G.phase==="won"',8));
  await p.evaluate(()=>{GAME.load(0)});await choose(p,'scrap');await p.evaluate(()=>GAME.load(4));
 
+ // upgrades
+ {await p.evaluate(()=>GAME.load(1));await step(p,.3);await p.click('#kit');await p.evaluate(()=>GAME.render(.1));await pic(p,'15-upgrades');
+  const names=await p.$$eval('#gear [data-g]',x=>x.map(e=>e.dataset.g));check('the upgrades menu lists all five, big enough for fingers, and starts with none on',names.join()===await p.evaluate(()=>Object.keys(SIM.GEAR).join())&&names.length===5&&await p.$$eval('#gear button',x=>x.every(e=>e.offsetHeight>=44&&e.getAttribute('aria-pressed')!=='true')),names);
+  check('the open menu, the angle slider and the bird menu never overlap',!await p.isVisible('#lift')&&!await p.isVisible('#tray'));
+  await p.evaluate(()=>{for(let i=0;i<120;i++)GAME.G.power<100&&document.querySelector('[data-d="p+"]').dispatchEvent(new MouseEvent('click',{detail:0}))});check('power stops at 100% on basic gear',await G(p,'power')===100,await G(p,'power'));
+  const was=await G(p,'portals');for(const k of names)await p.click(`#gear [data-g=${k}]`);
+  const g=await p.evaluate(()=>{const L=GAME.G.level;return [L.power>1,!!L.bouncy,L.nestR>SIM.NEST.r,L.hole>SIM.HOLE,!!SIM.snap(L,2,0,0,null)]});check('each one can be switched on, and works',g.every(x=>x),g);
+  const now=await G(p,'portals');check('the portals stay about where they were put',now.every((q,i)=>q.c===was[i].c&&Math.hypot(q.a-was[i].a,q.b-was[i].b)<.6),[was,now]);
+  await p.click('#kit');await p.evaluate(()=>{for(let i=0;i<60;i++)document.querySelector('[data-d="p+"]').dispatchEvent(new MouseEvent('click',{detail:0}))});check('the stronger catapult goes to 125%',await G(p,'power')===125,await G(p,'power'));await step(p,.4);await pic(p,'16-geared');
+  await p.evaluate(()=>{GAME.place(0,{c:0,a:0,b:0});GAME.place(1,{c:2,a:0,b:0})});check('a portal sticks to the far cork',(await G(p,'portals'))[1].c===2);
+  await p.click('#go');await until(p,'G.sim',2);check('upgrades cannot be changed in the air',!await p.isVisible('#kit'));await until(p,'G.phase==="aim"||G.phase==="card"',30);await p.evaluate(()=>GAME.load(1));
+  await p.evaluate(()=>GAME.load(LEVELS.findIndex(l=>l.id==='w2-1')));const w2=await p.evaluate(()=>[GAME.G.level.gear.length,GAME.G.power]);check('a new world starts on basic gear',w2[0]===0&&w2[1]<=100,w2);
+  await p.evaluate(()=>GAME.load(1));check('and the first world still has its upgrades',await p.evaluate(()=>GAME.G.level.gear.length)===5);
+  await p.evaluate(()=>{GAME.place(0,{c:0,a:0,b:0});GAME.place(1,{c:2,a:0,b:0})});await p.click('#kit');await p.click('#allgear');check('taking them all off goes back to basic, and brings a far portal back in reach',await p.evaluate(()=>{const G=GAME.G;return !G.level.gear.length&&G.level.nestR===SIM.NEST.r&&G.portals.every(q=>SIM.inRange(G.level,q))}));await p.click('#kit');await p.evaluate(()=>GAME.load(4))}
+
  // hidden nests and secret levels
  const btn=i=>p.locator(`#levels [data-i="${i}"]`);
  check('five numbered levels and two secret ones still shut',(await p.$$eval('#levels button',x=>x.map(e=>e.textContent).join('')))==='12345??');

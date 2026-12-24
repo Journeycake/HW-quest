@@ -37,6 +37,20 @@ After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old c
 
 Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to check that each level, secret level and cuckoo nest can be reached, and that level 5 needs a mid-flight portal move. `node tests/game-ui-test.js` plays the game with touch at iPad size. `node tests/game-worlds-test.js 2` and `node tests/game-worlds-ui-test.js` do the same for World 2 on; a new world adds its proofs to the lists at the top of each.
 
+## Upgrades
+
+Five, in `GEAR` (`sim.js`). `equip(level, names)` returns a copy of the level with the numbers changed, and everything else reads those, so basic gear always flies exactly as before.
+
+- **Stronger catapult** (`power`): the power dial goes to 125%. Every shot up to 100% stays the same.
+- **Bouncier bird** (`bounce`): any bird springs back as one piece off hard ground, and Mop a little more than before. A spring shows under each foot.
+- **Bigger nest** (`nest`): wider inside, with a gold ribbon. Things that stood right beside the nest make way. The hidden cuckoo nest never grows.
+- **Bigger portals** (`portal`): a wider opening, so they sit a little farther in from the edge of the cork.
+- **Longer portal reach** (`reach`): portals can go 35% farther from the catapult. Cork it opens up is gold instead of grey. It does nothing on a level with no grey cork, and the menu says so.
+
+Upgrades belong to the world they were switched on in. For now the Upgrades menu gives them away for testing. Buying them with credits, saving them, and carrying one into a new world come later.
+
+No level may need an upgrade, and none may become unwinnable with one. `node tests/game-gear-test.js` checks what each does. To fly the levels with upgrades on, name them: `node tests/game-worlds-test.js 3 all`, or `node tests/game-sim-test.js nest,portal` for World 1.
+
 ## Things to knock over
 
 Every level has some, listed in its `cans` (see `levels.js`). `sim.js` holds their weights in `THINGS`: small ones barely slow a bird, `big` ones and a `pot` do, and `pot`, `bottle`, `pie` and `pane` (a window) break. Nothing hangs in mid-air: windows go in walls (`wall` and `inWall` in the world files, or a gap a level already has), pies on their sills and pots on ledges. `themes.js` draws the ones that fall and `things.js` the ones that break, to suit each world's place and time: glass where people had it, paper windows on the Great Wall, matting and cloth at the pyramid and Machu Picchu (those two are a best guess).
