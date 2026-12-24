@@ -1,9 +1,9 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=18';
-import {MAKE as LATER} from './birds2.js?v=18';
-import {THEMES,rooftop,weld} from './themes.js?v=18';
-import {breakable,bake,wreck as wreckOf} from './things.js?v=18';
+import {MAKE as FIRST} from './birds.js?v=19';
+import {MAKE as LATER} from './birds2.js?v=19';
+import {THEMES,rooftop,weld} from './themes.js?v=19';
+import {breakable,bake,wreck as wreckOf} from './things.js?v=19';
 const MAKE={...FIRST,...LATER};
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
@@ -93,9 +93,7 @@ export function build(L){level=L;dress(L);if(stat)drop(stat);stat=new T.Group();
   for(const [a,b,c,d] of [[-k.hr-.12,-k.hu-.12,k.hr+.12,-k.hu],[-k.hr-.12,k.hu,k.hr+.12,k.hu+.12],[-k.hr-.12,-k.hu,-k.hr,k.hu],[k.hr,-k.hu,k.hr+.12,k.hu]])g.add(box(a,b,0,c,d,.08,M.coral));
   const hit=new T.Mesh(new T.PlaneGeometry(k.hr*2+1,k.hu*2+1),new T.MeshBasicMaterial({visible:false}));hit.position.z=.05;hit.userData.c=ci;g.add(hit);return hit});
  ports.forEach(p=>drop(p.g));ports=(L.portals||[]).map((_,i)=>portal(i));
- cans.forEach(drop);cans=(L.cans||[]).map((c,i)=>{const kind=c[3]||'small',size=window.SIM.THINGS[kind],g=size.breaks?breakable(KIT,place,kind,i,size):bake(KIT,look?look.can(i,kind):rooftop(KIT,i,kind)),up=kind==='hang'?.5:kind==='pane'&&c[4]?size.hh:0;
-  if(up){ // its rope goes up to whatever is overhead, or out of sight
-   const top=Math.min(26,...L.solids.filter(s=>c[0]>s[0]&&c[0]<s[3]&&c[2]>s[2]&&c[2]<s[5]&&s[1]>c[1]).map(s=>s[1]))-c[1]-up,r=new T.Group();for(const z of up>.5?[-1,1]:[0]){const l=cyl(.025,.025,top-up+.1,M.wood,0,(up-.1+top)/2,z,5);l.castShadow=false;r.add(l)}g.add(r);g.userData.rope=r}
+ cans.forEach(drop);cans=(L.cans||[]).map((c,i)=>{const kind=c[3]||'small',g=window.SIM.THINGS[kind].breaks?breakable(KIT,place,kind,i,window.SIM.thing(c)):bake(KIT,look?look.can(i,kind):rooftop(KIT,i,kind));
   scene.add(g);return g});
  const xs=L.solids.filter(s=>/roof/.test(s[6])).flatMap(s=>[s[0],s[3]]);sunLight.target.position.set((Math.min(...xs)+Math.max(...xs))/2,0,0);sunLight.position.copy(sunLight.target.position).add(V(-16,34,-19))}
 export const wreck=kind=>wreckOf(place,kind);
@@ -196,7 +194,7 @@ export function draw(s,dt){if(!calm)shiver(s.t,dt);
  birds.forEach(b=>b.root.visible=false);
  if(s.balls){birds[0].root.visible=true;birds[0].update(s.balls,s.mood,s.t,s.vel,dt);birdPlanes[0].copy(FAR);
   if(s.hole!==null&&s.fr.length){const a=s.fr[s.hole],b=s.fr[1-s.hole],K=carry(a,b);birdPlanes[0].setFromNormalAndCoplanarPoint(arr(a.n),arr(a.o));birdPlanes[1].setFromNormalAndCoplanarPoint(arr(b.n),arr(b.o));birds[1].root.visible=true;birds[1].update(s.balls.map(K.pt),s.mood,s.t,K.vec(s.vel),dt)}}
- cans.forEach((c,i)=>{const q=s.cans[i];if(!q)return;c.visible=!q.gone;c.position.fromArray(q.p);c.rotation.set(q.rot*.7,0,q.rot);if(c.userData.rope)c.userData.rope.visible=!q.wake});
+ cans.forEach((c,i)=>{const q=s.cans[i];if(!q)return;c.visible=!q.gone;c.position.fromArray(q.p);c.rotation.set(q.rot*.7,0,q.rot)});
  const near=s.follow?5:2.5;spots(dots,s.trail.filter(p=>!(s.follow&&Math.hypot(p[0]-s.follow[0],p[1]-s.follow[1],p[2]-s.follow[2])<1.4)&&Math.hypot(p[0]-C.pos.x,p[1]-C.pos.y,p[2]-C.pos.z)>near));spots(arc,s.arc,(i,n)=>1-.6*i/n);
  const n=Math.min(70,s.bits.length);for(let i=0;i<n;i++){const b=s.bits[i],k=Math.min(1,b.life*2);obj.position.fromArray(b.p);obj.rotation.set(b.a,b.a*1.3,0);b.star?obj.scale.setScalar(.12*k):obj.scale.set(.2*k,.02,.075*k);obj.updateMatrix();bits.setMatrixAt(i,obj.matrix);bits.setColorAt(i,col.set(b.col))}bits.count=n;bits.instanceMatrix.needsUpdate=true;if(bits.instanceColor)bits.instanceColor.needsUpdate=true;
  if(stat.userData.flag&&!calm)stat.userData.flag.rotation.y=Math.sin(s.t*2.4)*.25;

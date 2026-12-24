@@ -7,10 +7,10 @@ const HOOK={fast:13,reach:2.2,low:.3,over:1.4,hang:.95,grab:.45}; // top speed h
 const NEST={r:1.55,wall:.4,h:.75}; // inside radius, rim thickness, rim height
 const CUCKOO=1.25; // the hidden cuckoo nest is a little smaller
 // things to knock over: radius and weight. Birds weigh 10 to 13, so a big one slows them a lot and a small one hardly at all
-const THINGS={small:{r:.25,m:.5},big:{r:.5,m:5},hang:{r:.5,m:4}, // hang: on a rope until something touches it
- bottle:{r:.25,m:.5,breaks:true},pie:{r:.25,m:.5,breaks:true},pane:{r:.9,m:1,breaks:true,hw:1.2,hh:.9}}; // pane: a window facing the catapult, hw and hh are half its width and height. It takes some of a bird's speed as it smashes
+const THINGS={small:{r:.25,m:.5},big:{r:.5,m:5},// pot: stands on a ledge. It is heavy enough to slow a bird, and it breaks
+ pot:{r:.35,m:3,breaks:true},bottle:{r:.25,m:.5,breaks:true},pie:{r:.25,m:.5,breaks:true},pane:{r:.9,m:1,breaks:true,hw:1.2,hh:.9}}; // pane: a window facing the catapult, hw and hh are half its usual width and height. It takes some of a bird's speed as it smashes
 const PANE=.8; // the share of his speed a bird keeps
-const thing=c=>{const kind=c[3]||'small',{r,m,breaks,hw,hh}=THINGS[kind];return {kind,p:[c[0],c[1]+r,c[2]],v:[0,0,0],r,w:1/m,m,rot:0,wake:false,breaks,hw,hh,gone:false}}; // c is [x, y of its underside, z, kind]
+const thing=c=>{const kind=c[3]||'small',{m,breaks}=THINGS[kind],pane=kind==='pane',hw=pane?(c[4]||THINGS.pane.hw*2)/2:0,hh=pane?(c[5]||THINGS.pane.hh*2)/2:0,r=pane?hh:THINGS[kind].r;return {kind,p:[c[0],c[1]+r,c[2]],v:[0,0,0],r,w:1/m,m,rot:0,wake:false,breaks,hw,hh,gone:false}}; // c is [x, y of its underside, z, kind], and a window can add its width and height
 const nestsOf=L=>[{p:L.nest,r:NEST.r,win:'nest'},...(L.cuckoo?[{p:L.cuckoo,r:CUCKOO,win:'cuckoo'}]:[])];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -212,7 +212,7 @@ Sim.prototype={
   if(this.b.some(q=>q.hole===null&&hit(q))){this.smash(c);for(const q of this.b)q.v=mix([0,0,0],q.v,PANE)}else if(this.cans.some(q=>q.wake&&!q.gone&&len(q.v)>1.5&&hit(q)))this.smash(c)},
  can(c,h){if(c.gone)return;if(!c.wake&&!c.hw){const o=this.b[0].p;if(Math.abs(o[0]-c.p[0])>5||Math.abs(o[1]-c.p[1])>5||Math.abs(o[2]-c.p[2])>5)return} // nowhere near
  if(c.hw){this.pane(c);return}
-  for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(c.m>1){this.knock(c,n);continue}if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5){if(c.breaks){this.smash(c);return}this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}}
+  for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(c.m>1){this.knock(c,n);if(c.breaks&&rel<-1.5){this.smash(c);return}continue}if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5){if(c.breaks){this.smash(c);return}this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}}
   if(!c.wake||c.p[1]<-40)return;c.v[1]-=this.g*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2){if(c.breaks){this.smash(c);return}this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}}c.rot+=len(c.v)*h*2.5},
  // things push each other, and whatever was standing on one that moves comes down too
  topple(){const C=this.cans.filter(c=>!c.gone&&!c.hw);for(const a of C){if(a.gone||!a.wake||a.p[1]<-40)continue;for(const b of C){if(a===b||a.gone||b.gone)continue;const d=sub(b.p,a.p),r=a.r+b.r,l=len(d);if(l>=r+.08||l<1e-6)continue;

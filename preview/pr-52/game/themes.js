@@ -11,14 +11,12 @@ export function weld(T,g,shadow){g.updateMatrixWorld(true);const inv=g.matrixWor
  for(const [m,list] of by){const geo=new T.BufferGeometry();for(const [k,n] of [['position',3],['normal',3],['uv',2]]){const a=new Float32Array(list.reduce((t,q)=>t+q.attributes[k].array.length,0));let i=0;for(const q of list){a.set(q.attributes[k].array,i);i+=q.attributes[k].array.length}geo.setAttribute(k,new T.BufferAttribute(a,n))}const x=new T.Mesh(geo,m);x.castShadow=x.receiveShadow=!!shadow;out.add(x)}
  return out}
 
-/* ---- things to knock over. Each world draws three kinds: small ones for piles, big heavy ones, and ones that hang on a rope. Middle at 0,0,0; radius .25 for small, .5 for the others ---- */
+/* ---- things to knock over. Each world draws two kinds: small ones for piles and big heavy ones. Middle at 0,0,0; radius .25 for small, .5 for big. things.js draws the ones that break ---- */
 const barrel=(h,wood,band)=>{const {T,cyl}=h,g=new T.Group();g.add(cyl(.36,.46,.5,wood,0,.25,0,10),cyl(.46,.36,.5,wood,0,-.25,0,10));for(const y of [-.36,0,.36])g.add(cyl(y?.42:.48,y?.42:.48,.07,band,0,y,0,10));return g};
-const basket=(h,weave,fill,band)=>{const {T,cyl}=h,g=new T.Group();g.add(cyl(.48,.34,.56,weave,0,-.18,0,14),cyl(.5,.5,.08,band,0,.1,0,14));for(let i=0;i<5;i++){const b=new T.Mesh(new T.SphereGeometry(.2,10,7),fill),a=i*1.257;b.position.set(Math.cos(a)*.22,.18,Math.sin(a)*.22);g.add(b)}for(const k of [0,1,2]){const a=k*2.094,r=cyl(.02,.02,.56,band,Math.cos(a)*.24,.32,Math.sin(a)*.24,5);r.rotation.set(Math.sin(a)*-.95,0,Math.cos(a)*.95,'YXZ');g.add(r)}return g};
 const once=(h,key,make)=>{const k=h.kept=h.kept||{};return k[key]=k[key]||make()};
-// World 1 has no theme of its own, so its things are drawn here: drink cans, dustbins and moving boxes, and hanging flower baskets
-export function rooftop(h,i,kind){const {T,std,cyl,box}=h,M=once(h,'rooftop',()=>({tin:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),card:std({color:'#c99a62'}),tape:std({color:'#ead9b0'}),bin:std({color:'#7f8c9a',roughness:.45,metalness:.3}),weave:std({color:'#a8703f'}),leaf:std({color:'#5fa35a'}),pink:std({color:'#ff8fa3'})})),g=new T.Group();
+// World 1 has no theme of its own, so its things are drawn here: drink cans, dustbins and moving boxes
+export function rooftop(h,i,kind){const {T,std,cyl,box}=h,M=once(h,'rooftop',()=>({tin:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),card:std({color:'#c99a62'}),tape:std({color:'#ead9b0'}),bin:std({color:'#7f8c9a',roughness:.45,metalness:.3})})),g=new T.Group();
  if(kind==='small')g.add(cyl(.19,.19,.5,M.tin,0,0,0),cyl(.196,.196,.3,i%2?M.teal:M.coral,0,0,0));
- else if(kind==='hang'){g.add(basket(h,M.weave,M.leaf,M.tape));for(let k=0;k<4;k++){const f=new T.Mesh(new T.SphereGeometry(.09,8,6),M.pink);f.position.set(Math.cos(k*1.6)*.3,.36,Math.sin(k*1.6)*.3);g.add(f)}}
  else if(i%2)g.add(box(-.45,-.5,-.45,.45,.4,.45,M.card),box(-.1,-.51,-.46,.1,.41,.46,M.tape));
  else{g.add(cyl(.42,.35,.84,M.bin,0,-.08,0,14),cyl(.47,.47,.1,M.teal,0,.38,0,14),cyl(.09,.09,.1,M.teal,0,.46,0,8));for(const y of [-.3,0])g.add(cyl(.42,.42,.05,M.teal,0,y,0,14))}
  return weld(T,g,true)}
@@ -28,7 +26,7 @@ function pyramid(h){const {T,tex,std,box,cyl,rnd}=h;
  const lime=blocks(h,[42,30,84],'#c9bb9c',6,3,8),mud=blocks(h,[20,34,42],'#5d3f30',10,5,9);
  const bark=tex(128,128,(g,w,H)=>{g.fillStyle='#7d5436';g.fillRect(0,0,w,H);for(let i=0;i<60;i++){g.fillStyle=i%2?'#694428':'#93663f';g.fillRect(rnd(i)*w,rnd(i+.4)*H,16+rnd(i+.7)*30,3)}},true);
  const sandTop=tex(256,256,(g,w,H)=>{g.fillStyle='#d9c39a';g.fillRect(0,0,w,H);for(let i=0;i<900;i++){g.fillStyle=rnd(i)>.5?'#e2cfa9':'#cbb388';g.fillRect(rnd(i+.3)*w,rnd(i+.7)*H,3,3)}g.strokeStyle='#bda679';g.lineWidth=3;g.strokeRect(0,0,w,H)},true);
- const M={brick:std({map:lime}),roof:std({map:sandTop}),board:std({map:mud}),plum:std({map:mud}),teal:std({map:bark}),trim:std({color:'#f6eedb'}),pot:std({color:'#b5583a',roughness:.7}),band:std({color:'#2f6f8f'}),leaf:std({color:'#4f8a4a',side:T.DoubleSide}),trunk:std({color:'#8c6a48'}),sand:std({color:'#e3c48d',roughness:1}),reed:std({color:'#c9b46a'}),loaf:std({color:'#c98a4b'})};
+ const M={brick:std({map:lime}),roof:std({map:sandTop}),board:std({map:mud}),plum:std({map:mud}),teal:std({map:bark}),trim:std({color:'#f6eedb'}),pot:std({color:'#b5583a',roughness:.7}),band:std({color:'#2f6f8f'}),leaf:std({color:'#4f8a4a',side:T.DoubleSide}),trunk:std({color:'#8c6a48'}),sand:std({color:'#e3c48d',roughness:1}),reed:std({color:'#c9b46a'})};
  const palm=(x,y,z,s)=>{const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(s);const t=cyl(.16,.26,4.6,M.trunk,0,2.3,0,8);g.add(t);for(let i=0;i<9;i++){const a=i*.698,f=new T.Mesh(new T.SphereGeometry(1,8,4),M.leaf);f.scale.set(1.35,.07,.26);f.position.set(Math.cos(a)*1.15,4.5-.25*(i%2),Math.sin(a)*1.15);f.rotation.set(0,-a,-.42,'YXZ');f.castShadow=true;g.add(f)}return g};
  const jar=(x,y,z,s)=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.3,14,10),M.pot);b.scale.y=1.15;b.position.y=.33;b.castShadow=true;g.add(b,cyl(.17,.12,.16,M.pot,0,.72,0,12),cyl(.285,.285,.07,M.band,0,.42,0,14));g.position.set(x,y,z);g.scale.setScalar(s||1);return g};
  const far=new T.Group();
@@ -50,7 +48,7 @@ function pyramid(h){const {T,tex,std,box,cyl,rnd}=h;
   for(let i=0;i<20;i++){const x=-20+rnd(i+.6)*70,z=-26-rnd(i+.1)*22,b=box(x,-14,z,x+3,-12,z+2.4,M.brick,4);b.castShadow=false;far.add(b)}}
  return {fog:'#f0d9ae',mats:M,far:weld(T,far),
   sky:skyTex(h,[[0,'#2f86bd'],[.42,'#6fbbd6'],[.6,'#bfe0dc'],[.74,'#f8e3b4'],[.86,'#efc58d'],[1,'#d8a878']]),
-  can:(i,kind)=>{const g=new T.Group();g.add(kind==='hang'?basket(h,M.reed,M.loaf,M.trunk):kind==='big'?jar(0,-.5,0,1.22):jar(0,-.27,0,.68));return weld(T,g,true)},
+  can:(i,kind)=>{const g=new T.Group();g.add(kind==='big'?jar(0,-.5,0,1.22):jar(0,-.27,0,.68));return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),add=m=>G.add(m),e=L.solids[0][3];add(palm(-3.6,0,-5.6,.85));add(jar(-1.8,0,-6));add(jar(-1,0,-5.7,.8));add(jar(-4.6,0,5.8,1.1));
    // a stone block on a wooden sledge
    if(e>3){const g=new T.Group();g.position.set(1.6,0,5.9);g.add(box(-1.2,0,-.65,1.4,.18,-.42,M.teal,1),box(-1.2,0,.42,1.4,.18,.65,M.teal,1),box(-.9,.18,-.6,.9,1.1,.6,M.brick,2.4));add(g)}put(weld(T,G,true))}}}
@@ -65,7 +63,7 @@ function colosseum(h){const {T,tex,std,box,cyl,rnd}=h;
  const bay=(c,x,y,w,H,top)=>{c.fillStyle='#ecdcbd';c.fillRect(x,y,w,H);c.fillStyle='#4c3a3d';if(top)c.fillRect(x+w*.4,y+H*.36,w*.2,H*.24);else{c.beginPath();c.arc(x+w/2,y+H*.46,w*.26,Math.PI,0);c.lineTo(x+w*.76,y+H*.9);c.lineTo(x+w*.24,y+H*.9);c.fill()}
   c.fillStyle='#fff3d9';c.fillRect(x,y+H*.12,w*.1,H*.88);c.fillRect(x+w*.9,y+H*.12,w*.1,H*.88);c.fillStyle='#cdb794';c.fillRect(x,y,w,H*.05);c.fillRect(x,y+H*.95,w,H*.05);c.fillStyle='#fdf0d3';c.fillRect(x,y+H*.05,w,H*.06)};
  const wall=tex(512,512,(g,w,H)=>{for(let r=0;r<4;r++)for(let i=0;i<4;i++)bay(g,i*128,r*128,128,128,r===0)},true);
- const M={brick:std({map:trav}),roof:std({map:tiles}),board:std({map:trav}),plum:std({map:trav}),teal:std({color:'#8a5a38'}),jelly:std({map:cloth,roughness:1}),trim:std({color:'#fff4de'}),cask:std({color:'#a8733f'}),hoop:std({color:'#5b5350'}),paint:std({color:'#b8322f'}),tile:std({map:roofs}),plaster:std({color:'#f0d3a6'}),plaster2:std({color:'#e5b98d'}),clay:std({color:'#c07148'}),pine:std({color:'#4d7a4b'}),trunk:std({color:'#7a5a44'}),crust:std({color:'#c98a3f'}),cut:std({color:'#8a5522'}),grass:std({color:'#a3ad72',roughness:1})};
+ const M={brick:std({map:trav}),roof:std({map:tiles}),board:std({map:trav}),plum:std({map:trav}),teal:std({color:'#8a5a38'}),jelly:std({map:cloth,roughness:1}),trim:std({color:'#fff4de'}),cask:std({color:'#a8733f'}),hoop:std({color:'#5b5350'}),tile:std({map:roofs}),plaster:std({color:'#f0d3a6'}),plaster2:std({color:'#e5b98d'}),clay:std({color:'#c07148'}),pine:std({color:'#4d7a4b'}),trunk:std({color:'#7a5a44'}),crust:std({color:'#c98a3f'}),cut:std({color:'#8a5522'}),grass:std({color:'#a3ad72',roughness:1})};
  const far=new T.Group();
  {const d=new T.Mesh(new T.PlaneGeometry(420,420),M.grass);d.rotation.x=-Math.PI/2;d.position.y=-14;far.add(d);
   // the amphitheatre: an oval, wider than deep, four floors high, with masts and a ring of awning on top
@@ -88,7 +86,6 @@ function colosseum(h){const {T,tex,std,box,cyl,rnd}=h;
   // a round Roman loaf, cut to break into eight
   can:(i,kind)=>{const g=new T.Group();
    if(kind==='big'){g.add(barrel(h,M.cask,M.hoop));return weld(T,g,true)}
-   if(kind==='hang'){const b=new T.Mesh(new T.SphereGeometry(.46,16,12),M.cask);g.add(b,cyl(.475,.475,.14,M.paint,0,0,0,18),cyl(.07,.07,.12,M.hoop,0,.48,0,8));return weld(T,g,true)}
    g.add(cyl(.2,.26,.34,M.crust,0,0,0,16));for(let k=0;k<4;k++){const b=box(-.24,.13,-.018,.24,.185,.018,M.cut);b.rotation.y=k*Math.PI/4;g.add(b)}return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),e=L.solids[0][3],w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(column(3.6,-w+.9,2.4),column(3.6,w-.9,2.4),amphora(-1.9,0,-w+1,1),amphora(-1.2,0,-w+1.3,.8));if(e>4&&w>5)G.add(amphora(1.4,0,w-1,1),amphora(2.1,0,w-1.1,.85));put(weld(T,G,true))}}}
 
@@ -118,7 +115,6 @@ function machupicchu(h){const {T,tex,std,box,cyl,rnd}=h;
   sky:skyTex(h,[[0,'#2f7fc4'],[.4,'#74b6dc'],[.6,'#c4e2e6'],[.74,'#eef3e6'],[.86,'#f6e9cf'],[1,'#dfe6da']]),
   can:(i,kind)=>{const g=new T.Group();
    if(kind==='big')g.add(ball(M.sack,0,-.08,0,.47,.44,.47),cyl(.2,.13,.2,M.sack,0,.42,0,10),cyl(.15,.15,.05,M.red,0,.34,0,10));
-   else if(kind==='hang'){g.add(cyl(.42,.42,.8,M.wool,0,0,0,14));for(const [y,m] of [[-.24,M.red],[0,M.teal],[.24,M.red]])g.add(cyl(.435,.435,.12,m,0,y,0,14));g.add(cyl(.05,.05,.12,M.dark,0,.45,0,6))}
    else g.add(ball(i%3?M.spud:M.spud2,0,0,0,.24,.25,.28));return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),w=Math.min(-L.solids[0][2],L.solids[0][5]);G.add(llama(1.6,-w+1.3,-.7,M.wool,1),llama(-.6,-w+1.2,.4,M.wool2,.72),llama(2.6,w-1.4,2.4,M.wool,.95));put(weld(T,G,true))}}}
 
@@ -144,7 +140,7 @@ function greatwall(h){const {T,tex,std,box,cyl,rnd}=h;
  const lantern=()=>{const g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.25,12,8),M.lamp);b.scale.y=.86;g.add(b,cyl(.12,.12,.07,M.gold,0,.22,0,8),cyl(.12,.12,.07,M.gold,0,-.22,0,8),cyl(.025,.05,.2,M.gold,0,-.34,0,6));return g};
  return {fog:'#e9e0cf',mats:M,far:weld(T,far),
   sky:skyTex(h,[[0,'#4a8fc6'],[.4,'#8fc2dc'],[.6,'#d3e4e0'],[.74,'#f8e6c4'],[.86,'#f2c79c'],[1,'#d9b08c']]),
-  can:(i,kind)=>{const g=new T.Group();if(kind==='big')g.add(barrel(h,M.teal,M.gold));else{const l=lantern();if(kind==='hang')l.scale.setScalar(1.8);g.add(l)}return weld(T,g,true)},
+  can:(i,kind)=>{const g=new T.Group();if(kind==='big')g.add(barrel(h,M.teal,M.gold));else g.add(lantern());return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),[x0,,z0,e,,z1]=L.solids[0];
    // battlements along both sides, kept behind the catapult so they never touch a flight
    for(const z of [z0+.25,z1-.25])for(let x=x0+.2;x<Math.min(e,3.4)-1;x+=1.7)G.add(box(x,0,z-.22,x+1,.95,z+.22,M.brick,2));
@@ -157,7 +153,7 @@ function goldengate(h){const {T,tex,std,box,cyl,rnd}=h;
  const deck=tex(256,256,(g,w,H)=>{g.fillStyle='#a9a59c';g.fillRect(0,0,w,H);for(let i=0;i<700;i++){g.fillStyle=rnd(i)>.5?'#b3afa6':'#9e9a91';g.fillRect(rnd(i+.3)*w,rnd(i+.7)*H,4,3)}g.fillStyle='#858178';g.fillRect(0,0,w,4);g.fillRect(0,0,4,H)},true);
  const net=tex(128,128,(g,w,H)=>{g.clearRect(0,0,w,H);g.strokeStyle='#8a5a22';g.lineWidth=30;g.strokeRect(0,0,w,H);g.strokeStyle='#e8b252';g.lineWidth=20;g.strokeRect(0,0,w,H);g.fillStyle='#8a5a22';for(const x of [0,w])for(const y of [0,H]){g.beginPath();g.arc(x,y,15,0,7);g.fill()}},true);net.repeat.set(11,9);
  const orange=std({color:'#c4502f'}),hillA=std({color:'#8f9a5c',roughness:1}),hillB=std({color:'#a89a63',roughness:1});
- const M={brick:std({map:plate}),roof:std({map:deck}),board:std({map:plate}),plum:std({map:plate}),teal:orange,jelly:std({map:net,transparent:true,alphaTest:.12,side:T.DoubleSide,roughness:1}),trim:std({color:'#d8703f'}),wood:std({color:'#9a6f45'}),dark:std({color:'#4a4a50'}),hat:std({color:'#8a5a34',roughness:.6}),hat2:std({color:'#e9d7a8',roughness:.6}),white:std({color:'#f4efe4'}),pail:std({color:'#8f9aa3',roughness:.4,metalness:.35}),mist:new T.MeshBasicMaterial({color:'#f6f3ee',transparent:true,opacity:.6,depthWrite:false})};
+ const M={brick:std({map:plate}),roof:std({map:deck}),board:std({map:plate}),plum:std({map:plate}),teal:orange,jelly:std({map:net,transparent:true,alphaTest:.12,side:T.DoubleSide,roughness:1}),trim:std({color:'#d8703f'}),wood:std({color:'#9a6f45'}),dark:std({color:'#4a4a50'}),hat:std({color:'#8a5a34',roughness:.6}),hat2:std({color:'#e9d7a8',roughness:.6}),white:std({color:'#f4efe4'}),mist:new T.MeshBasicMaterial({color:'#f6f3ee',transparent:true,opacity:.6,depthWrite:false})};
  const far=new T.Group(),SEA=-30,A=92,B=-76,Z=10.5,TOP=46;
  {const w=new T.Mesh(new T.PlaneGeometry(460,460),std({color:'#3f8a9b',roughness:.45}));w.rotation.x=-Math.PI/2;w.position.set(20,SEA,0);far.add(w)}
  // the two towers: legs that get thinner in steps, with cross-pieces between them
@@ -177,7 +173,6 @@ function goldengate(h){const {T,tex,std,box,cyl,rnd}=h;
  return {fog:'#e6e4dc',mats:M,far:weld(T,far),
   sky:skyTex(h,[[0,'#3f86bf'],[.4,'#86b9d6'],[.6,'#c9dfe3'],[.74,'#f4ead6'],[.86,'#f3d3b0'],[1,'#c9cfd0']]),
   can:(i,kind)=>{const g=new T.Group();if(kind==='big')g.add(barrel(h,M.wood,M.dark));
-   else if(kind==='hang')g.add(cyl(.46,.33,.76,M.pail,0,-.1,0,16),cyl(.48,.48,.07,M.dark,0,.26,0,16),cyl(.4,.4,.05,M.white,0,.3,0,14),cyl(.02,.02,.5,M.dark,.18,.36,0,5),cyl(.02,.02,.5,M.dark,-.18,.36,0,5));
    else g.add(hat(i%3?M.hat:M.hat2));return weld(T,g,true)},
   decor(L,put){const G=new T.Group(),z=Math.min(-L.solids[0][2],L.solids[0][5])-1.2;
    // a drum of cable, a barrel of rivets and a hard hat somebody left behind
