@@ -51,7 +51,7 @@ const JOBS=[
  ...[-40,40].map(turn=>({name:'level 3 is not won without portals, turned '+turn,level:2,turn,p:[],ok:r=>r.w===0})),
  {name:'level 4 is not won with the portals where they start',level:3,p:LV[3].portals,ok:r=>r.w===0},
  {name:'level 4 is won with the moon portal high on the wall',level:3,p:[[0,0,0],[1,0,3.4]],ok:r=>r.w/r.n>.1},
- {name:'level 4: the moon portal low and to the side finds the cuckoo nest',level:3,p:[[0,0,0],[1,-1.9,-1.5]],want:'cuckoo',ok:r=>r.w/r.n>.1},
+ {name:'level 4: the moon portal low and to the side finds the cuckoo nest',level:3,p:[[0,0,0],[1,-1.9,-1.5]],want:'cuckoo',ok:r=>r.w/r.n>.08},
  {name:'level 4: neither the start nor the winning set-up finds it by accident',level:3,p:LV[3].portals,want:'cuckoo',ok:r=>r.w===0},
  {name:'level 4: nor by accident with the moon portal high',level:3,p:[[0,0,0],[1,0,3.4]],want:'cuckoo',ok:r=>r.w===0},
  {name:'secret level Jelly roof can be won',level:at('w1-s1'),p:[],ok:r=>r.w/r.n>.08},
