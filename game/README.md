@@ -39,7 +39,7 @@ Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to
 
 ## Things to knock over
 
-Every level has some, listed in its `cans` (see `levels.js`). `sim.js` holds their weights in `THINGS`: small ones barely slow a bird, `big` and `hang` ones do, and `bottle`, `pie` and `pane` (a window) break. `themes.js` draws the ones that fall and `things.js` the ones that break, to suit each world's place and time: glass where people had it, paper windows on the Great Wall, matting and cloth at the pyramid and Machu Picchu (those two are a best guess).
+Every level has some, listed in its `cans` (see `levels.js`). `sim.js` holds their weights in `THINGS`: small ones barely slow a bird, `big` ones and a `pot` do, and `pot`, `bottle`, `pie` and `pane` (a window) break. Nothing hangs in mid-air: windows go in walls (`wall` and `inWall` in the world files, or a gap a level already has), pies on their sills and pots on ledges. `themes.js` draws the ones that fall and `things.js` the ones that break, to suit each world's place and time: glass where people had it, paper windows on the Great Wall, matting and cloth at the pyramid and Machu Picchu (those two are a best guess).
 
 Some stand across the way to the nest. After moving any, run the tests: a thing in the wrong place can make a level too hard for one bird, or hand out a lucky win.
 

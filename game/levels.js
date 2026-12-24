@@ -7,7 +7,7 @@
 // portals: where the two start, as [cork, across, up]. range: how far from the catapult portals can go.
 // mid: teaches moving a portal in flight. It works in every level after that one, without a word.
 // cuckoo: where a hidden cuckoo nest sits. opens: the id of the secret level it leads to.
-// cans: things to knock over, as [x, y underneath, z, kind]. Small ones hardly slow a bird; 'big' ones are heavy, and 'hang' ones hang on a rope until touched. The themes draw them.
+// cans: things to knock over, as [x, y underneath, z, kind]. Small ones hardly slow a bird; 'big' ones are heavy, and a 'pot', 'bottle', 'pie' or 'pane' (a window; add its width and height) breaks. Stand every one on something: windows go in walls, pots on ledges.
 // Put some across the way to the nest, but never so that a bird can't get there: tests/game-worlds-test.js and game-sim-test.js check.
 // floor: how far down a lost bird keeps falling, if not -14 (the street).
 // far: camera for "Whole level". loopView: camera for an endless fall. catchView: {cork, at, from}, camera after the first portal until one is on that cork. grav: gravity, if not 10. maxT: longest flight in seconds.

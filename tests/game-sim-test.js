@@ -15,12 +15,17 @@ function birds(check){const flat={solids:[[-50,-5,-50,50,0,50,'roof']],nest:[45,
  let caught=0,held=0,free=0;for(let power=.4;power<=1;power+=.06)for(let angle=12;angle<=80;angle+=4){const s=shot(LV[0],[],7,angle,power,0,null,'noodle');if(s.hooked){caught++;if(s.done==='nest')held++}else if(s.done==='nest')free++}
  check('Noodle hooks the nest now and then, and it pulls him in',caught>=5&&held/caught>.8,[caught,held]);check('Noodle wins far more by aim than by his hook',free>held*3,[free,held]);
 // things to knock over
-for(const l of LV)check(l.id+' has things to knock over, a window that breaks and pies',l.cans.length>=12&&l.cans.some(c=>c[3]==='pane')&&l.cans.some(c=>c[3]==='pie')&&l.cans.some(c=>c[3]==='big'||c[3]==='hang'),l.cans.length);
+// windows sit in a gap in a wall and everything else stands on something. Only the small ones of the secret levels may float
+{const bad=[];for(const l of ALL)for(const c of l.cans){const q=S.thing(c),under=(p,m)=>l.solids.some(s=>Math.abs(s[4]-c[1])<.06&&p[0]>s[0]-m&&p[0]<s[3]+m&&p[2]>s[2]-m&&p[2]<s[5]+m);
+ if(q.kind==='pane'){const y=c[1]+q.hh,side=z=>l.solids.some(s=>s[0]<c[0]&&s[3]>c[0]&&s[1]<y&&s[4]>y&&z>s[2]&&z<s[5]);if(!under(q.p,0)||!side(c[2]-q.hw-.2)||!side(c[2]+q.hw+.2))bad.push([l.id,...c])}
+ else if(!under(q.p,.05)&&!l.cans.some(d=>d!==c&&d[1]<c[1]&&Math.hypot(d[0]-c[0],d[2]-c[2])<.8&&c[1]-d[1]<1.05)&&!(l.secret&&q.kind==='small'))bad.push([l.id,...c])}
+ check('every window is in a wall, and nothing hangs in mid-air',!bad.length,bad.slice(0,8))}
+for(const l of LV)check(l.id+' has things to knock over, a window that breaks and pies',l.cans.length>=12&&l.cans.some(c=>c[3]==='pane')&&l.cans.some(c=>c[3]==='pie')&&l.cans.some(c=>c[3]==='big'||c[3]==='pot'),l.cans.length);
 {const field=cans=>({solids:[[-9,-3,-9,60,0,9,'roof']],nest:[50,0,0],cans}),fly=(cans,bird)=>{const s=new S.Sim(field(cans),[],0,20,.7,bird),broke=[];let sp=0;while(!s.done&&s.t<12){s.step();broke.push(...s.hits.filter(h=>h.on==='smash').map(h=>h.what));s.hits.length=0;if(!sp&&s.mid()[0]>9.6)sp=Math.hypot(...s.vel())}return {s,sp,broke}};
  for(const bird of Object.keys(S.BIRDS)){const free=fly([],bird).sp,win=fly([[8,2,0,'pane']],bird),wall=fly([0,1,2].map(y=>[8,y,0,'big']),bird);
   check(bird+' smashes a window and loses some speed, but flies on',win.broke.join()==='pane'&&win.s.cans[0].gone&&win.sp<free*.9&&win.sp>free*.5,[free,win.sp,win.broke]);
   check(bird+' is slowed by a stack of heavy things, and it topples',wall.sp>0&&wall.sp<free*.95&&wall.s.cans.every(c=>c.wake),[free,wall.sp])}
- const still=new S.Sim(field([[8,6,3,'hang'],[9,6,-3,'pane',1],[10,0,5,'bottle']]),[],0,20,.7);while(!still.done&&still.t<12)still.step();check('nothing falls or breaks by itself',still.cans.every(c=>!c.wake&&!c.gone))}
+ const still=new S.Sim(field([[8,6,3,'pot'],[9,6,-3,'pane'],[10,0,5,'bottle']]),[],0,20,.7);while(!still.done&&still.t<12)still.step();check('nothing falls or breaks by itself',still.cans.every(c=>!c.wake&&!c.gone))}
  {const s=new S.Sim(LV[0],[],7,48,.64,'noodle');let up=0;while(!s.done&&s.t<16){s.step();if(s.grip)up+=S.DT}check('he dangles for a moment before he twangs in',s.done==='nest'&&up>.5&&up<1,[s.done,up])}
  // how far and how long each one goes after touching down, and how long the fall takes
  const run={};for(const b of Object.keys(S.BIRDS)){const s=new S.Sim({...flat,solids:[[-50,-5,-50,200,0,50,'roof']]},[],0,60,.8,b);let top=0,down=0,x=0;while(!s.done&&s.t<30){s.step();const m=s.mid();if(!top&&s.t>.2&&s.vel()[1]<0)top=s.t;if(top&&!down&&m[1]<1.3){down=s.t;x=m[0]}}run[b]={roll:s.mid()[0]-x,fall:down-top,after:s.t-down,done:s.done}}
@@ -45,7 +50,7 @@ const JOBS=[
  {name:'level 4 is won with the moon portal high on the wall',level:3,p:[[0,0,0],[1,0,3.4]],ok:r=>r.w/r.n>.1},
  {name:'level 4: the moon portal low and to the side finds the cuckoo nest',level:3,p:[[0,0,0],[1,-1.9,-1.5]],want:'cuckoo',ok:r=>r.w/r.n>.1},
  {name:'level 4: neither the start nor the winning set-up finds it by accident',level:3,p:LV[3].portals,want:'cuckoo',ok:r=>r.w===0},
- {name:'level 4: the same, with the moon portal high',level:3,p:[[0,0,0],[1,0,3.4]],want:'cuckoo',ok:r=>r.w===0},
+ {name:'level 4: nor by accident with the moon portal high',level:3,p:[[0,0,0],[1,0,3.4]],want:'cuckoo',ok:r=>r.w===0},
  {name:'secret level Jelly roof can be won',level:at('w1-s1'),p:[],ok:r=>r.w/r.n>.08},
  {name:'secret level Featherweight can be won',level:at('w1-s2'),p:[],ok:r=>r.w/r.n>.08},
  {name:'level 5 is won by looping, then moving the moon portal',level:4,p:[[0,0,0],[1,0,0]],loops:4,to:D,ok:r=>r.w/r.n>.15}];
