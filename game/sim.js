@@ -6,6 +6,11 @@ const DT=1/120,SUB=4,GRAV=10,VMAX=17,TOP=26,HOLE=1.15,PIVOT=[0,1.1,0],ARM=1.6;
 const HOOK={fast:13,reach:2.2,low:.3,over:1.4,hang:.95,grab:.45}; // top speed he can catch at, how far out, how low and how high his body may be, seconds he dangles, how far his neck stretches to reach the edge
 const NEST={r:1.55,wall:.4,h:.75}; // inside radius, rim thickness, rim height
 const CUCKOO=1.25; // the hidden cuckoo nest is a little smaller
+// things to knock over: radius and weight. Birds weigh 10 to 13, so a big one slows them a lot and a small one hardly at all
+const THINGS={small:{r:.25,m:.5},big:{r:.5,m:5},hang:{r:.5,m:4}, // hang: on a rope until something touches it
+ bottle:{r:.25,m:.5,breaks:true},pie:{r:.25,m:.5,breaks:true},pane:{r:.9,m:1,breaks:true,hw:1.2,hh:.9}}; // pane: a window facing the catapult, hw and hh are half its width and height. It takes some of a bird's speed as it smashes
+const PANE=.8; // the share of his speed a bird keeps
+const thing=c=>{const kind=c[3]||'small',{r,m,breaks,hw,hh}=THINGS[kind];return {kind,p:[c[0],c[1]+r,c[2]],v:[0,0,0],r,w:1/m,m,rot:0,wake:false,breaks,hw,hh,gone:false}}; // c is [x, y of its underside, z, kind]
 const nestsOf=L=>[{p:L.nest,r:NEST.r,win:'nest'},...(L.cuckoo?[{p:L.cuckoo,r:CUCKOO,win:'cuckoo'}]:[])];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -106,7 +111,7 @@ function Sim(L,portals,turn,angle,power,who){
  this.b=K.names.map(n=>{const [q,r,m]=K.balls[n],o=[q[0]*ct-q[2]*st,q[1],q[0]*st+q[2]*ct],w=cross(side,o);
   // a lopsided tumble looks funnier than a clean one, and it is the same every time
   return {p:mix(at,o,1),v:mix(mix(v0(d,v),w,spin),cross([0,1,0],o),.8),r,w:1/m,m,hole:null}});
- this.cans=(L.cans||[]).map(c=>({p:[c[0],c[1]+.25,c[2]],v:[0,0,0],r:.25,w:1/.5,m:.5,rot:0,wake:false}));
+ this.cans=(L.cans||[]).map(thing);
  this.mark()}
 const v0=(d,v)=>[d[0]*v,d[1]*v,d[2]*v];
 Sim.prototype={
@@ -168,6 +173,7 @@ Sim.prototype={
    if(this.spring){const [n,out]=this.spring,v=this.vel(),vn=dot(v,n),slide=mix(v,n,-vn);for(const q of B)q.v=mix(mix(q.v,slide,-K.drag),n,out-vn);this.spring=null}
    if(this.ground){this.roll(this.ground);this.ground=null}
    for(const c of this.cans)this.can(c,h);
+   if(!s)this.topple();
    this.t+=h;this.jump();this.applyMoves();this.mark()}
   if(K.hook.length&&!this.done)this.hook();
   this.rules()},
@@ -199,8 +205,19 @@ Sim.prototype={
   {const e=this.k.boing&&(n.jelly?.85:this.k.boing),v=e&&!n.soft&&q.r>.25?dot(this.fell,n):0;if(v<-1.5&&!this.spring){this.spring=[n,-e*v];this.hits.push({n:-v*6,p:q.p.slice(),on:n.jelly?'jelly':'solid'});return}}
   const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:n.jelly?(into<-.8?.97:0):into<-1.2?(q.r>.25?.62:.55)*(this.k.give||1):0;let t=mix(q.v,n,-vn);const rolls=this.k.roll&&!n.soft&&!n.jelly&&q.r>.25,grip=n.soft?.93:rolls?this.k.roll:.985;if(rolls)this.ground=n;t=[t[0]*grip,t[1]*grip,t[2]*grip];
   q.v=mix(t,n,Math.max(vn>0&&into<0?0:vn,-into*e));if(into<-2.2)this.hits.push({n:-into*q.m,p:q.p.slice(),on:n.nest?'nest':n.soft?'hay':n.jelly?'jelly':'solid'})},
- can(c,h){for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5)this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}
-  if(!c.wake)return;c.v[1]-=this.g*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2)this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}c.rot+=len(c.v)*h*2.5},
+ // a heavy thing stops the whole bird, not just the wing that touched it
+ knock(c,n){let M=0;for(const q of this.b)M+=q.m;const rel=dot(sub(c.v,this.vel()),n);if(rel>=0)return;const j=-1.35*rel/(c.w+1/M);c.v=mix(c.v,n,j*c.w);for(const q of this.b)q.v=mix(q.v,n,-j/M);if(rel<-1.5)this.hits.push({n:-rel,p:c.p.slice(),on:'can'})},
+ smash(c){c.gone=c.wake=true;this.hits.push({n:5,p:c.p.slice(),on:'smash',what:c.kind,i:this.cans.indexOf(c)})},
+ pane(c){const hit=q=>Math.abs(q.p[0]-c.p[0])<q.r+.05&&Math.abs(q.p[1]-c.p[1])<c.hh+q.r*.6&&Math.abs(q.p[2]-c.p[2])<c.hw+q.r*.6;
+  if(this.b.some(q=>q.hole===null&&hit(q))){this.smash(c);for(const q of this.b)q.v=mix([0,0,0],q.v,PANE)}else if(this.cans.some(q=>q.wake&&!q.gone&&len(q.v)>1.5&&hit(q)))this.smash(c)},
+ can(c,h){if(c.gone)return;if(!c.wake&&!c.hw){const o=this.b[0].p;if(Math.abs(o[0]-c.p[0])>5||Math.abs(o[1]-c.p[1])>5||Math.abs(o[2]-c.p[2])>5)return} // nowhere near
+ if(c.hw){this.pane(c);return}
+  for(const q of this.b){const d=sub(c.p,q.p),l=len(d),r=c.r+q.r;if(l<r&&l>1e-6){const n=[d[0]/l,d[1]/l,d[2]/l],rel=dot(sub(c.v,q.v),n);c.p=mix(c.p,n,r-l);c.wake=true;if(c.m>1){this.knock(c,n);continue}if(rel<0){const j=-1.5*rel/(c.w+q.w);c.v=mix(c.v,n,j*c.w);q.v=mix(q.v,n,-j*q.w);if(rel<-1.5){if(c.breaks){this.smash(c);return}this.hits.push({n:-rel,p:c.p.slice(),on:'can'})}}}}
+  if(!c.wake||c.p[1]<-40)return;c.v[1]-=this.g*h;const was=c.v;c.p=mix(c.p,c.v,h);c.hole=null;const n=this.collide(c);if(n){const vn=dot(was,n),t=mix(was,n,-vn);c.v=mix([t[0]*.985,t[1]*.985,t[2]*.985],n,vn<-.8?-vn*.45:0);if(vn<-2){if(c.breaks){this.smash(c);return}this.hits.push({n:-vn,p:c.p.slice(),on:'can'})}}c.rot+=len(c.v)*h*2.5},
+ // things push each other, and whatever was standing on one that moves comes down too
+ topple(){const C=this.cans.filter(c=>!c.gone&&!c.hw);for(const a of C){if(a.gone||!a.wake||a.p[1]<-40)continue;for(const b of C){if(a===b||a.gone||b.gone)continue;const d=sub(b.p,a.p),r=a.r+b.r,l=len(d);if(l>=r+.08||l<1e-6)continue;
+   if(!b.wake){if(l<r-.02||d[1]>.1)b.wake=true;else continue}
+   if(l<r){const n=[d[0]/l,d[1]/l,d[2]/l],k=(r-l)/(a.w+b.w),rel=dot(sub(b.v,a.v),n);a.p=mix(a.p,n,-k*a.w);b.p=mix(b.p,n,k*b.w);if(rel<0){const j=-1.3*rel/(a.w+b.w);a.v=mix(a.v,n,-j*a.w);b.v=mix(b.v,n,j*b.w);if(rel<-2){for(const c of [a,b])if(c.breaks)this.smash(c);this.hits.push({n:-rel,p:b.p.slice(),on:'can'})}}}}}},
  rules(){let v=this.vel(),sp=len(v);
   if(sp>TOP)for(const q of this.b)q.v=mix(q.v,v,TOP/sp-1);
   const c=this.mid(),W=this.nests.find(({p:N,r})=>Math.hypot(c[0]-N[0],c[2]-N[2])<r&&c[1]>N[1]&&c[1]<N[1]+1.15),inside=!!W;
@@ -214,6 +231,6 @@ Sim.prototype={
 };
 function rod(A,B,d){const x=B.p[0]-A.p[0],y=B.p[1]-A.p[1],z=B.p[2]-A.p[2],l=Math.hypot(x,y,z)||1e-6,k=(l-d)/l/(A.w+B.w),a=k*A.w,b=k*B.w;
  A.p=[A.p[0]+x*a,A.p[1]+y*a,A.p[2]+z*a];B.p=[B.p[0]-x*b,B.p[1]-y*b,B.p[2]-z*b]}
-const api={Sim,frame,snap,inRange,carry,spoon,dirOf,speedFor,BIRDS,BALLS:BIRDS.scrap.balls,NAMES:BIRDS.scrap.names,IX:BIRDS.scrap.ix,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
+const api={Sim,thing,THINGS,frame,snap,inRange,carry,spoon,dirOf,speedFor,BIRDS,BALLS:BIRDS.scrap.balls,NAMES:BIRDS.scrap.names,IX:BIRDS.scrap.ix,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
 if(typeof module!=='undefined')module.exports=api;else root.SIM=api;
 })(this);

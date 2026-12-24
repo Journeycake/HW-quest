@@ -1,5 +1,5 @@
 // The birds' sounds: short bird clips from sounds.js, put together into little routines that are
-// dealt like cards, each with its own pitch and length, so a bird rarely makes the same noise twice. The only thing made in code is the soft portal breeze.
+// dealt like cards, each with its own pitch and length, so a bird rarely makes the same noise twice. Only the soft portal breeze and the smashes are made in code.
 (function(root){
 let ac=null,out=null,on=true,breeze=null,lastVoice=-9;const bank={};
 function wake(){ // iPad only lets sound start from a tap
@@ -109,6 +109,13 @@ const S={
  huff(){busy=-9;voice(0,'hard');play('flap',{vol:.5,rate:1.15});play('thump',{vol:.4,rate:1.3})}, // Scrap's angry hop
  zap(){busy=-9;voice(0,'launch')}, // Zip's static catches a portal
  can(){play('can',{vol:.5,rate:between(.85,1.3)})},
+ // a thing breaks. glass: a crash and falling tinkles, clay: the same but lower and duller, soft: cloth, paper or matting tears, splat: a pie
+ smash(k){if(k==='splat'){play('jelly',{vol:.5,rate:.7,long:.25});play('thump',{vol:.45,rate:1.6,long:.15});return}
+  const t=ac.currentTime,hiss=(f0,f1,v,len,type)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=breeze;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.4);s.stop(t+len)};
+  api.played.push('smash-'+k);if(api.played.length>80)api.played.shift();
+  if(k==='soft'){hiss(900,2600,.5,.24,'bandpass');play('straw',{vol:.4});return}
+  const clay=k==='clay';hiss(clay?700:3200,clay?400:5200,clay?.5:.32,clay?.14:.3,clay?'bandpass':'highpass');if(clay)play('can',{vol:.25,rate:.6,long:.12});
+  for(let i=0;i<(clay?5:9);i++){const o=ac.createOscillator(),g=ac.createGain(),s=t+between(0,clay?.18:.4),f=clay?between(500,1300):between(2300,6500),l=clay?.05:between(.06,.2);o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(between(.03,.08),s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(out);o.start(s);o.stop(s+l)}},
  jelly(n){play('jelly',{vol:.5+.4*Math.min(1,n/40),rate:between(.75,1.35)});if(n>8)voice(.4,'mid')},
  cuckoo(far){play('cuckoo',{vol:far?.22:.9,rate:between(.96,1.06)})}, // far: a faint call, the only clue that a hidden nest is about
  found(){busy=-9;play('cuckoo',{vol:.9});play('cuckoo',{vol:.8,delay:.85,rate:1.08});play('flap',{delay:.05,vol:.4})},
