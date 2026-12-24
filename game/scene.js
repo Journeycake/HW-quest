@@ -1,11 +1,11 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=19';
-import {MAKE as LATER} from './birds2.js?v=19';
-import {THEMES,rooftop,weld} from './themes.js?v=19';
-import {breakable,bake,wreck as wreckOf} from './things.js?v=19';
+import {MAKE as FIRST} from './birds.js?v=20';
+import {MAKE as LATER} from './birds2.js?v=20';
+import {THEMES,rooftop,weld} from './themes.js?v=20';
+import {breakable,bake,wreck as wreckOf} from './things.js?v=20';
 const MAKE={...FIRST,...LATER};
-const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
+const {frame,inRange,carry,holeOf,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
 const SKY=['#5fb9c4','#ffe3a6','#f7b98a'],SUN='#ffb81c',MOON='#7b8cff',INK='#2a2140';
 const rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
@@ -21,7 +21,7 @@ function textures(){
  TX.wood=tex(256,256,(g,w,h)=>{for(let r=0;r<4;r++){g.fillStyle=['#c58e58','#b98150','#cc975f','#bd8653'][r];g.fillRect(0,r*64,w,64);g.fillStyle='#8a5a38';g.fillRect(0,r*64,w,4);g.strokeStyle='#a8713f';g.lineWidth=2;for(let i=0;i<4;i++){g.beginPath();g.moveTo(0,r*64+14+i*12);g.bezierCurveTo(80,r*64+8+i*12+rnd(i+r)*10,170,r*64+20+i*12-rnd(i*r)*8,256,r*64+14+i*12);g.stroke()}}},true);
  TX.hay=tex(256,256,(g,w,h)=>{g.fillStyle='#dcab45';g.fillRect(0,0,w,h);for(let i=0;i<700;i++){g.strokeStyle=['#f3d077','#b98427','#e9bd5a'][i%3];g.lineWidth=2;const x=rnd(i)*w,y=rnd(i+.5)*h,a=(rnd(i+.2)-.5)*1.2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*34,y+Math.sin(a)*34);g.stroke()}g.fillStyle='#ff6f59';g.fillRect(56,0,8,h);g.fillRect(192,0,8,h)},true);
  const cork=(base,a,b)=>tex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<800;i++){g.fillStyle=i%3?a:b;g.beginPath();g.ellipse(rnd(i)*w,rnd(i+.4)*h,2+rnd(i+.1)*4,1.5+rnd(i+.6)*2.5,rnd(i+.8)*3,0,7);g.fill()}},true);
- TX.cork=cork('#e6b06c','#c98d49','#f3cb92');TX.corkFar=cork('#9d93a3','#877c90','#aea6b3');
+ TX.cork=cork('#e6b06c','#c98d49','#f3cb92');TX.corkNew=cork('#f4c33c','#d39a1c','#ffe48f');TX.corkFar=cork('#9d93a3','#877c90','#aea6b3');
  TX.win=tex(128,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let i=0;i<4;i++){g.fillStyle=rnd(r*4+i)>.62?'#fff0bd':'#b9aec4';g.fillRect(i*32+8,r*32+7,16,19)}},true);
  const swirl=(c1,c2,moon)=>tex(256,256,(g,w)=>{g.translate(w/2,w/2);const r=g.createRadialGradient(0,0,8,0,0,128);r.addColorStop(0,'#170f2b');r.addColorStop(.5,c2);r.addColorStop(1,c1);g.fillStyle=r;g.beginPath();g.arc(0,0,127,0,7);g.fill();g.strokeStyle='#ffffff66';g.lineWidth=7;g.lineCap='round';for(let k=0;k<3;k++){g.beginPath();for(let i=0;i<36;i++){const a=k*2.094+i*.13*(moon?-1:1),q=22+i*2.7;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.stroke()}});
  TX.sun=swirl('#ffc93c','#d9601f');TX.moon=swirl('#93a2ff','#3a35a8',true);
@@ -41,7 +41,7 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  textures();scene=new T.Scene();scene.fog=new T.Fog('#f3cfa0',55,150);cam=new T.PerspectiveCamera(50,1,.1,320);
  const dome=new T.Mesh(new T.SphereGeometry(200,24,16),new T.MeshBasicMaterial({map:TX.sky,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-1;scene.add(dome);scene.userData.dome=dome;
  scene.add(new T.HemisphereLight('#dff3ff','#b77d7a',1.55));sunLight=new T.DirectionalLight('#ffe2ae',2.5);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.bias=-.0006;sunLight.shadow.normalBias=.04;const sc=sunLight.shadow.camera;sc.left=sc.bottom=-26;sc.right=sc.top=26;sc.far=90;scene.add(sunLight,sunLight.target);
- M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),jelly:new T.MeshStandardMaterial({color:'#e8508f',transparent:true,opacity:.82,roughness:.12,emissive:'#7a1f58',emissiveIntensity:.35}),moss:['#3e5238','#6c8450','#97a865'].map(c=>std({color:c})),egg:std({color:'#8fd0cf',roughness:.4}),speck:std({color:'#5a3b2a'}),blue:std({color:'#6f86a6'}),pale:std({color:'#e9e6da'}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
+ M={brick:std({map:TX.brick}),roof:std({map:TX.roof}),wood:std({map:TX.wood}),hay:std({map:TX.hay,roughness:1}),cork:std({map:TX.cork,roughness:1}),corkNew:std({map:TX.corkNew,roughness:1}),gold:std({color:'#ffc93c',roughness:.4,metalness:.25}),corkFar:std({map:TX.corkFar,roughness:1}),trim:std({color:'#fff1d0'}),plum:std({color:'#5b4875'}),steel:std({color:'#c3ccd4',roughness:.35,metalness:.4}),coral:std({color:'#ff6f59',roughness:.55}),teal:std({color:'#3d9c98'}),spoon:std({color:'#f0c987'}),wall:std({color:'#d98f6c',map:TX.win}),glass:new T.MeshStandardMaterial({color:'#d8f7f4',transparent:true,opacity:.2,roughness:.05,metalness:.1,depthWrite:false,side:T.DoubleSide}),jelly:new T.MeshStandardMaterial({color:'#e8508f',transparent:true,opacity:.82,roughness:.12,emissive:'#7a1f58',emissiveIntensity:.35}),moss:['#3e5238','#6c8450','#97a865'].map(c=>std({color:c})),egg:std({color:'#8fd0cf',roughness:.4}),speck:std({color:'#5a3b2a'}),blue:std({color:'#6f86a6'}),pale:std({color:'#e9e6da'}),straw:['#8f6130','#cf9640','#ecc66b'].map(c=>std({color:c}))};
  BASE=M;scenery=new T.Group();scene.add(scenery);city(scenery);catapult();effects();
  setBird('scrap');
 }
@@ -66,7 +66,20 @@ function catapult(){cat=new T.Group();scene.add(cat);cat.position.set(PIVOT[0],0
  const arm=new T.Group();arm.position.y=y;cat.add(arm);const s=add(cyl(.075,.1,ARM+.4,M.spoon,(ARM-.4)/2-.15,0,0),arm);s.rotation.z=-Math.PI/2;
  const bowl=new T.Mesh(new T.SphereGeometry(.62,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),std({color:'#e2b36c',side:T.DoubleSide}));bowl.scale.y=.42;bowl.castShadow=true;bowl.position.set(ARM,.12,0);
  const hold=new T.Group();hold.add(bowl);hold.scale.y=-1;arm.add(hold);
- const band=add(cyl(.05,.05,1,M.coral,0,0,0,8));cat.userData={arm,band}}
+ const band=add(cyl(.05,.05,1,M.coral,0,0,0,8));
+ // the stronger catapult: a big spring on each side, a second beam and gold straps on the arm
+ const boost=new T.Group(),strap=new T.Group();[-.98,.98].forEach(z=>{const c=coil(.24,1.05,5,.05);c.position.set(-.1,.12,z);boost.add(c,cyl(.3,.3,.08,M.gold,-.1,.1,z),cyl(.3,.3,.08,M.gold,-.1,1.2,z))});
+ {const beam=cyl(.06,.08,ARM,M.gold,ARM/2-.2,-.17,0,8);beam.rotation.z=-Math.PI/2;strap.add(beam);for(const x of [.15,.6,1.05]){const r=cyl(.2,.2,.12,M.gold,x,-.07,0,10);r.rotation.z=-Math.PI/2;strap.add(r)}arm.add(strap)}
+ cat.add(boost);cat.userData={arm,band,boost:{set visible(v){boost.visible=strap.visible=v}}}}
+// a coil spring standing on y = 0
+function coil(r,h,turns,thick){const at=new T.Curve();at.getPoint=(t,o)=>(o||V()).set(Math.cos(t*turns*6.283)*r,t*h,Math.sin(t*turns*6.283)*r);const m=new T.Mesh(new T.TubeGeometry(at,turns*10,thick,5),M.gold);m.castShadow=true;return m}
+// the bouncier bird: a little spring under each foot
+const feet={on:false,list:[]},UP=new T.Vector3(0,1,0);
+function springs(s){if(feet.on&&!feet.list.length)feet.list=[0,1].map(()=>{const m=coil(.13,.34,3,.035);scene.add(m);return m});
+ feet.list.forEach((m,i)=>{const q=s.feet&&s.feet[i];m.visible=!!(feet.on&&q&&s.hole===null);if(!m.visible)return;const [knee,foot]=q;tmp.fromArray(foot).sub(tmp2.fromArray(knee)).normalize();m.quaternion.setFromUnitVectors(UP,tmp);m.position.fromArray(foot);const push=Math.min(1,Math.abs(s.vel[1])/12);m.scale.set(1,calm?1:.75+.6*push,1)})}
+// the bigger nest wears a gold ribbon and little flags
+function ribbon(where,R,add){const g=new T.Group(),r=new T.Mesh(new T.TorusGeometry(R+.3,.1,8,48),M.gold);g.position.copy(arr(where));r.rotation.x=Math.PI/2;r.position.y=.5;r.castShadow=true;g.add(r);
+ for(let i=0;i<10;i++){const a=i*.6283,f=new T.Mesh(new T.ConeGeometry(.2,.42,3),i%2?M.coral:M.teal);f.position.set(Math.cos(a)*(R+.42),.22,Math.sin(a)*(R+.42));f.rotation.set(Math.PI,-a,0);g.add(f)}add(g)}
 function effects(){
  const mk=(n,r,c,o)=>{const m=new T.InstancedMesh(new T.SphereGeometry(r,10,8),new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,fog:false}),n);m.count=0;m.frustumCulled=false;scene.add(m);return m};
  dots=mk(160,.075,'#fffdf0',.9);arc=mk(24,.13,'#fff6dc',1);
@@ -86,12 +99,13 @@ export function build(L){level=L;dress(L);if(stat)drop(stat);stat=new T.Group();
   else if(k==='jelly'){const m=add(box(...s.slice(0,6),M.jelly));m.userData.jelly=0;m.userData.y=m.position.y}
   else if(k==='hay')add(box(...s.slice(0,6),M.hay,2.4));
   else {add(box(...s.slice(0,6),M.brick,3));add(box(x0-.12,y1-.02,z0-.12,x1+.12,y1+.14,z1+.12,M.trim))}}
- (look?look.decor:decor)(L,add);nest(L.nest,NEST.r,add);if(L.cuckoo)nest(L.cuckoo,CUCKOO,add,true);
+ (look?look.decor:decor)(L,add);nest(L.nest,L.nestR||NEST.r,add);if(L.nestR>NEST.r)ribbon(L.nest,L.nestR+NEST.wall/2,add);if(L.cuckoo)nest(L.cuckoo,CUCKOO,add,true);
  // cork: a framed board; tiles out of the portals' reach are grey
  cork=L.cork.map((k,ci)=>{const f=frame(L,{c:ci,a:0,b:0}),g=new T.Group();g.position.copy(arr(f.o));g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(arr(f.r),arr(f.u),arr(f.n)));add(g);
-  const tiles=new T.Group(),nx=Math.round(k.hr*2),ny=Math.round(k.hu*2),tw=k.hr*2/nx,th=k.hu*2/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=-k.hr+tw*(i+.5),b=-k.hu+th*(j+.5),t=box(a-tw/2,b-th/2,0,a+tw/2,b+th/2,.035,inRange(L,{c:ci,a,b})?M.cork:M.corkFar,2);tiles.add(t)}g.add(weld(T,tiles)); // one mesh for each colour of tile
+  const tiles=new T.Group(),nx=Math.round(k.hr*2),ny=Math.round(k.hu*2),tw=k.hr*2/nx,th=k.hu*2/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=-k.hr+tw*(i+.5),b=-k.hu+th*(j+.5),t=box(a-tw/2,b-th/2,0,a+tw/2,b+th/2,.035,!inRange(L,{c:ci,a,b})?M.corkFar:L.near&&!inRange({...L,range:L.near},{c:ci,a,b})?M.corkNew:M.cork,2);tiles.add(t)}g.add(weld(T,tiles)); // one mesh for each colour of tile
   for(const [a,b,c,d] of [[-k.hr-.12,-k.hu-.12,k.hr+.12,-k.hu],[-k.hr-.12,k.hu,k.hr+.12,k.hu+.12],[-k.hr-.12,-k.hu,-k.hr,k.hu],[k.hr,-k.hu,k.hr+.12,k.hu]])g.add(box(a,b,0,c,d,.08,M.coral));
   const hit=new T.Mesh(new T.PlaneGeometry(k.hr*2+1,k.hu*2+1),new T.MeshBasicMaterial({visible:false}));hit.position.z=.05;hit.userData.c=ci;g.add(hit);return hit});
+ cat.userData.boost.visible=L.power>1;feet.on=!!L.bouncy;
  ports.forEach(p=>drop(p.g));ports=(L.portals||[]).map((_,i)=>portal(i));
  cans.forEach(drop);cans=(L.cans||[]).map((c,i)=>{const kind=c[3]||'small',g=window.SIM.THINGS[kind].breaks?breakable(KIT,place,kind,i,window.SIM.thing(c)):bake(KIT,look?look.can(i,kind):rooftop(KIT,i,kind));
   scene.add(g);return g});
@@ -117,7 +131,7 @@ function cuckooBird(g,R){const ball=(r,m,x,y,z,sx,sy)=>{const o=new T.Mesh(new T
 export function wobble(p){let near=null,bd=1.2;stat.children.forEach(m=>{if(m.userData.jelly===undefined)return;m.geometry.boundingBox||m.geometry.computeBoundingBox();const d=m.geometry.boundingBox.distanceToPoint(tmp.fromArray(p).sub(m.position));if(d<bd){bd=d;near=m}});if(near)near.userData.jelly=1}
 function shiver(t,dt){stat.children.forEach(m=>{const u=m.userData;if(!u.jelly)return;u.jelly=u.jelly<.02?0:u.jelly*Math.exp(-3*dt);const k=1+u.jelly*.07*Math.sin(t*26);m.scale.set(2-k,k,2-k)})}
 // sun has rays, moon is a crescent, so colour is never the only clue
-function portal(i){const g=new T.Group(),col=i?MOON:SUN,face=new T.Mesh(new T.CircleGeometry(HOLE,40),new T.MeshBasicMaterial({map:i?TX.moon:TX.sun}));face.position.z=.06;
+function portal(i){const HOLE=holeOf(level),g=new T.Group(),col=i?MOON:SUN,face=new T.Mesh(new T.CircleGeometry(HOLE,40),new T.MeshBasicMaterial({map:i?TX.moon:TX.sun}));face.position.z=.06;
  const rm=std({color:col,emissive:col,emissiveIntensity:.35,roughness:.4}),rim=new T.Mesh(new T.TorusGeometry(HOLE,.1,10,44),rm);rim.position.z=.08;g.add(face,rim);
  if(i){const s=new T.Shape();s.absarc(0,0,.44,.75,Math.PI*2-.75,false);s.quadraticCurveTo(-.12,0,Math.cos(.75)*.44,Math.sin(.75)*.44);const c=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.08,bevelEnabled:false}),rm);c.position.set(HOLE*.78,HOLE*.78,.08);c.rotation.z=.6;g.add(c)}
  else for(let k=0;k<12;k++){const a=k*Math.PI/6,c=new T.Mesh(new T.ConeGeometry(.12,.32,4),rm);c.position.set(Math.cos(a)*(HOLE+.24),Math.sin(a)*(HOLE+.24),.08);c.rotation.z=a-Math.PI/2;g.add(c)}
@@ -194,6 +208,7 @@ export function draw(s,dt){if(!calm)shiver(s.t,dt);
  birds.forEach(b=>b.root.visible=false);
  if(s.balls){birds[0].root.visible=true;birds[0].update(s.balls,s.mood,s.t,s.vel,dt);birdPlanes[0].copy(FAR);
   if(s.hole!==null&&s.fr.length){const a=s.fr[s.hole],b=s.fr[1-s.hole],K=carry(a,b);birdPlanes[0].setFromNormalAndCoplanarPoint(arr(a.n),arr(a.o));birdPlanes[1].setFromNormalAndCoplanarPoint(arr(b.n),arr(b.o));birds[1].root.visible=true;birds[1].update(s.balls.map(K.pt),s.mood,s.t,K.vec(s.vel),dt)}}
+ springs(s);
  cans.forEach((c,i)=>{const q=s.cans[i];if(!q)return;c.visible=!q.gone;c.position.fromArray(q.p);c.rotation.set(q.rot*.7,0,q.rot)});
  const near=s.follow?5:2.5;spots(dots,s.trail.filter(p=>!(s.follow&&Math.hypot(p[0]-s.follow[0],p[1]-s.follow[1],p[2]-s.follow[2])<1.4)&&Math.hypot(p[0]-C.pos.x,p[1]-C.pos.y,p[2]-C.pos.z)>near));spots(arc,s.arc,(i,n)=>1-.6*i/n);
  const n=Math.min(70,s.bits.length);for(let i=0;i<n;i++){const b=s.bits[i],k=Math.min(1,b.life*2);obj.position.fromArray(b.p);obj.rotation.set(b.a,b.a*1.3,0);b.star?obj.scale.setScalar(.12*k):obj.scale.set(.2*k,.02,.075*k);obj.updateMatrix();bits.setMatrixAt(i,obj.matrix);bits.setColorAt(i,col.set(b.col))}bits.count=n;bits.instanceMatrix.needsUpdate=true;if(bits.instanceColor)bits.instanceColor.needsUpdate=true;

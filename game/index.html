@@ -47,6 +47,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #flock button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
 #tray{display:grid;grid-template-columns:repeat(2,minmax(134px,1fr));gap:6px;margin-top:6px;padding:8px;background:#2a2140e6;border-radius:18px}
 #tray button{min-height:52px;background:var(--plum)}
+#flock{max-height:calc(100% - 28px);overflow:auto;border-radius:14px}
+#kit{margin-top:6px}
+#gear{display:grid;gap:6px;width:292px;max-width:calc(100vw - 28px);margin-top:6px;padding:10px;background:#2a2140e6;border-radius:18px}
+#gear p{margin:0 4px;font-size:15px}
+#gear button{display:grid;grid-template-columns:28px 1fr;gap:0 10px;align-items:center;text-align:left;background:var(--plum);padding:5px 12px;line-height:1.15}
+#gear button b{font-weight:800}#gear button span{grid-column:2;font-size:14px}
+#gear #allgear{display:block;text-align:center}
+#flock #gear i{grid-row:1/3;width:28px;height:28px;border:3px solid currentColor;border-radius:9px;background:none;display:grid;place-items:center;font:800 18px/1 system-ui}
 #flock i{width:22px;height:22px;border-radius:50%;background:var(--b);border-top:7px solid var(--t);flex:none}
 /* each bird's body and trim color, for the picker and the birds left */
 .scrap{--b:#8aa197;--t:#1f9a86}.noodle{--b:#24aca1;--t:#ffd257}.mop{--b:#ee443a;--t:#ff9d2e}.dumpling{--b:#f6e7c8;--t:#d3b27c}.duchess{--b:#fbf7f4;--t:#a98bdc}.zip{--b:#9a63e2;--t:#ffe45c}
@@ -86,7 +94,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
   <div id="lift" role="slider" tabindex="0" aria-label="Angle" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="80"><i></i></div>
-  <div id="flock"><button id="bird" aria-expanded="false" aria-controls="tray"><i></i><span></span></button><div id="tray" role="group" aria-label="Choose a bird" hidden></div></div>
+  <div id="flock"><button id="bird" aria-expanded="false" aria-controls="tray"><i></i><span></span></button><div id="tray" role="group" aria-label="Choose a bird" hidden></div>
+    <button id="kit" aria-expanded="false" aria-controls="gear"></button><div id="gear" role="group" aria-labelledby="gearT" hidden><p id="gearT"></p></div></div>
   <div id="side"><button id="look" aria-pressed="false">Look around</button>
     <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
   <div id="cams" role="group" aria-label="Camera" hidden>
@@ -104,16 +113,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="go">Launch</button>
 </footer>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="worlds/w1.js?v=19"></script>
-<script src="worlds/w2.js?v=19"></script>
-<script src="worlds/w3.js?v=19"></script>
-<script src="worlds/w4.js?v=19"></script>
-<script src="worlds/w5.js?v=19"></script>
-<script src="worlds/w6.js?v=19"></script>
-<script src="levels.js?v=19"></script>
-<script src="lines.js?v=19"></script>
-<script src="sim.js?v=19"></script>
-<script src="sounds.js?v=19"></script><script src="sound.js?v=19"></script>
-<script type="module" src="main.js?v=19"></script>
+<script src="worlds/w1.js?v=20"></script>
+<script src="worlds/w2.js?v=20"></script>
+<script src="worlds/w3.js?v=20"></script>
+<script src="worlds/w4.js?v=20"></script>
+<script src="worlds/w5.js?v=20"></script>
+<script src="worlds/w6.js?v=20"></script>
+<script src="levels.js?v=20"></script>
+<script src="lines.js?v=20"></script>
+<script src="sim.js?v=20"></script>
+<script src="sounds.js?v=20"></script><script src="sound.js?v=20"></script>
+<script type="module" src="main.js?v=20"></script>
 </body>
 </html>
