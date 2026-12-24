@@ -1,7 +1,7 @@
 // What each bird says on screen.
 // Every list is dealt like cards: a line doesn't come back until the bird has said all the others.
 // Keep lines short (36 characters at most), kind to the player, and never about being hurt.
-//   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air.
+//   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air. smash: broke a window or a bottle, pie: hit a pie.
 //   hook: Noodle's neck has caught the edge of a nest. huff: Scrap stopped short and is stamping about it.
 //   still: landed, near: landed close to the nest, gone: fell off the roof, time: took too long.
 //   cuckoo: in a hidden cuckoo nest. win: in the nest, first: in on the first try, empty: no birds left.
@@ -12,6 +12,8 @@ const LINES={
   huff:['Hmph!','Unacceptable!','I demand a redo!','The nest moved!','This roof is wrong!','Stomp! There.','Not! My! Fault!'],
   bump:['Rude.','Who put a wall there?','I meant to do that.','Oof. Politely, oof.','That wall started it.','Excuse me!','I am filing a complaint.','Bouncy. I hate bouncy.','Watch the feathers!','Again with the walls.','I have a lawyer. He is a goose.','That wall has a bad attitude.','Boo. Boo to this wall.'],
   cans:['Litter! Everywhere!','Not my cans.','I am not cleaning that up.','Strike.','Who drinks this much soup?'],
+  smash:['Was that expensive?','I did not see that.','Put it on my bill.','It was open. Now it is.'],
+  pie:['Who bakes on a day like this?','Needs salt.','I ordered soup.','Fine. One bite.'],
   portal:['I do not trust this.','That tickled. Stop it.','Doors. Use doors.','Where was I? Where am I?','My tail is still back there.','I left my dignity in there.','Nobody warned me it was cold.','I want to speak to the portal.','Who designed this? A donut?'],
   loop:['I have seen this floor before.','Is this my life now?','Hello again, ceiling.','Round and round. Wonderful.','I would like to get off.'],
   still:['Meant to do that.','The roof was in my way.','Again. But with more style.','Ten out of ten landing.','Who put that there?','I was just looking around.','This is my nest now.','I live here. Go away.','The floor and I are friends.','I call this one modern art.','Do not write that down.','Gravity cheated.','I was resting my wings.','Nobody saw that. Good.','I am not sulking. This is my back.','I had this look planned.','Talk to the tail.','I will be telling my mother.'],
@@ -26,6 +28,8 @@ const LINES={
   wait:['Is it my turn? What is a turn?','I like this big spoon.','Are we there yet?','I forgot what we are doing.','Hello, cloud.','What does this lever do?','My neck is over here. Hi, neck!','I am ready! For what?','I have a neck AND a chin? Wow.','Where does my neck stop?','I named the spoon Kevin.','Is that bird on my shoulder me?'],
   bump:['Oh! A wall!','Hi, wall!','Was that the sky?','I found something hard!','Boing? Boing!','Which way is up?','I think I turned left.','Was that me?','Hello! I am also a wall!','Did my head arrive yet?','My brain went ding!'],
   cans:['New friends!','They fell over. Me too!','Is it music time?','Hello, tiny barrels.'],
+  smash:['The air was hard!','I found a door!','It was there. Now it is not!','So sparkly!'],
+  pie:['Warm! Why warm?','My face is delicious!','I love this puddle!','Is it my birthday?'],
   portal:['I was there. Now I am here!','Which one am I?','Is it tomorrow?','The wall ate me! Nice wall.','My neck went first!','Do that again! What was that?','My feet are still in yesterday!','Hi, me! Bye, me!'],
   hook:['My neck found something!','Wait. I am stuck. Yay!','Who is holding my neck?','I got here first! Partly.'],
   loop:['There is that floor again!','Am I winning?','I keep meeting myself.','So many ceilings today.'],
@@ -41,6 +45,8 @@ const LINES={
   wait:['Launch me launch me launch me!','I licked the spoon.','Fluff is ready!','Bleh! That is my hello.','I am 90 percent fluff.','Do I look fast? I feel fast.','Tongue out. Wings out. Go!','I washed for this! No I did not.','I licked my own eyebrow!','Watch me spin! Watch! Watch!','I can taste the clouds from here!','My tongue has a tongue! No? No.'],
   bump:['Floof!','I licked that wall!','Again! Again!','Tastes like brick!','Boingy boing!','Fluff power!','Blehhh!','Bonk is my middle name!','Splat is my favorite sound!','I bonked it with my tongue!','Ha! That wall is ticklish!'],
   cans:['Clang clang! I am a band!','I licked all three!','Crash! Best part!','Dibs on the soup!'],
+  smash:['Do it again!','Crunchy air!','Surprise! It is me!','Ta-da!'],
+  pie:['Pie! Pie! Pie!','Best crash ever!','Saved you some! No I did not!','Mmm, face pie!'],
   portal:['Tastes like Tuesday!','Whoosh goes the fluff!','My tongue got there first!','Zoop!','I came out fluffier!','Spit me out again!','Bleh! Portal flavor!','I sneezed and now I am here!'],
   loop:['Fluff cycle!','Spin me dry!','Weeeee! Weeeee! Weeeee!','I am a laundry!'],
   still:['Ta-da! Splat!','I swept the roof for you!','Tongue landed first!','I am a rug now.','Did you see my fluff?','That was a floor hug!','Bleh! Dusty. Delicious.','I meant to mop that.','Fluff down! Fluff down!','Can I do it backwards next?','Ha ha ha! Floor!','Kicky feet! Kicky feet!','I fell on my giggle!','Tickle my belly! Quick!'],
@@ -55,6 +61,8 @@ const LINES={
   wait:['Zzz. Oh. Is it morning?','Wake me when we land.','Five more minutes.','This spoon is a good bed.','I am resting my beak.','Zzzzz.','Did somebody say nap?','Ready. In a minute.','I am not tipping. The world is.','Yaaaaawn. Sorry. Yaaaawn.','I count sheep. They count me.','Shh. My feet are asleep.'],
   bump:['Mmf. Who moved my pillow?','Zzz. Huh?','That wall is quite soft. No.','Thud. Goodnight.','I was having a dream!','Still asleep. Nearly.','Squish.','Do not wake me.','Snooze button!','I will dent that later.','Boing. Zzz. Boing.'],
   cans:['Shh! I am sleeping!','Too loud. Too many cans.','Was that my alarm clock?','Strike. Yawn.'],
+  smash:['I will nap through this.','Who put that there? Yawn.','So loud. So sparkly.','I dreamed of a window.'],
+  pie:['A warm pillow.','Pie, then nap.','Mmm. Bedtime snack.','Wake me for seconds.'],
   portal:['I dreamed this part.','Cold side of the pillow!','Was that a door or a yawn?','Zzz. New place. Zzz.','Good. Shorter walk.','Zzz. Who turned the wall on?','Sleepwalking. Sleepflying.'],
   loop:['Round and round. So sleepy.','Counting floors. Four, five.','This is how I fall asleep.','Rock-a-bye me.'],
   still:['I will sleep here, then.','Rolled right into a nap.','Comfy. Lumpy. Comfy.','Stop the roof, I am parked.','Goodnight, roof.','That was a long roll.','I roll. It saves walking.','Zzz. Did I win?','Do not get up. I will not.','Bedtime.','Zzz. Honk. Zzz.','I am a loaf. Loaves do not move.','Tuck the roof around me.','My feet are still running. Zzz.'],
@@ -69,6 +77,8 @@ const LINES={
   wait:['One does not wait.','Is this spoon even polished?','My good side, please.','Do mind the feathers.','I was told there was a carriage.','You may launch me. Gently.','Stand back. Admire. Good.','This view is acceptable.','One wave. Just the one.','Paint me like this. Hurry.','I smell of roses. And bread.','Do not look at me. Look at me!'],
   bump:['How rude!','Do you know who I am?','Not the tail!','I shall write a letter.','Walls should bow.','Unhand me, brick!','Well, I never!','That was a curtsy.','That brick is not invited!','My tail has fainted!','I shall tell my butler!'],
   cans:['Somebody tidy this up.','My trumpets have arrived.','I do not do recycling.','Such common cans.'],
+  smash:['I never liked that one.','A grand entrance!','Send the butler.','One does not use doors.'],
+  pie:['Not on my feathers!','Where is my fork?','A little dry, darling.','I shall have the recipe.'],
   portal:['A private entrance. Good.','My tail needs its own door.','Finally, a proper door.','Fashionably elsewhere.','Do not crease me!','I arrive twice. Naturally.','Announce me! Both of me!','I left a glove in there.'],
   loop:['I am making an entrance. Again.','A lady never spins. Oh.','This is a very odd ballroom.','Yes, yes, I have seen that.'],
   still:['I meant to arrive here.','A lady never misses.','This roof is beneath me.','Roll out the carpet. Here.','I am posing. Obviously.','Was anyone looking?','I shall call it a bow.','My crown is not crooked.','Somebody fetch my chair.','I float. The ground rushed.','Speak to my tail.','I am not peeking. You peeked.','I shall be fainting now. Watch.','No photographs of this one.'],
@@ -83,6 +93,8 @@ const LINES={
   wait:['Bzzt! Ready! Ready! Ready!','I touched a sock. Look at me!','Is my hair up? It feels up.','Do not rub me on the carpet.','I had one crumb. ONE CRUMB.','My feathers are humming.','Go? Go! Go? Go!','I can hear the color blue.','HiHiHiHiHi! Hi!','I counted to a million! Twice!','Hold on. Charging. Hold on. POP!','Look here! No, here! No, HERE!'],
   bump:['Zap!','Bzzt! Hello, wall!','Crackle!','That tickles! Again!','Static hug!','Boop! Zing!','I made a spark! Maybe!','Pop!','ZIP! ZAP! ZOP!','I bumped it before I got there!','Bzzzoing!'],
   cans:['Cling! They like me!','Clang! Zing! Ding!','Metal! My favorite!','I am a can magnet!'],
+  smash:['Zing! Crash! Zing!','Oops-oops-oops!','Did you see? Did you see?','Fast! Too fast!'],
+  pie:['Pie-pie-pie!','Sticky! Zappy! Sticky!','Mmm! Next! Next!','Extra sparks, please!'],
   portal:['It pulled me in! ZIP!','Zwoop!','Portals love me!','I am in two places! Bzzt!','That one was fizzy!','My hair went first!','Zoop! I am toast! Warm toast!','That one licked me! Bzzt!'],
   loop:['Faster! Faster! Bzzzzt!','I am charging up!','Wheeee-zap! Wheeee-zap!','I am a battery now!'],
   still:['Fzzzt. Out of juice.','I stuck to it!','Did I leave a mark?','That was a big zap!','The floor is a balloon!','My hair is still going.','Ta-da! Crackle!','I am stuck to the roof!','Recharging. Beep.','Again! I have sparks left!','Low battery. Bee. Boo. Bzz.','Jump-start me! Any sock will do!','Fzz. Fzz. POP! I am back!','I ran out of zoom!'],

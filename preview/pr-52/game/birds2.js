@@ -2,7 +2,7 @@
 // To change their looks, edit this file only; the physics never reads it.
 // Built facing +z at the concept model's size, then turned and shrunk to fit the balls in sim.js.
 import * as T from './lib/three.min.js';
-import {parts,face,stick,pose,spring,knock,gaze,GAPE,fuzz,V,Y,clamp} from './birds.js?v=17';
+import {parts,face,stick,pose,spring,knock,gaze,GAPE,fuzz,V,Y,clamp} from './birds.js?v=18';
 const {BIRDS}=window.SIM,SIZE=.7,A=V(),B=V(),C=V(),D=V();
 
 /* ---- shared by the birds here ---- */

@@ -37,6 +37,12 @@ After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old c
 
 Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to check that each level, secret level and cuckoo nest can be reached, and that level 5 needs a mid-flight portal move. `node tests/game-ui-test.js` plays the game with touch at iPad size. `node tests/game-worlds-test.js 2` and `node tests/game-worlds-ui-test.js` do the same for World 2 on; a new world adds its proofs to the lists at the top of each.
 
+## Things to knock over
+
+Every level has some, listed in its `cans` (see `levels.js`). `sim.js` holds their weights in `THINGS`: small ones barely slow a bird, `big` and `hang` ones do, and `bottle`, `pie` and `pane` (a window) break. `themes.js` draws the ones that fall and `things.js` the ones that break, to suit each world's place and time: glass where people had it, paper windows on the Great Wall, matting and cloth at the pyramid and Machu Picchu (those two are a best guess).
+
+Some stand across the way to the nest. After moving any, run the tests: a thing in the wrong place can make a level too hard for one bird, or hand out a lucky win.
+
 ## Sounds
 
 Each bird has its own voice: a table in `VOICES` (sound.js) with calls for launch, bumps, flying, missing, winning, waiting and falling, made only from that bird's own clips. Scrap squawks, scolds and mutters; Noodle honks upwards like a question; Mop laughs like a kookaburra and squawks like a parrot; Dumpling coos and hoots, low and slow; Duchess gives peacock calls and toots; Zip chirps and chatters very fast. Every call must be a real bird noise, and no two birds share a clip (a test checks). Flaps, bumps, straw, cans and the hidden cuckoo are shared. A new bird needs its own table and clips.
