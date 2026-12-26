@@ -2,7 +2,7 @@
 // No browser needed. Run one world with: node tests/game-worlds-test.js 2, and add upgrades with: node tests/game-worlds-test.js 2 all, or: 2 nest,portal
 const {Worker,isMainThread,workerData,parentPort}=require('worker_threads'),fs=require('fs'),path=require('path');
 const S=require('../game/sim.js'),dir=path.join(__dirname,'../game/worlds');
-const arg=isMainThread?process.argv[3]||'':workerData,GEAR=arg==='all'?Object.keys(S.GEAR):arg?arg.split(','):[];if(GEAR.some(k=>!S.GEAR[k]))throw Error('no such upgrade: '+arg);
+const arg=isMainThread?process.argv[3]||'':workerData,GEAR=arg==='all'?S.UPGRADES:arg==='quirks'?Object.keys(S.QUIRK):arg?arg.split(','):[];if(GEAR.some(k=>!S.UPGRADES.includes(k)))throw Error('no such upgrade: '+arg);
 const only=isMainThread?+process.argv[2]:0,WORLDS=fs.readdirSync(dir).filter(f=>/^w\d+\.js$/.test(f)).map(f=>require(path.join(dir,f))).filter(w=>w.id>1&&(!only||w.id===only)).sort((a,b)=>a.id-b.id);
 const BIRDS=Object.keys(S.BIRDS||{scrap:1}),P=a=>(a||[]).map(([c,a,b])=>({c,a,b})),find=id=>S.equip(WORLDS.flatMap(w=>w.levels).find(l=>l.id===id),GEAR);
 // bigger portals may need to sit a little further in from the edge, as they do in the game

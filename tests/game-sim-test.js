@@ -2,7 +2,7 @@
 // With upgrades: node tests/game-sim-test.js all, or: nest,portal. Then only the levels are flown, not the rules.
 const {Worker,isMainThread,workerData,parentPort}=require('worker_threads');
 const S=require('../game/sim.js'),ALL=require('../game/levels.js'),LV=ALL.filter(l=>l.world===1),at=id=>LV.findIndex(l=>l.id===id);const {v3}=S;
-const arg=isMainThread?process.argv[2]||'':workerData,GEAR=arg==='all'?Object.keys(S.GEAR):arg?arg.split(','):[],TOP=GEAR.includes('power')?S.GEAR.power.v:1;if(GEAR.some(k=>!S.GEAR[k]))throw Error('no such upgrade: '+arg);
+const arg=isMainThread?process.argv[2]||'':workerData,GEAR=arg==='all'?S.UPGRADES:arg==='quirks'?Object.keys(S.QUIRK):arg?arg.split(','):[],TOP=GEAR.includes('power')?S.GEAR.power.v:1;if(GEAR.some(k=>!S.UPGRADES.includes(k)))throw Error('no such upgrade: '+arg);
 const fit=(L,ps)=>ps.reduce((o,p)=>[...o,S.snap(L,p.c,p.a,p.b,o[0])||p],[]);
 const P=a=>a.map(([c,a,b])=>({c,a,b}));
 // fly one shot; after `loops` portal trips move the moon portal to `to`, the way a player would
