@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 (Civilization cards batch 11)
+- 28 civilization cards: Sweden, Denmark, Poland, Lithuania, Hungary, Armenia, Georgia, Serbia, Scotland, Crown of Aragon, Prussia, Germany, Italy, Bulgaria, Mossi Kingdoms, Nepal, Bhutan, Siam, Anuradhapura, Oman, Burma, Mexico, Haiti, Canada, Liberia, Brazil, Philippines, Netherlands. Every fact checked against two online sources; lines with only one source were dropped. Wave 1 civilization goal reached: 150 civ cards, 361 cards in all.
+- SW cache hq-v48.
+
 ## 2026-12-22 (Geography search box)
 - Search box at the top of Geography finds any place, people or person card by name (accents and ʻokina ignored, best match first) and opens it. Tests: tests/geo-search-test.js. SW cache hq-v47.
 
