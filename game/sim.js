@@ -102,7 +102,7 @@ const BIRDS={
  scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{huff:[1.1,.6],more:{huff:[1.7,1.5,1.3],hop:1.1}}),
  noodle:bird('Noodle',NOODLE,NOODLE_RODS,[['chest','rump',.2],['head','rump',.55],['head','chest',.5],['head','neck',.3],['neck2','chest',.3],['neck3','chest',.36],['neck3','rump',.4],['neck2','rump',.36],['neck','rump',.3],
    ['kneeL','chest',.35],['kneeL','rump',.35],['kneeR','chest',.35],['kneeR','rump',.35],['footL','rump',.4],['footR','rump',.4],['tipL','chest',.38],['tipR','chest',.38],['footL','footR',.2]],
-  [['head',2.2,0],['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{hook:['head','neck3','neck2'],more:{arm:{fast:16,sprung:1.2,low:-.4,over:2.2,grab:.7}}}),
+  [['head',2.2,0],['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{hook:['head','neck3','neck2'],more:{arm:{fast:16,low:-.4,over:2.2,grab:.6}}}),
  mop:bird('Mop',MOP,MOP_RODS,[['chest','rump',.1],['kneeL','chest',.55],['kneeL','rump',.55],['kneeR','chest',.55],['kneeR','rump',.55],['footL','rump',.6],['footR','rump',.6],['footL','chest',.6],['footR','chest',.6],['tipL','chest',.6],['tipR','chest',.6],['footL','footR',.2]],
   [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.76,drag:.2,more:{boing:.88,drag:.12},flap:[['tipL',1],['tipR',1]]}),
  dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9988,give:.5,more:{roll:.9996},flap:[['tipL',1],['tipR',1]]}),
