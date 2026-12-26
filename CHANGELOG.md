@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 (English: offline dictionary and thesaurus)
+- New Dictionary section in Homework help > English (parents can hide it per kid). Type a word to get its meaning, an example, words that mean the same and opposites; tap any of those to look it up. Read aloud and "Add to my study cards" (a "Dictionary words" deck).
+- Built in, always offline: 275 school words with simple meanings written for HW-quest, by grade band (K–2, 3–5, 6–8, 9–12), including their / there / they're-type words (tools/dict/school*.js → dict/school.js).
+- Full dictionary: about 147,000 words and phrases from WordNet 3.1 (© Princeton University, free to use with credit; dict/WORDNET-LICENSE.txt). Looked up as needed when online, or saved once as an offline pack (25.1 MB, its own cache "hq1dictc", in the Dictionary and in Parent > Family & data). Senses WordNet tags as slang, disparaging, obscene or ethnic slurs, crude words and their phrases are left out.
+- Spelling help ("Did you mean…?", swapped letters count as one change) and base words (happier → happy, children → child, running → run).
+- Offline packs are now one shared mechanism (maps + dictionary). Build with `node tools/build-dict.js <WordNet dict dir>` (see the tool's header).
+- Tests: tests/dictionary-test.js (30); english, usage and offline-pack tests updated. SW cache hq-v49.
+
 ## 2026-12-23 (Civilization cards batch 11)
 - 28 civilization cards: Sweden, Denmark, Poland, Lithuania, Hungary, Armenia, Georgia, Serbia, Scotland, Crown of Aragon, Prussia, Germany, Italy, Bulgaria, Mossi Kingdoms, Nepal, Bhutan, Siam, Anuradhapura, Oman, Burma, Mexico, Haiti, Canada, Liberia, Brazil, Philippines, Netherlands. Every fact checked against two online sources; lines with only one source were dropped. Wave 1 civilization goal reached: 150 civ cards, 361 cards in all.
 - SW cache hq-v48.

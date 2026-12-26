@@ -1,0 +1,87 @@
+// Homework help > English > Dictionary: school words, full dictionary, spelling help, thesaurus, study cards, offline pack.
+const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..');const PORT=8844;
+const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
+const vault={};const sha=t=>crypto.createHash('sha256').update(t,'utf8').digest('hex');
+function rpc(fn,a){const v=vault[a.p_fid];
+ if(fn==='hwq_get')return v&&v.h===sha(a.p_token)?[{blob:v.blob,version:v.version}]:[];
+ if(fn==='hwq_put'){if(!v){if(a.p_version!==0)return -1;vault[a.p_fid]={h:sha(a.p_token),blob:a.p_blob,version:1};return 1}
+  if(v.h!==sha(a.p_token))throw 'access denied';if(v.version!==a.p_version)return -1;v.blob=a.p_blob;v.version++;return v.version}}
+let pass=0,fail=0;const R_=[];function check(name,ok,info){R_.push((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++}
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const T=dk(new Date()),Y=dk(new Date(Date.now()-86400000)),TM=dk(new Date(Date.now()+86400000));
+const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:{}};
+(async()=>{const b=await chromium.launch();const pages=[];
+ async function dev(seed){const c=await b.newContext({...devices['iPad Pro 11']});
+  await c.route('https://tjzxrhsruhgssqzztpfk.supabase.co/**',async r=>{const fn=r.request().url().split('/').pop();try{await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rpc(fn,JSON.parse(r.request().postData())))})}catch(e){await r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:String(e)})})}});
+  await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
+  await c.addInitScript(sd=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(sd&&!localStorage.getItem('hq1seeded')){localStorage.setItem('hq1',JSON.stringify(sd));localStorage.setItem('hq1seeded','1')}},seed||null);
+  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(`http://localhost:${PORT}/`);await p.waitForTimeout(700);pages.push(p);return p}
+ const w=(p,ms)=>p.waitForTimeout(ms||150);
+ const has=async(p,s)=>!!(await p.$(s));
+ const L=p=>p.evaluate(()=>JSON.parse(localStorage.hq1));
+ const coins=p=>p.textContent('#coins').then(Number);
+ const eng=async(p,sec)=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=english]');await w(p);if(sec&&await p.$(`[data-e=${sec}]`)){await p.click(`[data-e=${sec}]`);await w(p)}};
+ const unlock=async p=>{await p.click('#tabs button[data-t=parent]');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await w(p,250)}};
+ const G=(p,f,a)=>p.evaluate(f,a);
+ const geo=async p=>{await p.click('#tabs button[data-t=help]');await w(p);await p.click('.hSub [data-h=geography]');await w(p,2500)};
+ const until=async(p,f,ms)=>{for(let i=0;i<(ms||15000)/250;i++){if(await f())return true;await w(p,250)}return false};
+ const res=p=>p.textContent('#dRes');
+ const look=async(p,word)=>{await p.fill('#dIn',word);await p.click('#dF button');await until(p,async()=>!/Looking it up/.test(await res(p)),15000);await w(p,150)};
+ const dict=async p=>{await eng(p,'dict');await until(p,async()=>!!(await p.$('#dIn')),8000)};
+ const school=[...require(path.join(root,'tools/dict/school1.js')),...require(path.join(root,'tools/dict/school2.js')),...require(path.join(root,'tools/dict/school3.js'))];
+ check('school words cover every grade band',school.length>=200&&[2,5,8,12].every(b=>school.filter(e=>e[2]===b).length>=30),school.length);
+ const man=JSON.parse(fs.readFileSync(path.join(root,'dict/pack.json'),'utf8'));
+ check('dictionary pack list matches the files',man.files.every(f=>fs.existsSync(path.join(root,f.u))&&fs.statSync(path.join(root,f.u)).size===f.b)&&man.files.some(f=>f.u==='dict/full/words.json'));
+ const rot=x=>x.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+ const bad=['shpx','fuvg','phag','avttre','fyhg'].map(rot);
+ const wl=JSON.parse(fs.readFileSync(path.join(root,'dict/full/words.json'),'utf8'));
+ check('blocked words are not in the full dictionary',bad.every(x=>!JSON.parse(fs.readFileSync(path.join(root,'dict/full/'+x[0]+'.json'),'utf8'))[x])&&!bad.some(x=>wl.includes(x)));
+ const A=await dev(BASE);A.on('dialog',d=>d.accept());await dict(A);
+ check('English has a Dictionary section',await has(A,'[data-e=dict][aria-pressed=true]')&&await has(A,'#dIn'));
+ check('says how many school words are built in and shows a word of the day',(await A.content()).includes(school.length+' school words')&&/Word of the day/.test(await res(A)));
+ await look(A,'happy');
+ check('school word: simple meaning, example, grade band',/Feeling good and glad\./.test(await res(A))&&/grades K–2/.test(await res(A))&&/Maya was happy/.test(await res(A)));
+ check('thesaurus: words that mean the same and opposites',/Words that mean the same:[\s\S]*glad/.test(await res(A))&&/Opposites:[\s\S]*sad/.test(await res(A)));
+ await A.click('[data-dict=more]');await w(A,300);
+ check('More meanings shows the full dictionary senses',/More meanings/.test(await res(A))&&(await A.$$('.dMore p b')).length>=2);
+ await A.click('#dRes [data-dict=look][data-w=glad]');await until(A,async()=>(await A.textContent('.dEntry h2').catch(()=>''))==='glad',8000);
+ check('tapping a synonym looks it up',(await A.textContent('.dEntry h2'))==='glad');
+ await look(A,'happier');check('finds the base word of an inflected form (happier → happy)',(await A.textContent('.dEntry h2'))==='happy');
+ await look(A,'children');check('irregular forms too (children → child)',(await A.textContent('.dEntry h2'))==='child');
+ await look(A,'running');check('running: its own entry plus a Base word link to run',(await A.textContent('.dEntry h2'))==='running'&&await has(A,'#dRes [data-w=run]'));
+ await look(A,'photosynthesis');check('upper-grade school word',/plants use sunlight/.test(await res(A))&&/grades 6–8/.test(await res(A)));
+ await look(A,'hapy');check('misspelling gets "Did you mean" with the right word',/Did you mean/.test(await res(A))&&await has(A,'#dRes [data-w=happy]'));
+ await look(A,'becuase');check('common misspelling: becuase → because',await has(A,'#dRes [data-w=because]'));
+ await look(A,'thier');check('thier → their, with a note on their / there / they\'re',await has(A,'#dRes [data-w=their]'));
+ await look(A,'their');check('little words have their own meanings',/Belonging to them/.test(await res(A))&&/determiner/.test(await res(A)));
+ await look(A,bad[0]);check('a blocked word is not found or suggested',/No word/.test(await res(A))&&!(await A.$$eval('#dRes [data-w]',b=>b.map(x=>x.dataset.w))).some(x=>bad.includes(x)));
+ await look(A,'zebra');check('any word when online, from the full dictionary',(await A.textContent('.dEntry h2'))==='zebra');
+ await look(A,'analyze');await A.click('[data-dict=study]');await w(A,300);
+ const deck=(await L(A)).decks?.find(d=>d.name==='Dictionary words');
+ check('Add to my study cards makes a Dictionary words deck',!!deck&&deck.subj==='English'&&deck.cards.some(c=>c.f==='analyze'&&/look closely/.test(c.b)),deck);
+ await A.click('[data-dict=study]');await w(A,200);check('no duplicate study card',(await L(A)).decks.find(d=>d.name==='Dictionary words').cards.length===1);
+ /* full dictionary pack */
+ await until(A,async()=>/Download it/.test(await A.textContent('#pkD')),8000);
+ check('offers the full dictionary download with its size',/Download it/.test(await A.textContent('#pkD'))&&/2\d\.\d MB/.test(await A.textContent('#pkD')),await A.textContent('#pkD'));
+ await A.click('#pkD [data-pk=get]');await until(A,async()=>/saved on this device/.test(await A.textContent('#pkD')),90000);
+ check('downloads into its own cache',/saved on this device/.test(await A.textContent('#pkD'))&&await G(A,async n=>(await (await caches.open('hq1dictc')).keys()).length===n,man.files.length));
+ await G(A,()=>navigator.serviceWorker.ready.then(()=>1));await A.reload();await w(A,1200);
+ await G(A,async()=>{for(const k of await caches.keys())if(k!=='hq1dictc'&&k!=='hq1packc')await caches.delete(k)});
+ await A.context().setOffline(true);
+ const off=await G(A,async()=>{try{const r=await fetch('dict/full/q.json');const j=await r.json();return !!j.quiet}catch(e){return 'err '+e.message}});
+ check('full dictionary works with no internet, from the pack',off===true,off);
+ await A.context().setOffline(false);
+ const P=await dev(BASE);await unlock(P);await P.click('.sub button[data-p=family]');await w(P,400);
+ await until(P,async()=>/Download it|saved/.test(await P.textContent('#pkDP')),5000);
+ check('Parent > Family & data has the Full dictionary card',await has(P,'#pkDP')&&/147,000/.test(await P.textContent('#ptab-family')));
+ check('maps pack card still there',await has(P,'#pkP'));
+ await P.click('.sub button[data-p=kids]');await w(P,200);
+ check('parent can hide the Dictionary',await has(P,'input[name=hs][value=dict]'));
+ await dict(A);check('credits WordNet',/WordNet 3\.1, © Princeton University/.test(await A.content()));
+ await w(A,3300);
+ const u=await G(A,()=>{const u=JSON.parse(localStorage.hq1).usage||{};const o={};for(const d of Object.values(u))for(const s of Object.values(d))for(const [k,v] of Object.entries(s.feat||{}))o[k]=(o[k]||0)+v;return o});
+ check('usage counts dictionary features',u.dict>=1&&u.dictlook>=1&&u.dictmore>=1&&u.dictstudy>=1&&u.dictdl>=1,u);
+ check('no page errors',pages.every(p=>!p.errs.length),pages.map(p=>p.errs));
+ console.log(R_.join('\n'));console.log(`${pass} passed, ${fail} failed`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.log(R_.join('\n'));console.log('CRASH',e);process.exit(1)});
