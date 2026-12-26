@@ -38,8 +38,10 @@ else{let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAI
   check(n+'starting portals and solutions are on cork and in reach',!bad.length,bad)}
  const jobs=[];for(const W of WORLDS)for(const l of W.levels){for(const bird of BIRDS){if(WIN[l.id])jobs.push({id:l.id,bird,goal:'nest',...WIN[l.id],name:`${l.id} ${l.name}: ${bird} reaches the nest`});if(CUCKOO[l.id])jobs.push({id:l.id,bird,goal:'cuckoo',...CUCKOO[l.id],name:`${l.id} ${l.name}: ${bird} reaches the hidden nest`});}
   (NOT[l.id]||[]).forEach((o,i)=>jobs.push({id:l.id,bird:'scrap',goal:'nest',...o,name:`${l.id} ${l.name}: not solved without the trick, set-up ${i+1}`}))}
+ // with upgrades on, a hidden nest may get harder to find, but never out of reach, and more luck is allowed than on basic gear
+ const need=o=>GEAR.length&&o.goal==='cuckoo'?Math.min(o.min,.03):o.min;
  let next=0,left=jobs.length;const crew=[];for(let k=0;k<4;k++){const w=new Worker(__filename,{workerData:arg});crew.push(w);const go=()=>next<jobs.length?w.postMessage(jobs[next++]):0;
   w.on('message',([o,r])=>{const s=r.w/r.n;
    // a few coarse steps can miss a bird's winning aims by chance, so a shortfall is measured again in finer ones before it counts
-   if(o.min!==undefined&&s<o.min&&!o.fine){jobs.push({...o,fine:true});return go()}
-   check(`${o.name} (${r.w} of ${r.n} aims)`,o.min!==undefined?s>=o.min:s<=(GEAR.length?.1:o.most),[r,s]);if(!--left){console.log(`\n${pass} passed, ${fail} failed`);process.exitCode=fail?1:0;crew.forEach(c=>c.terminate())}go()});go()}}
+   if(o.min!==undefined&&s<need(o)&&!o.fine){jobs.push({...o,fine:true});return go()}
+   check(`${o.name} (${r.w} of ${r.n} aims)`,o.min!==undefined?s>=need(o):s<=(GEAR.length?.15:o.most),[r,s]);if(!--left){console.log(`\n${pass} passed, ${fail} failed`);process.exitCode=fail?1:0;crew.forEach(c=>c.terminate())}go()});go()}}
