@@ -8,12 +8,16 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),X=V(1,0,0),Y=V(0,1,0);
 const C='#8aa197',D='#6c857b',WING='#7c948a',TEAL='#1f9a86';
 const ball=new T.SphereGeometry(1,30,22),small=new T.SphereGeometry(1,14,10),quill=new T.SphereGeometry(1,10,8).translate(1,0,0);
 
-export function makePigeon(plane){ // plane: cuts him off at a portal
+// the parts every bird is made of. plane: cuts the bird off at a portal
+export function kit(plane){
  const root=new T.Group(),clip=plane?[plane]:null,mats={};
  const mat=(c,r=.8)=>mats[c+r]=mats[c+r]||new T.MeshStandardMaterial({color:c,roughness:r,clippingPlanes:clip,clipShadows:true,side:clip?T.DoubleSide:T.FrontSide});
  const add=(g,m,p)=>{const o=new T.Mesh(g,m);o.castShadow=true;p.add(o);return o};
  const orb=(p,c,x,y,z,sx,sy=sx,sz=sx,r)=>{const m=add(Math.max(sx,sy,sz)>.24?ball:small,mat(c,r),p);m.position.set(x,y,z);m.scale.set(sx,sy,sz);return m};
  const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+ return {root,mat,add,orb,group}}
+export function makePigeon(plane){
+ const {root,mat,add,orb,group}=kit(plane);
  /* body, facing +x */
  const body=group(root);
  orb(body,C,-.02,0,0,.63,.54,.53);orb(body,'#dbe3d3',.16,-.05,0,.48,.45,.42);
