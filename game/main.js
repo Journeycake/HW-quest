@@ -1,8 +1,9 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=19';
-import {makeActor} from './acts.js?v=19';
+import * as VIEW from './scene.js?v=22';
+import {makeActor} from './acts.js?v=22';
 const {Sim,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
+const PHONE=window.PHONE,TOUCH=matchMedia('(any-pointer:coarse)'); // small screen, and whether fingers can drag and pinch
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
 const decks={},line=k=>{const all=window.LINES[G.bird][k],id=G.bird+k;let d=decks[id];if(!d||!d.length){const last=d&&d.last;d=decks[id]=all.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);if(d.length>1&&d[d.length-1]===last)d.unshift(d.pop())}return d.last=d.pop()};
@@ -15,7 +16,7 @@ const ACT=makeActor(calm); // plays the birds' little performances (acts.js)
 
 /* ---- turns ---- */
 function load(i){G.i=i;G.level=LEVELS[i];if(G.level.mid||G.level.world>1)G.learned=true;G.low=Math.min(0,G.level.nest[1])-2.5;G.call=4;if(!G.level.secret)G.from=i;G.trail=[];G.turn=0;VIEW.build(G.level);VIEW.resetOrbit();restart()}
-function restart(){G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
+function restart(){G.menu=false;G.birds=G.level.birds;G.portals=(G.level.portals||[]).map(([c,a,b])=>({c,a,b}));G.sel=G.portals.length?1:-1;G.bits=[];$('#card').hidden=true;$('#tip').textContent=G.level.tip;ready()}
 function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;ACT.reset();hud()}
 function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;ACT.stop();G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
 function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';ACT.reset();G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
@@ -36,20 +37,24 @@ function card(t,p,bs){$('#cardT').textContent=t;$('#cardP').textContent=p;$('#ca
 const say=s=>{$('#say').textContent=s};
 
 /* ---- screen text and buttons ---- */
-function hud(){const aim=G.phase==='aim',side=G.turn?(G.turn<0?' left':' right'):'';
+function hud(){const aim=G.phase==='aim',small=PHONE.matches,mode=aim?G.look?'look':'aim':'play',side=G.turn?(G.turn<0?' left':' right'):'';
  $('#oT').textContent=Math.abs(G.turn)+'°';$('#oT').nextSibling.textContent='turn'+side;$('#oA').textContent=G.angle+'°';$('#oP').textContent=G.power+'%';
+ // phones show only what this moment needs (index.html has the layout); a bigger screen has room for everything
+ document.body.dataset.mode=mode;if(mode!=='aim'||!small)G.menu=false;if(mode!=='look')G.views=false;
+ $('#menu').classList.toggle('open',!!G.menu);$('#menuB').setAttribute('aria-expanded',!!G.menu);$('#viewsB').hidden=!(small&&G.look&&aim);$('#viewsB').setAttribute('aria-expanded',!!G.views);
  document.querySelectorAll('.dial button').forEach(b=>b.disabled=!aim);const l=$('#lift');l.hidden=!aim||G.look;l.setAttribute('aria-valuenow',G.angle);l.firstElementChild.textContent=G.angle+'°';l.firstElementChild.style.bottom=`calc(30px + (100% - 60px)*${(G.angle-10)/70})`;
  const mid=G.phase==='fly'||G.phase==='down';$('#go').textContent=mid?'Next bird':'Launch';$('#go').disabled=!(aim||mid);
- $('#look').hidden=!aim;$('#look').textContent=G.look?'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
- $('#pick').hidden=!canMove();document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look);$('[data-v=portal]').hidden=!G.portals.length;
+ $('#look').hidden=!aim||small&&G.tray;$('#look').textContent=G.look?small?'Done':'Back to aiming':'Look around';$('#look').setAttribute('aria-pressed',G.look);
+ $('#pick').hidden=!canMove()||small&&(G.look&&!G.views||aim&&!!G.tray);document.querySelectorAll('#pick button').forEach((e,i)=>e.setAttribute('aria-pressed',i===G.sel));$('#cams').hidden=!(aim&&G.look&&(!small||G.views));$('[data-v=portal]').hidden=!G.portals.length;
  $('#flock').hidden=!aim||G.look;if(!aim||G.look)G.tray=false;$('#tray').hidden=!G.tray;if(G.tray)l.hidden=true;{const b=$('#bird');b.setAttribute('aria-expanded',!!G.tray);b.firstChild.className=G.bird;b.lastChild.textContent=BIRDS[G.bird].name+(G.tray?' ▴':' ▾');b.setAttribute('aria-label','Bird: '+BIRDS[G.bird].name+'. Change bird')}document.querySelectorAll('#tray button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.b===G.bird));
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  levelButtons()}
 function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();ACT.start(k,'wait',BIRDS[k].names);say(BIRDS[k].name+' is in the spoon.');hud()}
 Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#tray').append(b)});
-$('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;hud()};
-function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.cam=null;if(v)VIEW.resetOrbit();hud()}
+$('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;G.menu=false;hud()};
+// a mouse can't pinch, so without touch the camera buttons start open
+function setLook(v){if(v&&G.phase!=='aim')return;G.look=v;G.views=v&&!TOUCH.matches;G.menu=false;G.cam=null;if(v)VIEW.resetOrbit();hud()}
 // five numbered levels, then the world's two secret ones, which stay a ? until their nest is found
 const number=l=>LEVELS.filter(k=>k.world===l.world&&!k.secret).indexOf(l)+1;
 let shown=0;
@@ -60,6 +65,9 @@ $('#world').replaceChildren(...WORLDS.map(w=>{const o=document.createElement('op
 $('#world').onchange=e=>{SND.wake();setLook(false);load(LEVELS.findIndex(l=>l.world===+e.target.value))};
 $('#again').onclick=()=>{SND.wake();setLook(false);restart()};
 $('#look').onclick=()=>{SND.wake();setLook(!G.look)};
+$('#menuB').onclick=()=>{SND.wake();G.menu=!G.menu;G.tray=false;hud()};
+$('#viewsB').onclick=()=>{SND.wake();G.views=!G.views;G.cam=null;hud()};
+PHONE.addEventListener('change',()=>{G.cam=null;hud()});
 document.querySelectorAll('#pick button').forEach((b,i)=>b.onclick=()=>{SND.wake();if(!canMove())return;G.sel=i;G.idle=0;hud()});
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{SND.wake();VIEW.lookFrom(b.dataset.v,G.portals.length?frame(G.level,G.portals[G.sel]):null)});
 const CAM={l:[190,0],r:[-190,0],u:[0,150],d:[0,-150],i:[0,0,.35],o:[0,0,2.9]},turnCam=(k,dt)=>{const c=CAM[k];VIEW.orbit(c[0]*dt,c[1]*dt,c[2]?Math.pow(c[2],dt):0)};
@@ -87,7 +95,7 @@ const now=i=>G.sim&&G.sim.pending[i]||G.portals[i];
 function place(i,h){const p=snap(G.level,h.c,h.a,h.b,now(1-i));if(!p)return;const q=now(i);if(q.c===p.c&&Math.hypot(q.a-p.a,q.b-p.b)<.02)return;if(q.c!==p.c)SND.stick();if(G.phase==='fly')G.sim.movePortal(i,p);else G.portals[i]=p}
 const fingers=new Map();
 cv.addEventListener('pointerdown',e=>{SND.wake();if(!$('#card').hidden)return;if((G.phase==='won'||G.phase==='down')&&G.show<=0){e.preventDefault();G.after=0;return} // a tap skips the act
- if(G.tray){G.tray=false;hud()}e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
+ if(G.tray||G.menu||G.views&&TOUCH.matches){G.tray=G.menu=G.views=false;hud()}e.preventDefault();if(document.activeElement!==cv)document.activeElement.blur();const [x,y]=local(e);fingers.set(e.pointerId,[x,y]);if(drag){if(G.look&&drag.kind==='orbit'&&fingers.size===2){drag.pinch=span();drag.mid=middle()}return}
  const h=canMove()&&VIEW.pick(x,y);
  if(h){let hit=-1,bd=1.45;G.portals.forEach((_,i)=>{const p=now(i),d=p.c===h.c?Math.hypot(p.a-h.a,p.b-h.b):9;if(d<bd){bd=d;hit=i}});
   if(hit>=0&&hit!==G.sel){G.sel=hit;hud()}drag={kind:'portal',id:e.pointerId,i:G.sel,x,y,h,tap:hit<0,off:hit>=0?[now(hit).a-h.a,now(hit).b-h.b]:[0,0]};
@@ -166,7 +174,8 @@ function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  if(real<.2){slow=slow*.97+real*.03;if(slow>.024&&G.t>2&&q>.55){q-=.15;slow=.016;VIEW.quality(q)}}
  advance(dt);render(dt);requestAnimationFrame(tick)}
 try{VIEW.init(cv,calm)}catch(e){card('This device can\'t show 3D',"The game needs WebGL. Try updating iPadOS, or open this page in Safari.",[]);throw e}
-VIEW.resize();new ResizeObserver(()=>VIEW.resize()).observe($('#stage'));
+VIEW.resize();// resizing wipes the picture, so draw it again at once or it would blink
+new ResizeObserver(()=>{VIEW.resize();render(0)}).observe($('#stage'));
 load(0);
 window.GAME={G,ACT,advance,render,load,launch,place,view,setLook,VIEW}; // used by the browser test
 requestAnimationFrame(tick);

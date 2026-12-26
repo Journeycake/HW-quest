@@ -1,9 +1,9 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=19';
-import {MAKE as LATER} from './birds2.js?v=19';
-import {THEMES,rooftop,weld} from './themes.js?v=19';
-import {breakable,bake,wreck as wreckOf} from './things.js?v=19';
+import {MAKE as FIRST} from './birds.js?v=22';
+import {MAKE as LATER} from './birds2.js?v=22';
+import {THEMES,rooftop,weld} from './themes.js?v=22';
+import {breakable,bake,wreck as wreckOf} from './things.js?v=22';
 const MAKE={...FIRST,...LATER};
 const {frame,inRange,carry,HOLE,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
@@ -150,7 +150,8 @@ function loopy(){const s=lastS;if(!s||!s.fr||s.fr.length<2||!level.loopView)retu
 function catching(s){const w=level.catchView;return !!w&&s.moves.every(p=>p.c!==w.cork)}
 const tmp=V(),tmp2=V();
 function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*Math.PI/180)/(W/H))*180/Math.PI:52;let fov=Math.min(82,aimFov),rate=5,look=8;
- if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
+ // a tall, narrow phone screen steps back so the whole level still fits across
+ if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist*Math.max(1,Math.min(1.7,.75*H/W))).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
   if(s.jumps&&catching(s)){tmp.fromArray(level.catchView.from);p.lerp(arr(level.catchView.at),.8);rate=5}
   else if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}

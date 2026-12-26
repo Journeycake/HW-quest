@@ -18,6 +18,16 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 
+## Phones and tablets
+
+The layout goes by the room on the screen, never by the device's name. `PHONE` in `index.html` is true for a window up to 600 px wide or 500 px tall, and is checked again when a phone turns. Bigger screens, iPads included, show everything all the time. On a phone, `hud()` in `main.js` sets `data-mode` on the page and the `.phone` styles show only what that moment needs:
+
+- `aim`: worlds, levels, sound and Start over fold into a Menu button.
+- `look`: the view fills the screen, with only Done and Views. Views opens the arrows, zoom, ready-made views and the Sun/Moon picker. Without a touch screen it starts open, because a mouse can't pinch.
+- `play` (in the air, landed, or a message): birds left, Next bird and the Sun/Moon picker float over the view.
+
+`node tests/game-phone-test.js` checks this at phone sizes, upright and sideways, and that an iPad keeps the full layout.
+
 ## The birds
 
 All of them leave the spoon the same way, so the aiming dots are right for each. Each has one quirk that no level needs:
