@@ -2,7 +2,7 @@
 // Whether levels can still be won with upgrades is checked by game-sim-test.js and game-worlds-test.js, given the upgrade names.
 const S=require('../game/sim.js'),ALL=require('../game/levels.js');
 let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++};
-const EVERY=Object.keys(S.GEAR),BIRDS=Object.keys(S.BIRDS),P=a=>(a||[]).map(([c,a,b])=>({c,a,b}));
+const EVERY=S.UPGRADES,BIRDS=Object.keys(S.BIRDS),P=a=>(a||[]).map(([c,a,b])=>({c,a,b}));
 const fly=(L,turn,angle,power,bird,p)=>{const s=new S.Sim(L,p||P(L.portals),turn,angle,power,bird);while(!s.done&&s.t<16)s.step();return s},where=s=>JSON.stringify([s.t,s.done,s.b.map(q=>q.p)]);
 {const bad=[];for(const l of ALL)for(const bird of BIRDS)for(const g of [[],['power'],['reach']])if(where(fly(l,5,50,.7,bird))!==where(fly(S.equip(l,g),5,50,.7,bird)))bad.push([l.id,bird,g]);check('basic gear, a stronger catapult and longer reach never change a shot that was already possible',!bad.length,bad)}
 {const before=JSON.stringify(ALL);ALL.forEach(l=>S.equip(l,EVERY));check('putting upgrades on never changes the level itself',JSON.stringify(ALL)===before)}
@@ -19,4 +19,16 @@ const fly=(L,turn,angle,power,bird,p)=>{const s=new S.Sim(L,p||P(L.portals),turn
  check('nothing sits in the bigger nest, and nothing is left hanging in mid-air',!bad.length,bad)}
 {const at=id=>ALL.find(l=>l.id===id),L=at('w1-2');check('longer reach opens the far cork in World 1 level 2',S.snap(L,2,0,0,null)===null&&!!S.snap(S.equip(L,['reach']),2,0,0,null));
  const N=S.equip(at('w1-2'),EVERY);check('the hidden nest stays its own size',new S.Sim(N,[],0,45,.5).nests.map(n=>n.r).join()===[S.GEAR.nest.v,S.CUCKOO].join())}
+// each bird's own upgrade: stronger than his usual quirk, only for him, and never pulls anyone apart
+{const flat={solids:[[-50,-5,-50,200,0,50,'roof']],nest:[150,0,45]},two=(b,f)=>[f(S.equip(flat,[]),b),f(S.equip(flat,[b]),b)],go=(L,b,a,q,each)=>{const s=new S.Sim(L,[],0,a,q,b);while(!s.done&&s.t<40){s.step();if(each)each(s)}return s};
+ check('every bird has a named upgrade of his own',BIRDS.every(b=>S.QUIRK[b]&&S.BIRDS[b].more)&&Object.keys(S.QUIRK).length===BIRDS.length);
+ {const bad=[];for(const l of ALL.slice(0,7))for(const b of BIRDS)if(where(fly(l,5,50,.7,b))!==where(fly(S.equip(l,Object.keys(S.QUIRK).filter(k=>k!==b)),5,50,.7,b)))bad.push([l.id,b]);check('one bird\'s upgrade never changes another bird',!bad.length,bad)}
+ {const near=n=>({solids:[[-50,-5,-50,200,0,50,'roof']],nest:[n,0,0]}),rest=go(S.equip(flat,[]),'scrap',45,.6).mid()[0],stop=(n,g)=>{const s=go(S.equip(near(n),g),'scrap',45,.6);return [Math.abs(s.mid()[0]-n),s.huffs,s.done]},a=stop(rest+4,[]),b=stop(rest+4,['scrap']);check('Scrap stamps three times and ends up nearer to the nest, or in it',a[1]===2&&b[1]>=1&&b[0]<a[0]-.8,[a,b]);
+  const c=go(S.equip(flat,['scrap']),'scrap',45,.6);check('but far from the nest he only stamps on the spot',c.huffs===3&&Math.abs(c.mid()[0]-rest)<1.5,[c.huffs,c.mid()[0],rest])}
+ {const [x,y]=two('mop',(L,b)=>{let down=false,top=0;go(L,b,60,.8,s=>{const y=s.mid()[1];if(!down)down=s.t>.5&&y<1.2&&s.vel()[1]>0;else top=Math.max(top,y)});return top});check('Mop bounces higher still, but not wildly',y>x*1.2&&y<7,[x,y])}
+ {const [x,y]=two('dumpling',(L,b)=>{const s=go(L,b,60,.8);return [s.mid()[0],s.done]});check('Dumpling rolls farther, and still stops by himself',y[0]>x[0]+3&&y[1]==='still',[x,y])}
+ {const [x,y]=two('duchess',(L,b)=>{let top=0,down=0;go(L,b,60,.8,s=>{if(!top&&s.t>.2&&s.vel()[1]<0)top=s.t;if(top&&!down&&s.mid()[1]<1.3)down=s.t});return down-top});check('Duchess floats down slower still',y>x*1.1,[x,y])}
+ {const L={solids:[[20,-9,-9,21,20,9,'roof']],nest:[45,0,45],range:40,cork:[{o:[20,6,0],n:[-1,0,0],u:[0,1,0],hr:6,hu:6}]},n=two('zip',(_,b)=>0)&&[[],['zip']].map(g=>{let n=0;for(let t=0;t<=16;t+=.5){const s=new S.Sim(S.equip(L,g),P([[0,0,0],[0,-4,3]]),t,45,.95,'zip');while(!s.done&&s.t<4&&!s.jumps)s.step();if(s.jumps)n++}return n});check('a portal catches Zip from farther away still',n[1]>n[0],n)}
+ {const n=[[],['noodle']].map(g=>{let n=0;for(let q=.4;q<=1;q+=.04)for(let a=20;a<=76;a+=8)for(const [l,t] of [[ALL[0],0],[ALL[1],0]])if(fly(S.equip(l,g),t,a,q,'noodle').hooked)n++;return n});check('Noodle hooks the nest more often',n[1]>n[0]*1.2,n)}
+ {let gap=0,ok=true;for(const b of BIRDS)for(const g of [[b],EVERY])for(const [t,a,q] of [[11,54,.75],[0,40,1],[-20,70,.8]]){const s=new S.Sim(S.equip(ALL[0],g),[],t,a,q,b);while(!s.done&&s.t<15){s.step();const c=s.mid();for(const o of s.b){gap=Math.max(gap,Math.hypot(...o.p.map((v,i)=>v-c[i])));ok=ok&&o.p.every(Number.isFinite)}}}check('and nothing stretches off anyone',ok&&gap<2.7,gap)}}
 console.log(`\n${pass} passed, ${fail} failed`);process.exitCode=fail?1:0;
