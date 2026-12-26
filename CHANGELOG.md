@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 (Geography search box)
+- Search box at the top of Geography finds any place, people or person card by name (accents and ʻokina ignored, best match first) and opens it. Tests: tests/geo-search-test.js. SW cache hq-v47.
+
 ## 2026-12-23 (Geography offline maps pack)
 - Offline maps pack: every border map from 3000 BC to today (51 files, 5.2 MB, listed in geo/pack.json) downloads once into its own cache, with a progress bar, a free-space check, resume after a dropped connection, and an update notice when the maps change. Shown on the Globe and in Parent > Family & data (size + Remove).
 - The service worker keeps the pack cache when the app updates and serves maps from it first; pack downloads skip the app cache.
