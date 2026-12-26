@@ -99,7 +99,7 @@ const ROUND_WIND=[['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]];
 //   give: under 1, hard bumps are softer.
 //   chute: how much of gravity her open tail takes away while she falls. brisk: the speed at which she folds it. tug: how many times farther away her first portal can pull her in.
 const BIRDS={
- scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{huff:[1.1,.6],more:{huff:[1.7,1.5,1.3],hop:1.1}}),
+ scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{huff:[1.1,.6],more:{huff:[1.7,1.5,1.3],hop:.9}}),
  noodle:bird('Noodle',NOODLE,NOODLE_RODS,[['chest','rump',.2],['head','rump',.55],['head','chest',.5],['head','neck',.3],['neck2','chest',.3],['neck3','chest',.36],['neck3','rump',.4],['neck2','rump',.36],['neck','rump',.3],
    ['kneeL','chest',.35],['kneeL','rump',.35],['kneeR','chest',.35],['kneeR','rump',.35],['footL','rump',.4],['footR','rump',.4],['tipL','chest',.38],['tipR','chest',.38],['footL','footR',.2]],
   [['head',2.2,0],['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{hook:['head','neck3','neck2'],more:{arm:{fast:16,low:-.4,over:2.2,grab:.6}}}),
@@ -107,7 +107,7 @@ const BIRDS={
   [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.76,drag:.2,more:{boing:.88,drag:.12},flap:[['tipL',1],['tipR',1]]}),
  dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9988,give:.5,more:{roll:.9996},flap:[['tipL',1],['tipR',1]]}),
  duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.6,brisk:12,more:{chute:.82,brisk:14}}),
- zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,more:{tug:2.3},flap:[['tipL',1],['tipR',1]]})};
+ zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,more:{tug:2.1},flap:[['tipL',1],['tipR',1]]})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);
  return {name,balls,names,ix,rods:rods.map(([a,b,k])=>[ix[a],ix[b],len(sub(balls[a][0],balls[b][0])),k]),keep:keep.map(([a,b,d])=>[ix[a],ix[b],d]),wind,
   flap:[['tipL',1],['tipR',1],['elbowL',.5],['elbowR',.5]],...o,hook:(o.hook||[]).map(n=>ix[n])}}

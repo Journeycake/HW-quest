@@ -1,7 +1,7 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=24';
-import {makeActor} from './acts.js?v=24';
+import * as VIEW from './scene.js?v=25';
+import {makeActor} from './acts.js?v=25';
 const {Sim,GEAR,QUIRK,UPGRADES,equip,inRange,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const PHONE=window.PHONE,TOUCH=matchMedia('(any-pointer:coarse)'); // small screen, and whether fingers can drag and pinch
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

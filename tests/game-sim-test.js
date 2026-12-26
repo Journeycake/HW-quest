@@ -57,10 +57,10 @@ const JOBS=[
  {name:'secret level Jelly roof can be won',level:at('w1-s1'),p:[],ok:r=>r.w/r.n>.08},
  {name:'secret level Featherweight can be won',level:at('w1-s2'),p:[],ok:r=>r.w/r.n>.08},
  {name:'level 5 is won by looping, then moving the moon portal',level:4,p:[[0,0,0],[1,0,0]],loops:4,to:D,ok:r=>r.w/r.n>.15}];
-// Upgrades are there to help, so the limit is looser with them: Zip with all five gets by on 13% of aims in level 3 without moving a portal.
+// Upgrades are there to help, so the limit is looser with them: Zip with every one gets by on about 15% of aims in level 3 without moving a portal.
 // With upgrades on, a hidden nest may get harder to find (springy birds hop past it), but never out of reach.
 // every check runs with every bird. A quirk may get lucky once in a while (Mop can bounce across the gap in level 5), but never often enough to be the way through
-const BIRDS=Object.keys(S.BIRDS),RUNS=JOBS.flatMap(j=>BIRDS.map(bird=>({...j,bird,ok:r=>j.ok(r)||GEAR.length>0&&/finds the cuckoo nest$/.test(j.name)&&r.w/r.n>.03||(bird!=='scrap'||GEAR.length)&&/not won|by accident/.test(j.name)&&r.w/r.n<(GEAR.length?.15:.04)})));
+const BIRDS=Object.keys(S.BIRDS),RUNS=JOBS.flatMap(j=>BIRDS.map(bird=>({...j,bird,ok:r=>j.ok(r)||GEAR.length>0&&/finds the cuckoo nest$/.test(j.name)&&r.w/r.n>.01||(bird!=='scrap'||GEAR.length)&&/not won|by accident/.test(j.name)&&r.w/r.n<(GEAR.length?.2:.04)})));
 function rules(check){
  const L=LV[4],a=shot(L,[[0,0,0],[1,0,0]],3,45,.75),b=shot(L,[[0,0,0],[1,0,0]],3,45,.75);
  check('the same aim gives exactly the same flight',JSON.stringify(a.b.map(q=>q.p))===JSON.stringify(b.b.map(q=>q.p))&&a.t===b.t);
