@@ -1,9 +1,9 @@
 // The 3D view of the pigeon catapult test: rooftops, cork, portals, catapult, effects and camera.
 import * as T from './lib/three.min.js';
-import {MAKE as FIRST} from './birds.js?v=20';
-import {MAKE as LATER} from './birds2.js?v=20';
-import {THEMES,rooftop,weld} from './themes.js?v=20';
-import {breakable,bake,wreck as wreckOf} from './things.js?v=20';
+import {MAKE as FIRST} from './birds.js?v=23';
+import {MAKE as LATER} from './birds2.js?v=23';
+import {THEMES,rooftop,weld} from './themes.js?v=23';
+import {breakable,bake,wreck as wreckOf} from './things.js?v=23';
 const MAKE={...FIRST,...LATER};
 const {frame,inRange,carry,holeOf,PIVOT,ARM,NEST,CUCKOO,v3}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),arr=a=>V(a[0],a[1],a[2]);
@@ -77,6 +77,10 @@ function coil(r,h,turns,thick){const at=new T.Curve();at.getPoint=(t,o)=>(o||V()
 const feet={on:false,list:[]},UP=new T.Vector3(0,1,0);
 function springs(s){if(feet.on&&!feet.list.length)feet.list=[0,1].map(()=>{const m=coil(.13,.34,3,.035);scene.add(m);return m});
  feet.list.forEach((m,i)=>{const q=s.feet&&s.feet[i];m.visible=!!(feet.on&&q&&s.hole===null);if(!m.visible)return;const [knee,foot]=q;tmp.fromArray(foot).sub(tmp2.fromArray(knee)).normalize();m.quaternion.setFromUnitVectors(UP,tmp);m.position.fromArray(foot);const push=Math.min(1,Math.abs(s.vel[1])/12);m.scale.set(1,calm?1:.75+.6*push,1)})}
+// the bird whose own quirk is upgraded has a gold star turning over his head
+let crown=null;
+function star(s){if(s.star&&!crown){const p=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.1:.23;p[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}p.closePath();crown=new T.Mesh(new T.ExtrudeGeometry(p,{depth:.07,bevelEnabled:false}),std({color:'#ffc93c',emissive:'#ffb81c',emissiveIntensity:.45,roughness:.4}));crown.castShadow=true;scene.add(crown)}
+ if(!crown)return;crown.visible=!!s.star&&s.hole===null;if(crown.visible){crown.position.fromArray(s.star);crown.rotation.y=calm?Math.PI/2:s.t*2.2}}
 // the bigger nest wears a gold ribbon and little flags
 function ribbon(where,R,add){const g=new T.Group(),r=new T.Mesh(new T.TorusGeometry(R+.3,.1,8,48),M.gold);g.position.copy(arr(where));r.rotation.x=Math.PI/2;r.position.y=.5;r.castShadow=true;g.add(r);
  for(let i=0;i<10;i++){const a=i*.6283,f=new T.Mesh(new T.ConeGeometry(.2,.42,3),i%2?M.coral:M.teal);f.position.set(Math.cos(a)*(R+.42),.22,Math.sin(a)*(R+.42));f.rotation.set(Math.PI,-a,0);g.add(f)}add(g)}
@@ -164,7 +168,8 @@ function loopy(){const s=lastS;if(!s||!s.fr||s.fr.length<2||!level.loopView)retu
 function catching(s){const w=level.catchView;return !!w&&s.moves.every(p=>p.c!==w.cork)}
 const tmp=V(),tmp2=V();
 function moveCamera(s,dt){const port=W/H<1,aimFov=port?2*Math.atan(Math.tan(33*Math.PI/180)/(W/H))*180/Math.PI:52;let fov=Math.min(82,aimFov),rate=5,look=8;
- if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
+ // a tall, narrow phone screen steps back so the whole level still fits across
+ if(s.look){const o=C.orbit,c=tmp2.copy(o.at);tmp.set(Math.cos(o.yaw)*Math.cos(o.pitch),Math.sin(o.pitch),Math.sin(o.yaw)*Math.cos(o.pitch)).multiplyScalar(o.dist*Math.max(1,Math.min(1.7,.75*H/W))).add(c);tmp.y=Math.max(.6,tmp.y);rate=9}
  else if(s.follow){const p=tmp2.fromArray(s.follow),v=s.vel,h=Math.hypot(v[0],v[2]);
   if(s.jumps&&catching(s)){tmp.fromArray(level.catchView.from);p.lerp(arr(level.catchView.at),.8);rate=5}
   else if(s.jumps&&loopy()){tmp.fromArray(level.loopView.from);p.lerp(arr(level.loopView.at),.75);rate=4}
@@ -208,7 +213,7 @@ export function draw(s,dt){if(!calm)shiver(s.t,dt);
  birds.forEach(b=>b.root.visible=false);
  if(s.balls){birds[0].root.visible=true;birds[0].update(s.balls,s.mood,s.t,s.vel,dt);birdPlanes[0].copy(FAR);
   if(s.hole!==null&&s.fr.length){const a=s.fr[s.hole],b=s.fr[1-s.hole],K=carry(a,b);birdPlanes[0].setFromNormalAndCoplanarPoint(arr(a.n),arr(a.o));birdPlanes[1].setFromNormalAndCoplanarPoint(arr(b.n),arr(b.o));birds[1].root.visible=true;birds[1].update(s.balls.map(K.pt),s.mood,s.t,K.vec(s.vel),dt)}}
- springs(s);
+ springs(s);star(s);
  cans.forEach((c,i)=>{const q=s.cans[i];if(!q)return;c.visible=!q.gone;c.position.fromArray(q.p);c.rotation.set(q.rot*.7,0,q.rot)});
  const near=s.follow?5:2.5;spots(dots,s.trail.filter(p=>!(s.follow&&Math.hypot(p[0]-s.follow[0],p[1]-s.follow[1],p[2]-s.follow[2])<1.4)&&Math.hypot(p[0]-C.pos.x,p[1]-C.pos.y,p[2]-C.pos.z)>near));spots(arc,s.arc,(i,n)=>1-.6*i/n);
  const n=Math.min(70,s.bits.length);for(let i=0;i<n;i++){const b=s.bits[i],k=Math.min(1,b.life*2);obj.position.fromArray(b.p);obj.rotation.set(b.a,b.a*1.3,0);b.star?obj.scale.setScalar(.12*k):obj.scale.set(.2*k,.02,.075*k);obj.updateMatrix();bits.setMatrixAt(i,obj.matrix);bits.setColorAt(i,col.set(b.col))}bits.count=n;bits.instanceMatrix.needsUpdate=true;if(bits.instanceColor)bits.instanceColor.needsUpdate=true;

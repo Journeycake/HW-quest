@@ -18,6 +18,16 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 
+## Phones and tablets
+
+The layout goes by the room on the screen, never by the device's name. `PHONE` in `index.html` is true for a window up to 600 px wide or 500 px tall, and is checked again when a phone turns. Bigger screens, iPads included, show everything all the time. On a phone, `hud()` in `main.js` sets `data-mode` on the page and the `.phone` styles show only what that moment needs:
+
+- `aim`: worlds, levels, sound and Start over fold into a Menu button.
+- `look`: the view fills the screen, with only Done and Views. Views opens the arrows, zoom, ready-made views and the Sun/Moon picker. Without a touch screen it starts open, because a mouse can't pinch.
+- `play` (in the air, landed, or a message): birds left, Next bird and the Sun/Moon picker float over the view.
+
+`node tests/game-phone-test.js` checks this at phone sizes, upright and sideways, and that an iPad keeps the full layout.
+
 ## The birds
 
 All of them leave the spoon the same way, so the aiming dots are right for each. Each has one quirk that no level needs:
@@ -39,13 +49,24 @@ Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to
 
 ## Upgrades
 
-Five, in `GEAR` (`sim.js`). `equip(level, names)` returns a copy of the level with the numbers changed, and everything else reads those, so basic gear always flies exactly as before.
+Five work for every bird, in `GEAR` (`sim.js`). `equip(level, names)` returns a copy of the level with the numbers changed, and everything else reads those, so basic gear always flies exactly as before.
 
 - **Stronger catapult** (`power`): the power dial goes to 125%. Every shot up to 100% stays the same.
 - **Bouncier bird** (`bounce`): any bird springs back as one piece off hard ground, and Mop a little more than before. A spring shows under each foot.
 - **Bigger nest** (`nest`): wider inside, with a gold ribbon. Things that stood right beside the nest make way. The hidden cuckoo nest never grows.
 - **Bigger portals** (`portal`): a wider opening, so they sit a little farther in from the edge of the cork.
 - **Longer portal reach** (`reach`): portals can go 35% farther from the catapult. Cork it opens up is gold instead of grey. It does nothing on a level with no grey cork, and the menu says so.
+
+Each bird also has an upgrade of his own that makes his quirk stronger: `QUIRK` (`sim.js`) names it and `more` in `BIRDS` holds the numbers. It only works while that bird is flying, and a gold star turns over his head.
+
+- **Scrap, Angrier stomps:** three bigger hops. Close to the nest, they carry him towards it.
+- **Noodle, Stretchier neck:** catches the nest at higher speed, from lower down and from a little farther away.
+- **Mop, Superball fluff:** keeps more speed on every bounce.
+- **Dumpling, Endless roll:** loses less speed as he rolls.
+- **Duchess, Grander tail:** floats down slower still.
+- **Zip, Extra static:** her first portal pulls from farther away.
+
+A new bird needs a name in `QUIRK`, its `more`, and a line in `STRONGER` (`main.js`).
 
 Upgrades belong to the world they were switched on in. For now the Upgrades menu gives them away for testing. Buying them with credits, saving them, and carrying one into a new world come later.
 

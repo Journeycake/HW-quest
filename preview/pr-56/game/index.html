@@ -27,6 +27,8 @@ button:disabled{opacity:.4;cursor:default}
 #levels .secret{background:#3d6b4c}#levels .shut{background:transparent;border:2px dashed #7d9c86}
 #world{max-width:215px;text-overflow:ellipsis;font:inherit;color:inherit;background:var(--plum);border:0;border-radius:14px;min-height:48px;padding:0 12px}
 #tip{flex:1 1 170px;margin:0 8px;font-size:18px;line-height:1.2;text-wrap:balance}
+/* on a big screen the menu's parts sit in the top row, with the tip and the birds between them */
+#menuB{display:none}#menu{display:contents}#tip{order:1}#birds{order:2}#snd{order:3}#again{order:4}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bar{justify-content:center;gap:8px 20px;padding:8px 14px max(10px,env(safe-area-inset-bottom))}
@@ -53,6 +55,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #gear p{margin:0 4px;font-size:15px}
 #gear button{display:grid;grid-template-columns:28px 1fr;gap:0 10px;align-items:center;text-align:left;background:var(--plum);padding:5px 12px;line-height:1.15}
 #gear button b{font-weight:800}#gear button span{grid-column:2;font-size:14px}
+@media(min-width:760px) and (min-height:501px){#gear{width:600px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column}#quirkT{grid-column:2;grid-row:1}#gear #allgear{grid-column:1;grid-row:7}}
 #gear #allgear{display:block;text-align:center}
 #flock #gear i{grid-row:1/3;width:28px;height:28px;border:3px solid currentColor;border-radius:9px;background:none;display:grid;place-items:center;font:800 18px/1 system-ui}
 #flock i{width:22px;height:22px;border-radius:50%;background:var(--b);border-top:7px solid var(--t);flex:none}
@@ -80,16 +83,60 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #card button{background:#e6dbc0;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 22px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:760px){#tip{order:5;flex-basis:100%;font-size:16px;margin:0}#bar{gap:6px 8px}.dial output{min-width:62px}#go{min-width:120px}}
+/* ---- phones: main.js puts what the player is doing in data-mode: aim, look or play (in the air, landed, or a message) ---- */
+.phone{--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(10px,env(safe-area-inset-bottom))}
+.phone #top{position:relative;z-index:2;flex-wrap:nowrap;padding:max(6px,env(safe-area-inset-top)) var(--r) 6px var(--l)}
+.phone #menuB{display:block;flex:none}.phone #menuB[aria-expanded=true]{background:var(--butter);color:var(--ink)}
+.phone #tip{order:1;flex:1 1 0;font-size:15px;line-height:1.15;margin:0 2px}
+.phone #birds{flex:none}.phone #birds i{width:12px;height:17px;border-top-width:6px}
+.phone #menu{display:none;position:absolute;left:var(--l);top:calc(100% + 4px);width:min(340px,calc(100vw - var(--l) - var(--r)));max-height:calc(100vh - 100% - 14px);overflow:auto;flex-wrap:wrap;gap:8px;padding:10px;background:#2a2140f5;border-radius:18px}
+.phone #menu.open{display:flex}
+.phone #world{max-width:none;flex:1 1 100%}.phone #levels{flex:1 1 100%;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.phone #levels button{min-width:0;padding:0}
+.phone #snd,.phone #again{flex:1}
+.phone #bar{gap:4px 8px;padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.phone .dial{gap:1px}.phone .dial button{min-width:44px;min-height:46px}.phone .dial output{min-width:58px;font-size:14px;white-space:nowrap}.phone .dial output b{font-size:22px}
+.phone #go{min-width:104px;min-height:48px;font-size:20px}
+.phone #flock{left:var(--l);top:10px;max-height:calc(100% - 20px)}.phone #side{right:var(--r);top:10px}.phone #credit{right:var(--r)}
+.phone #lift{left:var(--l);top:122px;transform:none;height:min(calc(100% - 132px),320px)}
+/* looking around: the whole screen is the view */
+.phone[data-mode=look] #top,.phone[data-mode=look] #bar{display:none}
+.phone:not([data-mode=aim]) #side{top:var(--t)}.phone:not([data-mode=aim]) #credit{bottom:max(6px,env(safe-area-inset-bottom))}
+#viewsB{position:absolute;left:var(--l);bottom:var(--b);background:#2a2140d9}#viewsB[aria-expanded=true]{background:var(--butter);color:var(--ink)}
+.phone #cams{left:var(--l);right:var(--r);bottom:calc(var(--b) + 56px);gap:8px}
+/* in the air: only the birds left, Next bird and the portal picker float over the view */
+.phone[data-mode=play] #top{position:absolute;left:0;top:0;background:none;pointer-events:none;padding-top:var(--t)}.phone[data-mode=play] #top>:not(#birds){display:none}
+.phone[data-mode=play] #birds{background:#2a2140b8;border-radius:12px;padding:6px 8px}
+.phone[data-mode=play] #bar{position:absolute;left:0;bottom:0;background:none;pointer-events:none;padding:0 0 var(--b) var(--l)}.phone[data-mode=play] .dial,.phone[data-mode=play] #go:disabled{display:none}
+.phone[data-mode=play] #go{pointer-events:auto}
+@media(max-height:500px){ /* a phone on its side: rows instead of columns */
+ .phone #flock:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;max-width:min(600px,calc(100vw - var(--l) - var(--r)))}
+ .phone #kit{margin:0}.phone #tray,.phone #gear{order:1;margin:0;width:100%;max-width:none}.phone #tray{grid-template-columns:repeat(3,1fr)}
+ .phone #gear:not([hidden]){grid-template-columns:1fr 1fr}.phone #gear p{grid-column:1/-1}
+ .phone #lift{top:64px;height:calc(100% - 74px)}
+ .phone #pick{display:flex;padding:6px}.phone #pick[hidden]{display:none}.phone #pick span{display:none}.phone #pick button{min-height:46px;padding:0 10px}
+ .phone #menu{width:min(560px,calc(100vw - var(--l) - var(--r)))}.phone #world{flex:1 1 40%}.phone #snd,.phone #again{flex:1 1 20%}.phone #levels{order:5}
+ .phone #cams{flex-direction:row;align-items:flex-end}
+ .phone #card>div{padding:14px 24px}.phone #card h1{font-size:28px}.phone #card p{margin-bottom:10px;font-size:16px}
+}
+@media(max-width:620px) and (max-height:500px){.phone .dial output{min-width:48px}.phone #go{min-width:84px;font-size:17px;padding:0 6px}}
 </style>
 </head>
 <body>
+<script>
+// a phone, or any window as small as one: judged by the room there is, never by the device's name
+window.PHONE=matchMedia('(max-width:600px),(max-height:500px)');
+{const f=()=>document.body.classList.toggle('phone',PHONE.matches);f();PHONE.addEventListener('change',f)}
+</script>
 <header id="top" class="row">
-  <select id="world" aria-label="World" hidden></select>
-  <div id="levels" class="row" role="group" aria-label="Level"></div>
+  <button id="menuB" aria-expanded="false" aria-controls="menu">Menu</button>
+  <div id="menu">
+    <select id="world" aria-label="World" hidden></select>
+    <div id="levels" class="row" role="group" aria-label="Level"></div>
+    <button id="snd">Sound on</button>
+    <button id="again">Start over</button>
+  </div>
   <p id="tip" aria-live="polite"></p>
   <div id="birds" role="img"></div>
-  <button id="snd">Sound on</button>
-  <button id="again">Start over</button>
 </header>
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
@@ -100,8 +147,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
   <div id="cams" role="group" aria-label="Camera" hidden>
     <div id="pad"><button data-c="u" aria-label="Camera up">▲</button><button data-c="l" aria-label="Camera left">◀</button><button data-c="r" aria-label="Camera right">▶</button><button data-c="d" aria-label="Camera down">▼</button><button data-c="i" aria-label="Zoom in">+</button><button data-c="o" aria-label="Zoom out">−</button></div>
-    <div id="views"><button data-v="all">Whole level</button><button data-v="start">Catapult</button><button data-v="nest">Nest</button><button data-v="portal">Portal</button><button data-v="top">From above</button></div>
+    <div id="views" role="group" aria-label="Ready-made views"><button data-v="all">Whole level</button><button data-v="start">Catapult</button><button data-v="nest">Nest</button><button data-v="portal">Portal</button><button data-v="top">From above</button></div>
   </div>
+  <button id="viewsB" aria-expanded="false" aria-controls="cams" hidden>Views</button>
   <p id="credit">Sounds: elevenlabs.io</p>
   <div id="bub" hidden></div>
   <div id="card" hidden role="dialog" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><div class="row" id="cardB"></div></div></div>
@@ -113,16 +161,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <button id="go">Launch</button>
 </footer>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="worlds/w1.js?v=20"></script>
-<script src="worlds/w2.js?v=20"></script>
-<script src="worlds/w3.js?v=20"></script>
-<script src="worlds/w4.js?v=20"></script>
-<script src="worlds/w5.js?v=20"></script>
-<script src="worlds/w6.js?v=20"></script>
-<script src="levels.js?v=20"></script>
-<script src="lines.js?v=20"></script>
-<script src="sim.js?v=20"></script>
-<script src="sounds.js?v=20"></script><script src="sound.js?v=20"></script>
-<script type="module" src="main.js?v=20"></script>
+<script src="worlds/w1.js?v=23"></script>
+<script src="worlds/w2.js?v=23"></script>
+<script src="worlds/w3.js?v=23"></script>
+<script src="worlds/w4.js?v=23"></script>
+<script src="worlds/w5.js?v=23"></script>
+<script src="worlds/w6.js?v=23"></script>
+<script src="levels.js?v=23"></script>
+<script src="lines.js?v=23"></script>
+<script src="sim.js?v=23"></script>
+<script src="sounds.js?v=23"></script><script src="sound.js?v=23"></script>
+<script type="module" src="main.js?v=23"></script>
 </body>
 </html>
