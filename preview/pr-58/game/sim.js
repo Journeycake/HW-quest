@@ -132,7 +132,7 @@ const BIRDS={
  pip:bird('Pip',PIP,PIP_RODS,[['chest','rump',.08],['head','chest',.42],['head','rump',.42],...['L','R'].flatMap(s=>['chest','rump'].flatMap(b=>[['knee'+s,b,.26],['foot'+s,b,.32],['tip'+s,b,.32]])),['footL','footR',.16]],
   [['head',1.6,0],...ROUND_WIND],{slip:.55,more:{slip:.15},flap:[['tipL',1],['tipR',1]]}),
  boots:bird('Boots',BOOTS,RODS,[...KEEP.filter(([a,b])=>!(a==='head'&&b==='rump')),['head','rump',.6]],[['head',2.4,0],['tipL',4,1],['tipR',4,2.3],['footL',3,3.1],['footR',3,4.2]],{grab:.93,give:.55,toe:10,more:{grab:.85,give:.25,toe:30}}),
- major:bird('Major',MAJOR,RODS,[...KEEP.filter(([a,b])=>!(a==='head')&&!(a==='neck')),['head','rump',.62],['head','chest',.6],['neck','chest',.4],['neck','rump',.4]],WIND,{puffs:[2.4],more:{puffs:[2.4,1.6]}})};
+ major:bird('Major',MAJOR,RODS,[...KEEP.filter(([a,b])=>!(a==='head')&&!(a==='neck')),['head','rump',.62],['head','chest',.6],['neck','chest',.4],['neck','rump',.4]],WIND,{puffs:[1.8],more:{puffs:[1.8,1.8]}})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);
  return {name,balls,names,ix,rods:rods.map(([a,b,k])=>[ix[a],ix[b],len(sub(balls[a][0],balls[b][0])),k]),keep:keep.map(([a,b,d])=>[ix[a],ix[b],d]),wind,
   flap:[['tipL',1],['tipR',1],['elbowL',.5],['elbowR',.5]],...o,hook:(o.hook||[]).map(n=>ix[n])}}

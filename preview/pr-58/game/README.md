@@ -70,7 +70,7 @@ Each bird also has an upgrade of his own that makes his quirk stronger: `QUIRK` 
 - **Zip, Extra static:** her first portal pulls from farther away.
 - **Pip, Slippery feathers:** hardly anything of him catches on an edge.
 - **Boots, Stickier socks:** stops almost where he lands, and pulls harder on the edge of the nest.
-- **Major, Extra puff:** a second, smaller puff after the first.
+- **Major, Extra puff:** a second puff after the first.
 
 A new bird needs a name in `QUIRK`, its `more`, and a line in `STRONGER` (`main.js`).
 
