@@ -130,7 +130,7 @@ const BIRDS={
  duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.6,brisk:12,more:{chute:.82,brisk:14}}),
  zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,more:{tug:2.1},flap:[['tipL',1],['tipR',1]]}),
  pip:bird('Pip',PIP,PIP_RODS,[['chest','rump',.08],['head','chest',.42],['head','rump',.42],...['L','R'].flatMap(s=>['chest','rump'].flatMap(b=>[['knee'+s,b,.26],['foot'+s,b,.32],['tip'+s,b,.32]])),['footL','footR',.16]],
-  [['head',1.6,0],...ROUND_WIND],{slip:.55,more:{slip:.15},flap:[['tipL',1],['tipR',1]]}),
+  [['head',1.6,0],...ROUND_WIND],{slip:.55,toe:12,more:{slip:.15},flap:[['tipL',1],['tipR',1]]}),
  boots:bird('Boots',BOOTS,RODS,[...KEEP.filter(([a,b])=>!(a==='head'&&b==='rump')),['head','rump',.6]],[['head',2.4,0],['tipL',4,1],['tipR',4,2.3],['footL',3,3.1],['footR',3,4.2]],{grab:.93,give:.55,toe:10,more:{grab:.85,give:.25,toe:30}}),
  major:bird('Major',MAJOR,RODS,[...KEEP.filter(([a,b])=>!(a==='head')&&!(a==='neck')),['head','rump',.62],['head','chest',.6],['neck','chest',.4],['neck','rump',.4]],WIND,{puffs:[1.8],more:{puffs:[1.8,1.8]}})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);

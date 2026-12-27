@@ -38,7 +38,7 @@ The aiming dots are worked out by flying the chosen bird ahead of time (`path` i
 - **Dumpling** rolls when he touches hard ground (`roll`), so he goes on a long way after landing.
 - **Duchess** opens her tail as she falls and floats down (`chute`), so she lands farther than the others. She folds it above a portal and at high speed.
 - **Zip** is pulled into her first portal from well outside it (`tug`), with sparks. It turns her but never speeds her up.
-- **Pip** is far smaller than the others, and even less of him counts against an edge or a corner (`slip`), so he slides past what they clip. Flat walls stop him like anyone.
+- **Pip** is far smaller than the others, and even less of him counts against an edge or a corner (`slip`), so he slides past what they clip. Flat walls stop him like anyone. If he lands on the edge of the nest he scrambles in (`toe`, as Boots does), because he could get stuck behind it.
 - **Boots** sticks where he lands (`grab`): his fluffy feet stop most of the slide and the bounce, and on the edge of the nest they walk him inwards (`toe`). Walls and portals don't hold him.
 - **Major** lets the air out of his chest the first time he starts to fall (`puffs`), which pushes him on and a little up. The aiming dots show it.
 
