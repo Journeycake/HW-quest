@@ -14,7 +14,7 @@ const THINGS={small:{r:.25,m:.5},big:{r:.5,m:5},// pot: stands on a ledge. It is
 //   nest: inside radius of the main nest (never the hidden one). portal: size of a portal's opening. dots: how many aiming dots show the way (16 without it). It is only a help to the eye and never changes a flight.
 const GEAR={power:{name:'Stronger catapult',v:1.25},bounce:{name:'Bouncier bird',v:.5,mop:1.15},nest:{name:'Bigger nest',v:1.95},portal:{name:'Bigger portals',v:1.5},dots:{name:'Longer aiming dots',v:36}};
 // One more upgrade for each bird: a stronger quirk (the `more` numbers in BIRDS). It only works while that bird is flying.
-const QUIRK={scrap:'Angrier stomps',noodle:'Stretchier neck',mop:'Superball fluff',dumpling:'Endless roll',duchess:'Grander tail',zip:'Extra static'};
+const QUIRK={scrap:'Angrier stomps',noodle:'Stretchier neck',mop:'Superball fluff',dumpling:'Endless roll',duchess:'Grander tail',zip:'Extra static',pip:'Slippery feathers',boots:'Stickier socks',major:'Extra puff'};
 const UPGRADES=[...Object.keys(GEAR),...Object.keys(QUIRK)];
 function equip(L,gear){const has=k=>gear.includes(k),E={...L,gear:[...gear],quirks:Object.keys(QUIRK).filter(has),power:has('power')?GEAR.power.v:1,bouncy:has('bounce'),nestR:has('nest')?GEAR.nest.v:NEST.r,hole:has('portal')?GEAR.portal.v:HOLE,dots:has('dots')?GEAR.dots.v:16};
  // a bigger nest takes the place of whatever stood right beside it, and of anything stacked on that
@@ -88,6 +88,25 @@ const ZIP={
  chest:[[.08,0,0],.48,2.8],rump:[[-.08,0,0],.48,2.8],sideL:[[0,0,-.1],.45,1.4],sideR:[[0,0,.1],.45,1.4],
  tipL:[[.03,.04,-.68],.12,.2],tipR:[[.03,.04,.68],.12,.2],
  kneeL:[[0,-.6,-.15],.07,.2],footL:[[.05,-.98,-.16],.11,.3],kneeR:[[0,-.6,.15],.07,.2],footR:[[.05,-.98,.16],.11,.3]};
+/* ---- Pip: hardly any body, under a head that is bigger than the rest of him ---- */
+const PIP={
+ chest:[[.05,0,0],.27,2.2],rump:[[-.06,-.02,0],.27,2.2],sideL:[[0,0,-.08],.22,1.1],sideR:[[0,0,.08],.22,1.1],head:[[.05,.5,0],.35,1.6],
+ tipL:[[-.03,.02,-.44],.08,.2],tipR:[[-.03,.02,.44],.08,.2],
+ kneeL:[[0,-.33,-.09],.06,.2],footL:[[.04,-.5,-.1],.09,.3],kneeR:[[0,-.33,.09],.06,.2],footR:[[.04,-.5,.1],.09,.3]};
+const PIP_RODS=[['chest','rump',.12],['chest','sideL',.12],['chest','sideR',.12],['rump','sideL',.12],['rump','sideR',.12],['sideL','sideR',.12],['chest','head',.03],['rump','head',.012],
+ ['sideL','tipL',.05],['sideR','tipR',.05],['sideL','kneeL',.05],['kneeL','footL',.02],['sideR','kneeR',.05],['kneeR','footR',.02]];
+/* ---- Boots: Scrap's build with two enormous fluffy feet ---- */
+const BOOTS={
+ chest:[[.17,0,0],.45,2.8],rump:[[-.2,-.03,0],.42,2.8],sideL:[[0,.1,-.24],.2,1.4],sideR:[[0,.1,.24],.2,1.4],
+ neck:[[.12,.45,0],.16,.4],head:[[.14,.82,0],.31,.8],
+ elbowL:[[-.06,.1,-.62],.09,.25],tipL:[[-.16,.04,-1.02],.09,.2],elbowR:[[-.06,.1,.62],.09,.25],tipR:[[-.16,.04,1.02],.09,.2],
+ kneeL:[[0,-.5,-.22],.11,.3],footL:[[.08,-.84,-.25],.19,.7],kneeR:[[0,-.5,.22],.11,.3],footR:[[.08,-.84,.25],.19,.7]};
+/* ---- Major: a balloon of a chest with a small bird behind it ---- */
+const MAJOR={
+ chest:[[.18,.08,0],.54,3.2],rump:[[-.22,-.1,0],.36,2.6],sideL:[[-.04,.08,-.24],.24,1.4],sideR:[[-.04,.08,.24],.24,1.4],
+ neck:[[.04,.56,0],.17,.4],head:[[.05,.88,0],.28,.7],
+ elbowL:[[-.14,.08,-.64],.08,.25],tipL:[[-.24,.02,-1],.08,.2],elbowR:[[-.14,.08,.64],.08,.25],tipR:[[-.24,.02,1],.08,.2],
+ kneeL:[[-.05,-.58,-.15],.07,.25],footL:[[0,-.96,-.16],.11,.35],kneeR:[[-.05,-.58,.15],.07,.25],footR:[[0,-.96,.16],.11,.35]};
 const ROUND_KEEP=(leg,foot,tip)=>[['chest','rump',.08],...['L','R'].flatMap(s=>['chest','rump'].flatMap(b=>[['knee'+s,b,leg],['foot'+s,b,foot],['tip'+s,b,tip]])),['footL','footR',.2]];
 const ROUND_WIND=[['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]];
 // One entry per bird. All fly off the spoon the same way; the differences are small quirks that no level needs.
@@ -98,6 +117,8 @@ const ROUND_WIND=[['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]];
 //   roll: how much speed he keeps each time his body touches hard ground; it also turns him, so he rolls instead of flopping.
 //   give: under 1, hard bumps are softer.
 //   chute: how much of gravity her open tail takes away while she falls. brisk: the speed at which she folds it. tug: how many times farther away her first portal can pull her in.
+//   slip: how much of his size still counts against an edge or a corner; flat walls always count in full. grab: how much sideways speed is left each time he touches something hard; it takes the bounce out too.
+//   toe: how hard his feet pull him in when they are on the edge of the main nest. puffs: how fast each puff of air sends him, one each time he starts to fall.
 const BIRDS={
  scrap:bird('Scrap',BALLS,RODS,KEEP,WIND,{huff:[1.1,.6],more:{huff:[1.7,1.5,1.3],hop:.9}}),
  noodle:bird('Noodle',NOODLE,NOODLE_RODS,[['chest','rump',.2],['head','rump',.55],['head','chest',.5],['head','neck',.3],['neck2','chest',.3],['neck3','chest',.36],['neck3','rump',.4],['neck2','rump',.36],['neck','rump',.3],
@@ -107,7 +128,11 @@ const BIRDS={
   [['tipL',4,1],['tipR',4,2.3],['footL',4,3.1],['footR',4,4.2]],{boing:.76,drag:.2,more:{boing:.88,drag:.12},flap:[['tipL',1],['tipR',1]]}),
  dumpling:bird('Dumpling',DUMPLING,MOP_RODS,ROUND_KEEP(.6,.68,.7),ROUND_WIND,{roll:.9988,give:.5,more:{roll:.9996},flap:[['tipL',1],['tipR',1]]}),
  duchess:bird('Duchess',DUCHESS,DUCHESS_RODS,[...KEEP,['tail','head',.5],['tail','chest',.5],['tail','neck',.45]],[...WIND,['tail',2.5,1.7]],{chute:.6,brisk:12,more:{chute:.82,brisk:14}}),
- zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,more:{tug:2.1},flap:[['tipL',1],['tipR',1]]})};
+ zip:bird('Zip',ZIP,MOP_RODS,ROUND_KEEP(.48,.55,.55),ROUND_WIND,{tug:1.6,give:.7,more:{tug:2.1},flap:[['tipL',1],['tipR',1]]}),
+ pip:bird('Pip',PIP,PIP_RODS,[['chest','rump',.08],['head','chest',.42],['head','rump',.42],...['L','R'].flatMap(s=>['chest','rump'].flatMap(b=>[['knee'+s,b,.26],['foot'+s,b,.32],['tip'+s,b,.32]])),['footL','footR',.16]],
+  [['head',1.6,0],...ROUND_WIND],{slip:.55,more:{slip:.15},flap:[['tipL',1],['tipR',1]]}),
+ boots:bird('Boots',BOOTS,RODS,[...KEEP.filter(([a,b])=>!(a==='head'&&b==='rump')),['head','rump',.6]],[['head',2.4,0],['tipL',4,1],['tipR',4,2.3],['footL',3,3.1],['footR',3,4.2]],{grab:.93,give:.55,toe:10,more:{grab:.85,give:.25,toe:30}}),
+ major:bird('Major',MAJOR,RODS,[...KEEP.filter(([a,b])=>!(a==='head')&&!(a==='neck')),['head','rump',.62],['head','chest',.6],['neck','chest',.4],['neck','rump',.4]],WIND,{puffs:[2.4],more:{puffs:[2.4,1.6]}})};
 function bird(name,balls,rods,keep,wind,o){const names=Object.keys(balls),ix={};names.forEach((n,i)=>ix[n]=i);
  return {name,balls,names,ix,rods:rods.map(([a,b,k])=>[ix[a],ix[b],len(sub(balls[a][0],balls[b][0])),k]),keep:keep.map(([a,b,d])=>[ix[a],ix[b],d]),wind,
   flap:[['tipL',1],['tipR',1],['elbowL',.5],['elbowR',.5]],...o,hook:(o.hook||[]).map(n=>ix[n])}}
@@ -119,15 +144,17 @@ function spoon(turn,angle,power,k){const t=turn*Math.PI/180,rest=Math.PI*(.93+.1
  return {arm,p:[PIVOT[0]+h*Math.cos(t),PIVOT[1]+ARM*Math.sin(arm),PIVOT[2]+h*Math.sin(t)]}}
 
 function Sim(L,portals,turn,angle,power,who){
- const own=BIRDS[who||'scrap'],K=this.k=(L.quirks||[]).includes(who||'scrap')?{...own,...own.more}:own;this.arm={...HOOK,...K.arm};this.grip=this.spring=null;this.hooked=false;this.hop=0;this.huffs=0;this.zapped=false;
+ const own=BIRDS[who||'scrap'],K=this.k=(L.quirks||[]).includes(who||'scrap')?{...own,...own.more}:own;this.arm={...HOOK,...K.arm};this.grip=this.spring=null;this.hooked=false;this.hop=0;this.huffs=0;this.puffed=0;this.air=1;this.airT=0;this.zapped=false;
  this.L=L;this.hole=holeOf(L);this.boing=L.bouncy?this.k.boing?Math.min(.93,this.k.boing*GEAR.bounce.mop):GEAR.bounce.v:this.k.boing;this.g=L.grav||GRAV;this.nests=nestsOf(L);this.t=0;this.portals=portals.map(p=>({...p}));this.pending=[null,null];this.hits=[];this.jumps=0;this.nestT=0;this.stillT=0;this.done=null;
  const at=mix(spoon(turn,angle,power,1).p,[0,1,0],.5),d=dirOf(turn,angle),v=speedFor(power),ct=Math.cos(turn*Math.PI/180),st=Math.sin(turn*Math.PI/180);
  const spin=-(1.5+2.5*power),side=[-st,0,ct];
  this.b=K.names.map(n=>{const [q,r,m]=K.balls[n],o=[q[0]*ct-q[2]*st,q[1],q[0]*st+q[2]*ct],w=cross(side,o);
   // a lopsided tumble looks funnier than a clean one, and it is the same every time
-  return {p:mix(at,o,1),v:mix(mix(v0(d,v),w,spin),cross([0,1,0],o),.8),r,w:1/m,m,hole:null}});
+  return {p:mix(at,o,1),v:mix(mix(v0(d,v),w,spin),cross([0,1,0],o),.8),r,w:1/m,m,hole:null,slip:K.slip}});
  this.cans=(L.cans||[]).map(thing);
  this.mark()}
+// Pip is smaller at an edge than at a flat wall: the more slantwise the touch, the less of him is there
+const slim=(q,x,y,z)=>{const s=[Math.abs(x),Math.abs(y),Math.abs(z)].sort((a,b)=>b-a);return q.r*(1-(1-q.slip)*Math.min(1,1.6*s[1]/s[0]))};
 const v0=(d,v)=>[d[0]*v,d[1]*v,d[2]*v];
 Sim.prototype={
  mid(){return mix(mix([0,0,0],this.b[0].p,.5),this.b[1].p,.5)},
@@ -158,13 +185,13 @@ Sim.prototype={
  collide(q,hopping){let hit=null;
   for(const s of this.L.solids){const p=q.p,cx=Math.max(s[0],Math.min(s[3],p[0])),cy=Math.max(s[1],Math.min(s[4],p[1])),cz=Math.max(s[2],Math.min(s[5],p[2]));
    const dx=p[0]-cx,dy=p[1]-cy,dz=p[2]-cz,d2=dx*dx+dy*dy+dz*dz;if(d2>=q.r*q.r)continue;
-   if(d2>1e-12){const d=Math.sqrt(d2),k=(q.r-d)/d;q.p=[p[0]+dx*k,p[1]+dy*k,p[2]+dz*k];hit=[dx/d,dy/d,dz/d]}
+   if(d2>1e-12){const d=Math.sqrt(d2),r=q.slip?slim(q,dx,dy,dz):q.r,k=(r-d)/d;if(k<=0)continue;q.p=[p[0]+dx*k,p[1]+dy*k,p[2]+dz*k];hit=[dx/d,dy/d,dz/d]}
    else{let best=1e9,n=null;for(let a=0;a<3;a++)for(const e of [-1,1]){const g=e<0?p[a]-s[a]:s[a+3]-p[a];if(g<best){best=g;n=[0,0,0];n[a]=e}}q.p=mix(p,n,best+q.r);hit=n}if(s[6]==='hay')hit.soft=true;if(s[6]==='jelly')hit.jelly=true}
   for(const W of this.nests){const N=W.p,dx=q.p[0]-N[0],dz=q.p[2]-N[2],y=q.p[1]-N[1],rho=Math.hypot(dx,dz)||1e-6;
   if(!hopping&&y<NEST.h+q.r&&y>-.3&&rho<W.r+NEST.wall+q.r){ // the rim is a ring with a rounded top
    const m=W.r+NEST.wall/2,h=NEST.h-NEST.wall/2,e=rho-m,u=y-h;let nr,ny,g;
    if(u>0){g=Math.hypot(e,u)||1e-6;nr=e/g;ny=u/g}else{g=Math.abs(e);nr=e<0?-1:1;ny=0}
-   const push=NEST.wall/2+q.r-g;if(push>0){const n=[nr*dx/rho,ny,nr*dz/rho];q.p=mix(q.p,n,push);hit=n;hit.nest=hit.soft=true}}}
+   const push=NEST.wall/2+(q.slip?slim(q,nr,ny,0):q.r)-g;if(push>0){const n=[nr*dx/rho,ny,nr*dz/rho];q.p=mix(q.p,n,push);hit=n;hit.nest=hit.soft=true;if(W.win==='nest'&&u>0)hit.main=W}}}
   return hit},
  // more: keep flopping after the shot is decided, so he never freezes mid-air
  step(more){if(this.done&&!more)return;const h=DT/SUB,B=this.b,K=this.k,IX=K.ix;
@@ -187,19 +214,26 @@ Sim.prototype={
    for(const q of B){const n=q.hole===null?this.collide(q,this.hop>0):null;const was=q.v;q.v=[(q.p[0]-q.old[0])/h,(q.p[1]-q.old[1])/h,(q.p[2]-q.old[2])/h];if(n){this.touched=true;this.bounce(q,n,was)}}
    if(this.spring){const [n,out]=this.spring,v=this.vel(),vn=dot(v,n),slide=mix(v,n,-vn);for(const q of B)q.v=mix(mix(q.v,slide,-(K.drag||.12)),n,out-vn);this.spring=null}
    if(this.ground){this.roll(this.ground);this.ground=null}
+   // Boots's quirk: feet on the edge of the nest walk him inwards
+   if(this.toe){const N=this.toe.p,c=this.mid(),dx=N[0]-c[0],dz=N[2]-c[2],l=Math.hypot(dx,dz);if(l>.4&&l<3)for(const q of B){q.v[0]+=dx/l*K.toe*h;q.v[2]+=dz/l*K.toe*h}this.toe=null}
    for(const c of this.cans)this.can(c,h);
    if(!s)this.topple();
    this.t+=h;this.jump();this.applyMoves();this.mark()}
   if(K.hook.length&&!this.done)this.hook();
+  if(K.puffs&&!this.done)this.puff();
   this.rules()},
  // has his shot met anything yet: a wall, the ground, a nest, a thing to knock over, or the mouth of a portal? The dots end there
- met(){if(this.touched||this.jumps||this.hits.some(h=>h.on!=='zap'))return true;if(!this.straddling())return false;const c=this.mid();return this.frames().some(f=>{const d=sub(c,f.o);return dot(d,f.n)<.3&&len(mix(d,f.n,-dot(d,f.n)))<this.hole+.7})},
+ met(){if(this.touched||this.jumps||this.hits.some(h=>h.on!=='zap'&&h.on!=='puff'))return true;if(!this.straddling())return false;const c=this.mid();return this.frames().some(f=>{const d=sub(c,f.o);return dot(d,f.n)<.3&&len(mix(d,f.n,-dot(d,f.n)))<this.hole+.7})},
  overPortal(){const c=this.mid();return this.frames().some(f=>f.n[1]>.5&&c[1]>f.o[1]&&Math.hypot(c[0]-f.o[0],c[2]-f.o[2])<this.hole+1)},
  // Dumpling's quirk: touching the ground turns him the way he is going, so he rolls. His overall speed is untouched
  roll(n){let M=0,c=[0,0,0],v=[0,0,0],R=this.b[0].r;for(const q of this.b){M+=q.m;c=mix(c,q.p,q.m);v=mix(v,q.v,q.m)}c=mix([0,0,0],c,1/M);v=mix([0,0,0],v,1/M);
   const w=cross(n,mix(v,n,-dot(v,n)));for(const q of this.b)q.v=mix(q.v,sub(mix(v,cross(w,sub(q.p,c)),1/R),q.v),.05)},
  // with his upgrade, Scrap's angry hops carry him towards the main nest, if it is close by and about level with him
  leap(c,up){const N=this.L.nest,dx=N[0]-c[0],dz=N[2]-c[2],far=Math.hypot(dx,dz)||1e-6;if(!this.k.hop||far>5||Math.abs(N[1]-c[1])>1.8)return [0,0,0];const v=Math.min(far,this.k.hop)/(2*up/this.g);return [dx/far*v,0,dz/far*v]},
+ // Major's quirk: as he starts to fall he lets the air out of his chest, and that pushes him on and a little up. He needs a moment before the next puff
+ puff(){this.airT+=DT;this.air=Math.min(1,this.air+DT*.9);if(this.puffed>=this.k.puffs.length||this.airT<.45||this.straddling()||this.touched)return;const v=this.vel();if(v[1]>0||v[1]<-9)return;
+  const p=this.k.puffs[this.puffed++],s=Math.hypot(v[0],v[2])||1e-6,k=Math.min(1,s/2),c=this.mid();for(const q of this.b)q.v=[q.v[0]+v[0]/s*k*p*.85,q.v[1]+p*.6,q.v[2]+v[2]/s*k*p*.85];
+  this.airT=0;this.air=0;this.hits.push({n:4,p:[c[0]-v[0]/s*.5,c[1]-.2,c[2]-v[2]/s*.5],on:'puff'})},
  // Noodle's quirk: if he is about to miss, his neck can catch the edge of a nest. He dangles, then it twangs him in.
  // A fast bird tears straight past, and he only gets one catch per flight.
  hook(){const HOOK=this.arm,B=this.b,c=this.mid(),v=this.vel(),nests=this.nests;
@@ -222,7 +256,8 @@ Sim.prototype={
  bounce(q,n,was){
   // Mop's quirk: when his fluff hits something hard, all of him springs back at once instead of flopping onto it
   {const e=this.boing&&(n.jelly?this.k.boing?Math.max(.85,this.k.boing):0:this.boing),v=e&&!n.soft&&q.r>.25?dot(this.fell,n):0;if(v<-1.5&&!this.spring){this.spring=[n,-e*v];this.hits.push({n:-v*6,p:q.p.slice(),on:n.jelly?'jelly':'solid'});return}}
-  const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:n.jelly?(into<-.8?.97:0):into<-1.2?(q.r>.25?.62:.55)*(this.k.give||1):0;let t=mix(q.v,n,-vn);const rolls=this.k.roll&&!n.soft&&!n.jelly&&q.r>.25,grip=n.soft?.93:rolls?this.k.roll:.985;if(rolls)this.ground=n;t=[t[0]*grip,t[1]*grip,t[2]*grip];
+  const sticks=this.k.grab&&!n.soft&&!n.jelly&&n[1]>.6&&!this.straddling(); // Boots only sticks where he lands: walls and the mouths of portals don't hold him
+  const into=dot(was,n),vn=dot(q.v,n),e=n.soft?.05:n.jelly?(into<-.8?.97:0):into<-1.2?(q.r>.25?.62:.55)*(this.k.grab&&!sticks?1:this.k.give||1):0;let t=mix(q.v,n,-vn);const rolls=this.k.roll&&!n.soft&&!n.jelly&&q.r>.25,grip=n.soft?.93:n.jelly?.985:rolls?this.k.roll:sticks?this.k.grab:.985;if(rolls)this.ground=n;if(this.k.toe&&n.main)this.toe=n.main;t=[t[0]*grip,t[1]*grip,t[2]*grip];
   q.v=mix(t,n,Math.max(vn>0&&into<0?0:vn,-into*e));if(into<-2.2)this.hits.push({n:-into*q.m,p:q.p.slice(),on:n.nest?'nest':n.soft?'hay':n.jelly?'jelly':'solid'})},
  // a heavy thing stops the whole bird, not just the wing that touched it
  knock(c,n){let M=0;for(const q of this.b)M+=q.m;const rel=dot(sub(c.v,this.vel()),n);if(rel>=0)return;const j=-1.35*rel/(c.w+1/M);c.v=mix(c.v,n,j*c.w);for(const q of this.b)q.v=mix(q.v,n,-j/M);if(rel<-1.5)this.hits.push({n:-rel,p:c.p.slice(),on:'can'})},

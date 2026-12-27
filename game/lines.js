@@ -2,7 +2,7 @@
 // Every list is dealt like cards: a line doesn't come back until the bird has said all the others.
 // Keep lines short (36 characters at most), kind to the player, and never about being hurt.
 //   wait: nobody has touched anything for a while. bump, cans, portal, loop: in the air. smash: broke a window or a bottle, pie: hit a pie.
-//   hook: Noodle's neck has caught the edge of a nest. huff: Scrap stopped short and is stamping about it.
+//   hook: Noodle's neck has caught the edge of a nest. huff: Scrap stopped short and is stamping about it. puff: Major let the air out of his chest.
 //   still: landed, near: landed close to the nest, gone: fell off the roof, time: took too long.
 //   cuckoo: in a hidden cuckoo nest. win: in the nest, first: in on the first try, empty: no birds left.
 (function(root){
@@ -104,6 +104,55 @@ const LINES={
   cuckoo:['Secret nest! Secret zap!','Do not hatch! It is just me!','Eggs! Tiny round batteries!','I found it! Bzzt! I found it!','Shh! I crackle quietly!'],
   win:['Plugged in!','Fully charged!','My nest is all frizzy now!','Zip! Zap! Nap!','The twigs stand up too!','I stuck the landing! Really!','High five! Careful! Zap!','Lap! Lap! Lap! Lap! Lap!','Zoomies! I have the zoomies!','I won so fast I missed it!'],
   first:['First try! Lightning fast!','One zap, one nest!','Zip, and done!'],
-  empty:['Battery low! Again!','I need another sock!','Recharge! Then again!','Fzzt. More! More!']}};
+  empty:['Battery low! Again!','I need another sock!','Recharge! Then again!','Fzzt. More! More!']},
+ pip:{ // tiny, and certain that he is enormous
+  wait:['Stand back. I am huge.','Is this spoon strong enough?','I am seven feet tall. Nearly.','These goggles are my size. Now.','The big one is ready. Me.','Do not be scared of me.','I eat bread bigger than you.','March! March! March! Halt!','You may look up at me now.','I am not far away. I am large.','My shadow needs its own roof.','Cock-a-doodle... ME!'],
+  bump:['I dented it!','That wall is smaller now!','Mighty bonk!','Sorry, wall. I am strong.','The city shook! Did you feel it?','My goggles! Where am I?','Tremble, bricks!','I broke my own record!','Big bird coming through!','Boom! That was all me!'],
+  cans:['I am a bowling ball!','Giant attack! Raaa! Peep!','They fell when they saw me.','Clean up after the giant!'],
+  smash:['Too much muscle!','I sneezed. Sorry.','Glass fears me!','One tiny peck. One!'],
+  pie:['A snack. I need forty more.','I can fit all of it. Watch.','Pie on my goggles!','Is it raining cherries?'],
+  portal:['I barely fit!','Make it wider next time!','Even portals look up to me!','I left as a giant. Still am.','Suck in the tummy! Phew!','It burped me out. Rude.','Two of me? The world is full!'],
+  loop:['I am a tiny... HUGE planet!','Round goes the giant!','My goggles went the other way!','I meant to orbit!'],
+  still:['I sat on the whole roof.','The ground caught a big one.','Resting my giant legs.','Everyone else is far away.','I flattened that. You see?','My goggles landed first.','That was a small miss. For me.','Do not lift me. Too heavy.','I fell all of four inches.','Ahem. Who put a planet here?','Giants nap too, you know.','I can see my toes! Goggles work!'],
+  near:['The nest is too small for me!','I scared it. It moved.','One giant step to go!','So close I could step on it!','It ducked!'],
+  gone:['Look out below! Giant!','The street will need fixing!','I will make a crater! Peep!','Falling is just flying big!','Goggles on! Goggles... gone!','Timberrr!'],
+  time:['Big birds take big time.','I am still going! Because huge!'],
+  cuckoo:['A nest in my size! I mean...','Hello, eggs. Do not be afraid.','Finally, a doll house.','Shh. The giant is hiding.'],
+  win:['The giant has landed!','This nest is a bit tight.','I conquered the twigs!','Tell the tall birds!','Bring me a bigger crown!','Peep! I mean, ROAR!','Everybody make room!','I grew an inch! Measure me!','Statue of me. Right here.'],
+  first:['One try. One giant.','Big bird, big brain!','Of course. Look at these goggles.'],
+  empty:['Send more giants! Me again!','I was only warming up. Peep!','Bigger spoon, please!','The giant needs a snack.']},
+ boots:{ // a worrier: polite, careful, and proud of nothing but his feet
+  wait:['Did we lock the door?','Is it windy? It feels windy.','I made a list. It is all worries.','What if the nest is nervous too?','Please mind the boots.','Do we need a permit for this?','I packed socks for my socks.','Is that spoon meant to creak?','Maybe we could walk there?','I am fine. Are you fine? Oh dear.','My feet are warm. That is one good.','I left the oven on! I have no oven!'],
+  bump:['Oh dear, oh dear!','I knew it! I knew it!','Sorry! Sorry, wall!','Is the wall all right?','That was on my list!','Not the boots!','Eek! Oh. Just a wall.','My heart went ba-gawk!','I should have worn a helmet!','Excuse me! Pardon! Oh no!'],
+  cans:['Oh no, I will tidy that!','So loud! So very loud!','I hope nobody was napping!','Sorry! Sorry! Sorry, cans!'],
+  smash:['I will pay for that!','Was it like that before?','Mind the boots! Glass!','Oh, I feel awful. Sorry!'],
+  pie:['Was that somebody\'s pie?','Did I wash my feet?','Is there nut in this?','Oh! Oh, that is quite nice.'],
+  portal:['Are both boots here? One, two.','I do not like the dark bit!','Is this door safe?','What if it closes?','Wait, which way is up?','It tickled my toes!','I kept my eyes shut. Is it over?'],
+  loop:['Oh no, not again! Again!','I left my tummy over there!','Can we ring a bell to stop?','I am counting. I lost count.'],
+  still:['I have stopped. Good. Stopping.','Nobody move. I am balancing.','My boots did that. Good boots.','Solid ground! I missed you!','I am staying here forever.','Is it over? Can I look?','Both boots down. Phew.','I stuck to it. Like toast.','I worried and it helped!','May I hold somebody\'s wing?','I will just stand very still.','Boots: ten. Me: a wobbly two.'],
+  near:['It is right there! Do I dare?','What if it is taken?','I was too shy to go in.','One more step. A small one.','So close! I got nervous!'],
+  gone:['I KNEW this would happen!','Oh dear, a long one!','Tell my socks I love them!','I should have stayed in bed!','Mind the boots, street!','Is there a railing? No? Oh!'],
+  time:['Is it dark yet? I worry.','I have been worrying for hours!'],
+  cuckoo:['Oh! Sorry! Wrong house!','I will wipe my feet first.','Are the eggs warm enough?','I will not wake anyone. Shh.'],
+  win:['I am safe! I am safe!','My boots found it!','Nothing went wrong? Nothing?','I crossed it off the list!','Oh, it is cozy in here.','Feet up. All fluff. Lovely.','I was brave! Did you see?','May I stay? Please?','Happy feet! Happy, happy feet!'],
+  first:['First try? Are you sure?','I did not even have time to fret!','Really? Me? Oh my!'],
+  empty:['I will worry about the next ones.','Deep breath. Boots on. Again.','I have a new list now.','It is all right. We try again.']},
+ major:{ // pompous: chest out, a story for everything, and most of it is air
+  wait:['Attention! That means you.','In my day we had bigger spoons.','Chest out! Further! Further!','I once flew to the moon. Twice.','Polish the monocle, would you?','I have medals for waiting.','Observe the mustache. Magnificent.','A leader is never late. Launch!','Hup, two, three, four. Hup!','I am not full of air. Harrumph!','Salute first. Then launch.','They named a crumb after me.'],
+  puff:['Pffffft!','Pfft! That was tactical!','Second wind! Pfffft!','Letting off steam!','Full puff ahead!','That was not what you think!','Harrumph! Pffft!'],
+  bump:['Harrumph!','A cowardly wall!','I meant to inspect that!','Good heavens!','My monocle!','That brick is dismissed!','I have bumped bigger!','Hold the line! Oof!','The mustache is unharmed!','An ambush! By a building!'],
+  cans:['Enemy cans! Charge!','A twenty-can salute!','Victory over the tins!','Fall in, cans! Not down!'],
+  smash:['Window: nil. Major: one!','Reporting for damage!','That was a drill!','I declare this open!'],
+  pie:['Rations! At last!','Custard in the mustache!','Tell the cook: well done!','An officer\'s lunch.'],
+  portal:['A secret tunnel! Clever!','My chest went in first.','Forward! And... sideways?','I have used better holes.','Did the medals make it?','Most irregular!','Company, through! Just me.'],
+  loop:['A parade! Round we go!','I am circling the enemy!','Hup, two, hup, two, hup...','My monocle is lapping me!'],
+  still:['A planned stop.','I am guarding this spot.','I claim this roof!','At ease, everyone.','The nest retreated. Coward!','I have run out of puff.','That was the scenic route.','Nobody salute. I am lying down.','Write down that I was brave.','I am never lost. I explore.','Plan B. There is always plan B.','Fetch the pump, would you?'],
+  near:['We have it surrounded!','A few inches short of glory.','The nest should come to me!','One more puff and I had it!','Hold your fire. Nearly there.'],
+  gone:['Advancing! Downward!','A tactical fall!','Tell them I saluted!','I shall return! With a map!','This is not on my map!','Chest out! It is a long drop!'],
+  time:['I have flown longer. In snow.','Is it teatime? It must be.'],
+  cuckoo:['A hidden base! Excellent!','At ease, small eggs.','Nobody told me about this!','I found it. Medal, please.'],
+  win:['Mission complete!','Three cheers for me! Hip hip!','I hereby name this Fort Major!','A medal! Make it a large one.','The mustache wins again!','Magnificent! And so modest!','Trumpets! Where are my trumpets?','Raise the flag! Any flag!','Just as I planned it. Roughly.'],
+  first:['One shot. As in the stories.','Textbook! I wrote the book!','First try! Naturally! Harrumph!'],
+  empty:['Regroup! Then charge again!','We retreat! But stylishly!','Send in the next me!','Every hero needs a second go.']}};
 if(typeof module!=='undefined')module.exports=LINES;else root.LINES=LINES;
 })(this);

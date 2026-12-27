@@ -99,7 +99,40 @@ zip:{ // a little chatterer who can't sit still: tiny, quick and always one more
  win:[()=>{say('chitter',.8,1.1);return say('chitter',.8,1.3,{delay:.6})},()=>{run('chirp',3,.6,.12,1,.15);return say('chitter',.85,1.2,{delay:.42})}],
  silly:[()=>{run('chirp',6,.55,.09,.9,.13);return say('chitter',.8,1.5,{delay:.6})},()=>say('chitter',.8,.75,{slide:2}),()=>{say('chitter',.6,1.5,{long:.25});say('chirp',.7,1.8,{delay:.32});return say('chirp',.75,.7,{delay:.52,slide:2})},()=>run('chirp',7,.55,.075,1.7,-.07)],
  idle:[()=>say('chitter',.35),()=>say('chirp',.4,1.1),()=>run('chirp',2,.35,.18,1,.15)],
- fall:away('chitter',[1,1.2,.88])}};
+ fall:away('chitter',[1,1.2,.88])},
+pip:{ // a chick who thinks he is a rooster: tiny peeps, and a very small crow whenever he is proud of himself
+ launch:[()=>say('crow',.8,1.15,{long:.9}),()=>{say('peep',.7,1);return say('crow',.8,1.25,{delay:.24,long:.9})},()=>run('peep',3,.75,.17,1,.12),()=>say('peep',.85,.8,{slide:1.6})],
+ hard:[()=>run('peep',2,.8,.12,1.15),()=>say('peep',.9,.85),()=>say('crow',.75,1.4,{long:.36}),()=>say('peep',.85,1.35)],
+ mid:[()=>say('peep',.65,1.1),()=>run('peep',2,.55,.1,1.3),()=>say('peep',.6,.9)],
+ soft:[()=>say('peep',.4,1.05),()=>say('peep',.4,.85),()=>say('peep',.35,1.3)],
+ fly:[()=>run('peep',3,.55,.2,.95,.1),()=>say('crow',.5,1.3,{long:.7}),()=>run('peep',4,.5,.13,1.2,-.05)],
+ miss:[()=>{say('peep',.6,.9,{delay:.3});return say('peep',.7,.75,{delay:.7,slide:.7})},()=>say('crow',.65,.95,{delay:.25,slide:.6}),()=>{run('peep',2,.6,.4,.8,-.1);return say('peep',.45,.65,{delay:.95,slide:.7})}],
+ win:[()=>say('crow',.9,1),()=>{run('peep',3,.65,.14,1,.15);return say('crow',.9,1.1,{delay:.5})},()=>{say('crow',.8,1.2);return say('peep',.7,1.2,{delay:1.7})}],
+ silly:[()=>say('crow',.85,.72),()=>{run('peep',5,.6,.13,.8,.16);return say('crow',.8,1.45,{delay:.75})},()=>{say('crow',.8,1,{long:.5});say('peep',.6,1.4,{delay:.75});return say('crow',.8,1,{delay:1.05,slide:1.4})}],
+ idle:[()=>run('peep',2,.4,.3),()=>say('peep',.4,.95),()=>say('crow',.35,1.1)],
+ fall:away('peep',[1,1.25,.85])},
+boots:{ // a hen with a great deal on her mind: he clucks to himself, faster and faster
+ launch:[()=>say('bagawk',.85,1.1),()=>say('fuss',.85,1.15),()=>{run('buck',3,.75,.12);return say('bagawk',.85,1.2,{delay:.4})},()=>say('bagawk',.85,.9,{slide:1.35})],
+ hard:[()=>say('bagawk',.9,1.25,{long:.4}),()=>run('buck',3,.85,.09,1.2),()=>say('bagawk',.85,1.45),()=>say('fuss',.85,1.35,{long:.4})],
+ mid:[()=>run('buck',2,.7,.11,1.1),()=>say('buck',.75,1.25),()=>say('buck',.75,.9)],
+ soft:[()=>say('buck',.5,1),()=>run('buck',2,.4,.16,.85),()=>say('buck',.45,1.2)],
+ fly:[()=>say('fuss',.6,1.2),()=>run('buck',5,.55,.15,.95,.07),()=>say('bagawk',.55,1.05)],
+ miss:[()=>{run('buck',2,.6,.35,.9,-.08);return say('bagawk',.7,.85,{delay:.75,slide:.75})},()=>say('fuss',.75,.85,{delay:.25,slide:.8}),()=>say('bagawk',.75,.8,{delay:.25,slide:.7})],
+ win:[()=>{run('buck',3,.65,.15,1,.12);return say('bagawk',.9,1.15,{delay:.5})},()=>{say('fuss',.7,1.1);return say('bagawk',.85,1.3,{delay:1.1})}],
+ silly:[()=>{run('buck',7,.65,.11,.8,.08);return say('bagawk',.85,1.4,{delay:.95})},()=>say('fuss',.8,.8,{slide:1.9}),()=>{say('bagawk',.7,.8);say('bagawk',.7,1,{delay:.65});return say('bagawk',.75,1.3,{delay:1.15})}],
+ idle:[()=>run('buck',2,.4,.35,.9),()=>say('fuss',.35,.95),()=>say('buck',.45,.85)],
+ fall:away('bagawk',[1,1.2,.88])},
+major:{ // a turkey on parade: long grand gobbles, and a harrumph from deep in his chest
+ launch:[()=>say('gobble',.85,1.05,{long:1.1}),()=>{say('drum',.8,1.1);return say('gobble',.85,1.1,{delay:.4,long:1})},()=>say('gobble',.8,.9,{slide:1.25,long:1.2})],
+ hard:[()=>say('gobble',.85,1.25,{long:.4}),()=>say('drum',.95,1.3,{long:.35}),()=>say('gobble',.85,1,{long:.36}),()=>say('drum',.95,1)],
+ mid:[()=>say('drum',.7,1.25,{long:.28}),()=>say('gobble',.65,1.15,{long:.24}),()=>say('gobble',.65,.95,{long:.26})],
+ soft:[()=>say('drum',.5,1.1,{long:.3}),()=>say('gobble',.4,1,{long:.18})],
+ fly:[()=>say('gobble',.6,1.15,{long:.8}),()=>say('drum',.6,.95),()=>say('gobble',.55,1.3,{long:.6,slide:.85})],
+ miss:[()=>{say('drum',.85,.9,{delay:.25});return say('gobble',.65,.8,{delay:.8,long:.7,slide:.75})},()=>say('gobble',.8,.85,{delay:.25,long:1.1,slide:.7}),()=>say('drum',.95,.75,{delay:.25})],
+ win:[()=>say('gobble',.9,1.05),()=>{say('drum',.8,1.05);say('gobble',.85,1,{delay:.45,long:.7});return say('gobble',.9,1.2,{delay:1.2,long:1})}],
+ silly:[()=>{run('drum',3,.7,.42,.9,.15);return say('gobble',.85,1.35,{delay:1.35,long:.9})},()=>say('gobble',.85,.7,{slide:1.8,long:1.4}),()=>say('gobble',.8,1.55,{slide:.55,long:1.3})],
+ idle:[()=>say('drum',.5,.9),()=>say('gobble',.35,.95,{long:.6}),()=>say('drum',.45,1.1)],
+ fall:away('gobble',[1,1.2,.88])}};
 let who='scrap';
 const S={
  launch(){play('thump',{rate:1.5,vol:.5});busy=-9;voice(0,'launch');play('flap',{delay:.12,vol:.8})},
@@ -107,6 +140,8 @@ const S={
  thud(n){const k=Math.min(1,n/40);play('thump',{vol:.35+.65*k,rate:between(1.05,1.25)-.25*k});
   if(k>.5)voice(.3,'hard');else if(k>.2)voice(.22,'mid');else voice(.4,'soft')},
  huff(){busy=-9;voice(0,'hard');play('flap',{vol:.5,rate:1.15});play('thump',{vol:.4,rate:1.3})}, // Scrap's angry hop
+ // Major's chest lets go of its air: a gust of the portal breeze, then a harrumph
+ puff(){const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=breeze;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(1900,t);f.frequency.exponentialRampToValueAtTime(420,t+.4);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.42);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.4);s.stop(t+.45);play('flap',{vol:.35,rate:1.2});busy=-9;lastVoice=-9;play('drum',{vol:.8,rate:1.15,delay:.16})},
  zap(){busy=-9;voice(0,'launch')}, // Zip's static catches a portal
  can(){play('can',{vol:.5,rate:between(.85,1.3)})},
  // a thing breaks. glass: a crash and falling tinkles, clay: the same but lower and duller, soft: cloth, paper or matting tears, splat: a pie

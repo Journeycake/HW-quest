@@ -1,7 +1,7 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=27';
-import {makeActor} from './acts.js?v=27';
+import * as VIEW from './scene.js?v=28';
+import {makeActor} from './acts.js?v=28';
 const {Sim,GEAR,QUIRK,UPGRADES,equip,path,frame,snap,spoon,BIRDS,DT}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const PHONE=window.PHONE,TOUCH=matchMedia('(any-pointer:coarse)'); // small screen, and whether fingers can drag and pinch
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -68,7 +68,7 @@ $('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;G.kit=G.menu=false;hud()};
 $('#kit').onclick=()=>{SND.wake();G.kit=!G.kit;G.tray=G.menu=false;hud()};
 // what each upgrade does on this level, or why it changes nothing here
 const EFFECT={power:()=>'Power goes up to 125%',bounce:()=>'Springs up higher off hard spots',nest:()=>'More room to land',portal:()=>G.portals.length?'Easier to fly into':'No portals on this level',dots:()=>'Shows more of the way, up to his first bump'};
-const STRONGER={scrap:'Three big stomps, hopping nearer to the nest',noodle:'Hooks the nest from farther away',mop:'Bounces even higher',dumpling:'Keeps on rolling',duchess:'Floats down even slower',zip:'Portals pull from much farther'};
+const STRONGER={scrap:'Three big stomps, hopping nearer to the nest',noodle:'Hooks the nest from farther away',mop:'Bounces even higher',dumpling:'Keeps on rolling',duchess:'Floats down even slower',zip:'Portals pull from much farther',pip:'Slides off edges and corners',boots:'Stops almost where he lands',major:'Puffs twice in the air, not once'};
 UPGRADES.forEach(k=>{const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span'),i=document.createElement('i');n.textContent=GEAR[k]?GEAR[k].name:BIRDS[k].name+': '+QUIRK[k];b.append(i,n,t);b.dataset.g=k;b.onclick=()=>{SND.wake();const has=owned(G.level.world);setGear(has.includes(k)?has.filter(q=>q!==k):[...has,k])};if(k===UPGRADES[Object.keys(GEAR).length]){const h=document.createElement('p');h.id='quirkT';h.textContent='One for each bird';$('#gear').append(h)}$('#gear').append(b)});
 {const b=document.createElement('button');b.id='allgear';b.onclick=()=>{SND.wake();setGear(owned(G.level.world).length===UPGRADES.length?[]:UPGRADES)};$('#gear').append(b)}
 function gearButtons(){const has=owned(G.level.world),n=has.length;$('#kit').textContent='Upgrades'+(n?': '+n:'')+(G.kit?' ▴':' ▾');$('#kit').setAttribute('aria-expanded',!!G.kit);if(!G.kit)return;$('#gearT').textContent=`World ${G.level.world} upgrades, free while we test`;
@@ -145,7 +145,7 @@ cv.addEventListener('wheel',e=>{if(G.look){VIEW.orbit(0,0,1+e.deltaY*.001);e.pre
 
 /* ---- animation ---- */
 function burst(p,n,star,cols){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<70;i++){const a=Math.random()*7,v=1+Math.random()*3.4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1+Math.random()*(star?5:3),Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.8+Math.random()*.9,star,col:star?'#ffdc7c':(cols||['#8fa0ab','#cdd6da','#3fae7c'])[i%3%(cols||[1,1,1]).length]})}}
-function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='smash'){const w=VIEW.wreck(q.what);SND.smash(w.snd);burst(q.p,q.what==='pane'?26:10,false,w.cols);remark(q.what==='pie'?'pie':'smash',.7);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(q.on==='huff'){SND.huff();burst([q.p[0],q.p[1]-.5,q.p[2]],8);G.mood='ouch';G.moodT=.5;G.bubble=null;G.said=-9;remark('huff',1,1.3);continue}if(q.on==='zap'){SND.zap();burst(q.p,14,true);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
+function hits(){let top=null;for(const q of G.sim.hits){if(q.on==='can'){SND.can();remark('cans',.5);continue}if(q.on==='smash'){const w=VIEW.wreck(q.what);SND.smash(w.snd);burst(q.p,q.what==='pane'?26:10,false,w.cols);remark(q.what==='pie'?'pie':'smash',.7);continue}if(q.on==='hook'){SND.hay();G.bubble=null;G.said=-9;remark('hook',1,1.4);continue}if(q.on==='twang'){SND.flap();continue}if(q.on==='huff'){SND.huff();burst([q.p[0],q.p[1]-.5,q.p[2]],8);G.mood='ouch';G.moodT=.5;G.bubble=null;G.said=-9;remark('huff',1,1.3);continue}if(q.on==='puff'){SND.puff();burst(q.p,9,false,['#ffffff','#fff1d0','#dfe9f5']);G.mood='ouch';G.moodT=.45;G.bubble=null;G.said=-9;remark('puff',1,1.2);continue}if(q.on==='zap'){SND.zap();burst(q.p,14,true);continue}if(!top||q.n>top.n)top=q}G.sim.hits.length=0;
  if(!top||top.n<3||G.t-(G.lastHit||0)<.1)return;G.lastHit=G.t;if(top.on==='solid'){SND.thud(top.n);if(G.level.bouncy)SND.boing(top.n)}else if(top.on==='jelly'){SND.jelly(top.n);VIEW.wobble(top.p)}else SND.hay();
  if(top.n>12&&G.phase==='fly'){burst(top.p,Math.min(10,Math.round(top.n/4)));G.mood='ouch';G.moodT=.4;remark('bump',.3);if(!calm&&top.on==='solid')G.shake=Math.min(.22,top.n*.006)}}
 const rad=Math.PI/180;
@@ -161,7 +161,13 @@ function sitting(p,landed){ // waiting in the spoon: wings tucked, legs out, hea
   // upright, toes together, looking down on everyone
   duchess:{kneeL:[.46,-.2,-.16],kneeR:[.46,-.2,.16],footL:[.8,-.18,-.14],footR:[.8,-.18,.14],elbowL:[-.1,-.04,-.42],elbowR:[-.1,-.04,.42],tipL:[-.26,-.26,-.44],tipR:[-.26,-.26,.44],neck:[.19,.43,0],head:[.23+.02*m,.84,.05*m],tail:[-.44,.6,0]},
   // buzzing
-  zip:{kneeL:[.42,-.34,-.24],kneeR:[.42,-.34,.24],footL:[.74,-.3+.05*Math.sin(t*23),-.36],footR:[.74,-.3-.05*Math.sin(t*23),.36],tipL:[.03,.06+.05*Math.sin(t*19),-.68],tipR:[.03,.06-.05*Math.sin(t*19),.68]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5)),dumpling:.62,duchess:.4,zip:.5+.012*Math.sin(t*41)}[G.bird];
+  zip:{kneeL:[.42,-.34,-.24],kneeR:[.42,-.34,.24],footL:[.74,-.3+.05*Math.sin(t*23),-.36],footR:[.74,-.3-.05*Math.sin(t*23),.36],tipL:[.03,.06+.05*Math.sin(t*19),-.68],tipR:[.03,.06-.05*Math.sin(t*19),.68]},
+  // marching on the spot: he can't wait
+  pip:{kneeL:[.26,-.16,-.12],kneeR:[.26,-.16,.12],footL:[.46,-.12+.06*Math.max(0,Math.sin(t*9)),-.15],footR:[.46,-.12+.06*Math.max(0,-Math.sin(t*9)),.15],tipL:[.02,-.02+.04*Math.sin(t*9),-.42],tipR:[.02,-.02-.04*Math.sin(t*9),.42],head:[.05,.5+.012*Math.sin(t*18),.02*Math.sin(t*9)]},
+  // knees together, wings held close, looking about
+  boots:{kneeL:[.44,-.22,-.2],kneeR:[.44,-.22,.2],footL:[.8,-.2,-.24+.02*Math.sin(t*6)],footR:[.8,-.2,.24-.02*Math.sin(t*6)],elbowL:[.02,-.12,-.5],elbowR:[.02,-.12,.5],tipL:[.2,-.34,-.4],tipR:[.2,-.34,.4],neck:[.12,.43,.03*m],head:[.15+.03*Math.abs(m),.72,.08*m]},
+  // chest out, on parade
+  major:{kneeL:[.4,-.26,-.18],kneeR:[.4,-.26,.18],footL:[.74,-.24,-.2],footR:[.74,-.24,.2],elbowL:[-.2,-.06,-.52],elbowR:[-.2,-.06,.52],tipL:[-.36,-.3,-.46],tipR:[-.36,-.3,.46],neck:[.04,.56,0],head:[.05+.02*n,.88+.02*m,0]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5)),dumpling:.62,duchess:.4,zip:.5+.012*Math.sin(t*41),pip:.32,boots:.46,major:.42}[G.bird];
  const rest=K.names.map(k=>q[k]||K.balls[k][0]);
  return ACT.pose(rest,landed?G.sim.mid():[p[0],p[1]+y,p[2]],G.turn*rad,VIEW.info().cam,landed)}
 function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G.showAim-=dt;
@@ -190,9 +196,9 @@ function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||
  const arc=G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)?aimDots():[];
  const IX=BIRDS[G.bird].ix,leg=q=>[balls[IX['knee'+q]],balls[IX['foot'+q]]];
  const top=IX.head===undefined?0:IX.head,star=balls&&L.quirks.includes(G.bird)?[balls[top][0],balls[top][1]+(top?.95:1.15),balls[top][2]]:null;
- return {t:G.t,star,feet:balls?[leg('L'),leg('R')]:null,moves:G.portals.map((_,i)=>now(i)),portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:ACT.mood||G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
+ return {t:G.t,star,air:G.sim?G.sim.air:1,feet:balls?[leg('L'),leg('R')]:null,moves:G.portals.map((_,i)=>now(i)),portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:ACT.mood||G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
   cans:G.sim?G.sim.cans:(L.cans||[]).map(SIM.thing),arc,trail:G.sim?G.newTrail:G.trail,bits:G.bits,shake:G.shake}}
-function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?ACT.weight>.3?{noodle:2.2,scrap:1.9,duchess:1.9}[G.bird]||1.6:1.3:G.bird==='noodle'?2.5:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
+function render(dt){VIEW.draw(view(),dt);const b=$('#bub');b.hidden=!G.bubble;if(G.bubble){b.textContent=G.bubble;const c=G.sim?G.sim.mid():spoon(G.turn,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.sim?ACT.weight>.3?{noodle:2.2,scrap:1.9,duchess:1.9,boots:1.9,major:1.9}[G.bird]||1.6:1.3:G.bird==='noodle'?2.5:2.1),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x-20))}px,${Math.max(10,Math.min(cv.clientHeight-60,y-50))}px)`}}
 let last=0,slow=0,q=1;
 function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  // if an older iPad can't keep up, draw fewer pixels rather than dropping frames

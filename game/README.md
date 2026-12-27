@@ -15,7 +15,7 @@ Open `game/` through any web server (`npx serve`), or the PR's test copy at `/pr
 - `sim.js`: physics, with no drawing. Each bird is an entry in `BIRDS`: about 14 balls joined by springy links, with limp limbs that trail in the wind, stepped at a fixed rate, so the same aim always gives the same flight.
 - `lines.js`: what each bird says.
 - `acts.js`: each bird's little performances: two in the spoon when nobody touches anything, one in the nest, one after a miss. Only for show; the physics never reads it, and it plays gentler if the iPad asks for less motion.
-- `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
+- `pigeon.js`: Scrap's 3D model. `birds.js`: Noodle's and Mop's, and the parts all later birds share. `birds2.js`: Dumpling's, Duchess's and Zip's. `birds3.js`: Pip's, Boots's and Major's. `scene.js`: rooftops, portals, camera. `main.js`: touch controls and turns. `sound.js`: picks and varies the sounds. `sounds.js`: the clips.
 - `lib/three.min.js`: three.js 0.188.0 (MIT, see `lib/THREE-LICENSE.txt`), bundled with `esbuild --bundle --minify --format=esm` from `export * from 'three'`.
 
 ## Phones and tablets
@@ -38,6 +38,9 @@ The aiming dots are worked out by flying the chosen bird ahead of time (`path` i
 - **Dumpling** rolls when he touches hard ground (`roll`), so he goes on a long way after landing.
 - **Duchess** opens her tail as she falls and floats down (`chute`), so she lands farther than the others. She folds it above a portal and at high speed.
 - **Zip** is pulled into her first portal from well outside it (`tug`), with sparks. It turns her but never speeds her up.
+- **Pip** is far smaller than the others, and even less of him counts against an edge or a corner (`slip`), so he slides past what they clip. Flat walls stop him like anyone.
+- **Boots** sticks where he lands (`grab`): his fluffy feet stop most of the slide and the bounce, and on the edge of the nest they walk him inwards (`toe`). Walls and portals don't hold him.
+- **Major** lets the air out of his chest the first time he starts to fall (`puffs`), which pushes him on and a little up. The aiming dots show it.
 
 To add a bird: an entry in `BIRDS` (`sim.js`), a model, lines (`lines.js`), a way of sitting (`sitting` in `main.js`), acts (`ACTS` and `REACH` in `acts.js`), two colors (`index.html`) and its own voice and clips (`VOICES` in `sound.js`, `sounds.js`).
 
@@ -65,6 +68,9 @@ Each bird also has an upgrade of his own that makes his quirk stronger: `QUIRK` 
 - **Dumpling, Endless roll:** loses less speed as he rolls.
 - **Duchess, Grander tail:** floats down slower still.
 - **Zip, Extra static:** her first portal pulls from farther away.
+- **Pip, Slippery feathers:** hardly anything of him catches on an edge.
+- **Boots, Stickier socks:** stops almost where he lands, and pulls harder on the edge of the nest.
+- **Major, Extra puff:** a second, smaller puff after the first.
 
 A new bird needs a name in `QUIRK`, its `more`, and a line in `STRONGER` (`main.js`).
 
@@ -80,6 +86,6 @@ Some stand across the way to the nest. After moving any, run the tests: a thing 
 
 ## Sounds
 
-Each bird has its own voice: a table in `VOICES` (sound.js) with calls for launch, bumps, flying, missing, winning, waiting and falling, made only from that bird's own clips. Scrap squawks, scolds and mutters; Noodle honks upwards like a question; Mop laughs like a kookaburra and squawks like a parrot; Dumpling coos and hoots, low and slow; Duchess gives peacock calls and toots; Zip chirps and chatters very fast. Every call must be a real bird noise, and no two birds share a clip (a test checks). Flaps, bumps, straw, cans and the hidden cuckoo are shared. A new bird needs its own table and clips.
+Each bird has its own voice: a table in `VOICES` (sound.js) with calls for launch, bumps, flying, missing, winning, waiting and falling, made only from that bird's own clips. Scrap squawks, scolds and mutters; Noodle honks upwards like a question; Mop laughs like a kookaburra and squawks like a parrot; Dumpling coos and hoots, low and slow; Duchess gives peacock calls and toots; Zip chirps and chatters very fast; Pip peeps like a chick and tries to crow; Boots clucks like a worried hen; Major gobbles and harrumphs like a turkey, with a gust of air for his puff. Every call must be a real bird noise, and no two birds share a clip (a test checks). Flaps, bumps, straw, cans and the hidden cuckoo are shared. A new bird needs its own table and clips.
 
 The bird, flap, bump, straw and can clips were made with ElevenLabs sound effects on a free plan, which asks for credit (shown on the page) and does not allow commercial use. Before HW-quest is sold or carries ads, remake them on a paid plan or replace them. The portal breeze is made in code.
