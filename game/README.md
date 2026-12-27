@@ -30,7 +30,7 @@ The layout goes by the room on the screen, never by the device's name. `PHONE` i
 
 ## The birds
 
-All of them leave the spoon the same way, so the aiming dots are right for each. Each has one quirk that no level needs:
+The aiming dots are worked out by flying the chosen bird ahead of time (`path` in `sim.js`), so they show the real path of each, and end where he meets the first thing in his way or the first portal. While aiming, the dots of the last shot end there too. Each has one quirk that no level needs:
 
 - **Scrap** throws a tantrum when he stops short of the nest: two angry hops, straight up and down (`huff`), so they never bring him nearer.
 - **Noodle** can catch the edge of a nest with his neck when he is just outside it and not too fast (`HOOK`). His neck stretches to reach it, he dangles for about a second, then it pulls him in. One catch per flight.
@@ -46,6 +46,31 @@ After changing a level or a bird, run the tests: they try every level with every
 After changing a file, raise the `?v=` numbers so an iPad doesn't keep the old copy.
 
 Tests: `node tests/game-sim-test.js` flies thousands of shots with every bird to check that each level, secret level and cuckoo nest can be reached, and that level 5 needs a mid-flight portal move. `node tests/game-ui-test.js` plays the game with touch at iPad size. `node tests/game-worlds-test.js 2` and `node tests/game-worlds-ui-test.js` do the same for World 2 on; a new world adds its proofs to the lists at the top of each.
+
+## Upgrades
+
+Five work for every bird, in `GEAR` (`sim.js`). `equip(level, names)` returns a copy of the level with the numbers changed, and everything else reads those, so basic gear always flies exactly as before.
+
+- **Stronger catapult** (`power`): the power dial goes to 125%. Every shot up to 100% stays the same.
+- **Bouncier bird** (`bounce`): any bird springs back as one piece off hard ground, and Mop a little more than before. A spring shows under each foot.
+- **Bigger nest** (`nest`): wider inside, with a gold ribbon. Things that stood right beside the nest make way. The hidden cuckoo nest never grows.
+- **Bigger portals** (`portal`): a wider opening, so they sit a little farther in from the edge of the cork.
+- **Longer aiming dots** (`dots`): 36 dots instead of 16. Only a help to the eye; it never changes a flight.
+
+Each bird also has an upgrade of his own that makes his quirk stronger: `QUIRK` (`sim.js`) names it and `more` in `BIRDS` holds the numbers. It only works while that bird is flying, and a gold star turns over his head.
+
+- **Scrap, Angrier stomps:** three bigger hops. Close to the nest, they carry him towards it.
+- **Noodle, Stretchier neck:** catches the nest at higher speed, from lower down and from a little farther away.
+- **Mop, Superball fluff:** keeps more speed on every bounce.
+- **Dumpling, Endless roll:** loses less speed as he rolls.
+- **Duchess, Grander tail:** floats down slower still.
+- **Zip, Extra static:** her first portal pulls from farther away.
+
+A new bird needs a name in `QUIRK`, its `more`, and a line in `STRONGER` (`main.js`).
+
+Upgrades belong to the world they were switched on in. For now the Upgrades menu gives them away for testing. Buying them with credits, saving them, and carrying one into a new world come later.
+
+No level may need an upgrade, and none may become unwinnable with one. `node tests/game-gear-test.js` checks what each does. To fly the levels with upgrades on, name them: `node tests/game-worlds-test.js 3 all`, or `node tests/game-sim-test.js nest,portal` for World 1.
 
 ## Things to knock over
 

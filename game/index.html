@@ -49,6 +49,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #flock button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
 #tray{display:grid;grid-template-columns:repeat(2,minmax(134px,1fr));gap:6px;margin-top:6px;padding:8px;background:#2a2140e6;border-radius:18px}
 #tray button{min-height:52px;background:var(--plum)}
+#flock{max-height:calc(100% - 28px);overflow:auto;border-radius:14px}
+#kit{margin-top:6px}
+#gear{display:grid;gap:6px;width:292px;max-width:calc(100vw - 28px);margin-top:6px;padding:10px;background:#2a2140e6;border-radius:18px}
+#gear p{margin:0 4px;font-size:15px}
+#gear button{display:grid;grid-template-columns:28px 1fr;gap:0 10px;align-items:center;text-align:left;background:var(--plum);padding:5px 12px;line-height:1.15}
+#gear button b{font-weight:800}#gear button span{grid-column:2;font-size:14px}
+@media(min-width:760px) and (min-height:501px){#gear{width:600px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column}#quirkT{grid-column:2;grid-row:1}#gear #allgear{grid-column:1;grid-row:7}}
+#gear #allgear{display:block;text-align:center}
+#flock #gear i{grid-row:1/3;width:28px;height:28px;border:3px solid currentColor;border-radius:9px;background:none;display:grid;place-items:center;font:800 18px/1 system-ui}
 #flock i{width:22px;height:22px;border-radius:50%;background:var(--b);border-top:7px solid var(--t);flex:none}
 /* each bird's body and trim color, for the picker and the birds left */
 .scrap{--b:#8aa197;--t:#1f9a86}.noodle{--b:#24aca1;--t:#ffd257}.mop{--b:#ee443a;--t:#ff9d2e}.dumpling{--b:#f6e7c8;--t:#d3b27c}.duchess{--b:#fbf7f4;--t:#a98bdc}.zip{--b:#9a63e2;--t:#ffe45c}
@@ -89,6 +98,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .phone #go{min-width:104px;min-height:48px;font-size:20px}
 .phone #flock{left:var(--l);top:10px;max-height:calc(100% - 20px)}.phone #side{right:var(--r);top:10px}.phone #credit{right:var(--r)}
 .phone #lift{left:var(--l);top:122px;transform:none;height:min(calc(100% - 132px),320px)}
+/* the upgrades list is longer than a phone: it scrolls under its button, and a fade shows there is more below */
+.phone #flock:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}.phone #flock>*{flex:none}.phone #kit[aria-expanded=true]{background:var(--butter);color:var(--ink)}
+.phone #flock #gear{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:0}
+.phone #gear::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:24px;margin-top:-6px;background:linear-gradient(#2a214000,#2a2140 85%);pointer-events:none}
 /* looking around: the whole screen is the view */
 .phone[data-mode=look] #top,.phone[data-mode=look] #bar{display:none}
 .phone:not([data-mode=aim]) #side{top:var(--t)}.phone:not([data-mode=aim]) #credit{bottom:max(6px,env(safe-area-inset-bottom))}
@@ -100,9 +113,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .phone[data-mode=play] #bar{position:absolute;left:0;bottom:0;background:none;pointer-events:none;padding:0 0 var(--b) var(--l)}.phone[data-mode=play] .dial,.phone[data-mode=play] #go:disabled{display:none}
 .phone[data-mode=play] #go{pointer-events:auto}
 @media(max-height:500px){ /* a phone on its side: rows instead of columns */
- .phone #flock:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;max-width:min(600px,calc(100vw - var(--l) - var(--r)))}
- .phone #kit{margin:0}.phone #tray,.phone #gear{order:1;margin:0;width:100%;max-width:none}.phone #tray{grid-template-columns:repeat(3,1fr)}
- .phone #gear:not([hidden]){grid-template-columns:1fr 1fr}.phone #gear p{grid-column:1/-1}
+ .phone #flock:not([hidden]){display:grid;grid-template:max-content minmax(0,1fr)/max-content max-content 1fr;gap:6px;align-items:start;height:100%;pointer-events:none;max-width:min(600px,calc(100vw - var(--l) - var(--r)))}
+ .phone #kit{margin:0}.phone #flock>*{pointer-events:auto}.phone #tray,.phone #gear{grid-area:2/1/3/4;max-height:100%;overflow:auto;margin:0;width:min(600px,calc(100vw - var(--l) - var(--r)));max-width:none}.phone #tray{grid-template-columns:repeat(3,1fr)}
+ .phone #gear:not([hidden]){grid-template-columns:1fr 1fr}.phone #gear p,.phone #gear #allgear{grid-column:1/-1}
  .phone #lift{top:64px;height:calc(100% - 74px)}
  .phone #pick{display:flex;padding:6px}.phone #pick[hidden]{display:none}.phone #pick span{display:none}.phone #pick button{min-height:46px;padding:0 10px}
  .phone #menu{width:min(560px,calc(100vw - var(--l) - var(--r)))}.phone #world{flex:1 1 40%}.phone #snd,.phone #again{flex:1 1 20%}.phone #levels{order:5}
@@ -132,7 +145,8 @@ window.PHONE=matchMedia('(max-width:600px),(max-height:500px)');
 <main id="stage">
   <canvas id="cv" tabindex="0" aria-label="Game. Left and right arrows turn, up and down arrows set the angle, W and S set power, space launches."></canvas>
   <div id="lift" role="slider" tabindex="0" aria-label="Angle" aria-orientation="vertical" aria-valuemin="10" aria-valuemax="80"><i></i></div>
-  <div id="flock"><button id="bird" aria-expanded="false" aria-controls="tray"><i></i><span></span></button><div id="tray" role="group" aria-label="Choose a bird" hidden></div></div>
+  <div id="flock"><button id="bird" aria-expanded="false" aria-controls="tray"><i></i><span></span></button><div id="tray" role="group" aria-label="Choose a bird" hidden></div>
+    <button id="kit" aria-expanded="false" aria-controls="gear"></button><div id="gear" role="group" aria-labelledby="gearT" hidden><p id="gearT"></p></div></div>
   <div id="side"><button id="look" aria-pressed="false">Look around</button>
     <div id="pick" role="group" aria-label="Portal to move" hidden><span>Move portal</span><button data-p="0"><i class="sun"></i>Sun</button><button data-p="1"><i class="moon"></i>Moon</button></div></div>
   <div id="cams" role="group" aria-label="Camera" hidden>
@@ -151,16 +165,16 @@ window.PHONE=matchMedia('(max-width:600px),(max-height:500px)');
   <button id="go">Launch</button>
 </footer>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="worlds/w1.js?v=22"></script>
-<script src="worlds/w2.js?v=22"></script>
-<script src="worlds/w3.js?v=22"></script>
-<script src="worlds/w4.js?v=22"></script>
-<script src="worlds/w5.js?v=22"></script>
-<script src="worlds/w6.js?v=22"></script>
-<script src="levels.js?v=22"></script>
-<script src="lines.js?v=22"></script>
-<script src="sim.js?v=22"></script>
-<script src="sounds.js?v=22"></script><script src="sound.js?v=22"></script>
-<script type="module" src="main.js?v=22"></script>
+<script src="worlds/w1.js?v=27"></script>
+<script src="worlds/w2.js?v=27"></script>
+<script src="worlds/w3.js?v=27"></script>
+<script src="worlds/w4.js?v=27"></script>
+<script src="worlds/w5.js?v=27"></script>
+<script src="worlds/w6.js?v=27"></script>
+<script src="levels.js?v=27"></script>
+<script src="lines.js?v=27"></script>
+<script src="sim.js?v=27"></script>
+<script src="sounds.js?v=27"></script><script src="sound.js?v=27"></script>
+<script type="module" src="main.js?v=27"></script>
 </body>
 </html>

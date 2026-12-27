@@ -116,6 +116,7 @@ const S={
   if(k==='soft'){hiss(900,2600,.5,.24,'bandpass');play('straw',{vol:.4});return}
   const clay=k==='clay';hiss(clay?700:3200,clay?400:5200,clay?.5:.32,clay?.14:.3,clay?'bandpass':'highpass');if(clay)play('can',{vol:.25,rate:.6,long:.12});
   for(let i=0;i<(clay?5:9);i++){const o=ac.createOscillator(),g=ac.createGain(),s=t+between(0,clay?.18:.4),f=clay?between(500,1300):between(2300,6500),l=clay?.05:between(.06,.2);o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(between(.03,.08),s+.003);g.gain.exponentialRampToValueAtTime(.0001,s+l);o.connect(g).connect(out);o.start(s);o.stop(s+l)}},
+ boing(n){play('jelly',{vol:.3+.3*Math.min(1,n/40),rate:between(1.2,1.7),long:.4})},
  jelly(n){play('jelly',{vol:.5+.4*Math.min(1,n/40),rate:between(.75,1.35)});if(n>8)voice(.4,'mid')},
  cuckoo(far){play('cuckoo',{vol:far?.22:.9,rate:between(.96,1.06)})}, // far: a faint call, the only clue that a hidden nest is about
  found(){busy=-9;play('cuckoo',{vol:.9});play('cuckoo',{vol:.8,delay:.85,rate:1.08});play('flap',{delay:.05,vol:.4})},
