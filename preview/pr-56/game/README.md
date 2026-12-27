@@ -30,7 +30,7 @@ The layout goes by the room on the screen, never by the device's name. `PHONE` i
 
 ## The birds
 
-All of them leave the spoon the same way, so the aiming dots are right for each. Each has one quirk that no level needs:
+The aiming dots are worked out by flying the chosen bird ahead of time (`path` in `sim.js`), so they show the real path of each, and stop at the first thing he touches or the first portal. Each has one quirk that no level needs:
 
 - **Scrap** throws a tantrum when he stops short of the nest: two angry hops, straight up and down (`huff`), so they never bring him nearer.
 - **Noodle** can catch the edge of a nest with his neck when he is just outside it and not too fast (`HOOK`). His neck stretches to reach it, he dangles for about a second, then it pulls him in. One catch per flight.
@@ -55,7 +55,7 @@ Five work for every bird, in `GEAR` (`sim.js`). `equip(level, names)` returns a 
 - **Bouncier bird** (`bounce`): any bird springs back as one piece off hard ground, and Mop a little more than before. A spring shows under each foot.
 - **Bigger nest** (`nest`): wider inside, with a gold ribbon. Things that stood right beside the nest make way. The hidden cuckoo nest never grows.
 - **Bigger portals** (`portal`): a wider opening, so they sit a little farther in from the edge of the cork.
-- **Longer portal reach** (`reach`): portals can go 35% farther from the catapult. Cork it opens up is gold instead of grey. It does nothing on a level with no grey cork, and the menu says so.
+- **Longer aiming dots** (`dots`): 36 dots instead of 16. Only a help to the eye; it never changes a flight.
 
 Each bird also has an upgrade of his own that makes his quirk stronger: `QUIRK` (`sim.js`) names it and `more` in `BIRDS` holds the numbers. It only works while that bird is flying, and a gold star turns over his head.
 

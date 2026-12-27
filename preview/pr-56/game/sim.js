@@ -11,12 +11,12 @@ const THINGS={small:{r:.25,m:.5},big:{r:.5,m:5},// pot: stands on a ledge. It is
  pot:{r:.35,m:3,breaks:true},bottle:{r:.25,m:.5,breaks:true},pie:{r:.25,m:.5,breaks:true},pane:{r:.9,m:1,breaks:true,hw:1.2,hh:.9}}; // pane: a window facing the catapult, hw and hh are half its usual width and height. It takes some of a bird's speed as it smashes
 // Upgrades. Each one only changes numbers on a copy of the level (see equip), so basic gear always flies exactly the same.
 //   power: how far the power dial goes, so every weaker shot stays as it was. bounce: how much speed the whole body keeps on hard ground, the way Mop's does; he gets a little more on top of his own.
-//   nest: inside radius of the main nest (never the hidden one). portal: size of a portal's opening. reach: how many times farther portals can be placed.
-const GEAR={power:{name:'Stronger catapult',v:1.25},bounce:{name:'Bouncier bird',v:.5,mop:1.15},nest:{name:'Bigger nest',v:1.95},portal:{name:'Bigger portals',v:1.5},reach:{name:'Longer portal reach',v:1.35}};
+//   nest: inside radius of the main nest (never the hidden one). portal: size of a portal's opening. dots: how many aiming dots show the way (16 without it). It is only a help to the eye and never changes a flight.
+const GEAR={power:{name:'Stronger catapult',v:1.25},bounce:{name:'Bouncier bird',v:.5,mop:1.15},nest:{name:'Bigger nest',v:1.95},portal:{name:'Bigger portals',v:1.5},dots:{name:'Longer aiming dots',v:36}};
 // One more upgrade for each bird: a stronger quirk (the `more` numbers in BIRDS). It only works while that bird is flying.
 const QUIRK={scrap:'Angrier stomps',noodle:'Stretchier neck',mop:'Superball fluff',dumpling:'Endless roll',duchess:'Grander tail',zip:'Extra static'};
 const UPGRADES=[...Object.keys(GEAR),...Object.keys(QUIRK)];
-function equip(L,gear){const has=k=>gear.includes(k),E={...L,gear:[...gear],quirks:Object.keys(QUIRK).filter(has),power:has('power')?GEAR.power.v:1,bouncy:has('bounce'),nestR:has('nest')?GEAR.nest.v:NEST.r,hole:has('portal')?GEAR.portal.v:HOLE,near:L.range,range:L.range&&L.range*(has('reach')?GEAR.reach.v:1)};
+function equip(L,gear){const has=k=>gear.includes(k),E={...L,gear:[...gear],quirks:Object.keys(QUIRK).filter(has),power:has('power')?GEAR.power.v:1,bouncy:has('bounce'),nestR:has('nest')?GEAR.nest.v:NEST.r,hole:has('portal')?GEAR.portal.v:HOLE,dots:has('dots')?GEAR.dots.v:16};
  // a bigger nest takes the place of whatever stood right beside it, and of anything stacked on that
  if(has('nest')&&L.cans){const all=L.cans.map(c=>({c,q:thing(c)})),off=({q})=>Math.hypot(q.p[0]-L.nest[0],q.p[2]-L.nest[2]),out=new Set(all.filter(o=>o.q.kind!=='pane'&&off(o)<E.nestR+NEST.wall+o.q.r&&o.c[1]<L.nest[1]+NEST.h&&o.q.p[1]+o.q.r>L.nest[1]));
   for(let n=-1;n!==out.size;){n=out.size;for(const o of all)if(!out.has(o)&&o.q.kind!=='pane'&&[...out].some(d=>d.c[1]<o.c[1]&&o.c[1]-d.c[1]<1.05&&Math.hypot(d.c[0]-o.c[0],d.c[2]-o.c[2])<.8))out.add(o)}
@@ -248,6 +248,11 @@ Sim.prototype={
 };
 function rod(A,B,d){const x=B.p[0]-A.p[0],y=B.p[1]-A.p[1],z=B.p[2]-A.p[2],l=Math.hypot(x,y,z)||1e-6,k=(l-d)/l/(A.w+B.w),a=k*A.w,b=k*B.w;
  A.p=[A.p[0]+x*a,A.p[1]+y*a,A.p[2]+z*a];B.p=[B.p[0]-x*b,B.p[1]-y*b,B.p[2]-z*b]}
-const api={Sim,GEAR,QUIRK,UPGRADES,equip,holeOf,thing,THINGS,frame,snap,inRange,carry,spoon,dirOf,speedFor,BIRDS,BALLS:BIRDS.scrap.balls,NAMES:BIRDS.scrap.names,IX:BIRDS.scrap.ix,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
+// where the aiming dots go: the bird's own flight, worked out ahead by flying it, up to the first thing he touches or the first portal he enters
+const DOT=.055;
+function path(L,portals,turn,angle,power,who){const s=new Sim(L,portals,turn,angle,power,who),o=[];
+ while(o.length<(L.dots||16)&&!s.done){s.step();if(s.jumps||s.hits.some(h=>h.on!=='zap'))break;if(s.t>=(o.length+1)*DOT-1e-9)o.push(s.mid())}
+ return o}
+const api={Sim,path,GEAR,QUIRK,UPGRADES,equip,holeOf,thing,THINGS,frame,snap,inRange,carry,spoon,dirOf,speedFor,BIRDS,BALLS:BIRDS.scrap.balls,NAMES:BIRDS.scrap.names,IX:BIRDS.scrap.ix,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
 if(typeof module!=='undefined')module.exports=api;else root.SIM=api;
 })(this);

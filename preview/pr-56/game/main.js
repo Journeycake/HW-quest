@@ -1,8 +1,8 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=25';
-import {makeActor} from './acts.js?v=25';
-const {Sim,GEAR,QUIRK,UPGRADES,equip,inRange,frame,snap,spoon,dirOf,speedFor,BIRDS,DT,GRAV}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
+import * as VIEW from './scene.js?v=26';
+import {makeActor} from './acts.js?v=26';
+const {Sim,GEAR,QUIRK,UPGRADES,equip,path,frame,snap,spoon,BIRDS,DT}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const PHONE=window.PHONE,TOUCH=matchMedia('(any-pointer:coarse)'); // small screen, and whether fingers can drag and pinch
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a line from this bird's list, dealt like cards so it doesn't repeat until the rest have been said
@@ -22,8 +22,8 @@ const owned=w=>G.gear[w]=G.gear[w]||[];
 function fitPower(){LIM.power[1]=Math.round((G.level.power||1)*100);G.power=Math.min(G.power,LIM.power[1])}
 // where the portals start, nudged inwards if bigger ones wouldn't fit there
 const starts=()=>(G.level.portals||[]).reduce((o,[c,a,b])=>[...o,snap(G.level,c,a,b,o[0])||{c,a,b}],[]);
-function setGear(list){if(G.phase!=='aim')return;const w=G.level.world,was=owned(w);G.gear[w]=UPGRADES.filter(k=>list.includes(k));G.level=equip(LEVELS[G.i],G.gear[w]);fitPower();
- // keep the portals where the player put them, unless they no longer fit or reach
+function setGear(list){if(G.phase!=='aim')return;const w=G.level.world,was=owned(w);G.gear[w]=UPGRADES.filter(k=>list.includes(k));G.level=equip(LEVELS[G.i],G.gear[w]);G.trail=[];fitPower(); // the last shot's dots no longer fit
+ // keep the portals where the player put them, unless they no longer fit
  const home=starts();G.portals=G.portals.reduce((o,p,i)=>[...o,snap(G.level,p.c,p.a,p.b,o[0])||home[i]],[]);if(G.portals.length&&!snapOk())G.portals=home;
  VIEW.build(G.level);G.idle=0;const add=G.gear[w].filter(k=>!was.includes(k));if(add.length)SND.stick();say(add.length===1?(GEAR[add[0]]?GEAR[add[0]].name:QUIRK[add[0]]+' for '+BIRDS[add[0]].name)+' is on.':G.gear[w].length+' upgrades are on.');hud()}
 const snapOk=()=>{const [a,b]=G.portals;return a.c!==b.c||Math.hypot(a.a-b.a,a.b-b.b)>=G.level.hole*2};
@@ -60,13 +60,12 @@ function hud(){const aim=G.phase==='aim',small=PHONE.matches,mode=aim?G.look?'lo
  const b=$('#birds');b.className=G.bird;b.setAttribute('aria-label',`${G.birds} of ${G.level.birds} birds left`);if(b.children.length!==G.level.birds)b.replaceChildren(...Array.from({length:G.level.birds},()=>document.createElement('i')));
  [...b.children].forEach((e,i)=>e.classList.toggle('used',i>=G.birds));
  levelButtons()}
-function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();ACT.start(k,'wait',BIRDS[k].names);say(BIRDS[k].name+' is in the spoon.');hud()}
+function setBird(k){if(G.phase!=='aim')return;G.tray=false;if(k===G.bird)return hud();G.bird=k;G.trail=[];G.bubble=null;G.idle=0;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();ACT.start(k,'wait',BIRDS[k].names);say(BIRDS[k].name+' is in the spoon.');hud()}
 Object.keys(BIRDS).forEach(k=>{const b=document.createElement('button'),i=document.createElement('i');i.className=k;b.append(i,BIRDS[k].name);b.dataset.b=k;b.onclick=()=>{SND.wake();setBird(k)};$('#tray').append(b)});
 $('#bird').onclick=()=>{SND.wake();G.tray=!G.tray;G.kit=G.menu=false;hud()};
 $('#kit').onclick=()=>{SND.wake();G.kit=!G.kit;G.tray=G.menu=false;hud()};
 // what each upgrade does on this level, or why it changes nothing here
-const farCork=()=>{const L=LEVELS[G.i];return L.cork.some((k,c)=>[-1,0,1].some(i=>[-1,0,1].some(j=>!inRange(L,{c,a:i*(k.hr-.25),b:j*(k.hu-.25)}))))};
-const EFFECT={power:()=>'Power goes up to 125%',bounce:()=>'Springs up higher off hard spots',nest:()=>'More room to land',portal:()=>G.portals.length?'Easier to fly into':'No portals on this level',reach:()=>!G.portals.length?'No portals on this level':farCork()?'Portals stick to the far cork too':'All the cork here is already in reach'};
+const EFFECT={power:()=>'Power goes up to 125%',bounce:()=>'Springs up higher off hard spots',nest:()=>'More room to land',portal:()=>G.portals.length?'Easier to fly into':'No portals on this level',dots:()=>'Shows more of the way, up to his first bump'};
 const STRONGER={scrap:'Three big stomps, hopping nearer to the nest',noodle:'Hooks the nest from farther away',mop:'Bounces even higher',dumpling:'Keeps on rolling',duchess:'Floats down even slower',zip:'Portals pull from much farther'};
 UPGRADES.forEach(k=>{const b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span'),i=document.createElement('i');n.textContent=GEAR[k]?GEAR[k].name:BIRDS[k].name+': '+QUIRK[k];b.append(i,n,t);b.dataset.g=k;b.onclick=()=>{SND.wake();const has=owned(G.level.world);setGear(has.includes(k)?has.filter(q=>q!==k):[...has,k])};if(k===UPGRADES[Object.keys(GEAR).length]){const h=document.createElement('p');h.id='quirkT';h.textContent='One for each bird';$('#gear').append(h)}$('#gear').append(b)});
 {const b=document.createElement('button');b.id='allgear';b.onclick=()=>{SND.wake();setGear(owned(G.level.world).length===UPGRADES.length?[]:UPGRADES)};$('#gear').append(b)}
@@ -180,10 +179,13 @@ function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   if(G.sim.done)land(G.sim.done)}
  else if(G.phase==='down'||G.phase==='won'){if(G.show>0&&(G.show-=dt)<=0)ACT.start(G.bird,G.phase==='won'?'win':'sulk',BIRDS[G.bird].names);G.acc+=dt;while(G.acc>=DT){if(G.sim.mid()[1]>(G.level.floor||-14))G.sim.step(true);G.acc-=DT}if(G.phase==='down')hits();G.sim.hits.length=0;G.after-=dt;if(G.after<=0)G.phase==='won'?won():next()}}
+// the dots are flown by the same physics as the bird, so they show his real path; only worked out again when something about the shot changes
+let dotsFor='',dotsAt=[];
+function aimDots(){const L=G.level,k=JSON.stringify([L.id,L.gear,G.bird,G.turn,G.angle,G.power,G.portals]);if(k!==dotsFor){dotsFor=k;dotsAt=path(L,G.portals,G.turn,G.angle,G.power/100,G.bird)}return dotsAt}
 function view(){const pw=G.power/100,k=G.phase==='swing'?G.swing*G.swing:G.sim||G.phase==='card'?1:0,sp=spoon(G.turn,G.angle,pw,k),L=G.level;
  let balls=null,hole=null,vel=[0,0,0],follow=null;
  if(G.sim){balls=G.sim.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);const h=G.sim.b.find(q=>q.hole!==null);hole=h?h.hole:null;vel=G.sim.vel();follow=G.sim.mid()}else if(G.phase!=='card')balls=sitting(sp.p);
- const arc=[];if(G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)){const r=spoon(G.turn,G.angle,pw,1).p,d=dirOf(G.turn,G.angle),v=speedFor(pw);for(let i=1;i<=16;i++){const t=i*.055;arc.push([r[0]+d[0]*v*t,r[1]+.5+d[1]*v*t-(L.grav||GRAV)*t*t/2,r[2]+d[2]*v*t])}}
+ const arc=G.phase==='aim'&&(G.aiming||G.showAim>0||G.look)?aimDots():[];
  const IX=BIRDS[G.bird].ix,leg=q=>[balls[IX['knee'+q]],balls[IX['foot'+q]]];
  const top=IX.head===undefined?0:IX.head,star=balls&&L.quirks.includes(G.bird)?[balls[top][0],balls[top][1]+(top?.95:1.15),balls[top][2]]:null;
  return {t:G.t,star,feet:balls?[leg('L'),leg('R')]:null,moves:G.portals.map((_,i)=>now(i)),portals:G.phase==='fly'&&G.sim.straddling()?G.portals:G.portals.map((_,i)=>now(i)),selected:canMove()?G.sel:-1,aiming:G.phase==='aim',look:G.look,turn:G.turn,arm:sp.arm,balls,hole,vel,mood:ACT.mood||G.mood,follow,jumps:G.sim?G.sim.jumps:0,hook:G.sim&&G.sim.grip?G.sim.grip.at:null,settled:G.phase==='down'||G.phase==='won',fallen:G.sim&&G.sim.mid()[1]<G.low-.5,
