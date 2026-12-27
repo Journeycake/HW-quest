@@ -184,7 +184,7 @@ Sim.prototype={
    for(let it=0;it<2;it++){
     for(const [a,b,d,k] of K.rods){const l=len(sub(B[a].p,B[b].p));rod(B[a],B[b],l>d*STRETCH?d*STRETCH:l+(d-l)*k)}
     for(const [a,b,d] of K.keep)if(len(sub(B[a].p,B[b].p))<d)rod(B[a],B[b],d)}
-   for(const q of B){const n=q.hole===null?this.collide(q,this.hop>0):null;const was=q.v;q.v=[(q.p[0]-q.old[0])/h,(q.p[1]-q.old[1])/h,(q.p[2]-q.old[2])/h];if(n)this.bounce(q,n,was)}
+   for(const q of B){const n=q.hole===null?this.collide(q,this.hop>0):null;const was=q.v;q.v=[(q.p[0]-q.old[0])/h,(q.p[1]-q.old[1])/h,(q.p[2]-q.old[2])/h];if(n){this.touched=true;this.bounce(q,n,was)}}
    if(this.spring){const [n,out]=this.spring,v=this.vel(),vn=dot(v,n),slide=mix(v,n,-vn);for(const q of B)q.v=mix(mix(q.v,slide,-(K.drag||.12)),n,out-vn);this.spring=null}
    if(this.ground){this.roll(this.ground);this.ground=null}
    for(const c of this.cans)this.can(c,h);
@@ -192,6 +192,8 @@ Sim.prototype={
    this.t+=h;this.jump();this.applyMoves();this.mark()}
   if(K.hook.length&&!this.done)this.hook();
   this.rules()},
+ // has his shot met anything yet: a wall, the ground, a nest, a thing to knock over, or the mouth of a portal? The dots end there
+ met(){if(this.touched||this.jumps||this.hits.some(h=>h.on!=='zap'))return true;if(!this.straddling())return false;const c=this.mid();return this.frames().some(f=>{const d=sub(c,f.o);return dot(d,f.n)<.3&&len(mix(d,f.n,-dot(d,f.n)))<this.hole+.7})},
  overPortal(){const c=this.mid();return this.frames().some(f=>f.n[1]>.5&&c[1]>f.o[1]&&Math.hypot(c[0]-f.o[0],c[2]-f.o[2])<this.hole+1)},
  // Dumpling's quirk: touching the ground turns him the way he is going, so he rolls. His overall speed is untouched
  roll(n){let M=0,c=[0,0,0],v=[0,0,0],R=this.b[0].r;for(const q of this.b){M+=q.m;c=mix(c,q.p,q.m);v=mix(v,q.v,q.m)}c=mix([0,0,0],c,1/M);v=mix([0,0,0],v,1/M);
@@ -248,10 +250,11 @@ Sim.prototype={
 };
 function rod(A,B,d){const x=B.p[0]-A.p[0],y=B.p[1]-A.p[1],z=B.p[2]-A.p[2],l=Math.hypot(x,y,z)||1e-6,k=(l-d)/l/(A.w+B.w),a=k*A.w,b=k*B.w;
  A.p=[A.p[0]+x*a,A.p[1]+y*a,A.p[2]+z*a];B.p=[B.p[0]-x*b,B.p[1]-y*b,B.p[2]-z*b]}
-// where the aiming dots go: the bird's own flight, worked out ahead by flying it, up to the first thing he touches or the first portal he enters
+// where the aiming dots go: the bird's own flight, worked out ahead by flying it, up to the first thing he touches or the first portal he enters.
+// The last dot sits right where he meets it, so the line is as long as the free way ahead
 const DOT=.055;
 function path(L,portals,turn,angle,power,who){const s=new Sim(L,portals,turn,angle,power,who),o=[];
- while(o.length<(L.dots||16)&&!s.done){s.step();if(s.jumps||s.hits.some(h=>h.on!=='zap'))break;if(s.t>=(o.length+1)*DOT-1e-9)o.push(s.mid())}
+ while(o.length<(L.dots||16)&&!s.done){const was=s.mid();s.step();if(s.met()){o.push(s.jumps?was:s.mid());break}if(s.t>=(o.length+1)*DOT-1e-9)o.push(s.mid())}
  return o}
 const api={Sim,path,GEAR,QUIRK,UPGRADES,equip,holeOf,thing,THINGS,frame,snap,inRange,carry,spoon,dirOf,speedFor,BIRDS,BALLS:BIRDS.scrap.balls,NAMES:BIRDS.scrap.names,IX:BIRDS.scrap.ix,DT,HOLE,PIVOT,ARM,NEST,CUCKOO,GRAV,v3:{dot,sub,cross,mix,len}};
 if(typeof module!=='undefined')module.exports=api;else root.SIM=api;
