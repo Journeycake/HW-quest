@@ -4,7 +4,7 @@ const S=require('../game/sim.js'),ALL=require('../game/levels.js');
 let pass=0,fail=0;const check=(name,ok,info)=>{console.log((ok?'PASS ':'FAIL ')+name+(ok?'':'  -> '+JSON.stringify(info)));ok?pass++:fail++};
 const EVERY=S.UPGRADES,BIRDS=Object.keys(S.BIRDS),P=a=>(a||[]).map(([c,a,b])=>({c,a,b}));
 const fly=(L,turn,angle,power,bird,p)=>{const s=new S.Sim(L,p||P(L.portals),turn,angle,power,bird);while(!s.done&&s.t<16)s.step();return s},where=s=>JSON.stringify([s.t,s.done,s.b.map(q=>q.p)]);
-{const bad=[];for(const l of ALL)for(const bird of BIRDS)for(const g of [[],['power'],['reach']])if(where(fly(l,5,50,.7,bird))!==where(fly(S.equip(l,g),5,50,.7,bird)))bad.push([l.id,bird,g]);check('basic gear, a stronger catapult and longer reach never change a shot that was already possible',!bad.length,bad)}
+{const bad=[];for(const l of ALL)for(const bird of BIRDS)for(const g of [[],['power'],['dots']])if(where(fly(l,5,50,.7,bird))!==where(fly(S.equip(l,g),5,50,.7,bird)))bad.push([l.id,bird,g]);check('basic gear, a stronger catapult and longer aiming dots never change a shot that was already possible',!bad.length,bad)}
 {const before=JSON.stringify(ALL);ALL.forEach(l=>S.equip(l,EVERY));check('putting upgrades on never changes the level itself',JSON.stringify(ALL)===before)}
 {const L={solids:[[-50,-5,-50,200,0,50,'roof']],nest:[150,0,45]},far=(g,p)=>{const s=new S.Sim(S.equip(L,g),[],0,45,p);let x=0;while(!s.done&&!x){s.step();if(s.t>.3&&s.mid()[1]<1)x=s.mid()[0]}return x};
  const a=far([],1),b=far(['power'],S.GEAR.power.v);check('the stronger catapult throws at least 30% farther at full power',b>a*1.3&&b<a*2,[a,b]);
@@ -17,7 +17,7 @@ const fly=(L,turn,angle,power,bird,p)=>{const s=new S.Sim(L,p||P(L.portals),turn
    const under=l.solids.some(s=>Math.abs(s[4]-c[1])<.06&&q.p[0]>s[0]-.05&&q.p[0]<s[3]+.05&&q.p[2]>s[2]-.05&&q.p[2]<s[5]+.05)||L.cans.some(d=>d!==c&&d[1]<c[1]&&Math.hypot(d[0]-c[0],d[2]-c[2])<.8&&c[1]-d[1]<1.05);
    if(q.kind!=='pane'&&!under&&!(l.secret&&q.kind==='small'))bad.push([l.id,'floating',...c])}if(L.cans.length<l.cans.length/2)bad.push([l.id,'lost too many',l.cans.length-L.cans.length])}
  check('nothing sits in the bigger nest, and nothing is left hanging in mid-air',!bad.length,bad)}
-{const at=id=>ALL.find(l=>l.id===id),L=at('w1-2');check('longer reach opens the far cork in World 1 level 2',S.snap(L,2,0,0,null)===null&&!!S.snap(S.equip(L,['reach']),2,0,0,null));
+{const at=id=>ALL.find(l=>l.id===id);
  const N=S.equip(at('w1-2'),EVERY);check('the hidden nest stays its own size',new S.Sim(N,[],0,45,.5).nests.map(n=>n.r).join()===[S.GEAR.nest.v,S.CUCKOO].join())}
 // each bird's own upgrade: stronger than his usual quirk, only for him, and never pulls anyone apart
 {const flat={solids:[[-50,-5,-50,200,0,50,'roof']],nest:[150,0,45]},two=(b,f)=>[f(S.equip(flat,[]),b),f(S.equip(flat,[b]),b)],go=(L,b,a,q,each)=>{const s=new S.Sim(L,[],0,a,q,b);while(!s.done&&s.t<40){s.step();if(each)each(s)}return s};
@@ -31,4 +31,8 @@ const fly=(L,turn,angle,power,bird,p)=>{const s=new S.Sim(L,p||P(L.portals),turn
  {const L={solids:[[20,-9,-9,21,20,9,'roof']],nest:[45,0,45],range:40,cork:[{o:[20,6,0],n:[-1,0,0],u:[0,1,0],hr:6,hu:6}]},n=two('zip',(_,b)=>0)&&[[],['zip']].map(g=>{let n=0;for(let t=0;t<=16;t+=.5){const s=new S.Sim(S.equip(L,g),P([[0,0,0],[0,-4,3]]),t,45,.95,'zip');while(!s.done&&s.t<4&&!s.jumps)s.step();if(s.jumps)n++}return n});check('a portal catches Zip from farther away still',n[1]>n[0],n)}
  {const n=[[],['noodle']].map(g=>{let n=0;for(let q=.4;q<=1;q+=.04)for(let a=20;a<=76;a+=8)for(const [l,t] of [[ALL[0],0],[ALL[1],0]])if(fly(S.equip(l,g),t,a,q,'noodle').hooked)n++;return n});check('Noodle hooks the nest more often',n[1]>n[0]*1.2,n)}
  {let gap=0,ok=true;for(const b of BIRDS)for(const g of [[b],EVERY])for(const [t,a,q] of [[11,54,.75],[0,40,1],[-20,70,.8]]){const s=new S.Sim(S.equip(ALL[0],g),[],t,a,q,b);while(!s.done&&s.t<15){s.step();const c=s.mid();for(const o of s.b){gap=Math.max(gap,Math.hypot(...o.p.map((v,i)=>v-c[i])));ok=ok&&o.p.every(Number.isFinite)}}}check('and nothing stretches off anyone',ok&&gap<2.7,gap)}}
+// the aiming dots must be the bird's own path: fly each shot for real and compare
+{const bad=[];let n=0;for(const l of ALL)for(const bird of BIRDS)for(const g of [[],['dots'],EVERY])for(const [t,a,q] of [[0,45,.75],[12,65,1],[-20,30,.5]]){const L=S.equip(l,g),o=S.path(L,P(L.portals),t,a,q,bird),s=new S.Sim(L,P(L.portals),t,a,q,bird);let i=0;
+  if(o.length>L.dots)bad.push([l.id,bird,'too many']);while(i<o.length&&!s.done){s.step();if(s.t>=(i+1)*.055-1e-9){n++;if(Math.hypot(...s.mid().map((v,k)=>v-o[i][k]))>1e-9)bad.push([l.id,bird,g.length,i]);i++}}if(i<o.length||s.jumps)bad.push([l.id,bird,'end'])}
+ check('the aiming dots are exactly where each bird flies ('+n+' dots)',n>9000&&!bad.length,bad.slice(0,8))}
 console.log(`\n${pass} passed, ${fail} failed`);process.exitCode=fail?1:0;
