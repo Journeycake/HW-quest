@@ -1,7 +1,7 @@
 // Pigeon catapult: touch controls, turns and the animation loop.
 // Stands alone: it reads and saves nothing, and HW-quest doesn't load it.
-import * as VIEW from './scene.js?v=26';
-import {makeActor} from './acts.js?v=26';
+import * as VIEW from './scene.js?v=27';
+import {makeActor} from './acts.js?v=27';
 const {Sim,GEAR,QUIRK,UPGRADES,equip,path,frame,snap,spoon,BIRDS,DT}=window.SIM,LEVELS=window.LEVELS,WORLDS=window.WORLDS,SND=window.SND,$=q=>document.querySelector(q);
 const PHONE=window.PHONE,TOUCH=matchMedia('(any-pointer:coarse)'); // small screen, and whether fingers can drag and pinch
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -29,8 +29,10 @@ function setGear(list){if(G.phase!=='aim')return;const w=G.level.world,was=owned
 const snapOk=()=>{const [a,b]=G.portals;return a.c!==b.c||Math.hypot(a.a-b.a,a.b-b.b)>=G.level.hole*2};
 function ready(){G.phase='aim';G.idle=0;G.sim=null;G.bubble=null;G.mood='calm';G.aiming=false;G.showAim=1.2;drag=null;ACT.reset();hud()}
 function launch(){if(G.phase!=='aim')return;SND.wake();G.bubble=null;G.phase='swing';G.swing=0;ACT.stop();G.birds--;G.newTrail=[];G.aiming=false;setLook(false);hud()}
-function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';ACT.reset();G.acc=0;G.trailT=0;G.fell=false;SND.launch();hud()}
-function land(why){G.trail=G.newTrail;const c=G.sim.mid(),N=G.level.nest;G.bubT=0;
+function fly(){G.sim=new Sim(G.level,G.portals,G.turn,G.angle,G.power/100,G.bird);G.phase='fly';ACT.reset();G.acc=0;G.trailT=0;G.free=0;G.fell=false;SND.launch();hud()}
+// while aiming, the last shot's dots end at the first wall or portal too, or they would seem to run on through it
+const lastShot=()=>G.free?G.newTrail.slice(0,G.free):G.newTrail;
+function land(why){G.trail=lastShot();const c=G.sim.mid(),N=G.level.nest;G.bubT=0;
  if(why==='cuckoo'){G.phase='won';G.mood='smug';G.after=3;G.found.add(G.level.opens);SND.found();burst(c,30,true);G.bubble=line('cuckoo');say(BIRDS[G.bird].name+' found a hidden cuckoo nest. '+G.bubble)}
  else if(why==='nest'){G.phase='won';G.mood='smug';G.after=2.9;SND.win();burst(c,22,true);G.bubble=line(G.level.birds-G.birds===1?'first':'win');say(BIRDS[G.bird].name+' is in the nest. '+G.bubble)}
  else{G.phase='down';G.mood=why==='still'?'dizzy':'smug';G.after=why==='gone'?1.3:why==='still'?2.5:1.9;SND.miss();G.bubble=line(why==='still'&&Math.hypot(c[0]-N[0],c[2]-N[2])<4?'near':why);say(G.bubble)}
@@ -94,7 +96,7 @@ document.querySelectorAll('#pad button').forEach(b=>{ // hold to keep moving
  ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>{G.cam=null}));
  b.addEventListener('click',e=>{if(e.detail===0)turnCam(b.dataset.c,.2)})});
 $('#snd').onclick=()=>{SND.on=!SND.on;SND.wake();$('#snd').textContent=SND.on?'Sound on':'Sound off'};
-$('#go').onclick=()=>{if(G.phase==='aim')launch();else if(G.phase==='fly'||G.phase==='down'){if(G.phase==='fly')G.trail=G.newTrail;next()}};
+$('#go').onclick=()=>{if(G.phase==='aim')launch();else if(G.phase==='fly'||G.phase==='down'){if(G.phase==='fly')G.trail=lastShot();next()}};
 function set(k,v){if(G.phase!=='aim')return;ACT.stop();G[k]=Math.round(clamp(v,LIM[k]));G.showAim=1.8;G.idle=0;hud()}
 const KEY={t:'turn',a:'angle',p:'power'},nudge=d=>set(KEY[d[0]],G[KEY[d[0]]]+(d[1]==='+'?1:-1));
 document.querySelectorAll('.dial button').forEach(b=>{let h; // hold to keep changing
@@ -170,7 +172,7 @@ function advance(dt){G.t+=dt;G.shake*=Math.pow(.0008,dt);if(G.showAim>0&&!drag)G
  if(G.phase==='aim'){if(drag||G.look){G.idle=0;ACT.stop();if(G.bubT>0)G.bubble=null}else if((G.idle+=dt)>7){G.idle=-3;ACT.start(G.bird,'wait',BIRDS[G.bird].names);if(remark('wait',1,2.8))SND.idle()}}
  if(G.phase==='aim'&&G.level.cuckoo&&!G.found.has(G.level.opens)&&(G.call-=dt)<0){G.call=14+Math.random()*8;SND.cuckoo(true)}
  if(G.phase==='swing'){G.swing+=dt/.14;if(G.swing>=1)fly()}
- if(G.phase==='fly'){G.acc+=dt;while(G.acc>=DT&&!G.sim.done){const j=G.sim.jumps;G.sim.step();G.acc-=DT;
+ if(G.phase==='fly'){G.acc+=dt;while(G.acc>=DT&&!G.sim.done){const j=G.sim.jumps;const was=G.sim.mid();G.sim.step();G.acc-=DT;if(!G.free&&G.sim.met()){G.newTrail.push(G.sim.jumps?was:G.sim.mid());G.free=G.newTrail.length}
    if(G.sim.jumps!==j){SND.portal(G.sim.last.to);VIEW.jumpCut(G.sim.last);remark(G.sim.jumps>3?'loop':'portal',G.sim.jumps>3?.35:.5)}
    G.trailT+=DT;if(G.trailT>.07&&G.newTrail.length<160){G.trailT=0;G.newTrail.push(G.sim.mid())}}
   hits();G.portals=G.sim.portals.map(p=>({...p}));

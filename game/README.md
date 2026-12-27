@@ -30,7 +30,7 @@ The layout goes by the room on the screen, never by the device's name. `PHONE` i
 
 ## The birds
 
-The aiming dots are worked out by flying the chosen bird ahead of time (`path` in `sim.js`), so they show the real path of each, and stop at the first thing he touches or the first portal. Each has one quirk that no level needs:
+The aiming dots are worked out by flying the chosen bird ahead of time (`path` in `sim.js`), so they show the real path of each, and end where he meets the first thing in his way or the first portal. While aiming, the dots of the last shot end there too. Each has one quirk that no level needs:
 
 - **Scrap** throws a tantrum when he stops short of the nest: two angry hops, straight up and down (`huff`), so they never bring him nearer.
 - **Noodle** can catch the edge of a nest with his neck when he is just outside it and not too fast (`HOOK`). His neck stretches to reach it, he dangles for about a second, then it pulls him in. One catch per flight.
