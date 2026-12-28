@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (Pip, Boots and Major)
+- Pigeon game: three new birds, each with his own model, sounds, lines, acts, quirk and upgrade. The bird and Upgrades menus fit nine birds and 14 upgrades.
+- Far Flung keeps its three birds and now loads the same shared bird files (?v=28).
+- SW cache hq-v52.
+
 ## 2026-12-28 (Reliability fixes)
 - Sprints: a sprint that runs past midnight pays on the day it started. A running or paused timer is kept on the device, so closing or reloading the app brings it back (up to 12 hours).
 - Family sync: ticked steps and linked math guides keep the latest change. A later save always wins, and two devices that save at the same moment end up the same.

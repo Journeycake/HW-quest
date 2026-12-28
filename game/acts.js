@@ -9,7 +9,7 @@ const hold=(t,a,b,r)=>ease(t,a,a+(r||.25))*(1-ease(t,b-(r||.25),b)); // up, stay
 const spin=(t,a,b,n)=>t>=b?0:ease(t,a,b)*2*P*(n||1); // whole turns, so there is nothing to unwind
 const hops=(t,a,b,per,h)=>t>a&&t<b?h*Math.abs(S(P*(t-a)/per)):0;
 // how high and how far out each bird can lift a wing
-const REACH={scrap:[.95,.85],noodle:[.6,.55],mop:[.62,.78],dumpling:[.62,.85],duchess:[.7,.65],zip:[.55,.62]};
+const REACH={scrap:[.95,.85],noodle:[.6,.55],mop:[.62,.78],dumpling:[.62,.85],duchess:[.7,.65],zip:[.55,.62],pip:[.3,.42],boots:[.85,.7],major:[.85,.72]};
 
 /* o: face 0..1 turns to the player, yaw/pitch/roll in radians (pitch up is nose up), y: lift, mood: face to pull.
    o.head(x,y,z), o.wing(side,how high,forward), o.foot(side,up), o.tail(x,y,z) move those parts from where they rest. L is -1, R is 1.
@@ -68,7 +68,34 @@ const ACTS={
   // a victory lap at top speed, on the spot
   win:{d:2.8,ev:[[.3,'silly'],[.5,'star'],[1.2,'star'],[1.9,'star']],f(t,o){o.face=1;const k=hold(t,.2,2.4,.15);o.yaw=spin(t,.2,2.3,5);o.y=hops(t,.2,2.4,.22,.32);o.roll=.3*k*S(t*28);o.wing(-1,k);o.wing(1,k);o.mood=k>.3?'ouch':'smug'}},
   // out of juice: droops, fizzles, and one last spark brings her back
-  sulk:{d:2.8,ev:[[1.7,'star'],[1.7,'silly']],f(t,o){o.face=1;const k=ease(t,.2,1.1)*(1-ease(t,1.7,1.8));o.pitch=-.7*k;o.y=-.1*k+.5*hump(t,1.7,2.2);o.roll=.1*k*S(t*50)*(S(t*7)>.3?1:0);const w=hold(t,1.7,2.6,.1);o.wing(-1,w);o.wing(1,w);o.mood=w>.3?'ouch':'dizzy'}}}};
+  sulk:{d:2.8,ev:[[1.7,'star'],[1.7,'silly']],f(t,o){o.face=1;const k=ease(t,.2,1.1)*(1-ease(t,1.7,1.8));o.pitch=-.7*k;o.y=-.1*k+.5*hump(t,1.7,2.2);o.roll=.1*k*S(t*50)*(S(t*7)>.3?1:0);const w=hold(t,1.7,2.6,.1);o.wing(-1,w);o.wing(1,w);o.mood=w>.3?'ouch':'dizzy'}}},
+ pip:{
+  wait:[ // marches up and down like a very small giant, then a salute
+   {d:3.6,ev:[[.3,'silly'],[2.7,'star']],f(t,o){o.face=1;const k=hold(t,.2,2.4,.2);o.yaw=.9*k*S(t*2.9);o.y=hops(t,.2,2.4,.3,.1);o.foot(-1,k*.16*Math.max(0,S(t*10.5)));o.foot(1,k*.16*Math.max(0,-S(t*10.5)));o.wing(-1,.5*k*Math.abs(S(t*10.5)));const w=hold(t,2.5,3.4,.12);o.wing(1,.5*k*Math.abs(S(t*10.5+1.5))+w,.2*w);o.head(0,.06*w,0);o.mood='smug'}},
+   // shows off his muscles, one side and then the other, and tips over from the weight of his head
+   {d:3.6,ev:[[.4,'silly'],[2.45,'fluff']],f(t,o){o.face=1;const a=hold(t,.3,1.1,.15),b=hold(t,1.2,2,.15);o.wing(-1,a);o.wing(1,b);o.roll=.25*(b-a);const k=ease(t,2.05,2.4)*(1-ease(t,2.95,3.3));o.pitch=-1.35*k;o.y=.08*k;o.foot(-1,.2*k*S(t*20));o.foot(1,-.2*k*S(t*20));o.mood=k>.3?'ouch':'smug'}}],
+  // crows from the very top of his toes, wings out
+  win:{d:3,ev:[[.4,'silly'],[.9,'star'],[1.9,'star']],f(t,o){o.face=1;const k=hold(t,.3,1.7,.2);o.pitch=.5*k;o.head(-.08*k,.1*k,0);o.wing(-1,k);o.wing(1,k);o.y=.12*k+hops(t,1.8,2.8,.25,.3);o.yaw=spin(t,1.8,2.7,2);o.mood=k>.3?'ouch':'smug'}},
+  // looks round to see who saw, then stamps at the ground for being in his way
+  sulk:{d:2.7,ev:[[1.1,'silly'],[1.5,'fluff']],f(t,o){o.face=1;o.head(0,0,.16*(hump(t,.2,.6)-hump(t,.6,1)));const k=hold(t,1.05,2.4,.15);o.y=k*.16*Math.abs(S(t*13));o.foot(-1,k*.12*S(t*13));o.foot(1,-k*.12*S(t*13));o.pitch=-.2*k;o.wing(-1,.5*k);o.wing(1,.5*k);o.mood=k>.4?'ouch':'smug'}}},
+ boots:{
+  wait:[ // checks to the left, checks to the right, checks the left again, just in case
+   {d:3.6,ev:[[.5,'silly']],f(t,o){o.face=1;const k=hump(t,.2,1)-hump(t,1,1.8)+hump(t,1.8,2.4)-hump(t,2.4,2.9);o.yaw=.55*k;o.head(.05*Math.abs(k),.1*Math.abs(k),.24*k);o.y=-.04*Math.abs(k);const w=hold(t,.3,3.2);o.wing(-1,.22*w,.5*w);o.wing(1,.22*w,.5*w);o.mood='calm'}},
+   // counts his boots: one, two. Again: one, two
+   {d:3.6,ev:[[.4,'silly'],[2.6,'fluff']],f(t,o){o.face=1;const a=hump(t,.4,1)+hump(t,1.6,2.1),b=hump(t,1,1.6)+hump(t,2.1,2.6);o.foot(-1,.42*a);o.foot(1,.42*b);o.head(.2*(a+b),-.22*(a+b),.16*(b-a));o.roll=.1*(a-b);const w=hold(t,2.65,3.3,.1);o.y=.1*hump(t,2.65,3);o.wing(-1,.5*w);o.wing(1,.5*w);o.mood=w>.4?'ouch':'calm'}}],
+  // can't believe it, then a tap dance
+  win:{d:3.1,ev:[[.7,'silly'],[1.1,'fluff'],[1.8,'fluff'],[2.3,'star']],f(t,o){o.face=1;const w=hold(t,.1,.7,.12),k=hold(t,.75,2.9,.15);o.head(0,.08*w,.18*w*S(t*14));o.foot(-1,k*.4*Math.max(0,S(t*15)));o.foot(1,k*.4*Math.max(0,-S(t*15)));o.y=k*.12*Math.abs(S(t*15));o.roll=.14*k*S(t*7.5);o.yaw=spin(t,1.9,2.6,1);o.wing(-1,k*(.5+.3*S(t*7.5)));o.wing(1,k*(.5-.3*S(t*7.5)));o.mood=w>.4?'ouch':'smug'}},
+  // hides his face behind both wings, and peeks
+  sulk:{d:2.8,ev:[[.5,'silly']],f(t,o){o.face=1;const k=hold(t,.2,2.5,.2),p=hump(t,1.3,1.9);o.wing(-1,.62*k*(1-.6*p),.62*k);o.wing(1,.62*k,.62*k);o.head(.02,-.2*k+.18*p,-.12*p);o.roll=.03*k*S(t*30);o.y=-.05*k;o.mood=p>.4?'ouch':'calm'}}},
+ major:{
+  wait:[ // attention! Chest out, salute, and a little too far back
+   {d:3.6,ev:[[.4,'silly'],[2.35,'flap']],f(t,o){o.face=1;const k=hold(t,.3,2.3,.2),b=ease(t,1.3,2.25)*(1-ease(t,2.3,2.5));o.pitch=.24*k+.55*b;o.head(-.04*k,.12*k,0);o.wing(1,.85*k,.25*k);const w=hold(t,2.3,3.2,.1);o.wing(-1,w*Math.abs(S(t*22)));o.wing(1,w*Math.abs(S(t*22+1)));o.y=.1*hump(t,2.3,2.7);o.mood=w>.3?'ouch':'smug'}},
+   // inspects the troops: a slow look all the way along the line
+   {d:3.8,ev:[[2.5,'silly']],f(t,o){o.face=1;const k=hold(t,.2,2.3,.3),x=1.1*S((t-.2)*2.9);o.yaw=k*x;o.head(.1*k,.05*k,0);o.foot(-1,k*.2*Math.max(0,S(t*6)));o.foot(1,k*.2*Math.max(0,-S(t*6)));const n=hold(t,2.4,3.5,.15);o.head(.12*n*S(t*10),.05*n,0);o.pitch=.18*n;o.mood='smug'}}],
+  // three cheers for himself
+  win:{d:3.2,ev:[[.4,'silly'],[.6,'star'],[1.35,'star'],[2.1,'star']],f(t,o){o.face=1;const c=hump(t,.4,1)+hump(t,1.15,1.75)+hump(t,1.9,2.5);o.y=.45*c;o.wing(1,c,.1);o.pitch=.2*c;o.foot(-1,.12*c);const b=hold(t,2.55,3.1,.15);o.pitch-=.45*b;o.head(.1*b,-.1*b,0);o.mood=c>.35?'ouch':'smug'}},
+  // out of puff: sinks slowly to one side, then snaps back up as if nothing happened
+  sulk:{d:2.9,ev:[[.4,'fluff'],[1.95,'silly']],f(t,o){o.face=1;const k=ease(t,.3,1.6)*(1-ease(t,1.85,2.05));o.roll=.95*k;o.pitch=-.35*k;o.y=-.1*k;o.head(.12*k,-.2*k,.1*k);const u=hold(t,1.95,2.8,.1);o.pitch+=.24*u;o.head(0,.1*u,0);o.wing(1,.8*u,.2*u);o.mood=k>.4?'dizzy':'smug'}}}};
 
 const q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),m4=new T.Matrix4(),v=V();
 // soft: gentler moves, for anyone who has asked their iPad for less motion
