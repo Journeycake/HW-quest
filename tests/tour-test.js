@@ -31,7 +31,7 @@ let pass=0,fail=0;function check(name,ok,info){console.log((ok?'PASS ':'FAIL ')+
     if(await p.isVisible('#ov.on')){await p.waitForSelector('[data-tq=rate]',{timeout:8000});await p.click('[data-tq=rate]');await w(p,100);seen.paid=await p.textContent('#ov');await p.click('[data-tq=back]')}}
    await w(p,200)}
   check(tag+'part ends',false,seen);return seen}
- const PARTS={kid:6,kid2:6,kid3:5,parent:8,parent2:4,parent3:8}; // parent3 starts already unlocked here, so its PIN step is passed;
+ const PARTS={kid:6,kid2:6,kid3:6,parent:8,parent2:4,parent3:8}; // parent3 starts already unlocked here, so its PIN step is passed;
 
  await Promise.all(['iPad Pro 11','iPhone 8'].map(async device=>{const tag=device+': ',f=device.replace(/ /g,'');
   const A=await dev(null,device);

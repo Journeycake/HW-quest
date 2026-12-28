@@ -35,7 +35,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  /* ---- tab shell ---- */
  const A=await dev(BASE);
  const tabs=await A.$$eval('#tabs button',x=>x.map(e=>e.textContent));
- check('main bar keeps 5 tabs with Homework help in Math help\'s place',tabs.join('|')==="Tonight's quests|Homework help|Reward shop|Progress|Parent",tabs);
+ check('main bar keeps 5 tabs with Homework help in Math help\'s place',tabs.join('|')==="Tonight's quests|Homework help|Break|Reward shop|Progress|Parent",tabs);
  await help(A);
  check('sub tabs Study, Math, English, Science, Social studies, Geography, History',(await A.$$eval('.hSub button',x=>x.map(e=>e.textContent))).join('|')==='Study|Math|English|Science|Social studies|Geography|History');
  check('Study opens by default',await A.getAttribute('.hSub [data-h=study]','aria-selected')==='true'&&await has(A,'#sNewF'));
