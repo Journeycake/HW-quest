@@ -36,7 +36,7 @@ const LEGACY={settings:{name:'Alex',updatedAt:1},rewards:[{id:'r1',name:'Pick de
  check('Show switches to Sam',(await A.textContent('#who')).startsWith("Sam's"));
  await A.fill('#sSpr','10');await A.fill('#sGoal','12');await A.selectOption('#aSnd','soft');await A.fill('#sCap','4');await A.click('#setF button.go');await A.waitForTimeout(300);
  const st=await A.evaluate(()=>{const x=JSON.parse(localStorage.hq1);return{kids:x.kids.map(k=>[k.name,k.set]),fam:{sprint:x.settings.sprint,goal:x.settings.goal,cap:x.settings.costCap}}});
- check("Sam's sprint, goal and alarm saved on Sam only",JSON.stringify(st.kids[1][1])===JSON.stringify({sprint:10,brk:4,goal:12,alarm:{sound:'soft',repeat:true,warn:true}})&&!st.kids[0][1],st);
+ check("Sam's sprint, goal and alarm saved on Sam only",JSON.stringify(st.kids[1][1])===JSON.stringify({sprint:10,brk:4,goal:12,play:20,alarm:{sound:'soft',repeat:true,warn:true}})&&!st.kids[0][1],st);
  check('family cost limit saved for everyone; family sprint/goal untouched',st.fam.cap===4&&st.fam.sprint===undefined&&st.fam.goal===undefined,st.fam);
  await A.click('#tabs button[data-t=quests]');
  check("Sam's quest page uses 10-minute sprints and a goal of 12",(await A.textContent('#main')).includes('10-minute sprint')&&(await A.textContent('.goal b')).endsWith('/ 12'));

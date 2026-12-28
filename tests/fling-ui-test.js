@@ -1,6 +1,6 @@
-// Far Flung in a browser at iPad and phone size: launch, steer, flap, results, and the homework gate, first with made-up homework and then with quests done in the real app. Run: node tests/fling-ui-test.js [play|gate|app|sizes], or with no name for all of it
+// Far Flung in a browser at iPad and phone size: launch, steer, flap, results, and the homework gate, first with made-up homework and then with quests done in the real app. Run: node tests/fling-ui-test.js [play|gate|app|tab|sizes], or with no name for all of it
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const pickSub=require('./pick-subject.js');
-const root=path.resolve(__dirname,'..'),PART=process.argv[2],PORT=8871+['play','gate','app','sizes'].indexOf(PART),U=`http://localhost:${PORT}`;
+const root=path.resolve(__dirname,'..'),PART=process.argv[2],PORT=8871+['play','gate','app','sizes','tab'].indexOf(PART),U=`http://localhost:${PORT}`;
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0].replace(/^\/preview\/pr-\d+/,'');if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
 const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'  -> '+JSON.stringify(i)));ok?pass++:fail++};
 (async()=>{const b=await chromium.launch(),errs=[],outside=[];
@@ -47,6 +47,25 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  await game.evaluate(()=>{const D=Date.now;Date.now=()=>D()+5*60000;GAME.G.phase==='card'&&0;GAME.checkGate()});check('real app: 5 minutes later the 4-minute break is over',await G(game,'gate')!=='open'&&/Science: 2/.test(await txt(game,'#cardL')),await G(game,'gate'));
  // a test copy reads its own copy of the app's data, not the real one
  const t=await open(r,'/preview/pr-9/fling/');s=await t.evaluate(()=>{GAME.setPretend('real');return GAME.now.why});check('a test copy does not read the real app\'s homework',s==='homework',s);
+ }
+ // the Break tab in the app itself, with its real quests and break timer
+ if(part('tab')){const r=await ctx(1180,820);await r.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});if(/fling/.test(location.pathname))window.requestAnimationFrame=()=>0;const D=Date.now;Date.now=()=>D()+(window.top.__skip||0)});const app=await r.newPage();app.on('pageerror',e=>errs.push('tab: '+e.message));await app.goto(U+'/');await app.waitForTimeout(700);
+ const add=async(s,n)=>{await pickSub(app,s);await app.fill('#fTask','p1');await app.selectOption('#fCh',String(n));await app.click('#addF button.go');await app.waitForTimeout(250)},T=s=>app.textContent(s),tabTo=t=>app.click(`#tabs [data-t=${t}]`);
+ const game=async()=>{await app.waitForFunction(()=>document.querySelector('#gameBox iframe')?.contentWindow?.GAME);return app.frames().find(f=>/fling/.test(f.url()))};
+ const sprint=async()=>{await app.click('#main button[data-a=sprint]');await app.waitForTimeout(200);if(await app.$('#ov.on #tskip'))await app.click('#tskip');await app.click('#ov.on #td');await app.click('#ov.on button[data-rate="3"]');await app.waitForTimeout(300)};
+ await add('Math',1);await add('Science',2);await tabTo('break');check('Break tab: shut, and lists the homework',/Homework first/.test(await T('#brkCard'))&&/Science: 2 sprints/.test(await T('#brkCard'))&&!await app.$('[data-a=play]'),await T('#brkCard'));
+ await app.click('[data-a=toQuests]');await sprint();await app.click('#tbrk');check('the break screen offers the game',await app.isVisible('#tplay')&&!/No screens/.test(await T('#ovIn')));
+ await app.click('#tplay');let g=await game();check('it opens over the app, unlocked, without the test menu',await g.evaluate(()=>GAME.G.gate)==='open'&&!await g.isVisible('#test')&&await g.isVisible('#exit')&&/Break: 4 min/.test(await g.textContent('#time')),await g.textContent('#time'));
+ check('the app behind it cannot be reached',await app.evaluate(()=>document.querySelector('#ov').inert));
+ await g.evaluate(()=>{GAME.tap();GAME.tap();for(let i=0;i<40;i++)GAME.advance(1/60)});await app.evaluate(()=>{window.__skip=4*60000+3000});await app.waitForTimeout(1300);await g.evaluate(()=>GAME.checkGate());
+ check('the real timer ending stops the game',/Break's over/.test(await g.textContent('#cardT'))&&/Science: 2/.test(await g.textContent('#cardL')),await g.textContent('#cardT'));
+ await g.click('#cardB button:last-child');await app.waitForTimeout(300);check('leaving it lands on the next step of the homework',await app.isHidden('#gameBox')&&/Break's over/.test(await T('#ovIn'))&&!await app.$('#gameBox iframe')&&!await app.evaluate(()=>document.querySelector('#ov').inert));
+ await app.click('#tx');await tabTo('break');check('and the tab is shut again',/Break's over/.test(await T('#brkCard'))&&!await app.$('[data-a=play]'),await T('#brkCard'));
+ await tabTo('quests');await sprint();await app.click('#tx');await tabTo('break');check('one more sprint opens it again',await app.isVisible('[data-a=play]'));
+ await app.click('[data-a=play]');g=await game();await g.click('#exit');await app.waitForTimeout(200);check('Leave game comes back to the tab',await app.isVisible('#brkCard'));
+ await app.evaluate(()=>{const S=HQGAME.save();S.settings={...S.settings,play:0};document.querySelector('#tabs [data-t=break]').click()});check('a parent can turn games off',/Games are off/.test(await T('#brkCard'))&&!await app.$('[data-a=play]'));
+ if(process.env.SHOT){await app.evaluate(()=>{const S=HQGAME.save();S.settings={...S.settings,play:20};document.querySelector('#tabs [data-t=break]').click()});for(const [w,h] of [[1180,820],[820,1180],[390,760]]){await app.setViewportSize({width:w,height:h});await app.waitForTimeout(400);await app.screenshot({path:`/tmp/t${w}.png`})}}
+ for(const w of [820,390,320]){await app.setViewportSize({width:w,height:760});check(`six tabs fit at ${w} px`,await app.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#tabs button')].every(b=>{const r=b.getBoundingClientRect(),n=document.querySelector('#tabs');return r.right<=innerWidth+1||n.scrollWidth>n.clientWidth})))}
  }
  // phones and tablets
  if(part('sizes'))for(const [w,h,n] of [[390,760,'phone'],[844,390,'phone sideways'],[820,1180,'iPad upright'],[1180,820,'iPad'],[320,568,'small phone']]){const c2=await ctx(w,h),q=await open(c2),bad=[];

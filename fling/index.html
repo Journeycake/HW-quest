@@ -52,7 +52,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #cardL{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}#cardL li{background:#f0e4c2;border-radius:12px;padding:8px 14px}
 #cardB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button{background:#e6dbc0;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 24px;min-height:54px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){#flock{width:auto;grid-template-columns:repeat(3,1fr);left:var(--l);right:var(--r);top:calc(var(--t) + 168px)}#flock button{grid-template-columns:1fr;justify-items:center;padding:6px;gap:2px}#flock i{grid-row:auto}#flock span{display:none}#score b{font-size:32px}#score{padding:4px 12px 6px}#right{max-width:58%;gap:6px}#snd,#time,#test{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#note{font-size:22px}#bub{font-size:18px}#gauges{gap:6px}#pw>div{width:26vw}#fly button{width:78px;height:78px}#fly #right-b{left:calc(var(--l) + 88px)}#fly #flap{width:112px;height:92px;font-size:24px}#card>div{padding:18px 20px}#card h1{font-size:30px}}
+@media(max-width:700px){#flock{width:auto;grid-template-columns:repeat(3,1fr);left:var(--l);right:var(--r);top:calc(var(--t) + 168px)}#flock button{grid-template-columns:1fr;justify-items:center;padding:6px;gap:2px}#flock i{grid-row:auto}#flock span{display:none}#score b{font-size:32px}#score{padding:4px 12px 6px}#right{max-width:58%;gap:6px}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#note{font-size:22px}#bub{font-size:18px}#gauges{gap:6px}#pw>div{width:26vw}#fly button{width:78px;height:78px}#fly #right-b{left:calc(var(--l) + 88px)}#fly #flap{width:112px;height:92px;font-size:24px}#card>div{padding:18px 20px}#card h1{font-size:30px}}
 @media(max-width:380px){#gauges{gap:4px}#dial,#pw{padding-left:8px;padding-right:8px}#dial svg{width:52px}#dial output,#pw output{font-size:19px;min-width:44px}#pw>div{width:22vw}}
 @media(max-height:500px){#score b{font-size:30px}#flock{top:calc(var(--t) + 74px);gap:6px;width:214px;grid-template-columns:1fr}#flock button{min-height:48px;grid-template-columns:28px 1fr;justify-items:start;padding:0 12px}#flock span{display:none}#bottom{gap:6px;left:230px}#hint{display:none}#gauges{gap:8px}#dial,#pw{padding:4px 10px;height:64px}#dial svg{height:54px;width:60px}#go{min-height:52px;font-size:21px}#fly button{width:80px;height:80px}#fly #right-b{left:calc(var(--l) + 90px)}#fly #flap{height:84px}#card>div{padding:14px 22px}#card h1{font-size:27px}#card p{margin-bottom:8px;font-size:16px}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}}
 </style>
@@ -62,7 +62,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <canvas id="cv" tabindex="-1" aria-label="Game. Space sets the angle, then launches. In the air, left and right arrows steer and space flaps."></canvas>
   <p id="credit">Bird sounds: elevenlabs.io</p>
   <div id="score"><p><b id="ft">0</b> <small>ft</small></p><p id="best"></p></div>
-  <div id="right"><span id="time" hidden></span><select id="test" aria-label="Test: pretend homework" hidden></select><button id="snd">Sound on</button></div>
+  <div id="right"><span id="time" hidden></span><select id="test" aria-label="Test: pretend homework" hidden></select><button id="snd">Sound on</button><button id="exit" hidden>Leave game</button></div>
   <div id="flock" role="group" aria-label="Choose a bird"></div>
   <div id="bottom">
     <p id="hint"></p>
@@ -80,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="say" class="sr" aria-live="polite"></div>
 <script src="../game/sim.js?v=27"></script>
 <script src="../game/sounds.js?v=27"></script><script src="../game/sound.js?v=27"></script>
-<script src="run.js?v=1"></script><script src="limits.js?v=1"></script><script src="lines.js?v=1"></script><script src="noise.js?v=1"></script>
-<script type="module" src="main.js?v=1"></script>
+<script src="run.js?v=2"></script><script src="limits.js?v=2"></script><script src="lines.js?v=2"></script><script src="noise.js?v=2"></script>
+<script type="module" src="main.js?v=2"></script>
 </body>
 </html>
