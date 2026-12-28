@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (Reliability fixes)
+- Sprints: a sprint that runs past midnight pays on the day it started. A running or paused timer is kept on the device, so closing or reloading the app brings it back (up to 12 hours).
+- Family sync: ticked steps and linked math guides keep the latest change. A later save always wins, and two devices that save at the same moment end up the same.
+- Kids: when one kid is left, that kid's own sprint, goal, tools and help settings become the family settings. Pausing or clearing usage stats, or pinning a math guide, changes nothing else.
+- Backup: a code is checked before it replaces anything, damaged entries are left out, and the last restore can be undone. The same check runs on synced and stored data.
+- Parent lock: waiting times are measured more reliably. The 24-hour reset needs the internet to start and to finish. A reset already waiting when the app updates starts its 24 hours again.
+- Tests: tests/saved-state-test.js; lockdown-test updated. SW cache hq-v51.
+
 ## 2026-12-28 (Break tab with Far Flung)
 - New Break tab. It shows Far Flung with your best flight and either a Play button or what homework is still needed. The game opens on top of the app, so the break timer keeps running. While a break is on and the game is open to play, the break screen has a Play button too.
 - The game uses the app's live quests and break timer. When a break ends during play, one soft alert plays and the game allows one last flight; leaving it shows "Break's over, start the next sprint".
