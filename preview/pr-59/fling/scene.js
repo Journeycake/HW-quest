@@ -140,4 +140,6 @@ export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]
  const L=landAt(x+40);fogTo.set(L.sky);const k=C.cut?1:Math.min(1,dt*.8);scene.fog.color.lerp(fogTo,k);hills.userData.hm.color.lerp(fogTo.set(L.hill),k);hills.userData.hm2.color.copy(hills.userData.hm.color).lerp(scene.fog.color,.4);
  camera(s,dt);dome.position.copy(cam.position);dome.position.y=0;hills.position.x=cam.position.x;
  sun.target.position.set(x+12,0,z);sun.position.set(x-10,46,z-26);gl.render(scene,cam)}
+// hands the graphics memory back at once when the app closes the game
+export function end(){gl.dispose();gl.forceContextLoss()}
 export const info=()=>({calls:gl.info.render.calls,tris:gl.info.render.triangles,geos:gl.info.memory.geometries,tex:gl.info.memory.textures,cam:C.pos.toArray(),chunks:chunks.size});

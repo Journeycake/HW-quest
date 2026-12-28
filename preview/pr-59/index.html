@@ -91,6 +91,7 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
 <nav id="tabs" role="tablist">
   <button role="tab" data-t="quests" aria-selected="true">Tonight's quests</button>
   <button role="tab" data-t="help" aria-selected="false">Homework help</button>
+  <button role="tab" data-t="break" aria-selected="false">Break</button>
   <button role="tab" data-t="shop" aria-selected="false">Reward shop</button>
   <button role="tab" data-t="progress" aria-selected="false">Progress</button>
   <button role="tab" data-t="parent" aria-selected="false">Parent</button>
@@ -221,7 +222,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 59 (148e7d1). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 59 (ec62e11). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -235,6 +236,10 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #ov.ring{animation:ringbg 1s steps(2,jump-none) infinite}
 #ov.ring p{color:#fff}
 @keyframes ringbg{from{background:var(--sea)}to{background:#c2410c}}
+#gameBox{position:fixed;inset:0;z-index:35;background:#2a2140;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#gameBox[hidden]{display:none}#gameBox iframe{width:100%;height:100%;border:0;display:block}
+.brk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}.brk img{width:100%;height:auto;border-radius:14px;display:block}.brk ul{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}.brk li{background:var(--soft);border-radius:10px;padding:8px 12px}
+@media(max-width:700px){.brk{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce){#ov.ring{animation:none;background:#c2410c}}
 #burst{position:fixed;inset:0;pointer-events:none;z-index:30}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,380px);background:var(--bg);color:var(--ink)}
@@ -301,6 +306,7 @@ body.trOn main{padding-bottom:60vh}
 </style>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
 <canvas id="burst"></canvas>
+<div id="gameBox" role="dialog" aria-modal="true" aria-label="Far Flung" hidden></div>
 <dialog id="pinDlg"><form method="dialog" id="pinForm">
   <h3 id="pinTitle">Parent PIN</h3><p class="muted" id="pinMsg">A parent enters the PIN to approve.</p>
   <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
@@ -323,6 +329,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
+<script src="fling/limits.js?v=2"></script>
 
 <script>
 {
@@ -335,7 +342,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const today=()=>dkey(new Date());
 const clone=o=>JSON.parse(JSON.stringify(o));
 const NAMES=['Rookie','Scout','Pathfinder','Ranger','Navigator','Captain','Champion','Legend'];
-const DEF={name:'',sprint:15,brk:4,goal:20,pin:'1234',costCap:5,
+const DEF={name:'',sprint:15,brk:4,goal:20,play:20,pin:'1234',costCap:5,
   vals:{record:2,init:1,sprint:3,quest:3,check:1,pack:2,turnin:3,streak:10},
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
@@ -351,7 +358,7 @@ const eyeBtn=(id,label)=>`<button type="button" class="ghost eye" data-a="eye" d
 function eyeSet(id,on){EYE[id]=on;const el=document.getElementById(id);if(el){el.type=on||MASK_CSS?'text':'password';el.classList.toggle('masked',!on&&MASK_CSS)}
   const b=document.querySelector(`button[data-a=eye][data-for="${id}"]`);if(b){b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^(Show|Hide)/,on?'Hide':'Show'))}}
 /* st(kid): family settings, with that kid's own sprint, break, goal and alarm on top when there are 2+ kids (default: the selected kid) */
-const KSET=['sprint','brk','goal'];
+const KSET=['sprint','brk','goal','play'];
 const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}};
   const lk=liveKids();if(lk.length<2)return o;const kd=lk.find(x=>x.id===(k||KID))||lk[0],ks=kd.set||{};
   for(const f of KSET)if(Number.isFinite(ks[f]))o[f]=ks[f];if(ks.alarm)o.alarm={...o.alarm,...ks.alarm};return o};
@@ -671,7 +678,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!
   if(sub){const m=u[sub[0]]=u[sub[0]]||{};m[sub[1]]=(m[sub[1]]||0)+1}
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
-const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['pack','Packed in bag'],
+const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
@@ -912,6 +919,22 @@ function vQuests(){
 }
 
 /* ---------- shop ---------- */
+/* ---------- Break tab: the game, open only when fling/limits.js says so ----------
+   The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
+const GAMEV='fling/index.html?v=2',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd());
+const gameOn=()=>!$('#gameBox').hidden;
+function vBreak(){const o=gState(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
+  const time=o.until&&o.until-Date.now()<o.left?`Your break has about ${min(o.until-Date.now())} min left.`:`You have ${min(o.left)} min of play left today.`;
+  return `<div class="card brk" id="brkCard" data-k="${gKey2(o)}"><img src="fling/cover.jpg?v=1" alt="A pigeon flying down a long course toward a cannon, a spring and an arch" width="900" height="560"><div><h2 style="font-size:28px">Far Flung</h2>${o.open?`<p>Launch a pigeon as far as you can.</p><p><b>${time}</b></p>`:`<h3 style="font-size:22px;margin:6px 0">${h}</h3><p>${p}</p>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}${b?`<p class="muted">Best flight: ${b.toLocaleString('en-US')} ft</p>`:''}${o.open?'<button class="go" data-a="play">Play Far Flung</button>':o.why==='off'?'':'<button class="go" data-a="toQuests">Go to my quests</button>'}</div></div>`}
+const gKey2=o=>[o.open,o.why,o.todo.length,o.open?Math.ceil(Math.min(o.left,o.until?o.until-Date.now():o.left)/60000):''].join();
+setInterval(()=>{const c=$('#brkCard');if(tab==='break'&&c&&!gameOn()&&c.dataset.k!==gKey2(gState()))render()},3000);
+const gameWall=on=>{for(const e of document.body.children)if(e.id!=='gameBox'&&!/SCRIPT|STYLE/.test(e.tagName))e.inert=on}; // nothing behind the game can be reached
+function gameOpen(){if(TR||gameOn())return;if(!gState().open){render();return}
+  use('fling');lockNow();const f=document.createElement('iframe');f.title='Far Flung';f.src=GAMEV;$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;gameWall(true);f.onload=()=>f.contentWindow?.focus()}
+function gameClose(){const f=$('#gameBox iframe');try{f?.contentWindow?.GAME?.end()}catch(e){}$('#gameBox').replaceChildren();$('#gameBox').hidden=true;gameWall(false);
+  if(!T&&!gState().open)tab='quests';render();($('#ov.on button')||$('#tabs [aria-selected=true]'))?.focus?.({preventScroll:true})}
+window.HQGAME={save:()=>S,kid:()=>cid(),timer:brkEnd,close:gameClose};
 function vShop(){
   const {coins}=totals(),tiers=['Small','Medium','Big'];
   if(!myR().length)return `<div class="card empty"><h3 style="font-size:24px">${kids().length>1?esc(kname(curKid()))+"'s shop is empty":'The shop is empty'}</h3><p class="muted">A parent adds rewards the student picked. Small ones should be reachable in one good night.</p>${parent?'<button class="go" data-a="starter">Add starter rewards</button>':'<button class="go" data-a="gotoParent">Parent: add rewards</button>'}</div>`;
@@ -981,7 +1004,7 @@ function vParent(){
   settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
    <form id="setF" class="add setF"><div class="grid2"><div>
     <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
-    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label></div></div>
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${s.sprint}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${s.brk}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${s.goal}"></label><label>Game minutes a day<input id="sPlay" type="number" min="0" max="60" value="${s.play}"></label></div><p class="muted" style="font-size:14px;margin:6px 0 0">The game in the Break tab opens after a finished quest or study round. 0 turns it off.</p></div>
     <div class="card"><h2 style="font-size:24px">Sprint alarm${multi?' for '+who:''}</h2>
     <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
@@ -1052,7 +1075,7 @@ function vUsage(){
   const n=f=>sum[f]||0,used=rows.filter(r=>r.mins||r.opens).length,max=Math.max(30,...rows.map(r=>r.mins));
   const hl=h=>new Date(2000,0,1,Number(h)).toLocaleTimeString([],{hour:'numeric'});
   const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3).map(([h,v])=>`${hl(h)} (${v})`).join(', ');
-  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies',geography:'Geography',history:'History'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
+  const TN={quests:'Quests',help:'Homework help',math:'Math help (before Homework help)',break:'Break',shop:'Shop',progress:'Progress',parent:'Parent'},HN={study:'Study',math:'Math',english:'English',science:'Science',social:'Social studies',geography:'Geography',history:'History'},PN={today:'Today',kids:'Kids & rewards',settings:'Settings',family:'Family & data'};
   const line=(l,v)=>`<div class="rw"><span>${l}</span><b>${v}</b></div>`;
   return `<div class="card"><h2 style="font-size:24px">How the app is used</h2>
    <p class="muted" style="margin:4px 0 8px">Last 14 days on ${devs.size||'no'} device${devs.size===1?'':'s'}. Counts only: no assignment text, names or ratings. Stays in your family's data (encrypted with family sync) and is never sent to the app maker or an analytics service. Kept ${UKEEP} days.</p>
@@ -2505,7 +2528,7 @@ function render(){
   pend=false;hero();
   if(mode==='loading'){m.innerHTML='<p class="muted">Loading your quests…</p>';return}
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  m.innerHTML=resetNote()+(parent&&tab!=='parent'?'<div class="lockBar"><span>Parent mode is on.</span><button class="ghost" data-a="lock">Lock</button></div>':'')+({quests:vQuests,help:vHelp,shop:vShop,progress:vProgress,parent:vParent})[tab]();
+  m.innerHTML=resetNote()+(parent&&tab!=='parent'?'<div class="lockBar"><span>Parent mode is on.</span><button class="ghost" data-a="lock">Lock</button></div>':'')+({quests:vQuests,help:vHelp,break:vBreak,shop:vShop,progress:vProgress,parent:vParent})[tab]();
   for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
   if(TR)trPaint();
 }
@@ -2528,14 +2551,14 @@ function startTimer(kind,qid,mins,carry){
   clearInterval(T?.iv);const q=dayOf(today()).quests.find(x=>x.id===qid);
   stopAlarm();T={kind,qid,end:Date.now()+mins*60000,len:mins*60000,left:null,warned:false,...(kind==='work'?{t0:Date.now()}:{}),...(carry||{})};
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
-  const sub=kind==='work'?esc(q?.task||''):'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&!/^history$/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':'')+(/histor/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='history')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="thist">History help</button>':''):'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  const sub=kind==='work'?esc(q?.task||''):gState().open?'Stand up, stretch and get water first. Then you can play until the timer ends.':'Stand up, stretch, get water. No screens.';
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&!/^history$/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':'')+(/histor/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='history')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="thist">History help</button>':''):(gState().open&&!TR?'<button class="go" id="tplay">Play Far Flung</button>':'')+'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   tick();T.iv=setInterval(tick,500);wakeOn().then(wakeNote);
 }
 function tick(){if(!T||T.left!==null)return;const left=T.end-Date.now(),c=2*Math.PI*120;const a=$('#arc');if(a)a.setAttribute('stroke-dashoffset',c*(1-Math.max(0,left)/T.len));const tt=$('#tt');if(tt)tt.textContent=fmt(left);
   if(T.kind==='work'&&!T.stillAsked&&T.len>=360000&&left>0&&left<=T.len/2){const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(tOn('still',q?kidOf(q):undefined)){T.stillAsked=true;const w=$('#tsw');if(w)w.innerHTML='<p class="tstill">Still on it?</p><div class="acts"><button class="go" id="tsy">Yes</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsd">I drifted, back now</button></div>';alarmSound('warn')}}
   if(T.left===null&&!T.warned&&left>0&&left<=60000&&T.len>=180000&&st().alarm.warn){T.warned=true;alarmSound('warn');const w=$('#tw');if(w)w.textContent='1 minute left'}
-  if(left<=0){clearInterval(T.iv);if(MS.dlg)mCloseDlg();if(SD.dlg)sCloseDlg();if(T.kind==='work')askDone();else breakOver();startAlarm()}}
+  if(left<=0){clearInterval(T.iv);if(MS.dlg)mCloseDlg();if(SD.dlg)sCloseDlg();if(T.kind==='work')askDone();else breakOver();if(gameOn())alarmSound('warn');else startAlarm()}}
 function breakOver(){const q=dayOf(today()).quests.find(x=>x.id===T.qid),more=q&&q.done<q.chunks;T={kind:'over',qid:T.qid};
   ov(`<h2>Break's over</h2><p>${more?`Ready for sprint ${q.done+1} of ${q.chunks}: ${esc(q.subject)}?`:'Time to pick your next quest.'}</p><div class="acts">${more?'<button class="go" id="tnext">Start the next sprint</button>':''}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">Back to quests</button></div>`)}
 function askDone(){ov(`<h2>Time's up!</h2><p>Did you finish this chunk?</p><div class="acts"><button class="go" id="td">Yes, finished</button><button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tmore">5 more minutes</button></div>`)}
@@ -2560,6 +2583,7 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
     const want=/spell|vocab|word|phonics/i.test(sub)?'spell':/writ|essay|journal|composition/i.test(sub)?'write':'read';sOpenDlg(k,'english',v.includes(want)?want:v[0]);return}
   if(b.id==='tstudy'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);sOpenDlg(q?kidOf(q):cid());return}
   if(b.id==='tguide'){const q=dayOf(today()).quests.find(x=>x.id===T.qid);mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
+  if(b.id==='tplay')return gameOpen();
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}}
   else if(b.id==='td'){clearInterval(T.iv);if(T.kind==='work'&&!T.extra){const lf=T.left!==null?T.left:T.end-Date.now();if(lf>Math.max(60000,T.len*.1))T.early=lf}const q=dayOf(today()).quests.find(x=>x.id===T.qid);if(q&&q.done+1>=q.chunks&&tOn('check',kidOf(q)))askCheck();else askRate()}
@@ -2620,7 +2644,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const pin=$('#sPin').value.trim()||s.pin;
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin);
+    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin);
     if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,set:{...own,alarm},updatedAt:Date.now()}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
     else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}
     if(pinNew){plRight();rcMakeNew().then(c=>recOpen('code',c))}}
@@ -2628,6 +2652,8 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
+  if(a==='play')return gameOpen();
+  if(a==='toQuests'){tab='quests';render();return}
   if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(b.dataset.q)}
   if(a==='testAlarm'){audio();use('alarm');const sel=$('#aSnd')?.value;SNDTRY=sel||null;alarmSound('end');SNDTRY=null;if(sel==='none')toast('Silent: the timer screen flashes instead.');return}
   if(a==='pack'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q);if(!q||q.packed)return;use('pack');q.packed=true;add(d,'pack',`${q.subject}: packed`,s.vals.pack,q.id);commit(d,'In the bag!',kidOf(q))}
@@ -2830,6 +2856,7 @@ const TOURS={
     {h:'Your level',x:()=>'Every point you earn fills this bar. Fill it up to reach the next level. Trading points for rewards never lowers your level.',sel:()=>$('#lvl')?.closest('.stat')},
     {h:'Your streak',x:()=>`Reach your daily goal to grow your streak. Every 5 days in a row pays ${st().vals.streak} bonus points.`,sel:()=>$('#streak')?.closest('.stat')},
     {h:'Your points',x:()=>'These are the points you can spend.',sel:'#coins'},
+    {h:'Break',x:()=>st().play>0?'Tap Break. Far Flung is a pigeon game that opens after you finish a quest or a study round.':'Tap Break. This is where a game can go. A parent has turned games off for now.',sel:'#tabs [data-t=break]',done:()=>tab==='break'},
     {h:'Reward shop',x:()=>'Tap Reward shop. Pick a reward you have enough points for. A parent types the PIN to say yes.',why:'Tell your parent which rewards you want. It is more fun to work for something you picked.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'},
     {h:'See how you are doing',x:()=>'Tap Progress. It shows your points for each day and how much of your work got turned in.',sel:'#tabs [data-t=progress]',done:()=>tab==='progress'}],
     end:()=>'Now you know the whole app. You are ready for your first real quest!'},

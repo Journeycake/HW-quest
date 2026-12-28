@@ -1,15 +1,17 @@
 // Far Flung: turns, touch controls, the homework gate and the animation loop.
-import * as VIEW from './scene.js?v=1';
+import * as VIEW from './scene.js?v=2';
 import {makeActor} from '../game/acts.js?v=27';
-const {Run,BIRDS,FLAPS,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,$=q=>document.querySelector(q);
+const {Run,BIRDS,FLAPS,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ACT=makeActor(calm);
 const ANGLE=[20,65],POWER=[35,100];
 const G={phase:'aim',bird:'scrap',angle:42,power:35,run:null,seed:1,t:0,swing:0,acc:0,after:0,last:0,bits:[],puffs:[],glow:0,glowAt:[0,0,0],shake:0,bubble:null,bubT:0,said:-9,mood:'calm',moodT:0,idle:0,arch:0,pause:false,gate:'open',lastOne:false,played:0};
 const num=n=>Math.round(n).toLocaleString('en-US'),say=t=>{$('#say').textContent=t};
 
 /* ---- what is kept on this device: best flights and today's playing time for each kid. HW-quest's own data is only read ---- */
-const copy=(location.pathname.match(/\/preview\/pr-(\d+)\//)||[])[1],NS=copy?`pr${copy}-`:'',KEEP=NS+'fling1'; // a test copy keeps everything apart, the way the app's test copy does
-const TEST=!!copy||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const NS=spot(location.pathname),KEEP=NS+'fling1';
+// HW-quest opens the game inside itself and hands over its live quests, break timer and a way back (HQGAME in the app's index.html). On its own, the game reads the app's saved data instead
+let HOST=null;try{HOST=parent!==window&&parent.HQGAME||null}catch(e){}
+const TEST=!HOST&&(!!NS||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let mine=read(KEEP);if(!mine||typeof mine!=='object'||Array.isArray(mine))mine={};
 let kid='k0';const me=()=>{const m=mine[kid]=mine[kid]&&typeof mine[kid]==='object'?mine[kid]:{};return m},store=()=>{const m=me();m.day=dayKey(Date.now());m.played=Math.round(G.played);try{localStorage.setItem(KEEP,JSON.stringify(mine))}catch(e){}};
@@ -22,23 +24,22 @@ const PRETEND={
  done:['Homework done today',n=>[[q('Math',2,2,n)]]],break1:['On a break, 1 minute left',n=>[[q('Math',2,2,n-3*MIN),q('Reading',0,2),q('Science',1,3,n-3*MIN)]]],
  first:['First quest ever, on a break',n=>[[q('Math',1,3,n)],true]],late:['1 minute of play left today',n=>[[q('Math',2,2,n)],false,19*MIN]],none:['No homework done yet',n=>[[q('Math',0,2),q('Reading',0,1)]]],real:['Use this test copy\'s real quests',null]};
 let pretend=TEST?'done':'real',fake=null;
-function setPretend(k){pretend=k;const n=Date.now(),f=PRETEND[k][1];fake=null;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};G.played=played||0}else G.played=me().day===dayKey(n)?me().played||0:0;G.lastOne=false;G.pause=false;G.shown=null;G.openOnce=G.told=false;$('#card').hidden=true;checkGate();if(G.gate==='open'&&G.phase==='card')ready()}
+function setPretend(k){pretend=k;const n=Date.now(),f=PRETEND[k][1];fake=null;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};G.played=played||0}else G.played=kept(mine,kid,n).played;G.lastOne=false;G.pause=false;G.shown=null;G.openOnce=G.told=false;$('#card').hidden=true;checkGate();if(G.gate==='open'&&G.phase==='card')ready()}
 let now={open:true,todo:[],left:0,until:0};
-function checkGate(){const t=Date.now(),day=dayKey(t);if(G.day!==day){G.day=day;if(!fake)G.played=me().day===day?me().played||0:0}
- now=status(fake||read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);
- if(!fake&&now.kid!==kid){kid=now.kid;G.played=me().day===day?me().played||0:0;now=status(read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);newCourse()}
+function checkGate(){const t=Date.now(),day=dayKey(t);if(G.day!==day){G.day=day;if(!fake)G.played=kept(mine,kid,Date.now()).played}
+ const look=()=>fake?status(fake,'k0',t,G.played):HOST?status(HOST.save(),HOST.kid(),t,G.played,HOST.timer()):status(read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);now=look();
+ if(!fake&&now.kid!==kid){kid=now.kid;G.played=kept(mine,kid,Date.now()).played;now=look();newCourse()}
  if(now.open){const was=G.gate;G.gate='open';G.openOnce=true;G.lastOne=false;if(was!=='open'){if(was==='ask')G.pause=false;$('#card').hidden=true;if(was==='shut')ready()}
   if(now.first&&!me().told&&!fake||now.first&&fake&&!G.told){G.told=true;if(!fake){me().told=1;store()}firstNote()}}
  else if(G.gate==='open'){if(!G.openOnce||G.phase==='card')shut();else ask()}
  else if(G.gate==='shut'&&G.shown!==now.why+now.todo.map(q=>q.subject+q.left))shut();
  chip()}
-const why=()=>now.why==='day'?['That\'s all the play time today',now.todo.length?'More flights tomorrow. These are still waiting:':'More flights tomorrow, after homework.']:now.why==='break'?['Break\'s over','Finish the next sprint to open the game again. Still to do:']:['Homework first',now.todo.length?'Finish one quest or one study round to open the game. On your list:':'Finish one quest or one study round to open the game for the day.'];
-const todo=()=>now.todo.map(q=>`${q.subject}: ${q.left} sprint${q.left>1?'s':''} left`);
+const why=()=>whyOf(now),todo=()=>todoOf(now);
 // the break or the day's time ran out while playing: stop everything, show what is left, and allow this one flight
 function ask(){G.gate='ask';G.pause=true;steer(0);const [h,p]=why(),air=G.phase==='fly'||G.phase==='swing'||G.phase==='end';card(h,p.replace('Finish the next sprint to open the game again. Still to do:',air?'Finish this flight, then it is homework time:':'One last flight, then it is homework time:'),[[air?'Finish this flight':'One last flight',()=>{G.gate='last';G.lastOne=true;G.pause=false;hud()}],[now.todo.length?'Go to homework now':'Stop here',home]],todo())}
 function shut(){G.gate='shut';G.pause=false;G.phase='card';G.run=null;steer(0);G.bubble=null;G.shown=now.why+now.todo.map(q=>q.subject+q.left);const [h,p]=why();card(h,p,[['Go to my quests',home]],todo());hud()}
 function firstNote(){G.pause=true;card('You\'re on a break!','You can play now because this is your very first quest. From tomorrow, finish a quest or a study round first. When the break ends, it is back to the next sprint.',[['Got it',()=>{G.pause=false}]])}
-function home(){store();location.href='../'}
+function home(){if(!fake)store();if(HOST)HOST.close();else location.href='../'}
 function chip(){const c=$('#time'),brk=now.until&&now.open,ms=brk?Math.min(now.until-Date.now(),now.left):now.left,m=Math.ceil(ms/MIN);c.hidden=!now.open&&!G.lastOne;c.classList.toggle('soon',G.lastOne||ms<=MIN);c.textContent=G.lastOne?'Last flight':ms<=MIN?`Less than a minute left`:brk&&now.until-Date.now()<=now.left?`Break: ${m} min left`:`${m} min left today`}
 
 /* ---- turns ---- */
@@ -86,6 +87,7 @@ for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(slide&
 addEventListener('keydown',e=>{if(!$('#card').hidden||e.target.closest('button,select')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=true;lean();e.preventDefault()}else if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();if(!e.repeat)G.phase==='fly'?flap():tap()}});
 addEventListener('keyup',e=>{const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=false;lean()}});
 addEventListener('blur',()=>steer(0));
+if(HOST){$('#exit').hidden=false;$('#exit').onclick=home}
 $('#snd').onclick=()=>{SND.on=!SND.on;wake();$('#snd').textContent=SND.on?'Sound on':'Sound off'};
 ['gesturestart','dblclick','contextmenu'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 if(TEST){const s=$('#test');s.hidden=false;s.append(...Object.entries(PRETEND).map(([k,[n]])=>{const o=document.createElement('option');o.value=k;o.textContent='Test: '+n;return o}));s.value=pretend;s.onchange=()=>{wake();setPretend(s.value);s.blur()}}
@@ -149,5 +151,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){steer(0);s
 try{VIEW.init(cv,calm)}catch(e){card('This device can\'t show 3D','The game needs WebGL. Try updating iPadOS, or open this page in Safari.',[['Back',home]]);throw e}
 VIEW.setBird(G.bird);SND.bird(G.bird);VIEW.resize();new ResizeObserver(()=>{VIEW.resize();render(0)}).observe($('#stage'));
 newCourse();ready();setPretend(pretend);
-window.GAME={G,ACT,VIEW,advance,render,tap,fly,flap,clock,checkGate,setPretend,ready,results,get now(){return now},set fake(v){fake=v},store};
+window.GAME={G,home,end(){if(!fake)store();VIEW.end();SND.on=false},ACT,VIEW,advance,render,tap,fly,flap,clock,checkGate,setPretend,ready,results,get now(){return now},set fake(v){fake=v},store};
 requestAnimationFrame(tick);

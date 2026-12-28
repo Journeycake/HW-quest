@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 (Break tab with Far Flung)
+- New Break tab. It shows Far Flung with your best flight and either a Play button or what homework is still needed. The game opens on top of the app, so the break timer keeps running. While a break is on and the game is open to play, the break screen has a Play button too.
+- The game uses the app's live quests and break timer. When a break ends during play, one soft alert plays and the game allows one last flight; leaving it shows "Break's over, start the next sprint".
+- Parent > settings: "Game minutes a day" (0 to 60, 20 unless changed, 0 turns games off), per kid like sprint length. One new step in the kid tour.
+- Tests: tests/fling-ui-test.js tab; fling-limits-test extended. SW cache hq-v50.
+
 ## 2026-12-28 (Far Flung, a distance game with the pigeons: first test version)
 - New stand-alone game in fling/: launch Scrap, Noodle or Mop down a long course with six kinds of booster and three slow-downs, steer, flap, and pass landmark distances. HW-quest doesn't link to it yet; game/ is unchanged.
 - Follows the homework rules agreed for the puzzle game: opened by a finished quest or study round, shut when a break ends until the next sprint is done, 20 minutes a day. It reads HW-quest's data and never writes to it.
