@@ -7,6 +7,7 @@ Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/p
 - `run.js`: the flight. It builds on the puzzle game's floppy birds (`game/sim.js`) and adds the course, boosters, slow-downs, steering, flaps and landmarks. The same course and moves always give the same flight. Strengths are in `THINGS`, how many stand where in `lay`.
 - HW-quest's Break tab opens the game in a frame on top of the app (`gameOpen` in the root `index.html`). `window.HQGAME` there hands the game the live quests, the running break timer and a way back. Opened on its own, the game reads the app's saved data instead. When files here change, raise the `?v=` numbers here, in the root `index.html` (`GAMEV`, `limits.js`) and in `sw.js`.
 - `cover.jpg`: the picture on the Break tab.
+- Parent override: `gamePass` in the root `index.html` asks for the Parent PIN and adds a `gpass` event to the day; rule 5 in `limits.js` reads it. The game's cards reach it through `HQGAME.pass()`.
 - `limits.js`: the homework rules (below). No page access, so it can be tested alone and reused.
 - `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
 - From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.

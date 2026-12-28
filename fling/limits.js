@@ -4,6 +4,7 @@
 //   2. The first quest ever is the exception: he may play in the breaks between its sprints.
 //   3. While any of today's quests is unfinished, the game is only open during a break: the parent's break length, counted from the last finished sprint or study round.
 //   4. A daily limit on playing time, set in the Parent tab.
+//   5. A parent can lift all of it for one kid until midnight, with the Parent PIN. The app keeps that as a 'gpass' event on the day, with the moment it ends.
 (function(root){
 const DAY_MIN=20; // minutes a day, unless a parent sets another number (0 turns games off)
 const pad=n=>String(n).padStart(2,'0'),dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
@@ -11,15 +12,16 @@ const list=x=>Array.isArray(x)?x:[],kidOf=x=>x&&x.kid||'k0';
 // which kid is using this device, worked out the way HW-quest does it
 function kidIn(save,want){const gone=new Set(list(save&&save.gone)),own=list(save&&save.kids),all=(own.length?own:list(save&&save.settings&&save.settings.kids)).filter(k=>k&&k.id&&!gone.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1));
  const k=all.find(k=>k.id===want)||all[0],own1=all.length>1&&k.set||{},fam=save&&save.settings||{},pick=(f,d)=>Number.isFinite(own1[f])?own1[f]:Number.isFinite(fam[f])?fam[f]:d;return {id:k?k.id:'k0',brk:pick('brk',4),play:pick('play',DAY_MIN)}}
-// save: HW-quest's data or null, now: ms, played: ms played today. timer: when the app's own break timer ends, if one is running.
+// save: HW-quest's data or null, now: ms, played: ms played today. timer: when the app's own break timer ends, if one is running. real: a server's time, if the app has one, so a changed device clock can't stretch a parent's override.
 // open: may he play. until: when the break ends (0 if nothing is waiting). left: ms of playing time left today. todo: today's unfinished quests.
-function status(save,kid,now,played,timer){
+function status(save,kid,now,played,timer,real){
  const K=kidIn(save,kid),mine=x=>kidOf(x)===K.id,days=save&&save.days||{},day=days[dayKey(now)]||{},quests=list(day.quests).filter(mine),done=q=>q.chunks>0&&q.done>=q.chunks;
  const todo=quests.filter(q=>!done(q)).map(q=>({subject:q.subject||'Quest',task:q.task||'',left:Math.max(1,(q.chunks||1)-(q.done||0))}));
- const rounds=list(day.events).filter(e=>mine(e)&&e.kind==='study'),sprints=quests.flatMap(q=>list(q.sprints));
+ const events=list(day.events).filter(Boolean),rounds=events.filter(e=>mine(e)&&e.kind==='study'),sprints=quests.flatMap(q=>list(q.sprints));
  const last=Math.max(0,...rounds.map(e=>e.at||0),...sprints.map(s=>s.at||0));
  const ever=Object.values(days).some(d=>list(d&&d.quests).some(q=>mine(q)&&done(q))),earned=quests.some(done)||rounds.length>0,first=!ever&&sprints.length>0;
  const left=Math.max(0,K.play*60000-played),until=todo.length&&last?Math.max(last+K.brk*60000,timer||0):0,o={kid:K.id,todo,left,until,first:first&&!earned,brk:K.brk,play:K.play};
+ if(events.some(e=>mine(e)&&e.kind==='gpass'&&e.end>(real||now)))return {...o,open:true,why:'',pass:true,first:false,until:0,left:Infinity};
  if(K.play<=0)return {...o,open:false,why:'off'};
  if(!earned&&!first)return {...o,open:false,why:'homework'};
  if(left<=0)return {...o,open:false,why:'day'};
@@ -32,6 +34,8 @@ const todo=o=>o.todo.map(q=>`${q.subject}: ${q.left} sprint${q.left>1?'s':''} le
 const spot=path=>{const m=/\/preview\/pr-(\d+)\//.exec(path);return m?`pr${m[1]}-`:''};
 // this kid's best flight and the time played today, from what the game keeps
 const kept=(all,kid,now)=>{const m=all&&typeof all==='object'&&all[kid]||{};return {best:m.best||0,played:m.day===dayKey(now)?m.played||0:0}};
-const api={status,say,todo,spot,kept,dayKey,DAY_MIN};
+// when an override given at t ends: the next midnight
+const passEnd=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
+const api={status,passEnd,say,todo,spot,kept,dayKey,DAY_MIN};
 if(typeof module!=='undefined')module.exports=api;else root.LIMITS=api;
 })(this);

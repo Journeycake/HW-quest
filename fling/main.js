@@ -27,7 +27,7 @@ let pretend=TEST?'done':'real',fake=null;
 function setPretend(k){pretend=k;const n=Date.now(),f=PRETEND[k][1];fake=null;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};G.played=played||0}else G.played=kept(mine,kid,n).played;G.lastOne=false;G.pause=false;G.shown=null;G.openOnce=G.told=false;$('#card').hidden=true;checkGate();if(G.gate==='open'&&G.phase==='card')ready()}
 let now={open:true,todo:[],left:0,until:0};
 function checkGate(){const t=Date.now(),day=dayKey(t);if(G.day!==day){G.day=day;if(!fake)G.played=kept(mine,kid,Date.now()).played}
- const look=()=>fake?status(fake,'k0',t,G.played):HOST?status(HOST.save(),HOST.kid(),t,G.played,HOST.timer()):status(read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);now=look();
+ const look=()=>fake?status(fake,'k0',t,G.played):HOST?status(HOST.save(),HOST.kid(),t,G.played,HOST.timer(),HOST.real()):status(read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);now=look();
  if(!fake&&now.kid!==kid){kid=now.kid;G.played=kept(mine,kid,Date.now()).played;now=look();newCourse()}
  if(now.open){const was=G.gate;G.gate='open';G.openOnce=true;G.lastOne=false;if(was!=='open'){if(was==='ask')G.pause=false;$('#card').hidden=true;if(was==='shut')ready()}
   if(now.first&&!me().told&&!fake||now.first&&fake&&!G.told){G.told=true;if(!fake){me().told=1;store()}firstNote()}}
@@ -36,11 +36,14 @@ function checkGate(){const t=Date.now(),day=dayKey(t);if(G.day!==day){G.day=day;
  chip()}
 const why=()=>whyOf(now),todo=()=>todoOf(now);
 // the break or the day's time ran out while playing: stop everything, show what is left, and allow this one flight
-function ask(){G.gate='ask';G.pause=true;steer(0);const [h,p]=why(),air=G.phase==='fly'||G.phase==='swing'||G.phase==='end';card(h,p.replace('Finish the next sprint to open the game again. Still to do:',air?'Finish this flight, then it is homework time:':'One last flight, then it is homework time:'),[[air?'Finish this flight':'One last flight',()=>{G.gate='last';G.lastOne=true;G.pause=false;hud()}],[now.todo.length?'Go to homework now':'Stop here',home]],todo())}
-function shut(){G.gate='shut';G.pause=false;G.phase='card';G.run=null;steer(0);G.bubble=null;G.shown=now.why+now.todo.map(q=>q.subject+q.left);const [h,p]=why();card(h,p,[['Go to my quests',home]],todo());hud()}
+function ask(){G.gate='ask';G.pause=true;steer(0);const [h,p]=why(),air=G.phase==='fly'||G.phase==='swing'||G.phase==='end';card(h,p.replace('Finish the next sprint to open the game again. Still to do:',air?'Finish this flight, then it is homework time:':'One last flight, then it is homework time:'),[[air?'Finish this flight':'One last flight',()=>{G.gate='last';G.lastOne=true;G.pause=false;hud()}],[now.todo.length?'Go to homework now':'Stop here',home],...lift(ask)],todo())}
+// inside the app, a parent can lift the limits with the PIN. back: the card to show again if that didn't happen
+const lift=back=>HOST&&HOST.pass?[['Parent: lift today\'s limits',async()=>{const ok=await HOST.pass();if(ok)checkGate();else if(!now.open)back()}]]:[];
+function shut(){G.gate='shut';G.pause=false;G.phase='card';G.run=null;steer(0);G.bubble=null;G.shown=now.why+now.todo.map(q=>q.subject+q.left);const [h,p]=why();card(h,p,[['Go to my quests',home],...lift(shut)],todo());hud()}
 function firstNote(){G.pause=true;card('You\'re on a break!','You can play now because this is your very first quest. From tomorrow, finish a quest or a study round first. When the break ends, it is back to the next sprint.',[['Got it',()=>{G.pause=false}]])}
 function home(){if(!fake)store();if(HOST)HOST.close();else location.href='../'}
-function chip(){const c=$('#time'),brk=now.until&&now.open,ms=brk?Math.min(now.until-Date.now(),now.left):now.left,m=Math.ceil(ms/MIN);c.hidden=!now.open&&!G.lastOne;c.classList.toggle('soon',G.lastOne||ms<=MIN);c.textContent=G.lastOne?'Last flight':ms<=MIN?`Less than a minute left`:brk&&now.until-Date.now()<=now.left?`Break: ${m} min left`:`${m} min left today`}
+function chip(){const c=$('#time');if(now.pass){c.hidden=false;c.classList.remove('soon');c.textContent='No limits today';return}
+ const brk=now.until&&now.open,ms=brk?Math.min(now.until-Date.now(),now.left):now.left,m=Math.ceil(ms/MIN);c.hidden=!now.open&&!G.lastOne;c.classList.toggle('soon',G.lastOne||ms<=MIN);c.textContent=G.lastOne?'Last flight':ms<=MIN?`Less than a minute left`:brk&&now.until-Date.now()<=now.left?`Break: ${m} min left`:`${m} min left today`}
 
 /* ---- turns ---- */
 function newCourse(){G.seed=1+Math.floor(Math.random()*1e6);G.course=course(G.seed);VIEW.setCourse(G.course,bestOf(),G.last)}
@@ -55,7 +58,7 @@ function land(){const ft=G.run.feet(),best=bestOf();G.phase='end';G.after=3;stee
 function results(){G.phase='card';const ft=G.last,m=passed(ft),n=ahead(ft);
  const lines=[m?`That is farther than ${m.as}: ${num(m.ft)} feet.`:'',n?`Next up: ${n.name}, at ${num(n.ft)} feet.`:'You passed every landmark there is!'].filter(Boolean),how=G.isBest&&G.was?`New best! ${num(ft-G.was)} feet farther than before.`:G.isBest?'Your first flight on the board!':`Your best is ${num(bestOf())} feet.`;
  say(`${num(ft)} feet. ${how}`);
- if(!now.open){G.lastOne=false;const [h,p]=why();G.gate='shut';G.shown=now.why+now.todo.map(q=>q.subject+q.left);card(`${num(ft)} feet`,`${how} ${h}. ${p}`,[['Go to my quests',home]],todo())}
+ if(!now.open){G.lastOne=false;const [h,p]=why();G.gate='shut';G.shown=now.why+now.todo.map(q=>q.subject+q.left);card(`${num(ft)} feet`,`${how} ${h}. ${p}`,[['Go to my quests',home],...lift(shut)],todo())}
  else card(`${num(ft)} feet`,[how,...lines].join(' '),[['Launch again',ready]]);hud()}
 function card(t,p,bs,list){$('#cardT').textContent=t;$('#cardP').textContent=p;const l=$('#cardL');l.hidden=!list||!list.length;l.replaceChildren(...(list||[]).map(x=>{const e=document.createElement('li');e.textContent=x;return e}));
  $('#cardB').replaceChildren(...bs.map(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;if(!i)b.className='main';b.onclick=()=>{wake();$('#card').hidden=true;f()};return b}));$('#card').hidden=false;$('#cardB button').focus({preventScroll:true})}
