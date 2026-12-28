@@ -1,6 +1,6 @@
 // Far Flung: turns, touch controls, the homework gate and the animation loop.
-import * as VIEW from './scene.js?v=2';
-import {makeActor} from '../game/acts.js?v=27';
+import * as VIEW from './scene.js?v=3';
+import {makeActor} from '../game/acts.js?v=28';
 const {Run,BIRDS,FLAPS,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ACT=makeActor(calm);
 const ANGLE=[20,65],POWER=[35,100];

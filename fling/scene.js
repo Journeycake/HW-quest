@@ -1,7 +1,7 @@
 // The 3D view of Far Flung: the course, the things on it, the landmark arches, effects and the camera. It never changes the physics.
 import * as T from '../game/lib/three.min.js';
-import {MAKE} from '../game/birds.js?v=27';
-import {bake} from '../game/things.js?v=27';
+import {MAKE} from '../game/birds.js?v=28';
+import {bake} from '../game/things.js?v=28';
 const {THINGS,MARKS,FT,HALF,CHUNK}=window.FLING,{PIVOT,ARM}=window.SIM;
 const V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
 const ZONE=192,SEE=230,BEHIND=48; // how long each kind of country lasts, how far ahead and behind things are drawn, in metres
