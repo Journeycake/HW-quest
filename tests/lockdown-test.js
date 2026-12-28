@@ -1,7 +1,8 @@
 // Parent lock-down (points part 1): wrong-PIN wait, auto-lock, recovery code, reset from another device, 24-hour reset, clock checks.
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..');const PORT=8811;
-const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
+let ahead=0; // ms added to the time this server reports
+const srv=http.createServer((q,r)=>{r.setHeader('Date',new Date(Date.now()+ahead).toUTCString());let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.webmanifest':'application/manifest+json','.png':'image/png','.json':'application/json'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
 const vault={};const sha=t=>crypto.createHash('sha256').update(t,'utf8').digest('hex');
 function rpc(fn,a){const v=vault[a.p_fid];
@@ -61,13 +62,13 @@ const dayW=(k,pts)=>({key:k,quests:[qd(k)],events:[ev(k,pts)]});
  check('after 1 minute the box opens again',!(await A.$eval('#pinIn',e=>e.disabled))&&/try again now/.test(await A.textContent('#pinErr')));
  for(let i=0;i<5;i++)await tryPin(A,'0000');
  const pl=await A.evaluate(()=>JSON.parse(localStorage.hq1pinlock));
- check('next 5 wrong PINs: 2-minute wait',pl.len===2&&pl.until>Date.now(),pl);
- await A.evaluate(()=>{const o=JSON.parse(localStorage.hq1pinlock);o.lvl=9;o.fails=4;delete o.until;localStorage.hq1pinlock=JSON.stringify(o)});await tryPin(A,'0000');
+ check('next 5 wrong PINs: 2-minute wait',pl.len===2&&pl.left>110000,pl);
+ await A.evaluate(()=>{const o=JSON.parse(localStorage.hq1pinlock);o.lvl=9;o.fails=4;delete o.left;localStorage.hq1pinlock=JSON.stringify(o)});await tryPin(A,'0000');
  const pl2=await A.evaluate(()=>JSON.parse(localStorage.hq1pinlock));
  check('the wait never grows past 15 minutes',pl2.len===15,pl2);
- await A.evaluate(()=>{const o=JSON.parse(localStorage.hq1pinlock);o.until=Date.now()+86400000;localStorage.hq1pinlock=JSON.stringify(o)});await A.waitForTimeout(1200);
- const left=await A.evaluate(()=>JSON.parse(localStorage.hq1pinlock).until-Date.now());
- check('a clock set back cannot stretch the wait',left<=15*60000+2000,left);
+ await A.evaluate(()=>{const o=JSON.parse(localStorage.hq1pinlock);o.left=86400000;localStorage.hq1pinlock=JSON.stringify(o)});await A.waitForTimeout(1200);
+ const left=await A.evaluate(()=>JSON.parse(localStorage.hq1pinlock).left);
+ check('the wait is never longer than its own length',left<=15*60000+2000,left);
  await A.clock.fastForward(15*60000+1000);await A.waitForTimeout(1200);await tryPin(A,'5678');
  check('right PIN after the wait unlocks and clears the count',!(await locked(A))&&await A.evaluate(()=>!JSON.parse(localStorage.hq1pinlock).fails&&!JSON.parse(localStorage.hq1pinlock).lvl));
 
@@ -128,12 +129,12 @@ const dayW=(k,pts)=>({key:k,quests:[qd(k)],events:[ev(k,pts)]});
  await A.click('button[data-a=resetCancel]');await A.waitForTimeout(2500);
  await B.evaluate(()=>window.dispatchEvent(new Event('online')));await B.waitForTimeout(1200);
  check('cancel clears the notice everywhere',!/reset the parent PIN/.test(await B.textContent('#main'))&&!/reset the parent PIN/.test(await A.textContent('#main')));
- await toParent(B);await B.click('button[data-a=forgot]');await B.click('#recDlg button[data-rc=start]');await B.waitForTimeout(200);
+ await toParent(B);await B.click('button[data-a=forgot]');await B.click('#recDlg button[data-rc=start]');await B.waitForTimeout(300);
  check('no Finish button before 24 hours',!(await has(B,'#recDlg button[data-rc=finish]')));
  await B.click('#recDlg button[data-rc=close]');
  await B.evaluate(()=>{const x=JSON.parse(localStorage.hq1);x.settings.vals.sprint=9;localStorage.hq1=JSON.stringify(x)});
- await B.clock.fastForward(24*3600000+60000);await B.waitForTimeout(600);
- await B.click('button[data-a=forgot]');await B.waitForTimeout(100);
+ ahead=24*3600000+60000;await B.clock.fastForward(24*3600000+60000);await B.waitForTimeout(600);
+ await B.click('button[data-a=forgot]');await B.waitForTimeout(500);
  check('Finish shows after 24 hours',await has(B,'#recDlg button[data-rc=finish]'));
  await B.click('#recDlg button[data-rc=finish]');await B.waitForTimeout(300);
  const sb=await S(B);
