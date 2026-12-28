@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (Far Flung, a distance game with the pigeons: first test version)
+- New stand-alone game in fling/: launch Scrap, Noodle or Mop down a long course with six kinds of booster and three slow-downs, steer, flap, and pass landmark distances. HW-quest doesn't link to it yet; game/ is unchanged.
+- Follows the homework rules agreed for the puzzle game: opened by a finished quest or study round, shut when a break ends until the next sprint is done, 20 minutes a day. It reads HW-quest's data and never writes to it.
+- Tests: tests/fling-sim-test.js, tests/fling-limits-test.js, tests/fling-ui-test.js.
+
 ## 2026-12-23 (English: offline dictionary and thesaurus)
 - New Dictionary section in Homework help > English (parents can hide it per kid). Type a word to get its meaning, an example, words that mean the same and opposites; tap any of those to look it up. Read aloud and "Add to my study cards" (a "Dictionary words" deck).
 - Built in, always offline: 275 school words with simple meanings written for HW-quest, by grade band (K–2, 3–5, 6–8, 9–12), including their / there / they're-type words (tools/dict/school*.js → dict/school.js).
