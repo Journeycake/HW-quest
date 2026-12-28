@@ -1,0 +1,43 @@
+# Far Flung
+
+A second pigeon game: launch a bird down a long 3D course and see how far he goes. Bombs, dynamite, springs, trampolines, fans and cannons send him on; mud, hay and pillows slow him down. The bird is never hurt: smoke, loose feathers and a sooty face that wears off. HW-quest doesn't link to it yet. The puzzle game in `game/` is separate and unchanged.
+
+Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/preview/pr-N/fling/`.
+
+- `run.js`: the flight. It builds on the puzzle game's floppy birds (`game/sim.js`) and adds the course, boosters, slow-downs, steering, flaps and landmarks. The same course and moves always give the same flight. Strengths are in `THINGS`, how many stand where in `lay`.
+- `limits.js`: the homework rules (below). No page access, so it can be tested alone and reused.
+- `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
+- From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.
+
+Each bird has one quirk: Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher.
+
+## Homework rules
+
+The game reads HW-quest's saved data on the same device and never writes to it. In order:
+
+1. One finished quest or study round opens it for the day.
+2. On the first quest ever, it is also open in the breaks between that quest's sprints, and says why.
+3. While any of today's quests is unfinished, it is only open during a break: the parent's break length, counted from the last finished sprint or study round. When the break ends, the flight stops and the unfinished quests are listed. One last flight, then it stays shut until the next sprint is finished.
+4. 20 minutes of play a day (`DAY_MIN`), then the same stop.
+
+Known limits: Safari and the home-screen app keep separate data on an iPad, so the game only sees quests from wherever it is opened. The app doesn't save when a break starts, so the break is counted from the end of the sprint. The Parent tab has no setting for the 20 minutes yet, and the puzzle game has none of these rules yet.
+
+On a test copy (and on localhost) a purple Test menu pretends different homework, so each rule can be tried. It never shows on the live address.
+
+It keeps each kid's best distance and today's playing time in its own `fling1` key.
+
+## Landmark lengths, each checked in two sources (2026-12-28)
+
+| Landmark | Feet | Sources |
+|---|---|---|
+| Statue of Liberty, ground to torch | 305 | nps.gov, worldatlas.com |
+| Great Pyramid, when new | 481 | history.com, dailypassport.com |
+| Washington Monument | 555 | history.com, mentalfloss.com |
+| Titanic | 882 | emmacruises.com, scaleofuniverse.com |
+| Empire State Building, to the roof | 1,250 | history.com, mentalfloss.com |
+| Burj Khalifa | 2,717 | skyscrapercenter.com, history.com |
+| Golden Gate Bridge, between the towers | 4,200 | goldengate.org, pbs.org |
+
+## Tests
+
+`node tests/fling-sim-test.js` (flights), `node tests/fling-limits-test.js` (homework rules), `node tests/fling-ui-test.js` (in a browser, with the real app; add `play`, `gate`, `app` or `sizes` to run one part).
