@@ -1,5 +1,5 @@
 // Far Flung: turns, touch controls, the homework gate and the animation loop.
-import * as VIEW from './scene.js?v=8';
+import * as VIEW from './scene.js?v=9';
 import {makeActor} from '../game/acts.js?v=28';
 const {Run,BIRDS,PERK,FLAPS,SPEED,ANGLES,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,SHOP=window.SHOP,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ACT=makeActor(calm);
@@ -78,8 +78,10 @@ function tap(){if(G.pause||!$('#card').hidden)return;wake();
 function fly(){G.run=new Run(G.course,G.angle,G.power/100,G.bird,gear());G.phase='fly';G.acc=0;G.arch=0;G.top=G.quick=0;if(G.gear.rig==='cannon'){const m=VIEW.muzzle(G.angle*Math.PI/180);NOISE.cannon();puff(m,16,1.6,SMOKE,5);G.glow=1;G.glowAt=m;G.shake=.4;G.run.soot=4}else SND.launch();remark('go',1,1.6);hud()}
 function land(){const ft=G.run.feet(),best=bestOf();G.phase='end';G.after=3;steer(0);G.last=ft;G.was=best;G.isBest=ft>best;if(G.isBest)me().best=ft;store();ACT.start(G.bird,G.isBest?'win':'sulk',BODY[G.bird].names);G.said=-9;
  if(G.isBest){NOISE.best();SND.win();burst(G.run.mid(),24,true);remark('far',1,2.8)}else{SND.miss();remark('end',1,2.8)}G.mood=G.isBest?'smug':'dizzy';hud()}
+// what the air did to him on the way back in, in plain words: the glow is squashed, hot air, and the same air brakes him
+const reentry=()=>{const b=G.run&&G.run.braked,[a,z]=b?b.map(v=>Math.round(v*2.23694)):[0,0];return a-z>=5?`Falling back in, he squashed the air in front of him until it glowed. That slowed him from ${a} to ${z} miles an hour.`:''};
 function results(){G.phase='card';const ft=G.last,m=passed(ft),n=ahead(ft);
- const lines=[`Highest: ${num(G.top)} feet. Fastest: ${num(G.quick)} miles an hour.`,m?`That is farther than ${m.as}: ${num(m.ft)} feet.`:'',n?`Next up: ${n.name}, at ${num(n.ft)} feet.`:'You passed every landmark there is!'].filter(Boolean),how=G.isBest&&G.was?`New best! ${num(ft-G.was)} feet farther than before.`:G.isBest?'Your first flight on the board!':`Your best is ${num(bestOf())} feet.`;
+ const lines=[`Highest: ${num(G.top)} feet. Fastest: ${num(G.quick)} miles an hour.`,reentry(),m?`That is farther than ${m.as}: ${num(m.ft)} feet.`:'',n?`Next up: ${n.name}, at ${num(n.ft)} feet.`:'You passed every landmark there is!'].filter(Boolean),how=G.isBest&&G.was?`New best! ${num(ft-G.was)} feet farther than before.`:G.isBest?'Your first flight on the board!':`Your best is ${num(bestOf())} feet.`;
  say(`${num(ft)} feet. ${how}`);
  if(!now.open){G.lastOne=false;const [h,p]=why();G.gate='shut';G.shown=now.why+now.todo.map(q=>q.subject+q.left);card(`${num(ft)} feet`,`${how} ${h}. ${p}`,[['Go to my quests',home],...lift(shut)],todo())}
  else card(`${num(ft)} feet`,[how,...lines].join(' '),[['Launch again',ready],[`Shop (${credits(wallet().credits)})`,()=>openShop()]]);hud()}
@@ -143,7 +145,7 @@ function hits(){let top=null;for(const h of G.run.hits){const p=h.p;
  if(h.on==='flap'){NOISE.flap();SND.flap();burst(p,5);remark('flap',.6);continue}
  if(h.on==='huff'){SND.huff();puff([p[0],.2,p[2]],6,.8,DUST);G.said=-9;remark('huff',1);G.mood='ouch';G.moodT=.5;continue}
  if(h.on==='kick'){SND.thud(24);NOISE.spring();puff([h.thing.x,.6,h.thing.z],8,.9,DUST,4);remark('kick',.9,1.7);continue}
- if(h.on==='skim'){NOISE.skim();burst(p,12,false,['#ffffff','#9be8ff','#dff6ff']);puff([p[0],p[1],p[2]],8,1.3,['#ffffff','#d6f4ff'],G.run.vel()[0]*.5);G.moodT=0;remark('skim',G.run.skims===1?1:.25,1.8);continue}
+ if(h.on==='fire'){NOISE.fire();G.moodT=0;remark('fire',.9,1.9);continue}
  if(h.on==='zap'){burst(p,3,true);remark('zap',.12);continue}
  if(h.thing){const k=h.on,type=h.thing.type,o=[h.thing.x,.8,h.thing.z];if(k==='load'){NOISE.load();burst(p,4);continue}(NOISE[k]||SND.hay)();
   if(k==='bomb'||k==='dynamite'||k==='cannon'){const big=k==='dynamite'?1.5:1;puff(o,k==='cannon'?14:18*big,1.5*big,SMOKE,k==='cannon'?5:0);burst(p,10);G.glow=1;G.glowAt=o;G.shake=.3*big;G.mood='ouch';G.moodT=.9;SND.thud(38);remark('boom',.8,1.7)}
@@ -180,6 +182,8 @@ function advance(dt){if(G.pause)return;G.t+=dt;G.shake*=Math.pow(.002,dt);G.glow
  else if(G.phase==='power')G.power=POWER[0]+(POWER[1]-POWER[0])*sway(G.t-G.t0,1.7);
  else if(G.phase==='swing'){G.swing+=dt/.14;if(G.swing>=1)fly()}
  else if(G.phase==='fly'){G.run.steer=G.steer||0;G.run.dive=G.bird==='duchess'&&!!G.dive;G.acc+=dt;while(G.acc>=DT&&!G.run.done){G.run.step();G.acc-=DT}hits();
+  // sparks fly off while he glows
+  if(G.run.heat>.25&&!calm&&(G.ember=(G.ember||0)+dt*22*G.run.heat)>1){G.ember=0;const c=G.run.mid(),v=G.run.vel();burst(c,1,false,['#ffd257','#ff8a2e','#ff5a2e']);const b=G.bits[G.bits.length-1];if(b)b.v=[v[0]*.55+(Math.random()-.5)*5,v[1]*.55+Math.random()*4,v[2]+(Math.random()-.5)*6]}
   {const f=G.run.flapping();if(f&&!G.flapped&&G.run.t>.5&&G.run.mid()[1]>2)SND.flap();G.flapped=f}
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   while(MARKS[G.arch]&&G.run.feet()>=MARKS[G.arch].ft){const m=MARKS[G.arch++];NOISE.arch();burst(G.run.mid(),14,true);note(m.name+'!')}
@@ -189,10 +193,10 @@ let noteT=0;function note(t){$('#note').textContent=t;$('#note').hidden=false;no
 // Noodle's neck upgrade also shows, less while he waits, so his head stays clear of the bird menu. Only the picture changes: run.js has the reach
 function longNeck(p,k){const N=BODY.noodle.names,a=p[N.indexOf('neck')];return p.map((q,i)=>/^(neck2|neck3|head)$/.test(N[i])?q.map((v,j)=>Math.max(j===1?.25:-1e9,a[j]+(v-a[j])*k)):q)}
 function view(){const k=G.phase==='swing'?G.swing*G.swing:G.run||G.phase==='card'?1:0,sp=seat(G.power/100,k),r=G.run;let balls=null,ring=null,rt=0,dots=[];
- if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held&&!r.above()){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
+ if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
  if(G.bird==='noodle'&&G.gear.q_noodle)balls=longNeck(balls,1+(r?.13:.05)*G.gear.q_noodle);
  if(G.phase==='aim'||G.phase==='power'){const p=seat(.7,1).p,a=G.angle*rad,v=SPEED(G.phase==='power'?G.power/100:.7,gear());for(let i=1;i<=18;i++){const t=i*.055;dots.push([p[0]+Math.cos(a)*v*t,p[1]+.5+Math.sin(a)*v*t-5*t*t,0])}}
- return {t:G.t,arm:sp.arm,angle:G.angle*rad,big:G.gear.rig!=='catapult',balls,hidden:G.phase==='swing'&&G.gear.rig==='cannon'||!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,kicked:r?r.kicked:null,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}
+ return {t:G.t,arm:sp.arm,angle:G.angle*rad,big:G.gear.rig!=='catapult',balls,hidden:G.phase==='swing'&&G.gear.rig==='cannon'||!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,kicked:r?r.kicked:null,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,heat:r&&G.phase==='fly'?r.heat||0:0,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}
 function render(dt){VIEW.draw(view(),dt);meters();
  $('#needle').setAttribute('transform',`rotate(${-G.angle} 12 92)`);$('#deg').textContent=Math.round(G.angle)+'°';$('#pwI').style.transform=`scaleX(${G.power/100})`;$('#pwN').textContent=Math.round(G.power)+'%';
  if(noteT&&G.t>noteT){noteT=0;$('#note').hidden=true}

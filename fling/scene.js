@@ -4,7 +4,7 @@ import {MAKE as FIRST} from '../game/birds.js?v=28';
 import {MAKE as LATER} from '../game/birds2.js?v=28';
 import {MAKE as LAST} from '../game/birds3.js?v=28';
 import {bake} from '../game/things.js?v=28';
-const {THINGS,MARKS,FT,HALF,CHUNK,SKIM}=window.FLING,{PIVOT,ARM}=window.SIM;
+const {THINGS,MARKS,FT,HALF,CHUNK,AIR}=window.FLING,{PIVOT,ARM}=window.SIM;
 const MAKE={...FIRST,...LATER,...LAST},V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
 let SEE=230;const ZONE=192,BEHIND=48; // how long each kind of country lasts, how far ahead and behind things are drawn, in metres
 let gl,scene,cam,cv,W=1,H=1,ratio=1,calm=false,sun,dome,hills,cat,ring,bird,birds={},bits,smoke,dots,glow;
@@ -88,14 +88,32 @@ function catapult(){cat=new T.Group();scene.add(cat);cat.position.set(PIVOT[0],0
 function effects(){const inst=(g,m,n,sh)=>{const x=new T.InstancedMesh(g,m,n);x.count=0;x.frustumCulled=false;x.castShadow=!!sh;scene.add(x);return x};
  bits=inst(new T.SphereGeometry(1,8,6),std({}),90,true);smoke=inst(new T.SphereGeometry(1,12,9),new T.MeshLambertMaterial({transparent:true,opacity:.82,depthWrite:false}),60);dots=inst(new T.SphereGeometry(.13,10,8),new T.MeshBasicMaterial({color:'#fff6dc',fog:false}),24);
  ring=new T.Group();const flat=(a,b,c,o)=>{const m=new T.Mesh(new T.RingGeometry(a,b,40),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;ring.add(m);return m};flat(1.15,1.5,'#2a2140',.8);flat(.98,1.15,'#fff6dc',.95).position.y=.01;flat(0,.28,'#fff6dc',.95).position.y=.01;scene.add(ring);
- glow=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:.7,depthWrite:false}));glow.visible=false;scene.add(glow)}
+ glow=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:.7,depthWrite:false}));glow.visible=false;scene.add(glow);fire()}
 // writing on a board, facing the catapult
 function sign(text,x,y,z,w,h,bg,small){const px=128,t=tex(Math.round(px*w/h),px,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=bg==='#fff6dc'?'#2a2140':'#fff';g.textAlign='center';g.textBaseline='middle';let s=small?46:86;g.font=`800 ${s}px ${FONT}`;while(s>16&&Math.max(...[text,small||''].map(q=>g.measureText(q).width))>W*.92){s-=2;g.font=`800 ${s}px ${FONT}`}g.fillText(text,W/2,small?H*.3:H*.55);if(small)g.fillText(small,W/2,H*.74)});
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=-Math.PI/2;m.userData.own=true;return m}
 const drop=o=>{scene.remove(o);o.traverse(m=>{if(m.geometry&&!m.geometry.userData.keep)m.geometry.dispose();if(m.userData.own){m.material.map.dispose();m.material.dispose()}})};
 
 /* ---- laying out the course as the bird goes ---- */
-/* ---- high up: the country all the way to the horizon, a sky that darkens to stars, clouds to fly past, and the top of the air (SKIM in run.js) ---- */
+/* ---- the fireball: a glowing shell in front of him and flames streaming off behind, all one drop shape. Bright at its edge and clear in the middle, so the bird always shows ---- */
+let blaze;const FLAME=`varying vec3 vP;varying vec3 vN;varying vec3 vE;uniform float t;uniform float heat;uniform float part;
+float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){float back=clamp(-vP.x/7.,0.,1.),rim=1.-abs(dot(normalize(vN),normalize(vE)));
+ float n=noise(vec3(vP.x*1.1+t*11.,vP.y*2.4,vP.z*2.4))*.6+noise(vec3(vP.x*2.4+t*19.,vP.y*5.5,vP.z*5.5))*.4;
+ float edge=.2+back*.62+(part<.9?.16:0.);float lick=smoothstep(edge,edge+.2,n+.06);float front=smoothstep(.1,1.1,vP.x);
+ float a=(mix(.3,.95,smoothstep(.15,.75,rim))+front*.3+back*.5)*max(lick,front*.75)*(1.-back*back*back);
+ vec3 c=mix(vec3(.8,.025,.004),vec3(1.,.17,.008),smoothstep(.3,.55,n));c=mix(c,vec3(1.,.5,.03),smoothstep(.55,.8,n+front*.25));c=mix(c,vec3(1.,.86,.35),smoothstep(.72,1.,n*.5+front*.6));
+ gl_FragColor=vec4(c,clamp(a*heat*part,0.,.96));
+ #include <colorspace_fragment>
+}`;
+function fire(){blaze=new T.Group();blaze.visible=false;const shape=k=>{const p=[];for(let i=0;i<=40;i++){const u=i/40,x=1.15-u*8.15;p.push(new T.Vector2(Math.max(.001,k*1.2*(u<.16?Math.sqrt(1-Math.pow(1-u/.16,2)):Math.pow(1-(u-.16)/.84,.7))),x))}return new T.LatheGeometry(p,26).rotateZ(-Math.PI/2)};
+ for(const [k,part] of [[1.02,1],[1.4,.8]]){const m=new T.Mesh(shape(k),new T.ShaderMaterial({uniforms:{t:{value:0},heat:{value:0},part:{value:part}},vertexShader:'varying vec3 vP;varying vec3 vN;varying vec3 vE;void main(){vP=position;vec4 q=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vE=-q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:FLAME,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.NormalBlending}));m.renderOrder=3;m.frustumCulled=false;blaze.add(m)}scene.add(blaze)}
+const FWD=V(1,0,0),way=V();
+function burning(s){const h=s.follow&&s.balls?s.heat||0:0;blaze.visible=h>.02;if(!blaze.visible)return;blaze.position.fromArray(s.follow);way.fromArray(s.vel).normalize();way.y-=.55;way.normalize(); // the tail streams a little upwards, or on a flat fall it would point straight at the camera
+ blaze.quaternion.setFromUnitVectors(FWD,way);blaze.scale.setScalar(.75+.45*h);for(const m of blaze.children){m.material.uniforms.t.value=calm?0:s.t%1000;m.material.uniforms.heat.value=Math.min(1,h*1.25)}}
+
+/* ---- high up: the country all the way to the horizon, a sky that darkens to stars, clouds to fly past, and the top of the air (AIR in run.js) ---- */
 let far,laneFar,night,puffy,skin,high=0;const LAP=ZONE*LANDS.length,DEEP=1152,BIG=6000; // the lands come round again every LAP metres, so one picture of them covers the whole course
 const shade=(c,k)=>'#'+new T.Color(c).offsetHSL(0,0,k).getHexString();
 function land(){
@@ -129,7 +147,7 @@ function clouds(x){let n=0;const o=obj;o.rotation.set(0,0,0);for(let k=Math.floo
 function sky(x,y,t){const X=Math.round(x),off=(m)=>{m.position.x=X;m.material.map.offset.x=((X-BIG/2)/LAP)%1};off(far);off(laneFar);far.material.map.offset.y=.5-BIG/DEEP/2;clouds(x);
  const u=Math.max(0,Math.min(1,(y-35)/130));high=u*u*(3-2*u);night.material.opacity=high;night.position.set(x,0,0);
  const s=1+Math.min(5,Math.max(0,y-15)/45);hills.scale.set(s,1+(s-1)*.22,s);
- skin.visible=!!SKIM&&y>SKIM.y*.45;if(skin.visible){skin.position.set(x,SKIM.y,0);skin.material.map.offset.set(((x*26/1560)+(calm?0:t*.02))%1,0);skin.material.opacity=.38*Math.min(1,(y-SKIM.y*.45)/(SKIM.y*.4))}}
+ skin.visible=!!AIR&&y>AIR.y*.45;if(skin.visible){skin.position.set(x,AIR.y,0);skin.material.map.offset.set(((x*26/1560)+(calm?0:t*.02))%1,0);skin.material.opacity=.38*Math.min(1,(y-AIR.y*.45)/(AIR.y*.4))}}
 
 let course=null,chunks=new Map(),marks={};const laneTex={},G2=new T.PlaneGeometry(CHUNK,HALF*2+1).rotateX(-Math.PI/2),HG=new T.BoxGeometry(CHUNK,1.3,1.4);
 const ground=(m,geo,x,y,z)=>{const g=new T.Mesh(geo,m);g.position.set(x,y,z);g.receiveShadow=true;return g};
@@ -187,6 +205,7 @@ export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]
  spots(dots,s.dots,(d,i)=>obj.scale.setScalar(1-.5*i/s.dots.length));
  spots(bits,s.bits,b=>{const k=Math.min(1,b.life*2);obj.rotation.set(b.a,b.a*1.3,0);b.star?obj.scale.setScalar(.13*k):obj.scale.set(.22*k,.025,.08*k)});
  spots(smoke,s.puffs,b=>obj.scale.setScalar(b.r*Math.min(1,b.life*1.6)));
+ burning(s);
  glow.visible=s.glow>0;if(s.glow>0){glow.position.fromArray(s.glowAt);glow.scale.setScalar(1.2+3.2*(1-s.glow));glow.material.opacity=.6*s.glow}
  const L=landAt(x+40);fogTo.set(L.sky).lerp(HAZE,high*.75);const k=C.cut?1:Math.min(1,dt*.8);scene.fog.color.lerp(fogTo,k);hills.userData.hm.color.lerp(fogTo.set(L.hill),k);hills.userData.hm2.color.copy(hills.userData.hm.color).lerp(scene.fog.color,.4);
  {const h=s.follow?Math.max(0,s.follow[1]-15):0;scene.fog.near=90+h*4;scene.fog.far=Math.min(2300,SEE-15+h*11)} // the haze moves off as he climbs, or the ground would lose its colours

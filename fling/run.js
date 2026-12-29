@@ -35,9 +35,12 @@ const MORE={
  boots:(p,n)=>({...p,kicks:p.kicks+n}),
  major:(p,n)=>({...p,flap:p.flap+.18*n})};
 const perkOf=(who,gear)=>{const n=gear&&gear['q_'+who]||0;return n&&MORE[who]?MORE[who](PERK[who],n):PERK[who]||{}};
-// The top of the air. A bird falling onto it from above skips along it like a flat stone on water: some of his fall turns into speed, and each skip is lower than the last. The flatter he comes, the better he skips.
-// Only strong launches get this high. Duchess goes straight through while she dives. Set SKIM to null to take all of this out, picture included
-const SKIM={y:70,keep:.68,steep:.12,go:.3,least:5};
+// Coming back into the air. A bird who has been above y metres and falls again heats up like a meteor: heat (0 to 1) grows with his speed, starts higher the higher he has been, and is gone before the grass.
+// The air also slows him, as it does a real meteor: drag times his speed squared, so twice as fast is four times the braking. Set AIR to null to take it all out, picture included
+const AIR={y:70,from:.72,out:14,slow:16,full:48,drag:.008};
+// How bouncy each bird is: the share of a hard fall (over HARD metres a second) that a spring, trampoline or explosion gives back on top of its own push. After a fall from the top of the sky a bouncy bird goes up there again.
+// Mop also bounces like that off the grass; that comes with him from sim.js, and his number here follows his quirk upgrade
+const BOUNCE={mop:.76,zip:.55,pip:.5,noodle:.45,major:.4,scrap:.35,duchess:.25,boots:.2,dumpling:.15},HARD=22;
 const DIVE=30; // how hard Duchess drops while she dives, on top of gravity
 const FLAPS=3,FLAP={up:8.5,go:3.5},STEER={push:20,top:9};
 
@@ -64,7 +67,7 @@ const LIFT=gear=>{const s=(RIGS[gear&&gear.rig]||1)+.25*(gear&&gear.power||0);re
 const ANGLES=gear=>{const n=gear&&gear.angle||0;return [20-n,65+n]};
 function Run(seed,angle,power,who,gear){Sim.call(this,LEVEL,[],0,angle,power,who);
  this.lift=LIFT(gear);this.fast=Math.min(FASTEST,TOP*this.lift.go);this.course=typeof seed==='object'?seed:course(seed);this.used=new Map();this.steer=0;this.flaps=FLAPS;this.inside=new Set();this.held=null;this.soot=0;this.boosts=0;this.best=0;this.lowT=0;
- const P=this.perk=perkOf(who,gear);this.hopsLeft=(P.hops||[]).slice();this.k={...this.k,...P.k};if(this.k.brisk)this.k.brisk*=this.lift.go;this.boing=this.k.boing;this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
+ const P=this.perk=perkOf(who,gear);this.hopsLeft=(P.hops||[]).slice();this.k={...this.k,...P.k};if(this.k.brisk)this.k.brisk*=this.lift.go;this.boing=this.k.boing;this.springy=this.boing||BOUNCE[who]||0;this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
  // the spoon throws harder here than in the puzzle game
  const a=angle*Math.PI/180,v=this.top=SPEED(power,gear),was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
 Run.prototype=Object.create(Sim.prototype);
@@ -83,7 +86,7 @@ Object.assign(Run.prototype,{
   if(!q.good&&this.kicks>0){this.kicks--;this.kicked.add(o.id);this.used.set(o.id,this.t);h('kick');return}
   if(q.good)this.boosts++;this.used.set(o.id,this.t);
   if(o.type==='cannon'){this.held={o,t:0};h('load');return}
-  if(q.good){const go=Math.min(this.fast*.9,q.go*this.lift.go+Math.max(0,v[0])*q.keep);this.send([go,q.up*this.lift.up,v[2]*.5],-3-3*Math.min(1,q.go/15));if(o.type==='bomb'||o.type==='dynamite')this.soot=4;h(o.type,o.type==='dynamite'?40:20);return}
+  if(q.good){const go=Math.min(this.fast*.9,q.go*this.lift.go+Math.max(0,v[0])*q.keep);this.send([go,q.up*this.lift.up+this.rebound(-Math.min(v[1],this.fallV)),v[2]*.5],-3-3*Math.min(1,q.go/15));if(o.type==='bomb'||o.type==='dynamite')this.soot=4;h(o.type,o.type==='dynamite'?40:20);return}
   for(const b of this.b)b.v=[b.v[0]*q.keep,Math.max(0,b.v[1])*q.keep*.4,b.v[2]*q.keep];h(o.type)},
  things(){const c=this.mid();
   if(this.held){const {o}=this.held,q=THINGS.cannon;this.held.t+=DT;this.stillT=0;const at=[o.x,1.5,o.z],d=[at[0]-c[0],at[1]-c[1],at[2]-c[2]];for(const b of this.b){b.p=mix(b.p,d,.35);b.v=[0,0,0]}
@@ -100,7 +103,7 @@ Object.assign(Run.prototype,{
    const want=this.steer*STEER.top*(low?.5:1)*Math.min(1,sp/6),dz=Math.max(-STEER.push*DT,Math.min(STEER.push*DT,want-v[2]));if(this.steer||!low&&!this.tugged)for(const q of this.b)q.v[2]+=dz*(this.steer?1:.25);
    // soft hedges along both sides
    const over=Math.abs(c[2])-HALF+1;if(over>0)for(const q of this.b)q.v[2]-=Math.sign(c[2])*Math.min(over,2)*40*DT}
-  if(SKIM&&!this.held)this.skim(c,v);
+  if(AIR)this.burn(c,v,sp);
   this.tugged=false;if(this.perk.pull&&!this.held&&c[1]<6)this.pull(c,v);
   this.things();this.fallV=this.vel()[1];
   if(this.perk.glide&&!this.dive&&!low&&this.fallV<-2)for(const q of this.b)q.v[0]+=this.perk.glide*DT;
@@ -116,8 +119,13 @@ Object.assign(Run.prototype,{
   if(this.stillT>.35||this.lowT>1.2){const hop=this.hopsLeft.shift();if(hop){this.stillT=this.lowT=0;for(const q of this.b)q.v=mix(q.v,[hop[1],hop[0],0],1);this.hits.push({n:7,p:c.slice(),on:'huff'})}else this.done='still'}
   if(this.t>240)this.done='time'}});
 Object.assign(Run.prototype,{
- above(){return !!SKIM&&!this.dive&&this.mid()[1]>SKIM.y},
- skim(c,v){const was=this.wasY;this.wasY=c[1];if(!(was>=SKIM.y&&c[1]<SKIM.y)||this.dive||-v[1]<SKIM.least)return;const fall=-v[1],k=SKIM.keep-SKIM.steep*Math.min(2.5,fall/Math.max(1,v[0]));for(const q of this.b)q.v=mix(q.v,[fall*SKIM.go,fall*(1+k),0],1);this.skims=(this.skims||0)+1;this.hits.push({n:5,p:c.slice(),on:'skim'})},
+ // what a booster gives back of a fall: nothing for a gentle one, his full share once it is hard
+ rebound(fall){return this.springy*Math.max(0,Math.min(fall,2.5*(fall-HARD)))},
+ burn(c,v,sp){const y=c[1];if(y<AIR.out&&v[1]>0)this.peak=y;this.peak=Math.max(this.peak||0,y);const top=Math.max(AIR.y,this.peak*AIR.from);let want=0;
+  if(this.peak>AIR.y&&v[1]<-3&&y<top&&y>AIR.out&&!this.held)want=Math.max(0,Math.min(1,(sp-AIR.slow)/(AIR.full-AIR.slow)))*Math.min(1,(top-y)/8)*Math.min(1,(y-AIR.out)/14);
+  const h=this.heat||0;this.heat=want>h?Math.min(want,h+2.2*DT):Math.max(want,h-1.8*DT);this.heat=Math.min(this.heat,Math.max(0,(y-4)/24));
+  if(this.heat>0){const k=1-AIR.drag*this.heat*sp*DT;for(const q of this.b)q.v=[q.v[0]*k,q.v[1]*k,q.v[2]*k];if(sp>(this.hotV||0))this.hotV=sp;this.coolV=sp}
+  if(this.heat>.2&&!this.lit){this.lit=true;this.fires=(this.fires||0)+1;this.hotV=sp;this.hits.push({n:5,p:c.slice(),on:'fire'})}if(this.heat<.05&&this.lit){this.lit=false;this.soot=3;if(!this.braked||this.hotV-this.coolV>this.braked[0]-this.braked[1])this.braked=[this.hotV,this.coolV]}},
  // Zip's static: the nearest thing ahead draws her over if it is a booster and pushes her off if it isn't. Sideways only
  pull(c,v){let a=0;for(const o of this.course.near(c[0],0,16)){const q=THINGS[o.type],dx=o.x-c[0],dz=o.z-c[2],l=Math.abs(dz);if(dx<-1||dx>16||l>6||q.once&&this.used.has(o.id))continue;const k=(1-dx/20)*(1-l/8);a+=q.good?Math.sign(dz)*Math.min(1,l)*k:l<q.r+1.5?-(Math.sign(dz)||1)*k:0}
   a=Math.max(-1,Math.min(1,a))*this.perk.pull;this.tugged=Math.abs(a)>1;if(a*v[2]<0||Math.abs(v[2])<6)for(const q of this.b)q.v[2]+=a*DT;
@@ -133,6 +141,6 @@ const MARKS=[
  {ft:29032,name:'Mount Everest',as:'Mount Everest, the highest mountain in the world, is tall'},{ft:35876,name:'Deepest ocean',as:'the deepest spot in the ocean goes down'},{ft:52800,name:'Ten miles',as:'ten whole miles'},
  {ft:70752,name:'Manhattan',as:'the island of Manhattan, in New York, is long'},{ft:92928,name:'Chesapeake Bay',as:'the bridge and tunnel across Chesapeake Bay are long'}];
 const passed=ft=>MARKS.filter(m=>m.ft<=ft).pop()||null,ahead=ft=>MARKS.find(m=>m.ft>ft)||null;
-const api={SKIM,Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,RIGS,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
+const api={AIR,BOUNCE,Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,RIGS,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
 if(typeof module!=='undefined')module.exports=api;else root.FLING=api;
 })(this);

@@ -1,9 +1,9 @@
 // What each bird says in Far Flung. Dealt like cards, 36 characters at most, kind to the player, never about being hurt.
-//   go: launched. up: a spring or trampoline, boom: a bomb, dynamite or cannon, fan: in the wind, slow: mud, hay or pillows, flap: a flap boost, huff: Scrap's angry hops, kick: Boots kicking something out of his way, zap: Zip's static, skim: skipping along the top of the air.
+//   go: launched. up: a spring or trampoline, boom: a bomb, dynamite or cannon, fan: in the wind, slow: mud, hay or pillows, flap: a flap boost, huff: Scrap's angry hops, kick: Boots kicking something out of his way, zap: Zip's static, fire: glowing like a meteor on the way back down.
 //   end: stopped, far: a new best, wait: on the spoon.
 window.FLINES={
 scrap:{
- skim:['Clouds. Damp. Typical.','I am a skipping stone now.'],
+ fire:['Who turned up the heating?','Toast. I am toast. Again.'],
  wait:['Whenever you are ready.','I packed no lunch for this.','How far is far, exactly?','I would rather take the bus.','Is that a cannon? Why?'],
  go:['I did not agree to this!','Not again!','Tell my nest I was brave!','This is a complaint!','I had a nap planned!'],
  up:['Put me down! Not there!','Who left springs outside?','Boing. How dignified.','I hate that this is fun.','Up? I was just up!'],
@@ -15,7 +15,7 @@ scrap:{
  end:['I live here now.','Close enough. To what? Hush.','Send a taxi.','I meant to stop here.','My feet want a refund.'],
  far:['Write that down. In pen.','Record. You may clap once.','I am still annoyed. But fast.']},
 noodle:{
- skim:['The sky is slippery!','Hi, moon! Hi, other moon!'],
+ fire:['I am a shooting star!','Quick! Make a wish on me!'],
  wait:['Is this the bus stop?','Which way is far?','I can see my house! Is it mine?','Hello, big spoon Kevin!'],
  go:['Bye! Hi! Bye!','I forgot to hold on!','Am I the ball?','My neck is still coming!'],
  up:['The ground is a trampoline!','I am a yo-yo!','Up is my favorite down!','Again! What was it?'],
@@ -27,7 +27,7 @@ noodle:{
  end:['Are we at the beach?','Did I win the race? What race?','I think I am here.','How did here get here?'],
  far:['I went farther than my neck!','A record! Can I eat it?','I beat me! Sorry, me!']},
 mop:{
- skim:['Wheee! Sky slide!','Boing on the SKY!'],
+ fire:['I am a COMET!','Look at me GLOW!'],
  wait:['Far far far far FAR!','I licked the start line!','Point me at the boom!','Fluff goes vroom!'],
  go:['WHEEEEEE!','Tongue out! Here I go!','I am a hairy comet!','Look, no feet!'],
  up:['BOING! Again again!','Boingy boingy boing!','I love you, spring!','Higher! Fluffier!'],
@@ -39,7 +39,7 @@ mop:{
  end:['Again! Again! Again!','I licked the finish!','That was my practice roll!','Did you see my tongue?'],
  far:['FARTHEST FLUFF EVER!','New record! I licked it!','Tell everyone! Tell the grass!']},
 dumpling:{
- skim:['Ooh. Smooth as soup.','The sky is a soft bed.'],
+ fire:['Mmm. Toasty.','I smell warm bread. Is it me?'],
  wait:['Wake me when we land.','This spoon is a good bed.','Five more minutes.','Zzz. Is it far? Zzz.'],
  go:['Zzz... oh. We left.','Mmf. Too much breeze.','Who opened the window?','Flying. In my sleep. Good.'],
  up:['A bouncy mattress!','Up again? I just lay down.','Yaaawn. Whee. Yaaawn.','Boing. Zzz. Boing.'],
@@ -51,7 +51,7 @@ dumpling:{
  end:['Rolled right into a nap.','Goodnight, grass.','Here is fine. Zzz.','Shh. Bedtime.'],
  far:['I did that asleep.','A record? Tell me tomorrow.','Longest nap ever!']},
 duchess:{
- skim:['Skating, darling. On air.','The stars came to see me.'],
+ fire:['Darling, I am radiant.','A star makes an entrance.'],
  wait:['One does not wait.','Is this spoon even polished?','Stand back. Admire. Good.','You may launch me. Gently.'],
  go:['Announce me!','My carriage has no roof!','One flies first class only.','Wave, everyone. I am leaving.'],
  up:['Up, where I belong.','How springy. How common.','Again. I mean: how rude!','A lady never says boing.'],
@@ -63,7 +63,7 @@ duchess:{
  end:['I shall be received here.','Fetch my slippers.','A perfect landing. Clap.','Where is the red carpet?'],
  far:['Naturally.','Put it on a plaque.','Royal record. Do bow.']},
 zip:{
- skim:['Tingly sky! Again! Again!','Skip skip skip skip!'],
+ fire:['Zoom! Meteor! Zoom!','Hot hot hot! Fast fast fast!'],
  wait:['Bzzt! Ready! Ready! Ready!','Go? Go! Go? Go!','Hold on. Charging. POP!','I can feel boosters! BZZT!'],
  go:['ZIP! ZAP! ZOOOOOM!','Too slow! Faster! Bzzt!','ByeByeByeBye!','My hair went first!'],
  up:['Boing! Zing! Boing!','Up-up-up-up-up!','Again-again-again!','Springs love me!'],
@@ -75,7 +75,7 @@ zip:{
  end:['Fzzzt. Out of juice.','Recharge me! Quick! Quick!','Is it over? Again! Again!','The grass is ticklish!'],
  far:['RECORD! BZZZZT! RECORD!','Fastest! Farthest! Fizziest!','I counted every foot! Twice!']},
 pip:{
- skim:['I can see everything!','The sky tickles!'],
+ fire:['I am the tiniest comet!','Wish on me!'],
  wait:['Stand back. I am huge.','Is this spoon strong enough?','March! March! March! Halt!','The sky had better make room.'],
  go:['The giant flies!','Look out below! I am heavy!','The earth is shaking! From me!','PEEP! I mean: ROAR!'],
  up:['I squashed that spring flat!','Mighty leap!','I jump over cities!','Big bird going up!'],
@@ -87,7 +87,7 @@ pip:{
  end:['The giant rests.','I left a crater. Look closely.','I stopped the planet.','Someone build me a statue.'],
  far:['Giant record! For a giant!','Tell the other giants!','Even my shadow is tired!']},
 boots:{
- skim:['Surf is up!','No mud up here!'],
+ fire:['Hot boots, coming through!','Now THAT is an entrance!'],
  wait:['Did we lock the door?','Is it windy? It feels windy.','Please mind the boots.','Maybe we could walk there?'],
  go:['Oh dear oh dear oh DEAR!','I left the oven on!','I was not ready! I am never ready!','Too high! Much too high!'],
  up:['My tummy stayed down there!','Oh no, up again!','Is this spring safe?','Ba-gawk! Higher!'],
@@ -99,7 +99,7 @@ boots:{
  end:['Ground! Lovely, safe ground!','Both boots. One, two. Good.','Can we go home now?','I would like a sit-down.'],
  far:['That far? Without a map?','A record! Is that allowed?','Oh my! I should tell someone!']},
 major:{
- skim:['Skimming, as planned!','Steady over the top!'],
+ fire:['Re-entry! Steady, team!','Blazing, and on schedule!'],
  wait:['Attention! That means you.','Chest out! Further! Further!','I once flew to the moon. Twice.','Salute first. Then launch.'],
  go:['CHAAARGE!','Onward! Upward! Harrumph!','For crumbs and glory!','Forward, me!'],
  up:['A tactical bounce!','Promoted! To the sky!','Higher ground! Excellent!','I ordered that spring!'],

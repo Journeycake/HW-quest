@@ -10,7 +10,7 @@ const S={bomb(){boom(.75)},dynamite(){boom(1);boom(.5)},cannon(){boom(.95);wash(
  spring(){const o=ac.createOscillator(),l=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(620,t+.42);l.frequency.value=24;g.gain.value=70;l.connect(g).connect(o.frequency);o.connect(env(.5,.5));o.start(t);l.start(t);o.stop(t+.52);l.stop(t+.52)},
  trampoline(){tone('sine',110,300,.6,.35);tone('triangle',220,560,.2,.3,.03)},fan(){wash('bandpass',400,1500,.5,.9,0,.25)},
  mud(){wash('lowpass',900,180,.5,.28);tone('sine',240,90,.35,.2,.03)},pillows(){wash('lowpass',1200,300,.45,.25)},flap(){wash('bandpass',700,1700,.35,.18);wash('bandpass',700,1700,.28,.16,.16)},
- skim(){wash('highpass',1800,5200,.3,.5,0,.05);tone('sine',780,1500,.2,.4);tone('triangle',1170,2100,.1,.35,.06)},
+ fire(){wash('lowpass',260,1500,.55,2.2,0,.5);wash('bandpass',900,300,.28,2.4,.1,.3)},
  click(){tone('triangle',520,700,.25,.07)},arch(){tone('triangle',660,660,.22,.16);tone('triangle',880,880,.22,.24,.12)},best(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.26,i===3?.5:.18,i*.12))}};
 const api={wake,played:[]};for(const k in S)api[k]=()=>{if(!root.SND.on)return;api.played.push(k);if(api.played.length>60)api.played.shift();if(ac&&ac.state==='running')S[k]()};
 root.NOISE=api})(window);
