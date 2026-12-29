@@ -224,7 +224,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 64 (62372e8). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 64 (95f9a25). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -978,7 +978,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=4',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=5',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);

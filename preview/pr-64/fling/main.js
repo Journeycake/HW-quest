@@ -1,7 +1,7 @@
 // Far Flung: turns, touch controls, the homework gate and the animation loop.
-import * as VIEW from './scene.js?v=3';
+import * as VIEW from './scene.js?v=5';
 import {makeActor} from '../game/acts.js?v=28';
-const {Run,BIRDS,FLAPS,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,$=q=>document.querySelector(q);
+const {Run,BIRDS,PERK,FLAPS,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ACT=makeActor(calm);
 const ANGLE=[20,65],POWER=[35,100];
 const G={phase:'aim',bird:'scrap',angle:42,power:35,run:null,seed:1,t:0,swing:0,acc:0,after:0,last:0,bits:[],puffs:[],glow:0,glowAt:[0,0,0],shake:0,bubble:null,bubT:0,said:-9,mood:'calm',moodT:0,idle:0,arch:0,pause:false,gate:'open',lastOne:false,played:0};
@@ -72,23 +72,25 @@ function remark(k,odds,secs){if(G.t-G.said<1.8||Math.random()>odds)return;G.bubb
 function hud(){const air=G.phase==='fly',aim=G.phase==='aim'||G.phase==='power';document.body.dataset.mode=air?'fly':aim?'aim':'still';
  $('#flock').hidden=G.phase!=='aim';$('#go').hidden=!aim;$('#go').textContent=G.phase==='power'?'Launch!':'Set the angle';$('#dial').hidden=!aim&&G.phase!=='swing';$('#pw').hidden=G.phase==='aim'||!aim&&G.phase!=='swing';$('#fly').hidden=!air;
  $('#hint').hidden=!aim;$('#hint').textContent=G.phase==='power'?'Tap again when the bar is full.':'Tap when the angle looks good.';
- document.querySelectorAll('#flock [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===G.bird));$('#best').textContent=bestOf()?'Best '+num(bestOf())+' ft':'No best yet';score()}
-let shownFt=-1,shownFl=-1;function score(){const ft=G.run?G.run.feet():0,fl=G.run?G.run.flaps:FLAPS;if(ft!==shownFt){shownFt=ft;$('#ft').textContent=num(ft)}if(fl!==shownFl){shownFl=fl;$('#flap').disabled=!fl;$('#flapN').textContent=fl;$('#flap').setAttribute('aria-label',`Flap, ${fl} left`)}}
-const QUIRK={scrap:'Stomps on after he stops',noodle:'Long neck reaches boosters',mop:'Bounces higher'};
-for(const k of BIRDS){const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('b'),t=document.createElement('span');i.className=k;n.textContent=BODY[k].name;t.textContent=QUIRK[k];b.append(i,n,t);b.dataset.b=k;b.onclick=()=>{wake();if(G.phase!=='aim'||k===G.bird)return;G.bird=k;G.bubble=null;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();say(BODY[k].name+' is in the spoon.');hud()};$('#flock').append(b)}
+ document.querySelectorAll('#flock [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===G.bird));$('#quirk').textContent=QUIRK[G.bird];$('#dive').hidden=G.bird!=='duchess';$('#best').textContent=bestOf()?'Best '+num(bestOf())+' ft':'No best yet';score()}
+let shownFt=-1,shownFl=-1;function score(){const ft=G.run?G.run.feet():0,fl=G.run?G.run.flaps:FLAPS+(PERK[G.bird].flaps||0);if(ft!==shownFt){shownFt=ft;$('#ft').textContent=num(ft)}if(fl!==shownFl){shownFl=fl;$('#flap').disabled=!fl;$('#flapN').textContent=fl;$('#flap').setAttribute('aria-label',`Flap, ${fl} left`)}}
+const QUIRK={scrap:'Stomps on after he stops',noodle:'Long neck reaches boosters',mop:'Bounces higher',dumpling:'Rolls on and on',duchess:'Floats down slowly. Hold Dive to drop',zip:'Pulled to boosters, pushed off slow stuff',pip:'So small he slips past slow stuff',boots:'Kicks the first slow thing out of his way',major:'Stronger flaps, and one extra'};
+for(const k of BIRDS){const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('b');i.className=k;n.textContent=BODY[k].name;b.append(i,n);b.setAttribute('aria-label',BODY[k].name+': '+QUIRK[k]);b.dataset.b=k;b.onclick=()=>{wake();if(G.phase!=='aim'||k===G.bird)return;G.bird=k;G.bubble=null;VIEW.setBird(k);SND.bird(k);SND.hello();ACT.reset();say(BODY[k].name+' is in the spoon. '+QUIRK[k]+'.');hud()};$('#flock').append(b)}
+{const p=document.createElement('p');p.id='quirk';$('#flock').append(p)}
 $('#go').onclick=tap;
 const flap=()=>{wake();if(G.phase==='fly'&&!G.pause&&G.run.flap()){score()}};
 $('#flap').addEventListener('pointerdown',e=>{e.preventDefault();flap()});$('#flap').addEventListener('click',e=>{if(e.detail===0)flap()});
-let held={};function steer(v){held={};G.steer=v}
+let held={};function steer(v){held={};G.steer=v;G.dive=false}
 const lean=()=>{G.steer=(held.r?1:0)-(held.l?1:0)};
 for(const [id,k] of [['#left','l'],['#right-b','r']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();held[k]=true;lean();try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{held[k]=false;lean()})}
+{const b=$('#dive');b.addEventListener('pointerdown',e=>{e.preventDefault();wake();G.dive=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{G.dive=false})}
 // a finger anywhere on the picture steers too: slide it left or right of where it went down
 const cv=$('#cv');let slide=null;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(G.phase==='fly'){slide={id:e.pointerId,x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch(_){}}else tap()});
 cv.addEventListener('pointermove',e=>{if(slide&&slide.id===e.pointerId){const d=(e.clientX-slide.x)/70;G.steer=Math.abs(d)<.12?0:Math.max(-1,Math.min(1,d))}});
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(slide&&slide.id===e.pointerId){slide=null;lean()}});
-addEventListener('keydown',e=>{if(!$('#card').hidden||e.target.closest('button,select')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=true;lean();e.preventDefault()}else if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();if(!e.repeat)G.phase==='fly'?flap():tap()}});
-addEventListener('keyup',e=>{const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=false;lean()}});
+addEventListener('keydown',e=>{if(!$('#card').hidden||e.target.closest('button,select')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=true;lean();e.preventDefault()}else if(e.key==='ArrowDown'||e.key==='s'){G.dive=G.phase==='fly';e.preventDefault()}else if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'){e.preventDefault();if(!e.repeat)G.phase==='fly'?flap():tap()}});
+addEventListener('keyup',e=>{const k={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(k){held[k]=false;lean()}else if(e.key==='ArrowDown'||e.key==='s')G.dive=false});
 addEventListener('blur',()=>steer(0));
 if(HOST){$('#exit').hidden=false;$('#exit').onclick=home}
 $('#snd').onclick=()=>{SND.on=!SND.on;wake();$('#snd').textContent=SND.on?'Sound on':'Sound off'};
@@ -96,13 +98,15 @@ $('#snd').onclick=()=>{SND.on=!SND.on;wake();$('#snd').textContent=SND.on?'Sound
 if(TEST){const s=$('#test');s.hidden=false;s.append(...Object.entries(PRETEND).map(([k,[n]])=>{const o=document.createElement('option');o.value=k;o.textContent='Test: '+n;return o}));s.value=pretend;s.onchange=()=>{wake();setPretend(s.value);s.blur()}}
 
 /* ---- effects ---- */
-const FEATHER={scrap:['#8fa0ab','#cdd6da','#1f9a86'],noodle:['#24aca1','#7fd6cd','#ffd257'],mop:['#ee443a','#ff9d2e','#ff8a80']};
+const FEATHER={scrap:['#8fa0ab','#cdd6da','#1f9a86'],noodle:['#24aca1','#7fd6cd','#ffd257'],mop:['#ee443a','#ff9d2e','#ff8a80'],dumpling:['#f6e7c8','#d3b27c','#fff6e2'],duchess:['#fbf7f4','#a98bdc','#d9c8f2'],zip:['#9a63e2','#ffe45c','#c9a2ff'],pip:['#f49ab5','#7a4a2b','#ffd0de'],boots:['#8a5a3c','#fff4e0','#c08a62'],major:['#f59a45','#34508a','#ffd257']};
 function burst(p,n,star,cols){if(calm)n=Math.ceil(n/3);for(let i=0;i<n&&G.bits.length<90;i++){const a=Math.random()*7,v=1+Math.random()*4;G.bits.push({p:p.slice(),v:[Math.cos(a)*v,1.5+Math.random()*5,Math.sin(a)*v],a,va:(Math.random()-.5)*9,life:.9+Math.random()*.9,star,col:star?'#ffdc7c':(cols||FEATHER[G.bird])[i%3]})}}
 function puff(p,n,size,cols,push){if(calm)n=Math.ceil(n/2);for(let i=0;i<n&&G.puffs.length<60;i++){const a=Math.random()*6.28,v=(.6+Math.random())*size*1.6;G.puffs.push({p:[p[0]+Math.cos(a)*.4,Math.max(.3,p[1]-.3+Math.random()),p[2]+Math.sin(a)*.4],v:[Math.cos(a)*v+(push||0),1+Math.random()*2.4,Math.sin(a)*v],r:.25*size,to:(.7+Math.random()*.7)*size,life:.8+Math.random()*.7,col:cols[i%cols.length]})}}
 const SMOKE=['#f3eef7','#d3cbdc','#b1a7bf'],DUST=['#f0e2c0','#e2cfa4'];
 function hits(){let top=null;for(const h of G.run.hits){const p=h.p;
  if(h.on==='flap'){NOISE.flap();SND.flap();burst(p,5);remark('flap',.6);continue}
  if(h.on==='huff'){SND.huff();puff([p[0],.2,p[2]],6,.8,DUST);G.said=-9;remark('huff',1);G.mood='ouch';G.moodT=.5;continue}
+ if(h.on==='kick'){SND.thud(24);NOISE.spring();puff([h.thing.x,.6,h.thing.z],8,.9,DUST,4);remark('kick',.9,1.7);continue}
+ if(h.on==='zap'){burst(p,3,true);remark('zap',.12);continue}
  if(h.thing){const k=h.on,type=h.thing.type,o=[h.thing.x,.8,h.thing.z];if(k==='load'){NOISE.load();burst(p,4);continue}(NOISE[k]||SND.hay)();
   if(k==='bomb'||k==='dynamite'||k==='cannon'){const big=k==='dynamite'?1.5:1;puff(o,k==='cannon'?14:18*big,1.5*big,SMOKE,k==='cannon'?5:0);burst(p,10);G.glow=1;G.glowAt=o;G.shake=.3*big;G.mood='ouch';G.moodT=.9;SND.thud(38);remark('boom',.8,1.7)}
   else if(k==='spring'||k==='trampoline'){burst(p,5);G.mood='ouch';G.moodT=.5;SND.thud(20);remark('up',.55)}
@@ -118,7 +122,13 @@ const rad=Math.PI/180;
 function sitting(p,landed){const t=G.t,n=Math.sin(t*2.2),m=Math.sin(t*1.5),K=BODY[G.bird],q={
   scrap:{kneeL:[.5,-.2,-.26],kneeR:[.5,-.2,.26],footL:[.84,-.16+.05*n,-.3],footR:[.84,-.16-.05*n,.3],elbowL:[-.34,.02,-.56],elbowR:[-.34,.02,.56],tipL:[-.84,-.1,-.5],tipR:[-.84,-.1,.5],head:[.42+.07*n,.78+.02*Math.abs(n),0],neck:[.33+.02*n,.42,0]},
   noodle:{kneeL:[.42,-.2,-.2],kneeR:[.42,-.2,.2],footL:[.8,-.16+.05*n,-.24],footR:[.8,-.16-.05*n,.24],elbowL:[-.08,-.06,-.36],elbowR:[-.08,-.06,.36],tipL:[-.2,-.3,-.4],tipR:[-.2,-.3,.4],neck:[.2,.34,.02*m],neck2:[.23+.03*n,.62,.07*m],neck3:[.22+.06*n,.9,.15*m],head:[.27+.08*n,1.22,.25*m]},
-  mop:{kneeL:[.42,-.42,-.42],kneeR:[.42,-.42,.42],footL:[.62,-.42+.08*Math.sin(t*7),-.66],footR:[.62,-.42-.08*Math.sin(t*7),.66],tipL:[.04,.05+.05*Math.sin(t*7),-.74],tipR:[.04,.05-.05*Math.sin(t*7),.74]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5))}[G.bird];
+  mop:{kneeL:[.42,-.42,-.42],kneeR:[.42,-.42,.42],footL:[.62,-.42+.08*Math.sin(t*7),-.66],footR:[.62,-.42-.08*Math.sin(t*7),.66],tipL:[.04,.05+.05*Math.sin(t*7),-.74],tipR:[.04,.05-.05*Math.sin(t*7),.74]},
+  dumpling:{kneeL:[.48,-.4,-.32],kneeR:[.48,-.4,.32],footL:[.74,-.46,-.4],footR:[.74,-.46,.4],tipL:[.06,-.12+.02*m,-.8],tipR:[.06,-.12+.02*m,.8]},
+  duchess:{kneeL:[.46,-.2,-.16],kneeR:[.46,-.2,.16],footL:[.8,-.18,-.14],footR:[.8,-.18,.14],elbowL:[-.1,-.04,-.42],elbowR:[-.1,-.04,.42],tipL:[-.26,-.26,-.44],tipR:[-.26,-.26,.44],neck:[.19,.43,0],head:[.23+.02*m,.84,.05*m],tail:[-.44,.6,0]},
+  zip:{kneeL:[.42,-.34,-.24],kneeR:[.42,-.34,.24],footL:[.74,-.3+.05*Math.sin(t*23),-.36],footR:[.74,-.3-.05*Math.sin(t*23),.36],tipL:[.03,.06+.05*Math.sin(t*19),-.68],tipR:[.03,.06-.05*Math.sin(t*19),.68]},
+  pip:{kneeL:[.26,-.16,-.12],kneeR:[.26,-.16,.12],footL:[.46,-.12+.06*Math.max(0,Math.sin(t*9)),-.15],footR:[.46,-.12+.06*Math.max(0,-Math.sin(t*9)),.15],tipL:[.02,-.02+.04*Math.sin(t*9),-.42],tipR:[.02,-.02-.04*Math.sin(t*9),.42],head:[.05,.5+.012*Math.sin(t*18),.02*Math.sin(t*9)]},
+  boots:{kneeL:[.44,-.22,-.2],kneeR:[.44,-.22,.2],footL:[.8,-.2,-.24+.02*Math.sin(t*6)],footR:[.8,-.2,.24-.02*Math.sin(t*6)],elbowL:[.02,-.12,-.5],elbowR:[.02,-.12,.5],tipL:[.2,-.34,-.4],tipR:[.2,-.34,.4],neck:[.12,.43,.03*m],head:[.15+.03*Math.abs(m),.72,.08*m]},
+  major:{kneeL:[.4,-.26,-.18],kneeR:[.4,-.26,.18],footL:[.74,-.24,-.2],footR:[.74,-.24,.2],elbowL:[-.2,-.06,-.52],elbowR:[-.2,-.06,.52],tipL:[-.36,-.3,-.46],tipR:[-.36,-.3,.46],neck:[.04,.56,0],head:[.05+.02*n,.88+.02*m,0]}}[G.bird],y={scrap:.42,noodle:.34,mop:.55+.04*Math.abs(Math.sin(t*3.5)),dumpling:.62,duchess:.4,zip:.5+.012*Math.sin(t*41),pip:.32,boots:.46,major:.42}[G.bird];
  return ACT.pose(K.names.map(k=>q[k]||K.balls[k][0]),landed?G.run.mid():[p[0],p[1]+y,p[2]],0,VIEW.info().cam,landed)}
 const sway=(t,period)=>.5-.5*Math.cos(t/period*Math.PI*2);
 function advance(dt){if(G.pause)return;G.t+=dt;G.shake*=Math.pow(.002,dt);G.glow=Math.max(0,G.glow-dt*4);
@@ -129,7 +139,7 @@ function advance(dt){if(G.pause)return;G.t+=dt;G.shake*=Math.pow(.002,dt);G.glow
  if(G.phase==='aim'){G.angle=ANGLE[0]+(ANGLE[1]-ANGLE[0])*sway(G.t-G.t0+.4,3);if((G.idle+=dt)>8){G.idle=-4;ACT.start(G.bird,'wait',BODY[G.bird].names);remark('wait',1,2.8);SND.idle()}}
  else if(G.phase==='power')G.power=POWER[0]+(POWER[1]-POWER[0])*sway(G.t-G.t0,1.7);
  else if(G.phase==='swing'){G.swing+=dt/.14;if(G.swing>=1)fly()}
- else if(G.phase==='fly'){G.run.steer=G.steer||0;G.acc+=dt;while(G.acc>=DT&&!G.run.done){G.run.step();G.acc-=DT}hits();
+ else if(G.phase==='fly'){G.run.steer=G.steer||0;G.run.dive=G.bird==='duchess'&&!!G.dive;G.acc+=dt;while(G.acc>=DT&&!G.run.done){G.run.step();G.acc-=DT}hits();
   {const f=G.run.flapping();if(f&&!G.flapped&&G.run.t>.5&&G.run.mid()[1]>2)SND.flap();G.flapped=f}
   if(G.moodT>0)G.moodT-=dt;else G.mood='fly';
   while(MARKS[G.arch]&&G.run.feet()>=MARKS[G.arch].ft){const m=MARKS[G.arch++];NOISE.arch();burst(G.run.mid(),14,true);note(m.name+'!')}
@@ -139,11 +149,11 @@ let noteT=0;function note(t){$('#note').textContent=t;$('#note').hidden=false;no
 function view(){const k=G.phase==='swing'?G.swing*G.swing:G.run||G.phase==='card'?1:0,sp=spoon(0,G.angle,G.power/100,k),r=G.run;let balls=null,ring=null,rt=0,dots=[];
  if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
  if(G.phase==='aim'||G.phase==='power'){const p=spoon(0,G.angle,.7,1).p,a=G.angle*rad,v=14+15*(G.phase==='power'?G.power/100:.7);for(let i=1;i<=18;i++){const t=i*.055;dots.push([p[0]+Math.cos(a)*v*t,p[1]+.5+Math.sin(a)*v*t-5*t*t,0])}}
- return {t:G.t,arm:sp.arm,balls,hidden:!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}
+ return {t:G.t,arm:sp.arm,balls,hidden:!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,kicked:r?r.kicked:null,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}
 function render(dt){VIEW.draw(view(),dt);
  $('#needle').setAttribute('transform',`rotate(${-G.angle} 12 92)`);$('#deg').textContent=Math.round(G.angle)+'°';$('#pwI').style.transform=`scaleX(${G.power/100})`;$('#pwN').textContent=Math.round(G.power)+'%';
  if(noteT&&G.t>noteT){noteT=0;$('#note').hidden=true}
- const b=$('#bub');b.hidden=!G.bubble||!$('#card').hidden;if(!b.hidden){b.textContent=G.bubble;const c=G.run?G.run.mid():spoon(0,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+(G.bird==='noodle'?2.4:1.9),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x+14))}px,${Math.max(74,Math.min(cv.clientHeight-60,y-46))}px)`}}
+ const b=$('#bub');b.hidden=!G.bubble||!$('#card').hidden;if(!b.hidden){b.textContent=G.bubble;const c=G.run?G.run.mid():spoon(0,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+({noodle:2.4,mop:1.7,dumpling:1.7,zip:1.6,pip:1.3}[G.bird]||1.9),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x+14))}px,${Math.max(74,Math.min(cv.clientHeight-60,y-46))}px)`}}
 let last=0,slow=0,quality=1,gateT=0,keepT=0;
 function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  if(real<.2){slow=slow*.97+real*.03;if(slow>.024&&G.t>2&&quality>.55){quality-=.15;slow=.016;VIEW.quality(quality)}}

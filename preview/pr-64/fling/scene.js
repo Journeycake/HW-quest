@@ -1,9 +1,11 @@
 // The 3D view of Far Flung: the course, the things on it, the landmark arches, effects and the camera. It never changes the physics.
 import * as T from '../game/lib/three.min.js';
-import {MAKE} from '../game/birds.js?v=28';
+import {MAKE as FIRST} from '../game/birds.js?v=28';
+import {MAKE as LATER} from '../game/birds2.js?v=28';
+import {MAKE as LAST} from '../game/birds3.js?v=28';
 import {bake} from '../game/things.js?v=28';
 const {THINGS,MARKS,FT,HALF,CHUNK}=window.FLING,{PIVOT,ARM}=window.SIM;
-const V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
+const MAKE={...FIRST,...LATER,...LAST},V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
 const ZONE=192,SEE=230,BEHIND=48; // how long each kind of country lasts, how far ahead and behind things are drawn, in metres
 let gl,scene,cam,cv,W=1,H=1,ratio=1,calm=false,sun,dome,hills,cat,ring,bird,birds={},bits,smoke,dots,glow;
 const std=o=>new T.MeshStandardMaterial({roughness:.85,...o}),mats={},mat=(c,o)=>mats[c+(o||1)]=mats[c+(o||1)]||(o?new T.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide}):std({color:c}));
@@ -101,6 +103,7 @@ function layout(x){const a=Math.floor((x-BEHIND)/CHUNK),b=Math.floor((x+SEE)/CHU
  for(let k=a;k<Math.floor(x/CHUNK)-2;k++)if(!chunks.has(k))chunks.set(k,chunk(k))}
 function things(s){for(const g of chunks.values())for(const m of g.userData.things){const o=m.userData.o,when=s.used&&s.used.get(o.id),q=THINGS[o.type],age=when===undefined?-1:s.now-when,body=m.children[0];
   if(m.userData.blades){m.userData.blades.rotation.y=calm?0:s.t*9;m.userData.wind.forEach((w,i)=>{const a=i*1.257+s.t*(calm?0:1.4),u=((calm?0:s.t*.55)+i*.2)%1;w.position.set(Math.cos(a)*1.7,1.4+u*10.5,Math.sin(a)*1.7)})}
+  if(s.kicked&&s.kicked.has(o.id)){body.position.set(age*16,age*13-12*age*age,Math.sign(o.z||1)*age*7);body.rotation.z=calm?0:-age*7;body.visible=age<1.2;continue}
   if(age<0){if(!calm&&(o.type==='bomb'||o.type==='dynamite'))body.scale.setScalar(1+.035*Math.sin(s.t*6+o.x));continue}
   if(o.type==='bomb'||o.type==='dynamite'){if(!m.userData.gone){m.userData.gone=true;m.remove(body);m.add(stock('scorch',MODEL.scorch))}}
   else if(q.once)body.scale.y=Math.max(.4,1-age*3);
