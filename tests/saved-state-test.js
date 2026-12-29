@@ -1,4 +1,5 @@
 // Things that must not get lost: a sprint across midnight or a reload, ticked steps after a sync, one kid's settings, and the data behind a restore.
+process.env.TZ='America/Chicago';
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..');
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}

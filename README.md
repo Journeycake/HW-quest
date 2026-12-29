@@ -82,6 +82,9 @@ Parent > How the app is used and Features used show how the app gets used: days 
 1. In the Supabase project, open SQL Editor > New query.
 2. Paste the contents of `supabase/setup.sql` and click Run.
 
+Run it again when the file changes. It can be run any number of times and keeps every family's data.
+Its limits for new families are listed at the top of `hwq_put`.
+
 The app uses the project URL and publishable key in `index.html`. Both are meant to be public.
 Never put the secret (`sb_secret_...`) or service_role key in this repo.
 

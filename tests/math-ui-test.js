@@ -1,5 +1,6 @@
 // Browser tests for the Math help tab on an iPad Pro 11 profile, light and dark.
 // Run: node tests/math-ui-test.js   (screenshots go to /tmp/hwq-math-*.png)
+require('./midday');
 const pickSub=require('./pick-subject');const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8793;let block=null;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(block&&p.includes(block)||!fs.existsSync(f)){r.writeHead(404);return r.end()}

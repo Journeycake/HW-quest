@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28 (Reliability fixes, part 2)
+- Family sync: the same turn-in, self-check or school goal marked on two devices pays once. Two devices that change different settings both keep their change. Large families are compressed before they are encrypted, and Parent > Family & data warns before the space runs out. Every family device needs this version before a very large family syncs to it.
+- Two open windows of the app keep each other's changes.
+- Restore: with family sync on, choose whether the backup replaces the family's data or is added to it. A backup with a different family code asks before switching.
+- Parent: self-checks can be reviewed for 7 days. A new PIN must be 4 to 8 digits and not 1234.
+- Updates: a new version is used only once all of its files have arrived. Test copies keep their own offline files.
+- The page only loads from the places it needs, and opens only as its own page.
+- Math help: a slash between two fractions, such as 2 1/4 / 3/8, means divide.
+- Server: supabase/setup.sql has size and hourly limits. Run it again in Supabase (see README); it keeps every family's data.
+- Tests: tests/family-sync-test.js. Tests that move the clock now run at late morning (tests/midday.js), so they pass at any time of day. SW cache hq-v54.
+
 ## 2026-12-28 (Parent override for Far Flung)
 - A parent can lift every Far Flung limit (homework first, breaks, daily minutes) for the kid on screen until midnight, with the Parent PIN. The button is on the Break tab and on the game's own "time is up" and "homework first" cards. The same button puts the limits back.
 - It uses the usual PIN box, with the same wait after wrong PINs. It is kept as an event on the day (`gpass`), so it syncs and shows in Today's log. It ends at midnight by server time when that is known, and setting the device clock back ends it.

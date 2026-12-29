@@ -166,7 +166,7 @@ function check(spec,raw){const s=String(raw??'').trim();if(!s)return{ok:false,ms
 function simplestFrac(s){const m=norm(s).match(/(-?\d+)\s*(?:\/|:|to)\s*(\d+)$/i);return!m||gcd(+m[1],+m[2])===1}
 
 /* ---------- recognizing a typed problem ---------- */
-function recognize(raw){const r0=String(raw||'');if(!r0.trim())return[];
+function recognize(raw){const r0=String(raw||'').replace(/(\d\/\d+)\s+\/\s+(?=\d)|(\d)\s+\/\s+(?=(?:\d+\s+)?\d+\/\d)/g,'$1$2 ÷ ');   // 2 1/4 / 3/8: a slash with spaces around it dividesif(!r0.trim())return[];
   if(!/\d|[=^√|()+*\/<>÷×²≤≥:_□?-]/.test(r0))return[];   // plain words: leave it to text search
   const div=/÷|\)\s*\d/.test(r0),times=/×|\*/.test(r0);
   const s=norm(r0).toLowerCase().replace(/\s+/g,''),out=[],add=(id,why)=>{if(!out.some(o=>o.id===id))out.push({id,why})};

@@ -1,4 +1,5 @@
 // Parent check list (points part 2): early-finish marks, To check list, confirm, take back some, take back all, merge.
+require('./midday');
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'..');const PORT=8813;
 const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f=path.join(root,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
