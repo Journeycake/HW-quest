@@ -19,6 +19,16 @@ for(const t in F.THINGS){const m=meet(t);if(F.THINGS[t].good)check(t+' sends him
 check('bombs, dynamite and cannons leave soot, springs do not',meet('bomb').soot&&meet('dynamite').soot&&!meet('spring').soot);
 {const z=F.THINGS.bomb.r+.75;check('Noodle\'s neck reaches a booster the others just miss',meet('bomb','noodle',z).hit===1&&meet('bomb','mop',z).hit===0,[meet('bomb','noodle',z).hit,meet('bomb','mop',z).hit])}
 {const end=w=>{const r=new F.Run(empty([]),42,.9,w);let hops=0;while(!r.done){r.step();hops+=r.hits.filter(h=>h.on==='huff').length;r.hits.length=0}return [r.feet(),hops]},s=end('scrap'),m=end('mop');check('Scrap stomps on twice after he stops',s[1]===2&&m[1]===0,[s,m]);console.log('     empty course: scrap',s[0],'noodle',end('noodle')[0],'mop',m[0])}
+{const go=(w,f)=>{const r=new F.Run(empty([]),42,.9,w),n={};let air=0;while(!r.done){if(f)f(r);r.step();if(r.mid()[1]>1.5)air=r.t;for(const h of r.hits)n[h.on]=(n[h.on]||0)+1;r.hits.length=0}return {ft:r.feet(),air,n}};
+ const first=w=>{const r=new F.Run(empty([]),42,.9,w);while(r.mid()[1]>1.2||r.t<.5)r.step();return r.t},s=first('scrap'),d=first('duchess');check('Duchess floats down slower',d>s*1.12,[s,d]);
+ const dv=new F.Run(empty([]),42,.9,'duchess');while(dv.mid()[1]>1.2||dv.t<.5){dv.dive=dv.vel()[1]<0;dv.step()}check('and drops fast when she dives',dv.t<d*.85,[dv.t,d]);
+ {const r=new F.Run(empty([]),42,.9,'duchess');while(r.vel()[1]>0)r.step();const L=r.landing(),t=r.t;while(r.mid()[1]>1)r.step();check('her ring on the grass is right',Math.abs(r.mid()[0]-L.p[0])<4,[r.mid()[0],L.p[0]])}
+ check('Dumpling rolls farther than Scrap flies',go('dumpling').ft>go('scrap').ft,[go('dumpling').ft,go('scrap').ft]);
+ {const L=[24,29].map((x,i)=>({id:'m'+i,type:'pillows',x,z:0,r:6})),run=w=>{const r=new F.Run(empty(L),42,.2,w);let k=0;while(!r.done){for(const q of r.b)q.v[2]=0;r.step();k+=r.hits.filter(h=>h.on==='kick').length;r.hits.length=0}return [k,r.feet(),r.kicks]},b=run('boots'),s=run('scrap');check('Boots kicks one slow-down away per flight',b[0]===1&&b[2]===0&&s[0]===0,[b,s])}
+ {const up=w=>{const r=new F.Run(empty([]),42,.7,w);while(r.vel()[1]>-2)r.step();r.flap();return [r.vel()[1],r.flaps]},m=up('major'),s=up('scrap');check('Major flaps harder and has one more',m[0]>s[0]+1.5&&m[1]===s[1]+1,[m,s])}
+ const pull=type=>{const r=new F.Run(empty([{id:'a',type,x:42,z:type==='bomb'?4:1,r:F.THINGS[type].r}]),42,.5,'zip'),c=r.mid();for(const q of r.b){q.p=[q.p[0]-c[0]+28,q.p[1]-c[1]+3,q.p[2]-c[2]];q.v=[14,4,0]}while(r.mid()[0]<38&&!r.done)r.step();return r.mid()[2]};check('Zip is drawn to a bomb and pushed off mud',pull('bomb')>.4&&pull('mud')<-.2,[pull('bomb'),pull('mud')]);
+ const z=F.THINGS.mud.r*.75+.4;check('Pip slips past mud that catches the others',meet('mud','pip',z).hit===0&&meet('mud','scrap',z).hit===1);
+ check('nine birds',F.BIRDS.length===9)}
 {const r=new F.Run(empty([]),42,.7,'mop');let n=0;for(let i=0;i<5;i++)if(r.flap())n++;check('three flaps per flight',n===F.FLAPS,n)}
 check('landmarks run from near to far',F.MARKS.every((m,i)=>!i||m.ft>F.MARKS[i-1].ft)&&F.passed(500).name==='Great Pyramid'&&F.passed(10)===null&&F.ahead(9999)===null);
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

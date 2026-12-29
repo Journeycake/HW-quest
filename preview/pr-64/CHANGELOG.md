@@ -1,9 +1,12 @@
 # Changelog
 
-## 2026-12-28 (Six more birds in Far Flung)
-- Dumpling, Duchess, Zip, Pip, Boots and Major join Scrap, Noodle and Mop, each with his own lines and a quirk made for this game: Dumpling rolls on, Duchess floats down (Dive button or down arrow to drop), Zip is drawn to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one out of his way each flight, Major flaps harder and has one more flap.
-- The bird menu fits nine birds and shows the chosen bird's quirk, on phones too.
-- Tests: fling-sim-test and fling-ui-test extended. SW cache hq-v55.
+## 2026-12-28 (Reliability fixes, part 3)
+- Streaks: a new daily goal counts from the day it is set. Earlier days keep the goal they had, also in the 14-day chart. A trip west across time zones no longer marks the day already used as a clock change.
+- Works on older iPads: the writer no longer uses a text pattern that Safari before 16.4 can't read.
+- Full device: writing, readings, maps and History progress are kept in the second storage when the main one is full, as quests already were.
+- Backup: the code no longer holds the parent PIN, and a restore keeps the PIN the device has. The Backup card says what isn't included.
+- Parent panel: "Choose your own PIN" closes and locks after the auto-lock time. A PIN box approves one request at a time.
+- Tests: tests/panel-streak-test.js. SW cache hq-v55.
 
 ## 2026-12-28 (Reliability fixes, part 2)
 - Family sync: the same turn-in, self-check or school goal marked on two devices pays once. Two devices that change different settings both keep their change. Large families are compressed before they are encrypted, and Parent > Family & data warns before the space runs out. Every family device needs this version before a very large family syncs to it.

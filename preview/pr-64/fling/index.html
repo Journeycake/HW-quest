@@ -26,13 +26,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #right{position:absolute;right:var(--r);top:var(--t);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;max-width:62%}
 #time{background:#2a2140d9;border-radius:14px;padding:12px 14px;line-height:24px}#time.soon{background:var(--butter);color:var(--ink)}
 #test{max-width:210px;text-overflow:ellipsis;background:#5a2f8ad9}
-#flock{position:absolute;left:var(--l);top:calc(var(--t) + 96px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:330px}
-#flock button{display:grid;justify-items:center;align-content:center;gap:4px;padding:6px 4px;min-height:66px;line-height:1.1}
-#flock i{width:26px;height:26px;border-radius:50%;background:var(--b1);border-top:8px solid var(--t1)}
-#flock b{font-size:17px;font-weight:800}
-#quirk{grid-column:1/-1;margin:0;background:#2a2140d9;border-radius:12px;padding:5px 12px;font-size:16px;text-align:center}
+#flock{position:absolute;left:var(--l);top:calc(var(--t) + 96px);display:grid;gap:8px;width:252px}
+#flock button{display:grid;grid-template-columns:28px 1fr;gap:0 12px;align-items:center;text-align:left;min-height:58px;line-height:1.15}
+#flock i{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:var(--b1);border-top:9px solid var(--t1)}
+#flock b{font-size:19px;font-weight:800}#flock span{grid-column:2;font-size:14px}
 #flock button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
-.scrap{--b1:#8aa197;--t1:#1f9a86}.noodle{--b1:#24aca1;--t1:#ffd257}.mop{--b1:#ee443a;--t1:#ff9d2e}.dumpling{--b1:#f6e7c8;--t1:#d3b27c}.duchess{--b1:#fbf7f4;--t1:#a98bdc}.zip{--b1:#9a63e2;--t1:#ffe45c}.pip{--b1:#f49ab5;--t1:#7a4a2b}.boots{--b1:#8a5a3c;--t1:#fff4e0}.major{--b1:#f59a45;--t1:#34508a}
+.scrap{--b1:#8aa197;--t1:#1f9a86}.noodle{--b1:#24aca1;--t1:#ffd257}.mop{--b1:#ee443a;--t1:#ff9d2e}
 #bottom{position:absolute;left:0;right:0;bottom:var(--b);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 #gauges{display:flex;align-items:center;gap:14px}
 #dial{display:flex;align-items:center;gap:8px;background:#2a2140d9;border-radius:18px;padding:8px 14px}#dial svg{width:86px;height:78px;display:block}
@@ -43,7 +42,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #go{pointer-events:auto;background:var(--coral);color:#2a0d12;font-size:26px;font-weight:800;min-width:230px;min-height:66px;border-radius:20px}
 #fly button{position:absolute;bottom:var(--b);width:92px;height:92px;border-radius:28px;font-size:34px;font-weight:800;padding:0;touch-action:none}
 #left{left:var(--l)}#fly #right-b{left:calc(var(--l) + 104px)}
-#fly #flap{right:var(--r);width:132px;height:108px;background:var(--coral);color:#2a0d12;line-height:1;font-size:28px}#fly #dive{right:var(--r);bottom:calc(var(--b) + 120px);width:132px;height:72px;font-size:24px;background:#5b4875}#flap small{display:block;font-size:16px;margin-top:4px}
+#fly #flap{right:var(--r);width:132px;height:108px;background:var(--coral);color:#2a0d12;line-height:1;font-size:28px}#flap small{display:block;font-size:16px;margin-top:4px}
 #note{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);margin:0;background:var(--coral);color:#2a0d12;font-size:30px;font-weight:800;border-radius:18px;padding:6px 22px;pointer-events:none;white-space:nowrap}
 #credit{position:absolute;right:var(--r);bottom:6px;margin:0;font-size:12px;color:var(--ink);background:#fff6dcb8;border-radius:8px;padding:0 8px;pointer-events:none}body:not([data-mode=aim]) #credit{display:none}
 #bub{position:absolute;left:0;top:0;background:var(--cream);color:var(--ink);font-size:22px;font-weight:800;line-height:1.1;border-radius:18px 18px 18px 4px;padding:10px 16px;pointer-events:none;white-space:nowrap}
@@ -53,14 +52,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #cardL{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}#cardL li{background:#f0e4c2;border-radius:12px;padding:8px 14px}
 #cardB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button{background:#e6dbc0;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 24px;min-height:54px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){#flock{width:auto;grid-template-columns:repeat(5,1fr);gap:5px;left:var(--l);right:var(--r);top:calc(var(--t) + 168px)}#flock button{min-height:50px;padding:4px 0;gap:1px}#flock i{width:20px;height:20px;border-top-width:6px}#flock b{font-size:13px}#quirk{font-size:14px;padding:3px 8px}#score b{font-size:32px}#score{padding:4px 12px 6px}#right{max-width:58%;gap:6px}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#note{font-size:22px}#bub{font-size:18px}#gauges{gap:6px}#pw>div{width:26vw}#fly button{width:78px;height:78px}#fly #right-b{left:calc(var(--l) + 88px)}#fly #flap{width:112px;height:92px;font-size:24px}#fly #dive{width:112px;height:60px;bottom:calc(var(--b) + 102px)}#card>div{padding:18px 20px}#card h1{font-size:30px}}
+@media(max-width:700px){#flock{width:auto;grid-template-columns:repeat(3,1fr);left:var(--l);right:var(--r);top:calc(var(--t) + 168px)}#flock button{grid-template-columns:1fr;justify-items:center;padding:6px;gap:2px}#flock i{grid-row:auto}#flock span{display:none}#score b{font-size:32px}#score{padding:4px 12px 6px}#right{max-width:58%;gap:6px}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#note{font-size:22px}#bub{font-size:18px}#gauges{gap:6px}#pw>div{width:26vw}#fly button{width:78px;height:78px}#fly #right-b{left:calc(var(--l) + 88px)}#fly #flap{width:112px;height:92px;font-size:24px}#card>div{padding:18px 20px}#card h1{font-size:30px}}
 @media(max-width:380px){#gauges{gap:4px}#dial,#pw{padding-left:8px;padding-right:8px}#dial svg{width:52px}#dial output,#pw output{font-size:19px;min-width:44px}#pw>div{width:22vw}}
-@media(max-height:500px){#score b{font-size:30px}#flock{top:calc(var(--t) + 70px);gap:5px;width:214px;right:auto;grid-template-columns:repeat(3,1fr)}#flock button{min-height:48px;padding:2px 0;gap:1px}#flock i{width:18px;height:18px;border-top-width:6px}#flock b{font-size:13px}#quirk{font-size:13px;padding:3px 6px}#bottom{gap:6px;left:230px}#hint{display:none}#gauges{gap:8px}#dial,#pw{padding:4px 10px;height:64px}#dial svg{height:54px;width:60px}#go{min-height:52px;font-size:21px}#fly button{width:80px;height:80px}#fly #right-b{left:calc(var(--l) + 90px)}#fly #flap{height:84px}#fly #dive{height:56px;bottom:calc(var(--b) + 92px)}#card>div{padding:14px 22px}#card h1{font-size:27px}#card p{margin-bottom:8px;font-size:16px}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}}
+@media(max-height:500px){#score b{font-size:30px}#flock{top:calc(var(--t) + 74px);gap:6px;width:214px;grid-template-columns:1fr}#flock button{min-height:48px;grid-template-columns:28px 1fr;justify-items:start;padding:0 12px}#flock span{display:none}#bottom{gap:6px;left:230px}#hint{display:none}#gauges{gap:8px}#dial,#pw{padding:4px 10px;height:64px}#dial svg{height:54px;width:60px}#go{min-height:52px;font-size:21px}#fly button{width:80px;height:80px}#fly #right-b{left:calc(var(--l) + 90px)}#fly #flap{height:84px}#card>div{padding:14px 22px}#card h1{font-size:27px}#card p{margin-bottom:8px;font-size:16px}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body data-mode="aim">
 <main id="stage">
-  <canvas id="cv" tabindex="-1" aria-label="Game. Space sets the angle, then launches. In the air, left and right arrows steer space flaps, and down arrow makes Duchess dive."></canvas>
+  <canvas id="cv" tabindex="-1" aria-label="Game. Space sets the angle, then launches. In the air, left and right arrows steer and space flaps."></canvas>
   <p id="credit">Bird sounds: elevenlabs.io</p>
   <div id="score"><p><b id="ft">0</b> <small>ft</small></p><p id="best"></p></div>
   <div id="right"><span id="time" hidden></span><select id="test" aria-label="Test: pretend homework" hidden></select><button id="snd">Sound on</button><button id="exit" hidden>Leave game</button></div>
@@ -73,7 +72,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     </div>
     <button id="go">Set the angle</button>
   </div>
-  <div id="fly" hidden><button id="left" aria-label="Steer left">◀</button><button id="right-b" aria-label="Steer right">▶</button><button id="dive" hidden>Dive</button><button id="flap">Flap<small><span id="flapN">3</span> left</small></button></div>
+  <div id="fly" hidden><button id="left" aria-label="Steer left">◀</button><button id="right-b" aria-label="Steer right">▶</button><button id="flap">Flap<small><span id="flapN">3</span> left</small></button></div>
   <p id="note" hidden></p>
   <div id="bub" hidden></div>
   <div id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><ul id="cardL" hidden></ul><div id="cardB"></div></div></div>
@@ -81,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="say" class="sr" aria-live="polite"></div>
 <script src="../game/sim.js?v=28"></script>
 <script src="../game/sounds.js?v=28"></script><script src="../game/sound.js?v=28"></script>
-<script src="run.js?v=5"></script><script src="limits.js?v=3"></script><script src="lines.js?v=5"></script><script src="noise.js?v=2"></script>
-<script type="module" src="main.js?v=5"></script>
+<script src="run.js?v=2"></script><script src="limits.js?v=3"></script><script src="lines.js?v=2"></script><script src="noise.js?v=2"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>

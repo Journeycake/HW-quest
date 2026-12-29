@@ -12,7 +12,7 @@ Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/p
 - `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
 - From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.
 
-Each bird has one quirk (`PERK` in `run.js`): Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher, Dumpling rolls on, Duchess floats down until she dives (Dive button or down arrow), Zip is drawn sideways to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one slow-down away per flight, Major flaps harder and has one more flap. Models, voices and acts come from `game/`; lines are in `lines.js`.
+Each bird has one quirk: Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher.
 
 ## Homework rules
 

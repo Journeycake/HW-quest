@@ -8,11 +8,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PR 63 test">
+<meta name="apple-mobile-web-app-title" content="PR 64 test">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f3b5c">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>PR 63 test</title>
+<title>PR 64 test</title>
 <meta name="claude:search" content="A gamified homework tracker for a student, with optional end-to-end encrypted family sync between devices. Assignments from the planner become quests split into short timed work sprints that pay points, which build levels and streaks and can be traded in a reward shop a parent approves. It looks like a game dashboard with a deep blue header, gold coins and a sprint timer ring, plus a PIN-locked parent panel for settings, rewards and turned-in checks. Also called a token economy, reward chart or behavior points app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
@@ -224,7 +224,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 63 (08f6ea6). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 64 (62372e8). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -369,7 +369,7 @@ const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals|
    Each kid has an id. Quests and point events carry the kid's id in "kid"; older ones without it belong to the first kid ("k0").
    Which kid is using this device is kept on the device only ("hq1kid"), since each child may have their own iPad. */
 const K0='k0';
-let KID=null;try{KID=localStorage.getItem('pr63-hq1kid')}catch(e){}
+let KID=null;try{KID=localStorage.getItem('pr64-hq1kid')}catch(e){}
 const kidList=()=>S.kids?.length?S.kids:(S.settings?.kids||[]);
 function liveKids(){const G=new Set(S.gone||[]);return kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1))}
 function kids(){const ks=liveKids();return ks.length?ks:[{id:K0,name:S.settings?.name||'',c:0}]}
@@ -401,7 +401,11 @@ let CHK={some:null,all:null};
 function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of evs(d,k)){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
-function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(clockBad(S.days[k]))continue;if(earned(S.days[k],kid)>=g)s++;else if(k===t)continue;else break}return s}
+/* gh lists goals used before a change: g counted for every day before d. Past days keep the goal they had. */
+const ghOf=k=>{const l=liveKids(),x=l.length>1&&l.find(z=>z.id===k)?.gh||S.settings?.gh;return Array.isArray(x)?x:[]};
+const goalOn=(k,day)=>{let b=null;for(const x of ghOf(k))if(day<x.d&&(!b||x.d<b.d))b=x;return b?b.g:st(k).goal};
+const ghNew=(k,goal)=>{const h=ghOf(k),old=st(k).goal,t=today();return old===goal||h.some(x=>x.d===t)?h:[...h,{d:t,g:old}].slice(-100)};
+function streak(kid){kid=kid||cid();const t=today();const ks=Object.keys(S.days).filter(k=>(S.days[k].quests||[]).some(q=>kidOf(q)===kid)).sort().reverse();let s=0;for(const k of ks){if(clockBad(S.days[k]))continue;if(earned(S.days[k],kid)>=goalOn(kid,k))s++;else if(k===t)continue;else break}return s}
 /* ---------- school report card (stage 6c part 1: marked by a parent) ----------
    Off by default, per kid: settings.rc (one kid) or kid.rc (2+ kids; the first kid falls back to settings.rc from before a second kid was added) = {on, goals:[{id,t,p}]}, up to RCMAX goals.
    A mark is a point event on that school day: kind 'rc', g = goal id, m = 'y' (pays the goal's points) or 'n' (pays 0, never takes points).
@@ -666,8 +670,8 @@ function goSprint(qid,day){day=day||today();const q=dayOf(day).quests.find(x=>x.
    so merging two devices takes the larger value per counter and never double-counts.
    Clearing bumps settings.uEpoch; counters from older epochs are dropped everywhere on merge. */
 const UKEEP=60;
-let DEVID=null;try{DEVID=localStorage.getItem('pr63-hq1dev')}catch(e){}
-if(!DEVID||!/^[a-z0-9]{4,12}$/.test(DEVID)){DEVID=uid();try{localStorage.setItem('pr63-hq1dev',DEVID)}catch(e){}}
+let DEVID=null;try{DEVID=localStorage.getItem('pr64-hq1dev')}catch(e){}
+if(!DEVID||!/^[a-z0-9]{4,12}$/.test(DEVID)){DEVID=uid();try{localStorage.setItem('pr64-hq1dev',DEVID)}catch(e){}}
 const uCut=()=>{const t=new Date();return dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-UKEEP+1))};
 const uEp=set=>Number(set?.uEpoch)||0;
 function mc(a,b){const o={...a};for(const [f,v] of Object.entries(b||{})){if(typeof v==='number'&&Number.isFinite(v))o[f]=Math.max(o[f]||0,v);else if(v&&typeof v==='object'&&!Array.isArray(v))o[f]=mc(o[f]||{},v)}return o}
@@ -699,18 +703,24 @@ const use=f=>bump('uses',['feat',f]);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const chains={};
 function write(path,fn){chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(()=>toast('Could not save. Check your connection and try again.'))}
-const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('pr63-hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
+const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open('pr64-hwq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))},
   async get(k){const d=await this.open();if(!d)return undefined;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
   async set(k,v){const d=await this.open();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
 const HEALTH={ls:true,idb:null,ios:typeof navigator.standalone==='boolean',app:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
 /* RAW is what this window last read or wrote. If another window saved since, its changes are merged in first. */
 let RAW=null,NOSAVE=false;
 function tabMerge(raw){try{const x=JSON.parse(raw);if(!isO(x))return;const mm=merge(snap(),tidy(x));if(stable(mm)===stable(merge(snap(),snap())))return;Object.assign(S,mm);setTimeout(render)}catch(e){}}
-addEventListener('storage',e=>{if(mode!=='local')return;if(e.key==='pr63-hq1re'){NOSAVE=true;location.reload()}else if(e.key==='pr63-hq1'&&e.newValue&&e.newValue!==RAW){RAW=e.newValue;tabMerge(e.newValue)}});
+addEventListener('storage',e=>{if(mode!=='local')return;if(e.key==='pr64-hq1re'){NOSAVE=true;location.reload()}else if(e.key==='pr64-hq1'&&e.newValue&&e.newValue!==RAW){RAW=e.newValue;tabMerge(e.newValue)}});
 /* after a restore, other open windows start again from the restored data */
-const tabReset=()=>{try{RAW=null;localStorage.setItem('pr63-hq1re',uid())}catch(e){}};
-function saveAll(){if(NOSAVE)return;let ok=true;if(RAW!==null&&mode==='local'){let cur=null;try{cur=localStorage.getItem('pr63-hq1')}catch(e){}if(cur&&cur!==RAW)tabMerge(cur)}
-  try{const o=JSON.stringify(S);localStorage.setItem('pr63-hq1',o);RAW=o}catch(e){ok=false}HEALTH.ls=ok;idb.set('pr63-hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
+const tabReset=()=>{try{RAW=null;localStorage.setItem('pr64-hq1re',uid())}catch(e){}};
+/* work kept on this device only (writing, reading, maps, History progress). When the main storage is full it goes to the second one, like quests do. */
+let LSX={};
+const lsRead=k=>LSX[k]!==undefined?LSX[k]:localStorage.getItem(k);
+function lsKeep(k,v){let ok=true;try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){ok=false}
+  if(ok&&LSX[k]===undefined)return;if(ok)delete LSX[k];else LSX[k]=v;
+  idb.set('pr64-hq1ls',JSON.stringify(LSX)).then(y=>{if(!ok&&!y){HEALTH.ls=HEALTH.idb=false;storeWarn()}})}
+function saveAll(){if(NOSAVE)return;let ok=true;if(RAW!==null&&mode==='local'){let cur=null;try{cur=localStorage.getItem('pr64-hq1')}catch(e){}if(cur&&cur!==RAW)tabMerge(cur)}
+  try{const o=JSON.stringify(S);localStorage.setItem('pr64-hq1',o);RAW=o}catch(e){ok=false}HEALTH.ls=ok;idb.set('pr64-hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
 function storeWarn(){const el=$('#warn');if(!el)return;let m='';
   if(HEALTH.ios&&!HEALTH.app)m="You're in Safari, not the installed app. Data saved here stays separate from the home-screen app. Close this and open Homework quest from its home-screen icon (or use Share, then Add to Home Screen).";
   else if(!HEALTH.ls&&HEALTH.idb===false)m="This device is blocking storage, so nothing will be kept when the app closes. On iPhone or iPad: Settings > Apps > Safari, turn off Block All Cookies, and don't use Private Browsing.";
@@ -734,13 +744,14 @@ function stampRec(n,o,kid){o=o||{};const a=n.fs||{},b=o.fs||{},fs={};for(const k
   const x={...n,updatedAt:t};if(Object.keys(fs).length)x.fs=fs;return x}
 function mergeRec(a,b){const w=newer(a,b,'updatedAt'),fa=a.fs||{},fb=b.fs||{},o={...w},fs={};
   for(const k of new Set([...Object.keys(a),...Object.keys(b),...Object.keys(fa),...Object.keys(fb)])){if(META.includes(k))continue;const x=fa[k]||0,y=fb[k]||0,c=x>y?a:y>x?b:w;if(c[k]===undefined)delete o[k];else o[k]=c[k];if(x||y)fs[k]=Math.max(x,y)}
+  for(const k of ['pin','pinAt','rec'])if(o[k]===undefined){const v=a[k]??b[k];if(v!==undefined)o[k]=v} // a restored copy has no PIN: keep the family's
   if(Object.keys(fs).length)o.fs=fs;else delete o.fs;return o}
 function saveSettings(s){s=stampRec(s,S.settings);S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
 function saveReward(r){r={...r,updatedAt:stamp(r.updatedAt,S.rewards.find(x=>x.id===r.id)?.updatedAt)};S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
 function saveKids(list){const now=stamp(S.settings?.updatedAt),was=kidList();S.kids=list.map(k=>{const o=was.find(x=>x.id===k.id);return o&&k.updatedAt!==o.updatedAt?stampRec(k,o,true):{...k,updatedAt:k.updatedAt||now}});S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
-function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('pr63-hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
+function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('pr64-hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
@@ -768,7 +779,7 @@ function wakeNote(ok){const el=$('#wl');if(!el)return;el.textContent=ok?'The scr
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#burst'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc93c','#ff5a5f','#ffffff','#4fb3e8'];const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));let f=0;const step=()=>{x.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}if(++f<70)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step()}
 
 function commit(d,msg,kid){kid=kid||cid();
-  const g=st(kid).goal,before=earned(S.days[d.key],kid),after=earned(d,kid);
+  const g=goalOn(kid,d.key),before=earned(S.days[d.key],kid),after=earned(d,kid);
   if(before<g&&after>=g){const keep=S.days[d.key];S.days[d.key]=d;const s=streak(kid);S.days[d.key]=keep;
     if(s>0&&s%5===0&&!clockBad(d)&&!evs(d,kid).some(e=>e.kind==='streak'))add(d,'streak',s+'-day streak bonus',st(kid).vals.streak,null,kid);
     if(kid!==cid()){saveDay(d);toast(`${kname(kids().find(x=>x.id===kid))} reached the daily goal!`);return}
@@ -785,7 +796,7 @@ function commit(d,msg,kid){kid=kid||cid();
    or, last resort, a 24-hour reset of the parent settings (started and finished online, timed by the server), shown on every family device and cancelable by any parent. Kids' points are never touched.
    Clock: hq1clock keeps the latest time this device has seen. A clock set back, a day dated in the future, or a clock 10+ minutes off the sync
    server flags that day: it earns no streak (and doesn't break one) until a parent taps "Count it". */
-const PLWAIT=[1,2,4,8,15],PL_KEY='pr63-hq1pinlock',CL_KEY='pr63-hq1clock',RESET_MS=24*3600000,SKEW=10*60000;
+const PLWAIT=[1,2,4,8,15],PL_KEY='pr64-hq1pinlock',CL_KEY='pr64-hq1clock',RESET_MS=24*3600000,SKEW=10*60000;
 const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{}}catch(e){return {}}};
 const lsW=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const PLK={t:performance.now()};
@@ -805,7 +816,7 @@ function plWrong(){const o=plState();o.fails=(o.fails||0)+1;o.idle=0;
   lsW(PL_KEY,o);return o}
 const plRight=()=>lsW(PL_KEY,{pinAt:S.settings?.pinAt||0});
 const mins=ms=>{const m=Math.ceil(ms/60000);return m+' minute'+(m===1?'':'s')};
-function ask(title,msg){return new Promise(res=>{const dl=$('#pinDlg'),inp=$('#pinIn'),okB=$('#pinOk'),er=$('#pinErr');
+function ask(title,msg){if($('#pinDlg').open)return Promise.resolve(false);return new Promise(res=>{const dl=$('#pinDlg'),inp=$('#pinIn'),okB=$('#pinOk'),er=$('#pinErr');
   $('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;inp.value='';er.textContent='';let waited=false;
   const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;
     if(l>0){waited=true;er.textContent=`Too many wrong PINs. Try again in ${fmt(l)}.`}
@@ -882,7 +893,8 @@ const lockMins=()=>{const m=Number(S.settings?.lockMin);return Number.isFinite(m
 function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;if($('#recDlg').open&&RC.view!=='code'&&RC.code!=='must')recClose();
   if($('#main').contains(document.activeElement))document.activeElement.blur?.();pend=false;render();if(msg)toast(msg)}
 for(const ev of ['pointerdown','keydown','input','wheel'])addEventListener(ev,()=>{LK.t=performance.now()},{capture:true,passive:true});
-setInterval(()=>{if(parent&&!$('#recDlg').open&&performance.now()-LK.t>lockMins()*60000)lockNow(`Parent panel locked after ${mins(lockMins()*60000)} with no taps.`)},5000);
+/* the PIN help window locks and closes too, except while it shows a recovery code to write down */
+setInterval(()=>{const open=$('#recDlg').open;if(performance.now()-LK.t<=lockMins()*60000||open&&RC.view==='code')return;if(open&&RC.view==='newpin')recClose();if(parent)lockNow(`Parent panel locked after ${mins(lockMins()*60000)} with no taps.`)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lockNow()});
 
 /* clock check */
@@ -892,7 +904,8 @@ function clockCheck(){if(mode==='loading')return;const o=lsJ(CL_KEY),now=Date.no
   if(clockOff())why=SRV.off>0?'back':'ahead';
   const fix=[];
   if(why){const d=dayOf(tk);if(!d.clock&&!d.clockOk){d.clock={why,at:now};fix.push(d)}}
-  for(const k of Object.keys(S.days))if(k>tk){const d=dayOf(k);if(!d.clock&&!d.clockOk&&(d.events?.length||d.quests?.length)){d.clock={why:'future',at:now};fix.push(d)}}
+  const n=new Date(),tm=dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)),past=d=>[...(d.events||[]),...(d.quests||[]).flatMap(q=>q.sprints||[])].every(x=>(Number(x.at)||0)<=now+SKEW); // tomorrow's date with only past times: a trip west, not a clock change
+  for(const k of Object.keys(S.days))if(k>tk){const d=dayOf(k);if(k===tm&&past(d))continue;if(!d.clock&&!d.clockOk&&(d.events?.length||d.quests?.length)){d.clock={why:'future',at:now};fix.push(d)}}
   lsW(CL_KEY,{max:why==='back'?now:Math.max(o.max||0,now)});
   if(un&&!fix.length)fix.push(dayOf(tk));
   for(const d of fix)saveDay(d)}
@@ -965,7 +978,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=5',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=4',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
@@ -1004,7 +1017,7 @@ function vProgress(){
   const conf=all.filter(q=>q.turned==='yes'||q.turned==='no'),yes=conf.filter(q=>q.turned==='yes').length;
   const d=dayOf(today());
   return `<div class="grid2"><div>
-   <div class="card"><h2 style="font-size:26px">Last 14 days</h2><p class="muted" style="margin:4px 0 8px">Points earned each day. The red line is the daily goal.</p><div class="days">${rows.map(r=>`<div class="d"><span>${r.dt.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</span><div class="t"><i class="${r.e>=s.goal?'hit':''}" style="width:${r.e/max*100}%"></i><s style="left:${gp}%"></s></div><b>${r.n||r.e?r.e:'–'}</b></div>`).join('')}</div></div>
+   <div class="card"><h2 style="font-size:26px">Last 14 days</h2><p class="muted" style="margin:4px 0 8px">Points earned each day. The red line is the daily goal.</p><div class="days">${rows.map(r=>`<div class="d"><span>${r.dt.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</span><div class="t"><i class="${r.e>=goalOn(cid(),r.k)?'hit':''}" style="width:${r.e/max*100}%"></i><s style="left:${gp}%"></s></div><b>${r.n||r.e?r.e:'–'}</b></div>`).join('')}</div></div>
   </div><div>
    ${vRcKid()}
    <div class="card"><h2 style="font-size:26px">Turned in</h2><b style="font:800 40px 'Baloo 2'">${conf.length?Math.round(yes/conf.length*100)+'%':'–'}</b><p class="muted" style="margin:0">${conf.length?`${yes} of ${conf.length} confirmed assignments in the last 14 days`:'No turn-in checks yet. A parent confirms these in the Parent tab.'}</p></div>
@@ -1079,7 +1092,7 @@ function vParent(){
    ${vSync()}
    <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(PKS.maps,true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Full dictionary</h2><p class="muted" style="margin:4px 0 0">About 147,000 words and phrases for the English Dictionary, saved on this device so any word works with no internet. The school words are always saved with the app.</p><p id="pkDP" style="margin:8px 0 0">${pkLine(PKS.dict,true)}</p></div>
-   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
+   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code, so keep it private. It doesn't include the parent PIN, or work kept only on one device: writing, readings and their notes, maps, and History and map quiz progress.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form>${UNDO?`<p class="muted" style="margin:10px 0 6px">The data from before your last restore (${esc(when(UNDO.at))}) is still on this device.${UNDO.how==='replace'?' Undo puts it back on every family device and keeps anything added since.':SY?' Quests and points that already synced stay.':''}</p><button class="ghost" data-a="undoRest">Undo the last restore</button>`:''}</div>
   </div><div>
    ${vUsage()}
@@ -1171,11 +1184,11 @@ function vFeatures(){
    A quest can carry q.guide (a card id) so the guide is one tap away in the quest and during its sprint. */
 const MX=window.HWQMath||null;
 const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,exI:0,exN:3,exList:null,exFor:null,tryN:0,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
-try{MS.smart=localStorage.getItem('pr63-hq1msmart')==='1'}catch(e){}
-try{const b=localStorage.getItem('pr63-hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
+try{MS.smart=localStorage.getItem('pr64-hq1msmart')==='1'}catch(e){}
+try{const b=localStorage.getItem('pr64-hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
 const mCard=id=>MX&&MX.CARDS.find(c=>c.id===id);
-const mRecent=()=>{try{return JSON.parse(localStorage.getItem('pr63-hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
-function mRemember(id){try{localStorage.setItem('pr63-hq1mrec',JSON.stringify([id,...mRecent().filter(x=>x!==id)].slice(0,8)))}catch(e){}}
+const mRecent=()=>{try{return JSON.parse(localStorage.getItem('pr64-hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
+function mRemember(id){try{localStorage.setItem('pr64-hq1mrec',JSON.stringify([id,...mRecent().filter(x=>x!==id)].slice(0,8)))}catch(e){}}
 const mPins=()=>(st().mathPins||[]).filter(mCard);
 const mRoot=()=>MS.dlg?$('#mDlgIn'):$('#main');
 const HINT={num:'Your answer',choice:'',expr:'Your answer, like 3(x + 2)',line:'y = …',pair:'(x, y)',set:'x = …, like 2, −5',ineq:'Like x > 3 or −2 < x ≤ 4',rem:'Like 12 R 3',sci:'Like 3.2 × 10^5'};
@@ -1310,11 +1323,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(m==='stuckPick'){const node=MX.STUCK[MS.stuck[MS.stuck.length-1]],o=node.o[Number(b.dataset.i)];if(!o)return;if(Array.isArray(o[2]))MS.leaf=o[2];else MS.stuck=[...MS.stuck,o[2]];mUpdate();mRoot().querySelector('#mRes')?.scrollIntoView({block:'nearest'});return}
   if(m==='stuckBack'){if(MS.leaf)MS.leaf=null;else MS.stuck=MS.stuck.slice(0,-1);return mUpdate()}
   if(m==='stuckX'){MS.stuck=null;MS.leaf=null;return mUpdate()}
-  if(m==='smartOn'){MS.smart=true;try{localStorage.setItem('pr63-hq1msmart','1')}catch(x){}use('mathsmart');mSmartPaint();MX.sem.start().catch(()=>{});return}
-  if(m==='smartOff'){MS.smart=false;try{localStorage.removeItem('pr63-hq1msmart')}catch(x){}return mSmartPaint()}
+  if(m==='smartOn'){MS.smart=true;try{localStorage.setItem('pr64-hq1msmart','1')}catch(x){}use('mathsmart');mSmartPaint();MX.sem.start().catch(()=>{});return}
+  if(m==='smartOff'){MS.smart=false;try{localStorage.removeItem('pr64-hq1msmart')}catch(x){}return mSmartPaint()}
   if(m==='home'){MS.id=null;return mPaint()}
   if(m==='dlgx')return mCloseDlg();
-  if(m==='band'){MS.band=b.dataset.b===''?null:Number(b.dataset.b);try{localStorage.setItem('pr63-hq1mband',MS.band??'')}catch(x){}
+  if(m==='band'){MS.band=b.dataset.b===''?null:Number(b.dataset.b);try{localStorage.setItem('pr64-hq1mband',MS.band??'')}catch(x){}
     r.querySelectorAll('[data-m=band]').forEach(x=>x.setAttribute('aria-pressed',x===b));mUpdate(r);return}
   if(!c)return;
   if(m==='meth'){MS.meth=Number(b.dataset.i)||0;r.querySelector('.mMeth').innerHTML=mSteps(c);return}
@@ -1676,9 +1689,9 @@ function spFix(v){delete DR.spIn;delete DR.spFixIn;const rd=SD.rd;if(!rd||!rd.sp
 function spNext(ok){const rd=SD.rd;rd.stage=rd.mode==='hear'?'write':'look';answer(ok);if(SD.rd&&!SD.rd.done){spFocus();spAuto()}}
 
 /* ---- Reading: one chunk at a time, read aloud with word highlighting, a one-line recap before the next chunk ---- */
-const rdKey=k=>'pr63-hq1read.'+(k||sKid());
-function lsGet(key){try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&x.at&&Date.now()-x.at>KEEPD*864e5){localStorage.removeItem(key);return null}return x}catch(e){return null}}
-function lsSet(key,v){try{if(v)localStorage.setItem(key,JSON.stringify({...v,at:Date.now()}));else localStorage.removeItem(key)}catch(e){}}
+const rdKey=k=>'pr64-hq1read.'+(k||sKid());
+function lsGet(key){try{const x=JSON.parse(lsRead(key)||'null');if(x&&x.at&&Date.now()-x.at>KEEPD*864e5){lsKeep(key,null);return null}return x}catch(e){return null}}
+function lsSet(key,v){lsKeep(key,v?JSON.stringify({...v,at:Date.now()}):null)}
 const RS={say:null,word:-1};
 function sentences(p){return (p.match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g)||[p]).map(x=>x.trim()).filter(Boolean)}
 function chunkText(t,size){const paras=String(t).replace(/\r/g,'').split(/\n\s*\n|\n(?=\s*\S)/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),out=[];
@@ -1740,7 +1753,7 @@ const WS={stuck:null,show:false};
 function wrGet(){return lsGet(wrKey())}
 function wrSet(v){lsSet(wrKey(),v);if(!v)for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k]}
 let wrT=null;
-const WXE={key:'pr63-hq1write.',T:WT,checks:WCHECK,def:'opinion',feat:'write',title:'Writing',sub:'Say it first, plan it, then write one part at a time.',
+const WXE={key:'pr64-hq1write.',T:WT,checks:WCHECK,def:'opinion',feat:'write',title:'Writing',sub:'Say it first, plan it, then write one part at a time.',
   intro:`<p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say everything you know. Spelling and order don't matter yet.</p>
     <p class="sTip"><b>Plan with a map.</b> Sort your ideas into the parts of the piece before you write sentences.</p>
     <p class="sTip"><b>One part at a time.</b> Write one part, then move on. Fix things at the end with the checklist.</p>`};
@@ -1752,7 +1765,7 @@ function vWriter(ctx){WX=ctx;const W=wrGet();
    <div><div class="card"><h3 class="mH">What are you writing?</h3><div class="mList">${Object.entries(WX.T).map(([k,t])=>`<button class="mItem" data-w="pick" data-t="${k}"><b>${t.n}</b><span>${t.g} · ${esc(t.how)}</span></button>`).join('')}</div></div></div></div>`;
   const T=WX.T[W.type]||WX.T[WX.def],step=W.step||'dump',steps=[['dump','1 Talk'],['plan','2 Plan'],['draft','3 Write'],['check','4 Check']];
   const nav=`<div class="mBands" role="group" aria-label="Writing steps" style="margin:0 0 10px">${steps.map(([k,l])=>`<button data-w="step" data-t="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}<button class="ghost" data-w="reset" style="margin-left:auto">${WS.del?'Tap again to clear it':'Start over'}</button></div>`;
-  const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  const ideas=String(W.dump||'').replace(/([.!?])\s+/g,'$1\n').split('\n').map(x=>x.trim()).filter(Boolean);
   const starters=(sl)=>WS.stuck===sl[0]?`<div class="sTip"><b>Try starting with:</b> ${sl[2].map(x=>`<button class="mLink" data-w="starter" data-t="${sl[0]}" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</div>`:'';
   let body='';
   if(step==='dump')body=`<div class="card"><h2 style="font-size:24px">${T.n}: talk it out</h2><p class="muted" style="margin:4px 0 8px">${esc(T.how)}</p>
@@ -1807,7 +1820,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r
   if(w==='part'){const T=WX.T[W.type];W.part=Math.max(0,Math.min(T.s.length-1,(W.part||0)+Number(b.dataset.d)));wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]');return}
   if(w==='stuck'){WS.stuck=WS.stuck===b.dataset.t?null:b.dataset.t;if(WS.stuck)use('stuckwrite');return sPaint()}
   if(w==='starter'){const k=b.dataset.t,v=b.dataset.v.replace(/…$/,' ');W.draft={...(W.draft||{}),[k]:((W.draft||{})[k]||'').replace(/\s*$/,m=>((W.draft||{})[k]?' ':''))+v};wrSet(W);WS.stuck=null;sPaint();spFocusSel('textarea[data-wd]',true);return}
-  if(w==='idea'){if(!WS.slot)return toast('Tap a part of the plan first.');const ideas=String(W.dump||'').split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean),x=ideas[Number(b.dataset.i)];if(!x)return;
+  if(w==='idea'){if(!WS.slot)return toast('Tap a part of the plan first.');const ideas=String(W.dump||'').replace(/([.!?])\s+/g,'$1\n').split('\n').map(x=>x.trim()).filter(Boolean),x=ideas[Number(b.dataset.i)];if(!x)return;
     const cur=(W.plan||{})[WS.slot]||'';W.plan={...(W.plan||{}),[WS.slot]:cur?cur+'; '+x:x};wrSet(W);return sPaint()}
   if(w==='say'){const T=WX.T[W.type];say(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'));return}
   if(w==='copy'){const T=WX.T[W.type];copyText(T.s.map(x=>(W.draft||{})[x[0]]||'').filter(Boolean).join('\n\n'),'Writing copied. Paste it into your assignment.');return}
@@ -1840,7 +1853,7 @@ const SCT={
  cmp:{n:'Compare two things',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
   s:[['a','Thing 1: facts',['… has…','… is…','One fact about … is…']],['b','Thing 2: facts',['… has…','… is…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
 const SCCHECK=['My claim or answer matches the question','I used observations or numbers as evidence','My reasoning uses a science idea or science word','Every sentence starts with a capital letter and ends with punctuation','I heard it read aloud and it makes sense'];
-const WXS={key:'pr63-hq1sci.',T:SCT,checks:SCCHECK,def:'cer',feat:'scilab',title:'Science write-ups',
+const WXS={key:'pr64-hq1sci.',T:SCT,checks:SCCHECK,def:'cer',feat:'scilab',title:'Science write-ups',
   intro:`<p class="sTip"><b>Claim, evidence, reasoning.</b> Say what you found, show the data that proves it, then explain the science idea behind it.</p>
    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what happened in the lab or what you read.</p>
    <p class="sTip"><b>Use numbers.</b> "It grew 4 cm in 3 days" is stronger evidence than "it grew a lot".</p>`};
@@ -1851,7 +1864,7 @@ function vScience(){const h=hidden(),v=SC.filter(([id])=>!h.includes(id));if(!v.
 /* ---- maps: steps in order, a cycle, cause and effect, or a timeline; one map per subject on this device ---- */
 const MKIND={steps:['Steps in order','Things that happen one after another, like how a seed grows.'],cycle:['A cycle','Steps that loop back to the start, like the water cycle.'],
   cause:['Cause and effect','What made something happen, and what happened because of it.'],time:['Timeline','Dates or times and what happened, in order.']};
-const MXS={key:'pr63-hq1map.sci.',kinds:['steps','cycle','cause'],feat:'scimap',ex:{steps:'How a seed grows',cycle:'The water cycle',cause:'Why ice melts'}};
+const MXS={key:'pr64-hq1map.sci.',kinds:['steps','cycle','cause'],feat:'scimap',ex:{steps:'How a seed grows',cycle:'The water cycle',cause:'Why ice melts'}};
 let MX_=MXS;const MP={view:false,del:false};
 const mpKey=k=>MX_.key+(k||sKid());
 const mpGet=()=>lsGet(mpKey()),mpSet=v=>lsSet(mpKey(),v);
@@ -1928,11 +1941,11 @@ const SST={
  cmp:{n:'Compare two places, times or groups',g:'Grades 2 and up',how:'Facts about each, how they are alike, how they are different, sum it up.',
   s:[['a','Thing 1: facts',['… had…','… was…','One fact about … is…']],['b','Thing 2: facts',['… had…','… was…','One fact about … is…']],['same','How they are alike',['Both … and …','They are alike because…','Each one…']],['diff','How they are different',['… but …','Unlike …,','One difference is…']],['end','Sum it up',['Overall,…','In the end,…','The biggest difference is…']]]}};
 const SSCHECK=['My answer matches the question','I named where my evidence comes from (text, page, map or document)','I explained how the evidence supports my answer','Names, places and dates are spelled right and start with capitals','I heard it read aloud and it makes sense'];
-const WXSS={key:'pr63-hq1ss.',T:SST,checks:SSCHECK,def:'race',feat:'sswrite',title:'Social studies write-ups',
+const WXSS={key:'pr64-hq1ss.',T:SST,checks:SSCHECK,def:'race',feat:'sswrite',title:'Social studies write-ups',
   intro:`<p class="sTip"><b>Answer, then prove it.</b> Say your answer, show where it comes from (a page, a map or a document), then explain how it proves your answer.</p>
    <p class="sTip"><b>Ask who made it.</b> Before you trust a source, check who made it, when, and why.</p>
    <p class="sTip"><b>Talk first.</b> Tap the microphone on the keyboard and say what you remember from the chapter.</p>`};
-const MXSS={key:'pr63-hq1map.ss.',kinds:['time','cause','steps'],feat:'ssmap',ex:{time:'The road to the American Revolution',cause:'Why the colonists protested',steps:'How a bill becomes a law'}};
+const MXSS={key:'pr64-hq1map.ss.',kinds:['time','cause','steps'],feat:'ssmap',ex:{time:'The road to the American Revolution',cause:'Why the colonists protested',steps:'How a bill becomes a law'}};
 function vSocial(){const h=hidden(),v=SS.filter(([id])=>!h.includes(id));if(!v.length)return '';if(!v.some(([id])=>id===sstab))sstab=v[0][0];
   const bar=v.length>1?`<div class="mBands eSec" role="group" aria-label="Social studies sections" style="margin:0 0 12px">${v.map(([id,l])=>`<button data-ss="${id}" aria-pressed="${sstab===id}">${l}</button>`).join('')}</div>`:'';
   return bar+(sstab==='ssmap'?vMap(MXSS):sstab==='ssword'?vWords('Social studies'):vWriter(WXSS))}
@@ -1952,7 +1965,7 @@ const URN={Northeast:'Northeast',Midwest:'Midwest',South:'South',West:'West'};
 const GSETS=()=>[['us-all','All 50 states','us'],...Object.keys(URN).map(k=>['us-'+k,`The ${k}`,'us']),['cont','The 7 continents','world'],['ocean','The 5 oceans','world'],...Object.keys(CTN).filter(k=>k!=='AN').map(k=>['w-'+k,`Countries of ${CTN[k]}`,'world']),['w-all','Every country','world']];
 const GMODES=[['find','Find it','Tap the place on the map.'],['name','Name it','Pick its name from 4.'],['cap','Capitals','Pick the capital from 4.'],['flag','Flags','Pick the country for the flag.']];
 const gModesFor=s=>s==='ocean'?['name']:s==='cont'?['find','name']:s.startsWith('us')?['find','name','cap']:['find','name','cap','flag'];
-const gKey=k=>'pr63-hq1geo.'+(k||sKid());
+const gKey=k=>'pr64-hq1geo.'+(k||sKid());
 const gStore=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')||{}}catch(e){return {}}};
 const gSave=o=>{try{localStorage.setItem(gKey(),JSON.stringify(o))}catch(e){}};
 function geoLoad(){if(window.GEO||GG.load===1)return;GG.load=1;const s=document.createElement('script');s.src='geo/maps.js';
@@ -1992,7 +2005,7 @@ function gAsk(it,plain){const r=GG.rd,b=s=>plain?s:`<b>${esc(s)}</b>`;
 function gSvg(set){const M=gMap(set),v=gView(set),z=M.w/v[2],w=set.startsWith('us')?null:GEO.world;
   const inSet=set==='cont'||set==='ocean'||set==='w-all'?null:new Set(gPool(set,'name').map(p=>p.id));
   const dots=[];const body=M.shapes.map(s=>{const cls=['gP'];if(s.t)cls.push('gT');if(s.dz)cls.push('gDz');if(inSet&&!inSet.has(s.id))cls.push('gOut');
-    if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>PR 63 test</title></circle>`);
+    if(s.pt||s.small||(s.a!=null&&s.a*z*z<6))dots.push(`<circle class="gDot" data-g="${esc(s.id)}" cx="${s.pt?s.pt[0]:s.c[0]}" cy="${s.pt?s.pt[1]:s.c[1]}" r="${(v[2]/70).toFixed(1)}"><title>PR 64 test</title></circle>`);
     return s.d?`<path class="${cls.join(' ')}" data-g="${esc(s.id)}" d="${s.d}"></path>`:''}).join('');
   const oc=set==='ocean'?GEO.world.oceans.map((o,i)=>`<circle class="gOc" data-o="o${i}" cx="${o.c[0]}" cy="${o.c[1]}" r="${(v[2]/45).toFixed(1)}"></circle>`).join(''):'';
   return `<svg class="gMap" viewBox="${v.join(' ')}" data-vb0="${v.join(' ')}" role="img" aria-label="Map: ${esc(gSetName(set)||'')}" preserveAspectRatio="xMidYMid meet">
@@ -2276,11 +2289,11 @@ window.addEventListener('resize',()=>{if($('#gbOver'))gbDraw()});
    Each is saved once into its own cache. The service worker keeps those caches when the app updates (other caches are
    replaced) and serves those files from them first. Place cards, History lessons and school words are saved with the app. */
 const PKS={
-  maps:{man:'geo/pack.json',cache:'pr63-hq1packc',ls:'pr63-hq1pack',use:'gbsave',els:[['pkG',false],['pkP',true]],guess:'about 5 MB',name:'offline maps pack',unit:'maps',
+  maps:{man:'geo/pack.json',cache:'pr64-hq1packc',ls:'pr64-hq1pack',use:'gbsave',els:[['pkG',false],['pkP',true]],guess:'about 5 MB',name:'offline maps pack',unit:'maps',
     ok:'Every era works with no internet.',newer:'New maps are ready for the offline pack',
     offer:sz=>`Save every era for offline use: the offline maps pack, every border map from 3000 BC to today (${sz}). Best on Wi-Fi.`,
     rm:'Remove the offline maps pack from this device? Maps will download again as they are opened.'},
-  dict:{man:'dict/pack.json',cache:'pr63-hq1dictc',ls:'pr63-hq1dict',use:'dictdl',els:[['pkD',false],['pkDP',true]],guess:'about 25 MB',name:'full dictionary',unit:'parts',
+  dict:{man:'dict/pack.json',cache:'pr64-hq1dictc',ls:'pr64-hq1dict',use:'dictdl',els:[['pkD',false],['pkDP',true]],guess:'about 25 MB',name:'full dictionary',unit:'parts',
     ok:'Any word works with no internet.',newer:'A newer full dictionary is ready',
     offer:sz=>`Save the full dictionary on this device: about 147,000 words and phrases with meanings, synonyms and opposites (${sz}). Best on Wi-Fi.`,
     rm:'Remove the full dictionary from this device? The built-in school words stay.'}};
@@ -2425,7 +2438,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]'
 });
 /* Parent tab: hard-history cards the kids opened, newest first; "new" is remembered on this device */
 function hhReads(){const out=[];for(const d of Object.values(S.days||{}))for(const e of (d.events||[]))if(e.kind==='hh'&&!(S.gone||[]).includes(e.id))out.push(e);return out.sort((a,b)=>b.at-a.at)}
-const hhSeen=()=>{try{return Number(localStorage.getItem('pr63-hq1hhseen'))||0}catch(e){return 0}};
+const hhSeen=()=>{try{return Number(localStorage.getItem('pr64-hq1hhseen'))||0}catch(e){return 0}};
 const hhNew=()=>{const s=hhSeen();return hhReads().filter(e=>e.at>s).length};
 function vHHParent(){const r=hhReads().slice(0,12);if(!r.length)return '';const s=hhSeen(),ks=kids(),multi=ks.length>1;
   return `<div class="card"><h2 style="font-size:24px">Hard history read</h2><p class="muted" style="margin:4px 0 8px">Geography cards and History lessons about slavery, genocide or mass killing that ${multi?'your kids':'your kid'} opened. A good time to ask what they think and how they feel about it.</p>
@@ -2444,9 +2457,9 @@ function hisLoad(cb){if(window.HISTORY)return cb&&cb();(HI.wait=HI.wait||[]).pus
   const s=document.createElement('script');s.src='history/lessons.js';s.onload=()=>{HI.load=2;const w=HI.wait||[];HI.wait=null;w.forEach(f=>f&&f())};
   s.onerror=()=>{HI.load=0;HI.wait=null;s.remove();toast('The History lessons could not load. Try again when online.');sPaint()};document.head.appendChild(s)}
 const hiAll=()=>window.HISTORY?.L||{};
-const hiKey=k=>'pr63-hq1hist.'+(k||sKid());
-function hiProg(k){try{return JSON.parse(localStorage.getItem(hiKey(k))||'{}')||{}}catch(e){return {}}}
-function hiSave(id,pg,done){const p=hiProg();const o=p[id]||{};p[id]={p:Math.max(o.p||0,pg),d:o.d||(done?1:0),at:Date.now()};try{localStorage.setItem(hiKey(),JSON.stringify(p))}catch(e){}}
+const hiKey=k=>'pr64-hq1hist.'+(k||sKid());
+function hiProg(k){try{return JSON.parse(lsRead(hiKey(k))||'{}')||{}}catch(e){return {}}}
+function hiSave(id,pg,done){const p=hiProg();const o=p[id]||{};p[id]={p:Math.max(o.p||0,pg),d:o.d||(done?1:0),at:Date.now()};lsKeep(hiKey(),JSON.stringify(p))}
 const hiL=b=>Array.isArray(b)?(b[HI.lv]??b[0]):String(b??'');
 function hiTxt(t){const C=gcAll();return esc(t).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,l)=>{const c=C[id],lab=l||c?.s||c?.n||id;return c?`<button class="gcName" data-gc="open" data-id="${id}">${lab}</button>`:lab})}
 const hiPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([\w-]+)\]\]/g,(_,id)=>gcAll()[id]?.s||gcAll()[id]?.n||id);
@@ -2600,7 +2613,7 @@ let T=null;
 /* T.day is the day the quest is on, so a sprint that runs past midnight still finds its quest and pays on that day */
 const tDay=()=>T?.day||today(),tQ=()=>dayOf(tDay()).quests.find(x=>x.id===T?.qid);
 /* a running or paused timer is kept on this device, so closing or reloading the app doesn't lose it */
-const TK='pr63-hq1timer',TKEEP=12*3600000;
+const TK='pr64-hq1timer',TKEEP=12*3600000;
 function tSave(){try{if(T&&(T.kind==='work'||T.kind==='break')){const {iv,...o}=T;localStorage.setItem(TK,JSON.stringify({...o,at:Date.now()}))}else localStorage.removeItem(TK)}catch(e){}}
 function tResume(){if(T||TR)return;const o=lsJ(TK),now=Date.now(),num=Number.isFinite;
   const drop=()=>{try{localStorage.removeItem(TK)}catch(e){}};
@@ -2689,7 +2702,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const base=kidList().length?kidList().slice():[{id:K0,name:s.name||'',c:0}];
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:stamp(k.updatedAt)}:k));toast('Name saved.')}
     else{const id='k'+uid();saveKids([...base,{id,name:n,c:Date.now(),updatedAt:Date.now()}]);toast(`${n} added. Tap a name at the top to switch kids.`)}return}
-  if(f.id==='rwF'){const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
+  if(f.id==='rwF'){if(!parent)return;const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
   if(f.id==='efF'){if(!parent)return;const bd=EFBANDS.find(x=>x[0]===$('#efBand').value);if(!bd)return toast('Pick a grade band first.');pend=false;clearDrafts(f);document.activeElement.blur?.();
     const last=efRecs().find(r=>r.done),r=saveEf({id:'ef'+uid(),kid:cid(),band:bd[0],form:bd[2],at:Date.now(),done:false,a:{},fu:last?[...efFollow(last)]:[]});use('efstart');EFS.run=r.id;EFS.i=0;render();return}
   if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
@@ -2712,15 +2725,15 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
     if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,hh,updatedAt:stamp(k.updatedAt)}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
     else{const ns={...(S.settings||{}),hide,pts,hh};if(r===null)delete ns.pts.round;saveSettings(ns);toast('Homework help saved.')}return}
-  if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
+  if(f.id==='setF'){if(!parent)return;const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
     const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.')}
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin);
-    if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,set:{...own,alarm},updatedAt:stamp(k.updatedAt)}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
-    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...fam,alarm});toast('Settings saved.')}
+    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
+    if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,...hist,set:{...own,alarm},updatedAt:stamp(k.updatedAt)}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
+    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...hist,...fam,alarm});toast('Settings saved.')}
     if(pinNew){plRight();rcMakeNew().then(c=>recOpen('code',c))}}
 });
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
@@ -2740,14 +2753,14 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
-  if(a==='hhseen'){try{localStorage.setItem('pr63-hq1hhseen',String(Date.now()))}catch(x){}return render()}
+  if(a==='hhseen'){try{localStorage.setItem('pr64-hq1hhseen',String(Date.now()))}catch(x){}return render()}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');render()}}
   if(a==='forgot'){recOpen();return}
   if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
   if(a==='qsub'){const v=b.dataset.s;if(![...QSUBS,'Other'].includes(v))return;QSUB=QSUB===v?null:v;render();if(QSUB==='Other')setTimeout(()=>$('#fSub')?.focus(),50);return}
   if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
-  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:noPin(S.settings),rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a.startsWith('ef')){await efAct(a,b);return}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
   if(a==='undoRest'){const u=UNDO;if(!u)return;b.disabled=true;const y=tidy(u.data),old=S.settings,same=u.how==='replace'&&SY&&u.sync?.code===SY.code;
@@ -2770,9 +2783,9 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(!(await ask('Remove '+kname(k),`Enter the PIN to remove ${kname(k)}. Their quests and points are hidden, not erased, and stay in backups.`)))return toast('Not removed.');
     use('kids');let base=kidList().filter(x=>x.id!==k.id);const left=liveKids().filter(x=>x.id!==k.id);
     if(left.length===1){const o=left[0],s0={...(S.settings||{})},e=st(o.id),rc=o.rc??(o.id===liveKids()[0].id?s0.rc:undefined); // one kid left: that kid's own choices become the family settings
-      const own={...Object.fromEntries(KSET.map(f=>[f,e[f]])),alarm:e.alarm,tools:tcfg(o.id),hide:hidden(o.id),hh:hhMode(o.id),pts:{...(s0.pts||{}),...(o.pts||{})}};delete s0.rc;
+      const own={...Object.fromEntries(KSET.map(f=>[f,e[f]])),alarm:e.alarm,tools:tcfg(o.id),hide:hidden(o.id),hh:hhMode(o.id),pts:{...(s0.pts||{}),...(o.pts||{})},...(ghOf(o.id).length?{gh:ghOf(o.id)}:{})};delete s0.rc;
       S.settings=stampRec({...s0,...own,...(rc?{rc}:{})},S.settings);
-      base=base.map(x=>{if(x.id!==o.id)return x;const {set,tools,rc:_r,hide,hh,pts,...y}=x;return{...y,updatedAt:stamp(x.updatedAt)}})}
+      base=base.map(x=>{if(x.id!==o.id)return x;const {set,tools,rc:_r,hide,hh,pts,gh,...y}=x;return{...y,updatedAt:stamp(x.updatedAt)}})}
     S.gone=[...(S.gone||[]),k.id];saveKids(base);toast(kname(k)+' removed.')}
   if(a==='qsome'){CHK={some:b.dataset.q,all:null};render();setTimeout(()=>$('#qtbN')?.focus(),50);return}
   if(a==='qcancel'){document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};return render()}
@@ -2814,6 +2827,7 @@ const tStrs=x=>x.filter(e=>typeof e==='string');
 function tOwn(o){tNum(o,'sprint',.01,180);tNum(o,'brk',.01,180);tNum(o,'goal',1,100000);tNum(o,'play',0,1440);
   if(o.alarm!==undefined&&!isO(o.alarm))delete o.alarm;if(o.alarm)tStr(o.alarm,'sound')}
 function tMore(o){if(o.fs!==undefined){const f=isO(o.fs)?Object.fromEntries(Object.entries(o.fs).filter(([,v])=>typeof v==='number'&&v>0&&v<TMAX)):{};if(Object.keys(f).length)o.fs=f;else delete o.fs}
+  if(o.gh!==undefined){o.gh=(Array.isArray(o.gh)?o.gh:[]).filter(x=>isO(x)&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(x.g)&&x.g>0).slice(-100);if(!o.gh.length)delete o.gh}
   for(const f of ['tools','pts','rc'])if(o[f]!==undefined&&!isO(o[f]))delete o[f];
   if(o.pts)for(const f of ['round','fix','cap'])tNum(o.pts,f,0,1000);
   if(o.rc)o.rc.goals=tList(o.rc.goals,g=>{if(!tId(g.id))return false;tStr(g,'t');tNum(g,'p',0,10,0)});
@@ -2846,14 +2860,18 @@ function tidy(x){TD.n=0;x=isO(x)?x:{};const settings=tSettings(x.settings);
   return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef)}}
 /* the data a restore replaced, kept on this device for one Undo */
 let UNDO=null;
-function pick(title,msg,opts){return new Promise(res=>{const dl=$('#askDlg');$('#askT').textContent=title;$('#askM').textContent=msg;
+function pick(title,msg,opts){if($('#askDlg').open)return Promise.resolve('');return new Promise(res=>{const dl=$('#askDlg');$('#askT').textContent=title;$('#askM').textContent=msg;
   $('#askB').innerHTML=opts.map(([v,l],i)=>`<button class="${i?'':'go'}" data-v="${v}">${esc(l)}</button>`).join('')+'<button class="ghost" data-v="">Cancel</button>';
   const end=v=>{dl.close();dl.onclick=dl.oncancel=null;res(v||null)};dl.onclick=e=>{const b=e.target.closest('button[data-v]');if(b)end(b.dataset.v)};dl.oncancel=e=>{e.preventDefault();end(null)};dl.showModal()})}
+/* backups leave out the parent PIN and what belongs to it; a restore keeps the ones this device has */
+const PINF=['pin','pinAt','rec','reset','resetGone'];
+function noPin(s){if(!s)return s;s={...s};for(const k of PINF)delete s[k];if(s.fs){s.fs={...s.fs};for(const k of PINF)delete s.fs[k]}return s}
+function keepPin(s,cur){if(s?.pin!==undefined||!cur)return s;s={...(s||{})};for(const k of PINF)if(cur[k]!==undefined)s[k]=cur[k];const t=PINF.filter(k=>cur.fs?.[k]);if(t.length)s.fs={...(s.fs||{}),...Object.fromEntries(t.map(k=>[k,cur.fs[k]]))};return s}
 async function restore(x,y,bad,f){const code=parseCode(x.sync?.code)?.code,had=SY;let how='here';
   if(code&&code!==SY?.code){const v=await pick(SY?'This backup is from another family':'This backup has a family code',SY?"It carries a different family sync code. Keep this device in its own family unless you meant to move it.":"It can also turn on family sync here. This device's quests and points would then be shared with that family.",[['keep',SY?"Keep this device's family":'Restore without family sync'],['join',SY?'Move to the other family':'Restore and join that family']]);if(!v)return;if(v==='join')how='join'}
   if(SY&&how!=='join'){how=await pick('Restore for the whole family?',"Family sync is on, so this changes every family device. Replacing removes quests, points and rewards that aren't in the backup.",[['replace',"Replace the family's data"],['merge','Add the backup to what we have']]);if(!how)return;if(how==='replace')await sync()}
   if(!parent||SY!==had)return toast('Not restored. Unlock the Parent tab and try again.');
-  const u={data:clone(snap()),sync:SY,how};
+  const u={data:clone(snap()),sync:SY,how};y.settings=keepPin(y.settings,S.settings);
   if(how==='replace')replaceAll(y);else if(how==='merge')Object.assign(S,merge(snap(),y));else Object.assign(S,y);
   if(how==='join'){SY={code,joined:true};saveSY()}
   undoSave({...u,at:Date.now()});tabReset();keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();
@@ -2878,13 +2896,13 @@ function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=ne
   const rewards=swap(S.rewards,y.rewards.map(r=>r.kids?{...r,kids:r.kids.map(kd)}:r),'updatedAt',''),decks=swap(S.decks||[],y.decks.map(d=>({...d,kid:kd(d.kid)})),'u','d'),ef=swap(S.ef||[],y.ef.map(x=>({...x,kid:kd(x.kid)})),'u','ef');
   const was=kidList(),kids=[...yk.map(k=>stampRec(k,was.find(x=>x.id===k.id),true)),...nowKids];
   const settings=y.settings?stampRec({...y.settings,kids,reset:S.settings?.reset||null,resetGone:S.settings?.resetGone||[]},S.settings):S.settings;
-  if(km.has(KID||K0)){KID=km.get(KID||K0);try{localStorage.setItem('pr63-hq1kid',KID)}catch(e){}}
+  if(km.has(KID||K0)){KID=km.get(KID||K0);try{localStorage.setItem('pr64-hq1kid',KID)}catch(e){}}
   Object.assign(S,{settings,rewards,days,kids,decks,ef,gone:[...new Set([...S.gone,...gone])]})}
-const undoSave=u=>{UNDO=u;idb.set('pr63-hq1undo',u?JSON.stringify(u):'')};
+const undoSave=u=>{UNDO=u;idb.set('pr64-hq1undo',u?JSON.stringify(u):'')};
 
 /* ---------- family sync (end-to-end encrypted) ---------- */
 const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
-let SY=null;try{SY=JSON.parse(localStorage.getItem('pr63-hq1sync')||'null')}catch(e){}
+let SY=null;try{SY=JSON.parse(localStorage.getItem('pr64-hq1sync')||'null')}catch(e){}
 const SYS={busy:false,again:false,last:0,err:'',timer:null,show:false};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2962,7 +2980,7 @@ async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navig
     if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
   catch(e){SYS.err=String(e.message||e).slice(0,80)}
   finally{SYS.busy=false;syncLine();clockCheck();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
-function saveSY(){try{if(SY)localStorage.setItem('pr63-hq1sync',JSON.stringify(SY));else localStorage.removeItem('pr63-hq1sync')}catch(e){}idb.set('pr63-hq1sync',SY?JSON.stringify(SY):'')}
+function saveSY(){try{if(SY)localStorage.setItem('pr64-hq1sync',JSON.stringify(SY));else localStorage.removeItem('pr64-hq1sync')}catch(e){}idb.set('pr64-hq1sync',SY?JSON.stringify(SY):'')}
 function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
 function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari tab, not the installed app'):(HEALTH.app?'installed app':'browser tab');
   const keep=HEALTH.ls||HEALTH.idb?'saving works':'storage blocked';return`<p class="muted" style="font-size:14px;margin:2px 0 6px">This device: ${where}, ${keep}.</p>`}
@@ -3004,8 +3022,8 @@ setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();if
    sel what to light up (selector or function). A step with done() waits for that tap; one without done() has a Next button.
    pt = Parent section the step is on. Parts: who picks them in TRWHO, unlock = first step opens the parent panel,
    read = offer read-aloud. To add a teacher tour later: add its parts to TOURS and a row to TRWHO. */
-const trSeen=()=>{try{return !!localStorage.getItem('pr63-hq1tour')}catch(e){return true}};
-const trMark=()=>{try{localStorage.setItem('pr63-hq1tour','1')}catch(e){}};
+const trSeen=()=>{try{return !!localStorage.getItem('pr64-hq1tour')}catch(e){return true}};
+const trMark=()=>{try{localStorage.setItem('pr64-hq1tour','1')}catch(e){}};
 /* offered only on a brand-new device: no quests, settings, kids or family code yet */
 function trNew(){return !TR&&!SY&&!S.settings&&!kidList().length&&!Object.values(S.days).some(d=>d.quests?.length)&&!trSeen()}
 const TRWHO=[['kid',"I'm a student",['kid','kid2','kid3']],['parent',"I'm a parent",['parent','parent2','parent3']]];
@@ -3133,14 +3151,15 @@ addEventListener('scroll',trPlace,{capture:true,passive:true});addEventListener(
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(TR)trEnd();else $('#trBox').hidden=true}});
 
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{RAW=localStorage.getItem('pr63-hq1');const x=JSON.parse(RAW||'null');if(x)Object.assign(S,tidy(x));}catch(e){}
+function useLocal(){if(mode!=='loading')return;mode='local';try{RAW=localStorage.getItem('pr64-hq1');const x=JSON.parse(RAW||'null');if(x)Object.assign(S,tidy(x));}catch(e){}
   bump('opens');render();syncLine();storeWarn();recoverStore();clockCheck();netTime();tResume()}
 async function recoverStore(){
-  try{localStorage.setItem('pr63-hq1t','1');HEALTH.ls=localStorage.getItem('pr63-hq1t')==='1';localStorage.removeItem('pr63-hq1t')}catch(e){HEALTH.ls=false}
-  HEALTH.idb=await idb.set('pr63-hq1t','1');
-  const iS=await idb.get('pr63-hq1'),iSy=await idb.get('pr63-hq1sync');try{UNDO=JSON.parse(await idb.get('pr63-hq1undo')||'null')}catch(e){}
-  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr63-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
-  else if(SY&&iSy===undefined)idb.set('pr63-hq1sync',JSON.stringify(SY));
+  try{localStorage.setItem('pr64-hq1t','1');HEALTH.ls=localStorage.getItem('pr64-hq1t')==='1';localStorage.removeItem('pr64-hq1t')}catch(e){HEALTH.ls=false}
+  HEALTH.idb=await idb.set('pr64-hq1t','1');
+  try{const x=JSON.parse(await idb.get('pr64-hq1ls')||'null');if(isO(x)){for(const [k,v] of Object.entries(x))if(typeof v==='string'&&LSX[k]===undefined)LSX[k]=v;for(const k of Object.keys(LSX))lsKeep(k,LSX[k]);if(tab==='help')render()}}catch(e){}
+  const iS=await idb.get('pr64-hq1'),iSy=await idb.get('pr64-hq1sync');try{UNDO=JSON.parse(await idb.get('pr64-hq1undo')||'null')}catch(e){}
+  if(!SY&&iSy){try{const y=JSON.parse(iSy);if(y&&parseCode(y.code)){SY={code:y.code,joined:true};try{localStorage.setItem('pr64-hq1sync',JSON.stringify(SY))}catch(e){}}}catch(e){}}
+  else if(SY&&iSy===undefined)idb.set('pr64-hq1sync',JSON.stringify(SY));
   if(iS){try{const x=JSON.parse(iS);adopt(tidy(x))}catch(e){}}
   else saveAll();
   storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
@@ -3150,7 +3169,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{let x=null;try{x=await window.claude?.use?.('db')}catch(e){}
   if(mode!=='loading')return;if(!x){clearTimeout(wait);useLocal();return}
-  db=x;const ready=()=>{if(mode!=='loading')return;clearTimeout(wait);mode='db';try{S.usage=JSON.parse(localStorage.getItem('pr63-hq1')||'null')?.usage||{}}catch(e){}bump('opens');$('#sync').textContent='Synced across your devices';render();tResume()};
+  db=x;const ready=()=>{if(mode!=='loading')return;clearTimeout(wait);mode='db';try{S.usage=JSON.parse(localStorage.getItem('pr64-hq1')||'null')?.usage||{}}catch(e){}bump('opens');$('#sync').textContent='Synced across your devices';render();tResume()};
   const fail=()=>{if(mode==='loading'){db=null;clearTimeout(wait);useLocal()}};
   try{
     db.doc('app/settings').onSnapshot(s=>{S.settings=s.exists?tSettings(clone(s.data())):null;render()},()=>{});
