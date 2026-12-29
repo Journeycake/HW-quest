@@ -71,9 +71,19 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  {const m=new T.Mesh(new T.BoxGeometry(4,34,900),hm2);m.position.set(352,-14,0);m.renderOrder=-1;hills.add(m)}
  const cm=new T.MeshBasicMaterial({color:'#ffffff',fog:false,transparent:true,opacity:.9});for(let i=0;i<13;i++){const g=new T.Group();for(let j=0;j<4;j++){const s=new T.Mesh(new T.SphereGeometry(6+rnd(i*4+j)*6,12,8),cm);s.scale.y=.5;s.position.set(0,rnd(i+j)*3,j*9-13);g.add(s)}g.position.set(300,62+rnd(i+60)*70,(i-6)*46+rnd(i)*20);hills.add(g)}scene.add(hills);
  catapult();effects()}
-function catapult(){cat=new T.Group();scene.add(cat);cat.position.set(PIVOT[0],0,PIVOT[2]);const y=PIVOT[1];
- for(const z of [-.55,.55])for(const s of [-1,1])cat.add(turn(cyl(.09,.11,1.5,'#b98150',s*.38,.52,z,10),0,0,s*.58));cat.add(turn(cyl(.1,.1,1.5,'#c3ccd4',0,y,0,10),Math.PI/2),box(2.1,.16,.3,'#b98150',-.05,.08,-.6),box(2.1,.16,.3,'#b98150',-.05,.08,.6));for(const z of [-.78,.78])cat.add(turn(cyl(.2,.2,.12,'#ff6f59',0,y,z,6),Math.PI/2));
- const arm=new T.Group();arm.position.y=y;cat.add(arm);arm.add(turn(cyl(.075,.1,ARM+.4,'#f0c987',(ARM-.4)/2-.15,0,0,10),0,0,-Math.PI/2));const bowl=new T.Mesh(new T.SphereGeometry(.62,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),std({color:'#e2b36c',side:T.DoubleSide}));bowl.scale.y=.42;bowl.position.set(ARM,.12,0);bowl.castShadow=true;const hold=new T.Group();hold.add(bowl);hold.scale.y=-1;arm.add(hold);cat.userData.arm=arm;
+// the three rigs stand on the same spot, and one shows at a time. The trebuchet swings the catapult's arm with a weight on its short end; the cannon turns with the angle
+let rigs={},gun;
+export function setRig(k){for(const n in rigs)rigs[n].visible=n===k||n==='arm'&&k!=='cannon'||n==='weight'&&k==='trebuchet'}
+const flag=(x,y,z,c)=>group(cyl(.035,.035,.9,'#fff1d0',x,y+.45,z,6),box(.5,.28,.03,c,x-.27,y+.74,z));
+function trebuchet(){const y=PIVOT[1],g=group();for(const z of [-.8,.8]){for(const s of [-1,1])g.add(turn(cyl(.13,.17,2.7,'#7c5237',s*.5,1.1,z,10),0,0,s*.42),turn(cyl(.42,.42,.16,'#b8713a',s*1.15,.42,z*1.3,16),Math.PI/2),turn(cyl(.12,.12,.22,'#ffc93c',s*1.15,.42,z*1.3,10),Math.PI/2));g.add(box(3,.2,.3,'#7c5237',0,.42,z),box(1.1,.14,.2,'#9a6a46',0,.95,z),ball(.17,'#ffc93c',0,2.36,z),flag(0,2.4,z,z<0?'#ff6f59':'#3d9c98'))}
+ g.add(turn(cyl(.12,.12,2,'#c3ccd4',0,y,0,10),Math.PI/2),box(.24,.18,1.7,'#7c5237',1.3,.42,0),box(.24,.18,1.7,'#7c5237',-1.3,.42,0));
+ const w=group(box(.8,.8,1,'#5b5678',-.95,0,0),box(.84,.14,1.04,'#ffc93c',-.95,.2,0),box(.84,.14,1.04,'#ffc93c',-.95,-.2,0),turn(cyl(.12,.12,.9,'#f0c987',-.4,0,0,10),0,0,Math.PI/2));return [g,w]}
+function cannon(){const g=group(),b=group(cyl(.8,.95,2.5,'#4a5f8f',0,.75,0,24),torus(.84,.13,'#ffc93c',0,1.95,0),torus(.92,.1,'#ffc93c',0,.6,0),cyl(.7,.7,.06,'#1c1830',0,2.0,0,24),ball(.93,'#4a5f8f',0,-.5,0),ball(.2,'#ffc93c',0,-1.45,0));b.position.set(-.6,1.35,0);for(const z of [-1.12,1.12])g.add(turn(cyl(.85,.85,.22,'#b8713a',-.6,.85,z,20),Math.PI/2),turn(cyl(.24,.24,.3,'#ffc93c',-.6,.85,z,12),Math.PI/2));g.add(box(1.5,.3,2,'#7c5237',-.7,.7,0));g.add(b);gun=b;return g}
+// where he sits in the cannon: the middle of its mouth. main.js asks
+export const muzzle=a=>[PIVOT[0]-.6+Math.cos(a)*1.75,1.35+Math.sin(a)*1.75,PIVOT[2]];
+function catapult(){cat=new T.Group();scene.add(cat);cat.position.set(PIVOT[0],0,PIVOT[2]);const y=PIVOT[1],own=rigs.catapult=group();
+ for(const z of [-.55,.55])for(const s of [-1,1])own.add(turn(cyl(.09,.11,1.5,'#b98150',s*.38,.52,z,10),0,0,s*.58));own.add(turn(cyl(.1,.1,1.5,'#c3ccd4',0,y,0,10),Math.PI/2),box(2.1,.16,.3,'#b98150',-.05,.08,-.6),box(2.1,.16,.3,'#b98150',-.05,.08,.6));for(const z of [-.78,.78])own.add(turn(cyl(.2,.2,.12,'#ff6f59',0,y,z,6),Math.PI/2));
+ const arm=new T.Group();arm.position.y=y;cat.add(arm);arm.add(turn(cyl(.075,.1,ARM+.4,'#f0c987',(ARM-.4)/2-.15,0,0,10),0,0,-Math.PI/2));const bowl=new T.Mesh(new T.SphereGeometry(.62,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),std({color:'#e2b36c',side:T.DoubleSide}));bowl.scale.y=.42;bowl.position.set(ARM,.12,0);bowl.castShadow=true;const hold=new T.Group();hold.add(bowl);hold.scale.y=-1;arm.add(hold);cat.userData.arm=arm;const [frame,weight]=trebuchet();rigs.cannon=cannon();cat.add(own,frame,rigs.cannon);arm.add(weight);rigs.trebuchet=frame;rigs.weight=weight;rigs.arm=arm;setRig('catapult');
  cat.add(box(.5,.03,HALF*2,'#ff6f59',2.6,.03,0),box(.5,.03,HALF*2,'#fff6dc',3.1,.03,0))}
 function effects(){const inst=(g,m,n,sh)=>{const x=new T.InstancedMesh(g,m,n);x.count=0;x.frustumCulled=false;x.castShadow=!!sh;scene.add(x);return x};
  bits=inst(new T.SphereGeometry(1,8,6),std({}),90,true);smoke=inst(new T.SphereGeometry(1,12,9),new T.MeshLambertMaterial({transparent:true,opacity:.82,depthWrite:false}),60);dots=inst(new T.SphereGeometry(.13,10,8),new T.MeshBasicMaterial({color:'#fff6dc',fog:false}),24);
@@ -121,8 +131,8 @@ export const cut=()=>{C.cut=true};
 function camera(s,dt){const tall=W/H<1;let fov=tall?72:56,rate=5;
  if(s.follow){const [x,y,z]=s.follow,h=Math.max(0,y-1),sp=Math.min(1,Math.abs(s.vel[0])/30);
   if(s.ended){const a=calm?.7:.7+Math.min(.5,s.ended*.12);want.set(x-Math.cos(a)*6.4,y+2.6,z*.9-Math.sin(a)*6.4);look.set(x,y+.5,z);rate=2.6}
-  else{const back=(tall?11:9.2)+h*.22+sp*2;want.set(x-back,y+3.4+h*.3,z*.82);look.set(x+7+h*.35,Math.max(.5,y-.4-h*.34),z*.88);rate=7}}
- else{want.set(tall?-8.5:-6.4,tall?4.6:3.9,tall?6:6.2);look.set(tall?3:5.4,tall?1.2:.9,-1);rate=4}
+  else{const hc=Math.min(h,40),back=(tall?11:9.2)+hc*.22+sp*2;want.set(x-back,y+3.4+hc*.3,z*.82);look.set(x+7+h*.35,Math.max(.5,y-.4-h*.34),z*.88);rate=7}}
+ else{want.set(tall?-8.5:-6.4,tall?4.6:3.9,tall?6:6.2);look.set(tall?3:5.4,tall?1.2:.9,-1);if(s.big){want.x-=1.6;want.y+=.7;look.x-=tall?0:2.4;look.y+=.7}rate=4}
  const k=C.cut?1:1-Math.exp(-rate*dt),kx=C.cut?1:s.follow&&!s.ended?1-Math.exp(-12*dt):k;C.cut=false;C.pos.y+=(want.y-C.pos.y)*k;C.pos.z+=(want.z-C.pos.z)*k;C.pos.x+=(want.x-C.pos.x)*kx;C.at.y+=(look.y-C.at.y)*k;C.at.z+=(look.z-C.at.z)*k;C.at.x+=(look.x-C.at.x)*kx;
  C.pos.y=Math.max(1.2,C.pos.y);cam.position.copy(C.pos);if(s.shake>.02&&!calm){cam.position.y+=Math.sin(s.t*71)*s.shake;cam.position.z+=Math.cos(s.t*83)*s.shake}cam.lookAt(C.at);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}
 export function toScreen(p){const v=V(...p).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]}
@@ -133,7 +143,7 @@ export function quality(q){ratio=q;resize()}
 const obj=new T.Object3D(),col=new T.Color(),fogTo=new T.Color();
 function spots(m,list,f){const n=Math.min(list.length,m.instanceMatrix.count);for(let i=0;i<n;i++){obj.rotation.set(0,0,0);obj.position.fromArray(list[i].p||list[i]);f(list[i],i);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);if(list[i].col)m.setColorAt(i,col.set(list[i].col))}m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
 export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]:0;layout(x);things(s);
- cat.userData.arm.rotation.z=s.arm;cat.visible=x<60;
+ cat.userData.arm.rotation.z=s.arm;gun.rotation.z=s.angle-Math.PI/2;cat.visible=x<60;
  bird.root.visible=!!s.balls&&!s.hidden;if(s.balls){bird.update(s.balls,s.mood,s.t,s.vel,dt);soot(s.soot)}
  ring.visible=!!s.ring;if(s.ring){ring.position.set(s.ring[0],.06,s.ring[2]);ring.scale.setScalar(1+Math.min(1.2,s.ringT*.4))}
  spots(dots,s.dots,(d,i)=>obj.scale.setScalar(1-.5*i/s.dots.length));
@@ -141,6 +151,7 @@ export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]
  spots(smoke,s.puffs,b=>obj.scale.setScalar(b.r*Math.min(1,b.life*1.6)));
  glow.visible=s.glow>0;if(s.glow>0){glow.position.fromArray(s.glowAt);glow.scale.setScalar(1.2+3.2*(1-s.glow));glow.material.opacity=.6*s.glow}
  const L=landAt(x+40);fogTo.set(L.sky);const k=C.cut?1:Math.min(1,dt*.8);scene.fog.color.lerp(fogTo,k);hills.userData.hm.color.lerp(fogTo.set(L.hill),k);hills.userData.hm2.color.copy(hills.userData.hm.color).lerp(scene.fog.color,.4);
+ {const h=s.follow?Math.max(0,s.follow[1]-15):0;scene.fog.near=90+h*1.3;scene.fog.far=SEE-15+h*.7}
  camera(s,dt);dome.position.copy(cam.position);dome.position.y=0;hills.position.x=cam.position.x;
  sun.target.position.set(x+12,0,z);sun.position.set(x-10,46,z-26);gl.render(scene,cam)}
 // hands the graphics memory back at once when the app closes the game

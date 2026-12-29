@@ -30,5 +30,5 @@ check('bombs, dynamite and cannons leave soot, springs do not',meet('bomb').soot
  const z=F.THINGS.mud.r*.75+.4;check('Pip slips past mud that catches the others',meet('mud','pip',z).hit===0&&meet('mud','scrap',z).hit===1);
  check('nine birds',F.BIRDS.length===9)}
 {const r=new F.Run(empty([]),42,.7,'mop');let n=0;for(let i=0;i<5;i++)if(r.flap())n++;check('three flaps per flight',n===F.FLAPS,n)}
-check('landmarks run from near to far',F.MARKS.every((m,i)=>!i||m.ft>F.MARKS[i-1].ft)&&F.passed(500).name==='Great Pyramid'&&F.passed(10)===null&&F.ahead(9999)===null);
+check('landmarks run from near to far',F.MARKS.every((m,i)=>!i||m.ft>F.MARKS[i-1].ft)&&F.passed(500).name==='Great Pyramid'&&F.passed(10)===null&&F.ahead(1e6)===null);
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
