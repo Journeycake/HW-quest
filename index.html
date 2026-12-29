@@ -86,7 +86,7 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
         <g><ellipse cx="104" cy="74" rx="70" ry="22" fill="#b37f00"/><rect x="34" y="52" width="140" height="22" fill="#e0a100"/><ellipse cx="104" cy="52" rx="70" ry="22" fill="#ffe28a"/><ellipse cx="104" cy="52" rx="48" ry="14" fill="none" stroke="#e0a100" stroke-width="4"/><path d="M92 46h24l-12 14z" fill="#e0a100"/></g>
         <path d="M62 40c10-6 26-9 40-8" stroke="#fff6d6" stroke-width="5" fill="none" stroke-linecap="round"/>
       </svg>
-      <div><div id="coins">0</div><small>points to spend</small><div id="sync">Connecting…</div><button type="button" id="tourBtn">Show me around</button></div>
+      <div><div id="coins">0</div><small id="coinsL">points to spend</small><small id="coinsN" hidden></small><div id="sync">Connecting…</div><button type="button" id="tourBtn">Show me around</button></div>
     </div>
   </div>
 </header>
@@ -332,7 +332,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=2"></script>
+<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=3"></script>
 
 <script>
 {
@@ -374,6 +374,7 @@ const kidList=()=>S.kids?.length?S.kids:(S.settings?.kids||[]);
 function liveKids(){const G=new Set(S.gone||[]);return kidList().filter(k=>k&&k.id&&!G.has(k.id)).sort((a,b)=>(a.c||0)-(b.c||0)||(a.id<b.id?-1:1))}
 function kids(){const ks=liveKids();return ks.length?ks:[{id:K0,name:S.settings?.name||'',c:0}]}
 const live=x=>kids().some(k=>k.id===kidOf(x));
+const ks0=()=>liveKids().length?kids():kids().filter(k=>(k.name||'').trim());
 const curKid=()=>{const ks=kids();return ks.find(k=>k.id===KID)||ks[0]};
 const cid=()=>curKid().id;
 const kidOf=x=>x?.kid||K0;
@@ -399,7 +400,10 @@ function qNet(q){let n=0;for(const d of Object.values(S.days))for(const e of (d.
 function toCheck(){const t=new Date(),lo=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-CHKD)),multi=kids().length>1,td=today();
   return Object.values(S.days).filter(x=>x.key>=lo&&x.key<=td).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).filter(q=>!q.conf&&(q.done>=q.chunks||(x.key<td&&qEarly(q).length))).map(q=>({k:x.key,q}))).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:(b.q.c||0)-(a.q.c||0))}
 let CHK={some:null,all:null};
-function totals(k){let xp=0,c=0;for(const d of Object.values(S.days))for(const e of evs(d,k)){if(e.pts>0)xp+=e.pts;c+=e.pts}return{xp,coins:Math.max(0,c)}}
+/* coins: can be spent now. held: earned on a day with a changed clock, waiting for a parent's Count it. all: coins with the held points in.
+   owed: more was spent than earned, which can happen when two devices trade the same points while offline. */
+function totals(k){let xp=0,c=0,held=0;for(const d of Object.values(S.days)){const h=dHeld(d);for(const e of evs(d,k)){if(e.pts>0){if(h){held+=e.pts;continue}xp+=e.pts}c+=e.pts}}
+  return{xp,held,coins:Math.max(0,c),all:Math.max(0,c+held),owed:Math.max(0,-c-held)}}
 function level(xp){let n=0;while(xp>=25*(n+1)*(n+2))n++;return{n:n+1,lo:25*n*(n+1),hi:25*(n+1)*(n+2)}}
 const lname=n=>NAMES[n-1]||'Legend '+(n-NAMES.length+1);
 /* gh lists goals used before a change: g counted for every day before d. Past days keep the goal they had. */
@@ -903,29 +907,37 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* clock check */
 const clockBad=d=>!!(d&&d.clock&&!d.clockOk);
+const dHeld=d=>clockBad(d)&&d.clock.h===1; // h: points wait too. Days flagged before this existed have no h and keep their points
 function clockCheck(){if(mode==='loading')return;const o=lsJ(CL_KEY),now=Date.now(),tk=today();let why=null;
   let un=false;if(o.max&&now<o.max-SKEW){why='back';const d=dayOf(tk);if(gUnpass(d)){un=true;S.days[tk]=d}} /* a clock set back ends a parent's game override */
   if(clockOff())why=SRV.off>0?'back':'ahead';
   const fix=[];
-  if(why){const d=dayOf(tk);if(!d.clock&&!d.clockOk){d.clock={why,at:now};fix.push(d)}}
+  if(why){const d=dayOf(tk);if(!d.clock&&!d.clockOk){d.clock={why,at:now,h:1};fix.push(d)}}
   const n=new Date(),tm=dkey(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)),past=d=>[...(d.events||[]),...(d.quests||[]).flatMap(q=>q.sprints||[])].every(x=>(Number(x.at)||0)<=now+SKEW); // tomorrow's date with only past times: a trip west, not a clock change
-  for(const k of Object.keys(S.days))if(k>tk){const d=dayOf(k);if(k===tm&&past(d))continue;if(!d.clock&&!d.clockOk&&(d.events?.length||d.quests?.length)){d.clock={why:'future',at:now};fix.push(d)}}
+  for(const k of Object.keys(S.days))if(k>tk){const d=dayOf(k);if(k===tm&&past(d))continue;if(!d.clock&&!d.clockOk&&(d.events?.length||d.quests?.length)){d.clock={why:'future',at:now,h:1};fix.push(d)}}
   lsW(CL_KEY,{max:why==='back'?now:Math.max(o.max||0,now)});
   if(un&&!fix.length)fix.push(dayOf(tk));
   for(const d of fix)saveDay(d)}
 const CLWHY={back:'the clock was set back',ahead:'the clock was ahead of the real time',future:'this day was used before it came'};
 function vToCheck(tc,KN){const day=k=>k===today()?'today':pkey(k).toLocaleDateString(undefined,{weekday:'short'});
-  const row=({k,q})=>{const net=qNet(q),coins=totals(kidOf(q)).coins,can=Math.min(net,coins),ea=qEarly(q),id=esc(q.id),kk=esc(k);
+  const row=({k,q})=>{const net=qNet(q),coins=totals(kidOf(q)).all,can=Math.min(net,coins),ea=qEarly(q),id=esc(q.id),kk=esc(k);
     const why=[`${net} point${net===1?'':'s'} earned`,q.done<q.chunks?`${q.done} of ${q.chunks} chunks done`:'',ea.length?`${ea.length} sprint${ea.length>1?'s':''} finished early (${ea.map(x=>Math.max(1,Math.round(x.early/60000))+' min left').join(', ')})`:'',q.init?'says the teacher initialed':'',q.packed?'says packed in bag':''].filter(Boolean).join(' · ');
     const acts=CHK.some===q.id?`<label style="display:flex;gap:6px;align-items:center">Take back<input id="qtbN" type="number" min="1" max="${can}" value="${Math.max(1,Math.ceil(can/2))}" style="width:80px" aria-label="Points to take back"></label><button class="hot" data-a="qtb" data-k="${kk}" data-q="${id}">Take back</button><button class="ghost" data-a="qcancel">Cancel</button>`
       :`<button class="go" data-a="qok" data-k="${kk}" data-q="${id}">Confirm</button><button class="ghost" data-a="qsome" data-q="${id}" ${can<1?'disabled':''}>Take back some</button><button class="hot" data-a="qall" data-k="${kk}" data-q="${id}">${CHK.all===q.id?`Tap again: take back ${can}`:'Take back all'}</button>`;
     return `<div class="rw qchk${ea.length?' qearly':''}"><span>${KN(q)}<b>${esc(q.subject)}</b> · ${esc(q.task||'')} <span class="muted">(${day(k)})</span><br><span class="muted" style="font-size:14px">${why}${can<net?` · only ${can} left to take`:''}</span></span><span class="row qacts">${acts}</span></div>`};
   return `<div class="card" id="toCheck"><h2 style="font-size:24px">To check</h2><p class="muted" style="margin:4px 0">Points were paid right away. Check the homework in person, or have your kid text you a photo of it, then confirm. Take back points only for work that wasn't done. Quests wait here for ${CHKD} days.</p>${tc.length?tc.map(row).join(''):'<p class="muted">Nothing to check.</p>'}</div>`}
+/* a kid who owes points: a parent undoes a trade, or lets it go */
+const owing=()=>kids().map(k=>({k,n:totals(k.id).owed})).filter(x=>x.n);
+function vOwed(){return owing().map(({k,n})=>{const tr=Object.values(S.days).flatMap(d=>evs(d,k.id).filter(e=>e.kind==='trade'&&e.pts<0).map(e=>({d,e}))).sort((a,b)=>b.e.at-a.e.at).slice(0,5),nm=kids().length>1||(k.name||'').trim()?esc(kname(k)):'Your kid';
+  return `<div class="card owedC"><h2 style="font-size:24px">Points owed</h2><p style="margin:4px 0">${nm} spent ${n} point${n===1?'':'s'} more than they had. This can happen when two devices trade while one is offline. New points pay it back first.</p>
+   ${tr.map(({d,e})=>`<div class="rw"><span>${esc(e.label)} <span class="muted">· ${esc(-e.pts)} points · ${esc(when(e.at))}</span></span><button class="ghost" data-a="undoTrade" data-k="${esc(d.key)}" data-e="${esc(e.id)}" style="flex:none">Undo this trade</button></div>`).join('')}
+   <p class="muted" style="margin:8px 0">Undo a trade if the reward wasn't given. Forgive if it was and you want to let it go.</p><button class="go" data-a="forgive" data-k="${esc(k.id)}">Forgive ${n} point${n===1?'':'s'}</button></div>`}).join('')}
 function vClock(){const t=new Date(),lo=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-30));
-  const bad=Object.values(S.days).filter(d=>d.key>=lo&&clockBad(d)).sort((a,b)=>a.key<b.key?1:-1);
+  const pos=d=>dHeld(d)?(d.events||[]).filter(e=>e.pts>0&&live(e)).reduce((n,e)=>n+e.pts,0):0;
+  const bad=Object.values(S.days).filter(d=>clockBad(d)&&(d.key>=lo||pos(d))).sort((a,b)=>a.key<b.key?1:-1);
   if(!bad.length)return'';
-  return `<div class="card"><h2 style="font-size:24px">Clock changes</h2><p class="muted" style="margin:4px 0">On these days the device's date or time looked changed, so they don't count toward the streak. If it was an honest mistake, tap Count it. ${DATETIP}</p>
-   ${bad.map(d=>`<div class="rw"><span><b>${esc(pkey(d.key).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</b> <span class="muted">· ${esc(CLWHY[d.clock.why]||'clock changed')}</span></span><button class="ghost" data-a="clockOk" data-k="${esc(d.key)}" style="flex:none">Count it</button></div>`).join('')}</div>`}
+  return `<div class="card"><h2 style="font-size:24px">Clock changes</h2><p class="muted" style="margin:4px 0">On these days the device's date or time looked changed, so they don't count toward the streak, and points earned on them wait here. If it was an honest mistake, tap Count it. ${DATETIP}</p>
+   ${bad.map(d=>`<div class="rw"><span><b>${esc(pkey(d.key).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</b> <span class="muted">· ${esc(CLWHY[d.clock.why]||'clock changed')}${pos(d)?` · ${pos(d)} point${pos(d)===1?'':'s'} waiting`:''}</span></span><button class="ghost" data-a="clockOk" data-k="${esc(d.key)}" style="flex:none">Count it</button></div>`).join('')}</div>`}
 const DATETIP='To stop date changes on an iPad, turn on Screen Time with a passcode (Settings &gt; Screen Time &gt; Lock Screen Time Settings). Then check that Settings &gt; General &gt; Date &amp; Time &gt; Set Automatically is on and greyed out.';
 /* shown on every tab and every family device while a parent-settings reset waits */
 function resetNote(){const r=S.settings?.reset;if(!r)return'';
@@ -933,13 +945,14 @@ function resetNote(){const r=S.settings?.reset;if(!r)return'';
 
 /* ---------- header ---------- */
 function hero(){
-  const s=st(),{xp,coins}=totals(),L=level(xp),k=streak(),ks=kids(),me=curKid(),nm=(me.name||'').trim();
+  const s=st(),{xp,coins,owed,held}=totals(),L=level(xp),k=streak(),ks=kids(),me=curKid(),nm=(me.name||'').trim();
   const kb=$('#kidBar');kb.hidden=ks.length<2;kb.innerHTML=ks.length<2?'':ks.map(x=>`<button type="button" data-kid="${esc(x.id)}" aria-pressed="${x.id===me.id}">${esc(kname(x))}</button>`).join('');
   $('#who').textContent=nm?`${nm}'s quest board. Write it down, work in sprints, pack it, turn it in.`:'Write it down, work in sprints, pack it, turn it in.';
   $('#lvl').textContent='Level '+L.n;$('#lvlName').textContent=lname(L.n);
   $('#xpBar').style.width=Math.min(100,(xp-L.lo)/(L.hi-L.lo)*100)+'%';$('#xpTxt').textContent=`${xp} XP · ${L.hi-xp} to level ${L.n+1}`;
   $('#streak').textContent=k+(k===1?' day':' days');$('#stBar').style.width=(k%5)/5*100+'%';$('#stTxt').textContent=`${5-k%5} more for a +${s.vals.streak} bonus`;
-  $('#coins').textContent=coins;
+  $('#coins').textContent=owed||coins;$('#coinsL').textContent=owed?'points owed':'points to spend';
+  $('#coinsN').hidden=!owed&&!held;$('#coinsN').textContent=owed?'New points pay this back first. A parent can help.':held?`${held} more wait for a parent to check the date.`:'';
   if(lastCoins!==null&&coins>lastCoins){const p=document.createElement('div');p.className='pop';p.textContent='+'+(coins-lastCoins);$('#purse').append(p);setTimeout(()=>p.remove(),1300)}
   lastCoins=coins;
 }
@@ -982,7 +995,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=8',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=9',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
@@ -1051,12 +1064,13 @@ function vParent(){
   const ratio=ks.map(k=>{const recent=Object.values(S.days).filter(x=>x.key>=wk).flatMap(x=>evs(x,k.id));
     return{k,gain:recent.filter(e=>e.pts>0&&e.kind!=='trade').reduce((a,e)=>a+e.pts,0),loss:recent.filter(e=>e.kind==='cost'||e.kind==='takeback').reduce((a,e)=>a-e.pts,0)}}).filter(r=>r.loss&&r.gain/r.loss<3);
   const ck=ks.find(k=>k.id===CK)||curKid(),capLeft=s.costCap-costToday(d,ck.id),ckc=totals(ck.id).coins;
-  const tc=toCheck(),nT=checks.length+open.length+tc.length;
+  const tc=toCheck(),nT=checks.length+open.length+tc.length+owing().length+Object.values(S.days).filter(x=>dHeld(x)&&(x.events||[]).some(e=>e.pts>0&&live(e))).length;
   const SUB=[['today','Today'],['kids','Kids & rewards'],['skills','Skills check'],['settings','Settings'],['family','Family & data']];
   const bar=`<div class="sub" role="tablist" aria-label="Parent sections">${SUB.map(([k,l])=>`<button role="tab" data-p="${k}" aria-selected="${ptab===k}">${l}${k==='today'&&nT?` <span class="n" aria-label="${nT} waiting">${nT}</span>`:''}${k==='today'&&hhNew()?` <span class="n hhN" aria-label="${hhNew()} new hard history reads">${hhNew()}</span>`:''}</button>`).join('')}</div>`;
   const body={
   today:()=>`${String(s.pin)===DEF.pin?`<div class="warn" style="margin:0 0 12px">The PIN is still 1234, the first one kids try. <button class="go" data-a="newPin" style="margin-left:6px">Choose your own PIN</button></div>`:!S.settings?.rec?`<div class="card" style="margin:0 0 12px"><b>No recovery code yet.</b> <span class="muted">It lets you back in if the PIN is forgotten.</span> <button class="ghost" data-a="newRec" style="margin-left:6px">Make a recovery code</button></div>`:''}${multi?`<p class="muted" style="margin:0 0 10px">Self-checks and turn-ins show every kid.</p>`:''}${ratio.map(r=>`<p class="warn">This week ${multi?esc(kname(r.k)):'the student'} earned ${r.gain} points and lost ${r.loss}. Aim for at least 3 earned for every 1 taken away.</p>`).join('')}<div class="grid2"><div>
    ${multi?vKidsAll(d):''}
+   ${vOwed()}
    ${vToCheck(tc,KN)}
    ${vClock()}
    ${vHHParent()}
@@ -2761,7 +2775,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const own=($('#fSteps')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>x.slice(0,60)),tp=STEPT[$('#fTpl')?.value||''];const stl=own.length?own:tp?tp[1]:[];if(stl.length)q.steps=stl.map(t=>({t}));
     d.quests.push(q);add(d,'record',`${sub}: written down`,s.vals.record,q.id);if(q.init)add(d,'init',`${sub}: teacher initialed`,s.vals.init,q.id);
     use('quest');QSUB=null;pend=false;clearDrafts(f);document.activeElement.blur?.();commit(d,'Quest added.')}
-  if(f.id==='kidF'){if(!parent)return;const n=$('#kName').value.trim().slice(0,30),w=$('#kWho').value;if(!n)return;use('kids');pend=false;clearDrafts(f);document.activeElement.blur?.();
+  if(f.id==='kidF'){if(!parent)return;const n=$('#kName').value.trim().slice(0,30),w=$('#kWho').value;if(!n)return;const same=x=>x.normalize('NFKC').trim().toLowerCase();if(ks0().some(k=>k.id!==w&&same(kname(k))===same(n)))return toast(`${n} is already in use. Add a last initial or a nickname.`);use('kids');pend=false;clearDrafts(f);document.activeElement.blur?.();
     const base=kidList().length?kidList().slice():[{id:K0,name:s.name||'',c:0}];
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:stamp(k.updatedAt)}:k));toast('Name saved.')}
     else{const id='k'+uid();saveKids([...base,{id,name:n,c:Date.now(),updatedAt:Date.now()}]);toast(`${n} added. Tap a name at the top to switch kids.`)}return}
@@ -2812,10 +2826,11 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='qstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),i=Number(b.dataset.i);if(!q?.steps?.[i])return;q.steps[i]={...q.steps[i],d:q.steps[i].d?0:1,u:stamp(q.steps[i].u)};if(q.steps[i].d)use('tstep');saveDay(d);return}
   if(a==='bagq'){if(bagDone())return;const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:'Bag clean-out',task:'Empty the bag, toss trash, file papers, pack for tomorrow',chunks:1,kid:cid(),done:0,packed:false,init:false,sprints:[],bag:true,steps:BAGSTEPS.map(t=>({t}))};
     d.quests.push(q);add(d,'record','Bag clean-out: written down',s.vals.record,q.id);use('tbag');commit(d,'Bag clean-out added.');return}
-  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);
+  if(a==='delq'){ // '~0': removed before any work, so work done on another device brings it back (merge). '~x': removed for good by a restore
+    const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,b.dataset.q+'~0',...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);
     const sb=evs(d).filter(e=>e.kind==='streak'),left=evs(d).filter(e=>e.pts>0&&e.kind!=='streak').reduce((n,e)=>n+e.pts,0);if(sb.length&&left<goalOn(cid(),d.key)){S.gone.push(...sb.map(e=>e.id));d.events=d.events.filter(e=>!sb.includes(e))} // under the goal again: the streak bonus goes too
     saveDay(d)}
-  if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${esc(r.cost)} points for: ${r.name}`)))return toast('Not approved.');
+  if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${r.cost} ${kids().length>1?`of ${kname(curKid())}'s `:''}points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
@@ -2836,6 +2851,10 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     wkUndo(u.work);wkPublish();undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
   if(a==='newPin'){if(await askPin('Change the PIN')&&parent)recOpen('newpin');return}
   if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;if(!await askPin('New recovery code')||!parent)return;use('recover');recOpen('code',await rcMakeNew());return}
+  if(a==='undoTrade'){if(!parent)return;const d=dayOf(b.dataset.k),e=d.events.find(x=>x.id===b.dataset.e);if(!e||e.kind!=='trade')return;S.gone=[...(S.gone||[]),e.id];d.events=d.events.filter(x=>x!==e);saveDay(d);toast('Trade undone.');return}
+  if(a==='forgive'){if(!parent)return;const k=b.dataset.k;let n=totals(k).owed;if(!n)return; // makes the latest spending cheaper, so nothing counts as earned
+    for(const {key,id} of Object.values(S.days).flatMap(d=>evs(d,k).filter(e=>e.pts<0).map(e=>({key:d.key,id:e.id,at:e.at,t:e.kind==='trade'?1:0}))).sort((x,y)=>y.t-x.t||y.at-x.at)){if(!n)break;const d=dayOf(key),e=d.events.find(x=>x.id===id),c=Math.min(n,-e.pts);n-=c;e.pts=e.pts+c||0;e.at=stamp(e.at);if(!/forgiven/.test(e.label))e.label+=' (forgiven)';S.days[key]=d}
+    keepLocal();render();toast('Forgiven. The points are back to zero.');return}
   if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
   if(a==='resetCancel'){const r=S.settings?.reset;saveSettings({...(S.settings||{}),reset:null,resetGone:[...(S.settings?.resetGone||[]),r?.id].filter(Boolean).slice(-20)});toast('Reset canceled on every family device.');return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
@@ -2857,7 +2876,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='qcancel'){document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};return render()}
   if(a==='qok'||a==='qtb'||a==='qall'){const k=b.dataset.k,td=today(),od=dayOf(k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q||q.conf)return;
     if(a==='qall'&&CHK.all!==q.id){document.activeElement?.blur?.();pend=false;CHK={some:null,all:q.id};return render()}
-    const net=qNet(q),can=Math.min(net,totals(kidOf(q)).coins);let n=0;
+    const net=qNet(q),can=Math.min(net,totals(kidOf(q)).all);let n=0;
     if(a==='qtb'){n=Math.round(Number($('#qtbN')?.value));if(!(n>=1))return toast('Enter how many points to take back.');n=Math.min(n,can)}
     if(a==='qall')n=can;
     document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};use(a==='qok'?'qcheck':'qtake');
@@ -2876,7 +2895,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(old&&old.m===m){d.events.push({id,at,kind:'rc',label:'School: '+goal.t,pts:0,qid:null,kid:k,g:goal.id});saveDay(d);toast('Mark cleared.');return}
     d.events.push({id,at,kind:'rc',label:'School: '+goal.t,pts:m==='y'?goal.p:0,qid:null,kid:k,g:goal.id,m});
     commit(d,m==='y'?(goal.p?`+${goal.p} for ${goal.t}.`:'Marked yes.'):'Marked not today. No points taken.',k);return}
-  if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
+  if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);d.events[d.events.length-1].cap=s.costCap;saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
   if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab=isSpell(d)?'english':'study';if(isSpell(d))etab='spell';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
   if(a==='showKid'){setKid(b.dataset.k);toast(`Now showing ${kname(curKid())}.`)}
 });
@@ -2917,7 +2936,7 @@ function tQuest(q){if(!tId(q.id))return false;tStr(q,'subject','task','kid','gui
   if(q.steps!==undefined)q.steps=tList(q.steps,p=>{if(typeof p.t!=='string')return false;tTime(p,'u')});
   if(q.conf!==undefined&&!isO(q.conf))delete q.conf;if(q.conf){tTime(q.conf,'at');tNum(q.conf,'pts',0,1e6);tNum(q.conf,'cr',0,8)}}
 function tDayOf(d,k){if(!isO(d)){TD.n++;return null}d.key=k;d.quests=tList(d.quests,tQuest);
-  d.events=tList(d.events,e=>{if(!tId(e.id))return false;if(e.at===undefined)e.at=0;tTime(e,'at','end');tStr(e,'kind','label','kid');tNum(e,'pts',-1e6,1e6,0)});
+  d.events=tList(d.events,e=>{if(!tId(e.id))return false;if(e.at===undefined)e.at=0;tTime(e,'at','end');tStr(e,'kind','label','kid');tNum(e,'pts',-1e6,1e6,0);tNum(e,'cap',0,1000)});
   if(d.clock!==undefined&&!isO(d.clock))delete d.clock;return d}
 function tDays(x){const o={};for(const [k,d] of Object.entries(isO(x)?x:{})){const v=/^\d{4}-\d\d-\d\d$/.test(k)?tDayOf(d,k):(TD.n++,null);if(v)o[k]=v}return o}
 const tDecks=x=>tList(x,d=>{if(!tId(d.id))return false;tStr(d,'name','kid','by','kind');tNum(d,'c',0,TMAX);tTime(d,'u');
@@ -2957,7 +2976,7 @@ function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=ne
   for(const d of all)for(const e of d.events){const m=/^(tin|tb|chk)_(.+?)(_\d+)?$/.exec(e.id);if(ids.has(e.qid))e.qid=ids.get(e.qid);
     const k=kd(e.kid);if(e.kind==='rc'&&e.g){e.id=`rc_${k||K0}_${e.g}_${d.key}`;e.at=stamp(e.at,S.days[d.key]?.events.find(x=>x.id===e.id)?.at)}else e.id=m&&ids.has(m[2])?`${m[1]}_${ids.get(m[2])}${m[3]||''}`:uid();e.kid=k}
   for(const d of Object.values(S.days)){const t=days[d.key]=days[d.key]||{key:d.key,quests:[],events:[]};
-    for(const q of d.quests||[])if(later(q.c))t.quests.push(q);else gone.push(q.id);
+    for(const q of d.quests||[])if(later(q.c))t.quests.push(q);else gone.push(q.id,...(G.has(q.id+'~0')?[q.id+'~x']:[]));
     for(const e of d.events||[]){if(later(e.at)&&!t.events.some(x=>x.id===e.id))t.events.push(e);else if(/^rc_/.test(e.id)){if(!t.events.some(x=>x.id===e.id)){const {m,...c}=e;t.events.push({...c,pts:0,at:stamp(e.at)})}}else if(!t.events.some(x=>x.id===e.id))gone.push(e.id)}}
   const swap=(old,list,t,p)=>[...old.filter(x=>{if(later(x[t]))return true;gone.push(x.id);return false}),...list.map(x=>({...x,id:nid(x.id,p)}))];
   const rewards=swap(S.rewards,y.rewards.map(r=>r.kids?{...r,kids:r.kids.map(kd)}:r),'updatedAt',''),decks=swap(S.decks||[],y.decks.map(d=>({...d,kid:kd(d.kid)})),'u','d'),ef=swap(S.ef||[],y.ef.map(x=>({...x,kid:kd(x.kid)})),'u','ef');
@@ -2978,7 +2997,9 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
-function parseCode(code){const c=String(code||'').trim().replace(/\s+/g,'');if(!/^HWQ-[A-Za-z0-9_-]{60,70}$/.test(c))return null;let b;try{b=b64d(c.slice(4))}catch(e){return null}if(b.length!==48)return null;
+/* finds the family code inside whatever was pasted: words or quotes around it, hidden characters, hwq, and dashes that a keyboard made longer */
+function parseCode(code){const t=String(code||'').replace(/[\s\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]+/g,'').replace(/\u2014/g,'--').replace(/[\u2010-\u2013\u2212]/g,'-');
+  const m=/HWQ-{1,2}([A-Za-z0-9_-]{64})/.exec(t)||/HWQ-{1,2}([A-Za-z0-9_-]{64})/i.exec(t);if(!m)return null;const c='HWQ-'+m[1];let b;try{b=b64d(m[1])}catch(e){return null}if(b.length!==48)return null;
   const h=hex(b.slice(0,16));return{code:c,fid:`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`,raw:b.slice(16)}}
 async function keys(sy){const p=parseCode(sy.code);const k=await crypto.subtle.importKey('raw',p.raw,'AES-GCM',false,['encrypt','decrypt']);
   const tb=new Uint8Array([...enc.encode('hwq-auth:'),...p.raw]);return{fid:p.fid,key:k,token:hex(await crypto.subtle.digest('SHA-256',tb))}}
@@ -2987,7 +3008,14 @@ const SYMAX=3000000,PACKAT=1200000;
 async function gz(u,un){const st=new Blob([u]).stream().pipeThrough(un?new DecompressionStream('gzip'):new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
 async function seal(k,obj){let u=enc.encode(JSON.stringify(obj));if(u.length>PACKAT&&window.CompressionStream)u=await gz(u);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,u));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
 async function open_(k,s){const b=b64d(s);let u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));if(u[0]===31&&u[1]===139)u=await gz(u,true);return JSON.parse(dec.decode(u))}
-async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+/* gives up when the server doesn't answer: after 20 seconds, longer for big data (1 more second for each 50 KB) */
+async function rpc(fn,args){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000+Math.max(SYS.size||0,args.p_blob?.length||0)/50);try{return await rpcGo(fn,args,ac.signal)}finally{clearTimeout(to)}}
+/* sync problems in plain words */
+function syErr(e){const m=String(e?.message||e),n=e?.name||'';if(n==='AbortError')return'The sync server didn\'t answer. It will try again.';
+  if(n==='OperationError'||n==='InvalidCharacterError')return'The family data on the server can\'t be read. Nothing on this device changed.';
+  if(n==='TypeError')return'Can\'t reach the sync server. It will try again.';
+  if(n==='SyntaxError')return'The internet connection gave a wrong answer. If this wifi has a sign-in page, open it first.';return m.trim()[0]==='<'?'The sync server has a problem. It will try again.':m.slice(0,120)}
+async function rpcGo(fn,args,signal){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{signal,method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const dh=Date.parse(r.headers.get('date')||'');if(dh){SRV.off=dh-Date.now();SRV.at=Date.now();tmSet(dh)}
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;SYS.size=rows[0].blob.length;return{data:tidy(await open_(K.key,rows[0].blob)),version:rows[0].version}}
@@ -3005,6 +3033,12 @@ function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.spr
     turned:(a.turned==='yes'||b.turned==='yes')?'yes':(a.turned||b.turned||undefined),conf:(a.conf&&b.conf)?((b.conf.at||0)>=(a.conf.at||0)?b.conf:a.conf):(a.conf||b.conf||undefined),sprints,c:Math.min(a.c||b.c||0,b.c||a.c||0)}}
 /* later change time wins; on a tie every device picks the same copy */
 const newer=(a,b,f)=>{const x=a[f]||0,y=b[f]||0;return y>x||(y===x&&stable(b)>stable(a))?b:a};
+/* the daily cost limit holds for the family: what two offline devices took past it is given back, latest first. cap = the limit when it was taken */
+function capCosts(ev){const by=new Map();for(const e of ev)if(e.kind==='cost'){const k=kidOf(e);by.set(k,[...(by.get(k)||[]),e])}
+  const cut=new Map();for(const l of by.values()){if(l.length<2||l.some(e=>!Number.isFinite(e.cap)))continue;let left=Math.max(...l.map(e=>e.cap));for(const e of l){const p=Math.min(-e.pts,left);left-=p;if(p<-e.pts)cut.set(e,{...e,pts:-p||0})}}
+  return cut.size?ev.map(e=>cut.get(e)||e):ev}
+/* two devices can flag the same day: every device keeps the first flag */
+const mclock=(p,q)=>{if(!p||!q)return p||q;const w=(p.at||0)<(q.at||0)||((p.at||0)===(q.at||0)&&stable(p)<=stable(q))?p:q;return p.h||q.h?{...w,h:1}:w};
 function merge(a,b){
   const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
   const sa=a.settings,sb=b.settings;let settings=!sa?(sb||null):!sb?sa:mergeRec(sa,sb);
@@ -3012,11 +3046,11 @@ function merge(a,b){
   const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id)){const o=rw.get(r.id);rw.set(r.id,o?newer(o,r,'updatedAt'):r)}
   const days={},paid=new Set();for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
     const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
-    for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
-    for(const e of [...(x.events||[]),...(y.events||[])]){if(!e||G.has(e.id)||(/^(tin|tb|chk)_/.test(e.id)&&paid.has(e.id)))continue;const o=em.get(e.id);em.set(e.id,o?newer(o,e,'at'):e)}
+    for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id)&&!(q.done>0&&G.has(q.id+'~0')&&!G.has(q.id+'~x')))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
+    for(const e of [...(x.events||[]),...(y.events||[])]){if(!e||G.has(e.id)&&!(e.qid&&G.has(e.qid)&&qm.has(e.qid))||(/^(tin|tb|chk)_/.test(e.id)&&paid.has(e.id)))continue;const o=em.get(e.id);em.set(e.id,o?newer(o,e,'at'):e)}
     for(const id of em.keys())paid.add(id);
-    const cl=x.clock||y.clock,cok=x.clockOk||y.clockOk;
-    days[k]={key:k,...(cl?{clock:cl}:{}),...(cok?{clockOk:cok}:{}),quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
+    const cl=mclock(x.clock,y.clock),cok=x.clockOk||y.clockOk;
+    days[k]={key:k,...(cl?{clock:cl}:{}),...(cok?{clockOk:cok}:{}),quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:capCosts([...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1)))}}
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);km.set(k.id,o?mergeRec(o,k):k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
   const fm=new Map();for(const r of [...(a.ef||[]),...(b.ef||[])]){if(!r||!r.id||G.has(r.id))continue;const o=fm.get(r.id);fm.set(r.id,o?newer(o,r,'u'):r)}
@@ -3042,31 +3076,41 @@ function schedSync(ms){if(!SY)return;clearTimeout(SYS.timer);SYS.timer=setTimeou
 async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navigator.onLine){syncLine();return}
   SYS.busy=true;syncLine();
   try{const K=await keys(SY);let ok=false;
-    for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw new Error('family data not found on the server')}
+    for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw Object.assign(new Error('family data not found on the server'),{nf:1})}
       const mine=snap(),merged=r?merge(mine,r.data):merge(mine,mine);
       if(r){const was=String(st().pin);adopt(r.data);if(String(st().pin)!==was)lockNow('The parent PIN was changed on another device.')}
       if(r&&stable(merged)===stable(merge(r.data,r.data))){ok=true;break}
       const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
-    if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
-  catch(e){SYS.err=String(e.message||e).slice(0,80)}
+    if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.nf=false;SYS.last=Date.now();
+    if(SY?.old&&SY.joined){const o=await keys({code:SY.old});await rpc('hwq_delete',{p_fid:o.fid,p_token:o.token});delete SY.old;saveSY()}}
+  catch(e){SYS.err=syErr(e);SYS.nf=!!e?.nf}
   finally{SYS.busy=false;syncLine();clockCheck();if(tab==='parent'&&parent)render();if(SYS.again){SYS.again=false;schedSync(500)}}}
 function saveSY(){try{if(SY)localStorage.setItem('hq1sync',JSON.stringify(SY));else localStorage.removeItem('hq1sync')}catch(e){}idb.set('hq1sync',SY?JSON.stringify(SY):'')}
 function newCode(){return'HWQ-'+b64e(crypto.getRandomValues(new Uint8Array(48)))}
 function devLine(){const where=HEALTH.ios?(HEALTH.app?'home-screen app':'Safari tab, not the installed app'):(HEALTH.app?'installed app':'browser tab');
   const keep=HEALTH.ls||HEALTH.idb?'saving works':'storage blocked';return`<p class="muted" style="font-size:14px;margin:2px 0 6px">This device: ${where}, ${keep}.</p>`}
+const joinForm=t=>`<form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">${t}</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="joinIn" ${maskAttr('joinIn')} placeholder="HWQ-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="joinHelp" style="flex:1 1 auto;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px ui-monospace,monospace">${eyeBtn('joinIn','family code')}</div><p id="joinHelp" class="muted" style="font-size:14px;margin:0">The code is hidden as dots so nobody nearby can read it. Tap Show to check it.</p><button>Join family</button></form>`;
 function vSync(){
   if(!SY)return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}<p class="muted" style="margin:4px 0 8px">Share points and quests between this device and a parent's phone. Data is encrypted on the device before upload; the server can't read it.</p>
     <button class="go" data-a="syncNew">Start family sync on this device</button>
-    <form id="joinF" class="add" style="margin-top:12px"><label for="joinIn" style="font-weight:600">Already started on another device? Paste the family code:</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="joinIn" ${maskAttr('joinIn')} placeholder="HWQ-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="joinHelp" style="flex:1 1 auto;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px ui-monospace,monospace">${eyeBtn('joinIn','family code')}</div><p id="joinHelp" class="muted" style="font-size:14px;margin:0">The code is hidden as dots so nobody nearby can read it. Tap Show to check it.</p><button>Join family</button></form></div>`;
+    ${joinForm('Already started on another device? Paste the family code:')}</div>`;
   const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
   return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}
     <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
+    ${SYS.nf?`<p style="margin:8px 0">The family code may have been changed, or the family was deleted from the server. If you have a new code, join with it here. Everything on this device stays.</p>${joinForm('Paste the new family code:')}`:''}${SY.old?'<p class="warn">The old copy on the server isn\'t deleted yet. This device keeps trying while it is online.</p>':''}
     ${SYS.size>SYMAX*.7?`<p class="warn">Your family's data fills ${Math.min(100,Math.round(SYS.size/SYMAX*100))}% of what sync can hold. Copy a backup now. When it's full, sync stops, but each device keeps working.</p>`:''}
     <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
     ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
     <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
-    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div></div>`}
+    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div>
+    <div class="row" style="margin-top:8px"><button data-a="syncLost">Lost a device?</button><span class="muted" style="font-size:14px;flex:1 1 200px">Makes a new family code, so the lost device gets nothing new.</span></div></div>`}
 async function syncAction(a){
+  if(a==='syncLost'){if(!(await ask('Lost a device?','This makes a new family code and deletes the old copy from the server. The lost device then gets nothing new, but what is already on it stays there. Your other devices stop syncing until you join them with the new code. Enter the PIN to go ahead.')))return toast('Nothing changed.');
+    const old=SY?.code,no=()=>toast('Nothing changed. Connect to the internet and try again.');if(!old)return;toast('Making a new family code…');
+    const idle=async()=>{for(let i=0;SYS.busy&&i<400;i++)await new Promise(r=>setTimeout(r,250))};await idle();SYS.last=0;await sync();await idle();if(SYS.err||!SYS.last||SY?.code!==old)return no();
+    SY={code:newCode(),joined:false,old};saveSY();await sync();await idle();
+    if(!SY?.joined){SY={code:old,joined:true};saveSY();render();return no()}
+    undoOut();SYS.show=true;render();syncLine();toast(SY.old?'New family code made. The old copy will be deleted when the server answers.':'New family code made. Join your other devices with it, and change the parent PIN.');return}
   if(a==='syncNew'){SY={code:newCode(),joined:false};saveSY();SYS.show=true;SYS.err='';await sync();if(SYS.err){toast('Could not reach the sync server: '+SYS.err)}else toast('Family sync is on. Copy the family code for the other devices.');render()}
   if(a==='syncNow'){wkPublish();await sync()}
   if(a==='syncShow'){SYS.show=!SYS.show;render()}
@@ -3074,11 +3118,11 @@ async function syncAction(a){
   if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
   if(a==='syncLeave'){SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
   if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
-    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
+    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+syErr(e))}}
 }
 async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
   try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
-  catch(e){toast('Could not join: '+String(e.message||e).slice(0,60))}}
+  catch(e){toast('Could not join: '+syErr(e))}}
 addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300);clockCheck()}else{hidAt=Date.now();saveAll()}});
 setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();if(!realNow())netTime();clockCheck()}syncLine()},60000);

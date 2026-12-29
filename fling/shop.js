@@ -26,9 +26,9 @@ quirk('major','stronger flaps',n=>`Flaps ${35+18*n}% harder, and one extra`);
 const list=x=>Array.isArray(x)?x:[],kidOf=x=>x&&x.kid||'k0',whole=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
 // credits: what can be spent. own: {thing: steps bought}. captain: Level 6 reached
 function wallet(save,kid){let earned=0,xp=0;const steps=new Map();
- for(const d of Object.values(save&&save.days||{})){if(!d)continue;
+ for(const d of Object.values(save&&save.days||{})){if(!d)continue;const held=!!d.clock&&!d.clockOk&&d.clock.h===1; // points on a day with a changed clock wait for a parent
   for(const q of list(d.quests))if(q&&kidOf(q)===kid&&q.conf&&q.conf.s!=='none')earned+=whole(q.conf.cr,8);
-  for(const e of list(d.events)){if(!e||kidOf(e)!==kid)continue;if(e.pts>0)xp+=e.pts;
+  for(const e of list(d.events)){if(!e||kidOf(e)!==kid)continue;if(e.pts>0&&!held)xp+=e.pts;
    if(e.kind==='gbuy'&&Object.hasOwn(ITEMS,e.g)&&e.l>=1&&e.l<=ITEMS[e.g].cost.length){const id=e.g+e.l,o=steps.get(id);if(!o||(e.at||0)<(o.at||0))steps.set(id,e)}}}
  const own={};let spent=0;for(const e of steps.values())spent+=whole(e.c,1000);
  for(const g in ITEMS){let n=0;while(steps.has(g+(n+1)))n++;if(n)own[g]=n}
