@@ -10,6 +10,12 @@
 - Far Flung ignores play data that isn't a sensible number. Only the app's own files are saved for offline use. The family data download says what it holds.
 - Tests: tests/forms-focus-files-test.js. SW cache hq-v64.
 
+## 2026-12-28 (Far Flung trebuchet and cannon)
+- The shop sells a trebuchet (30 credits), which throws 3 times as far as the catapult, and a cannon (75 credits), which shoots 6 times as far. That is the first throw, before any booster. Each is bought once and works for every bird. A button beside the angle dial, or the shop, changes which one launches; the choice is kept on the device.
+- Power upgrades help all three. The extra speed lasts until the bird first touches something.
+- Three farther landmarks: the whole Golden Gate Bridge (8,981 ft), Mount Fuji (12,388 ft) and Mount Kilimanjaro (19,341 ft).
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v63.
+
 ## 2026-12-28 (Reliability fixes, part 5)
 - Points owed: when two offline devices trade the same points, the kid sees points owed instead of 0, and Parent > Today lets a parent undo a trade or forgive the points.
 - Points earned on a day with a changed clock wait until a parent taps Count it. Days flagged before this update keep their points.
