@@ -1,4 +1,5 @@
 // Parent lock-down (points part 1): wrong-PIN wait, auto-lock, recovery code, reset from another device, 24-hour reset, clock checks.
+require('./midday');
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..');const PORT=8811;
 let ahead=0; // ms added to the time this server reports
