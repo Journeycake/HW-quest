@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (Reliability fixes, part 4)
+- Parent panel: changing the PIN or making a new recovery code asks for the current PIN. The PIN box closes when the app is left or after a minute with no taps. A PIN changed on another device locks this one.
+- Family data: the download leaves out the PIN, as the backup code does. Leaving a family clears its code from this device.
+- Points: removing quests keeps the streak bonus only while the day still meets its goal.
+- Far Flung stays closed on a day with a clock change until a parent counts the day. Both game pages load only from the places they need.
+- Server: supabase/setup.sql has updated limits. Run it again in Supabase; it keeps every family's data.
+- SW cache hq-v57.
+
 ## 2026-12-28 (Reliability fixes, part 3)
 - Streaks: a new daily goal counts from the day it is set. Earlier days keep the goal they had, also in the 14-day chart. A trip west across time zones no longer marks the day already used as a clock change.
 - Works on older iPads: the writer no longer uses a text pattern that Safari before 16.4 can't read.

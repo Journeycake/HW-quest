@@ -78,12 +78,16 @@ declare
   lim public.hwq_limits%rowtype;
   size bigint := coalesce(octet_length(p_blob), 0);
   young bigint;
+  grow  bigint;
   total bigint;
   -- limits: change the numbers here
   max_new_hour    constant integer := 20;         -- new families per hour
   max_young_bytes constant bigint  := 30000000;   -- all families in their first 2 days together
   max_young_hour  constant bigint  := 100000000;  -- saved per hour by those families together
   max_family_hour constant bigint  := 300000000;  -- saved per hour by one older family
+  max_grow_hour   constant bigint  := 10000000;   -- growth per hour of all older families together
+  small_ok        constant bigint  := 100000;     -- older families up to this size don't count as growth
+  max_all         constant bigint  := 460000000;  -- older families stop growing here
   max_total       constant bigint  := 400000000;  -- new families stop here (the free plan holds 500 MB)
 begin
   if p_token is null or length(p_token) <> 64 then
@@ -129,6 +133,18 @@ begin
     lim := public.hwq_count(p_fid::text, size);
     if lim.bytes > max_family_hour then
       raise exception 'too much saved this hour, try again later';
+    end if;
+    grow := size - greatest(octet_length(cur.blob), small_ok);
+    if grow > 0 then
+      lim := public.hwq_count('grow', grow);
+      if lim.bytes > max_grow_hour then
+        raise exception 'too much new data right now, try again in an hour';
+      end if;
+      select coalesce(sum(pg_column_size(v.blob)), 0) into total
+        from public.hwq_vault v where v.fid <> p_fid;
+      if total + size > max_all then
+        raise exception 'the sync server is full';
+      end if;
     end if;
   end if;
 
