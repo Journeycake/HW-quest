@@ -2,7 +2,7 @@
 
 A second pigeon game: launch a bird down a long 3D course and see how far he goes. Bombs, dynamite, springs, trampolines, fans and cannons send him on; mud, hay and pillows slow him down. The bird is never hurt: smoke, loose feathers and a sooty face that wears off. HW-quest doesn't link to it yet. The puzzle game in `game/` is separate and unchanged.
 
-Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/preview/pr-N/fling/`.
+Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/fling/` on its own address (see the main README).
 
 - `run.js`: the flight. It builds on the puzzle game's floppy birds (`game/sim.js`) and adds the course, boosters, slow-downs, steering, flaps and landmarks. The same course and moves always give the same flight. Strengths are in `THINGS`, how many stand where in `lay`.
 - HW-quest's Break tab opens the game in a frame on top of the app (`gameOpen` in the root `index.html`). `window.HQGAME` there hands the game the live quests, the running break timer and a way back. Opened on its own, the game reads the app's saved data instead. When files here change, raise the `?v=` numbers here, in the root `index.html` (`GAMEV`, `limits.js`) and in `sw.js`.

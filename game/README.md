@@ -2,7 +2,7 @@
 
 A stand-alone 3D game, still being tested. HW-quest doesn't link to it or load it, and it saves nothing. The plan is a game tab in the app later, opened by finished quests.
 
-Open `game/` through any web server (`npx serve`), or the PR's test copy at `/preview/pr-N/game/`.
+Open `game/` through any web server (`npx serve`), or the PR's test copy at `/game/` on its own address (see the main README).
 
 - `worlds/w1.js`: World 1's five levels and two secret ones as plain data. `levels.js` joins the worlds and explains every field. To add a world, write `worlds/wN.js`, then add it to `levels.js` and `index.html`.
 - `worlds/w2.js`: World 2, the Great Pyramid while it was being built. Each world after the first is a landmark at one moment in history.

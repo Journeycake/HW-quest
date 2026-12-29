@@ -91,6 +91,7 @@ Never put the secret (`sb_secret_...`) or service_role key in this repo.
 ### Test copies at their own web address (Cloudflare Pages)
 Each branch gets its own address, so a test copy can't read the live app's data on the same device. Project settings:
 production branch `main`, framework preset None, build command `bash tools/build-test-copy.sh`, output folder `test-copy`.
+A branch's copy is at `https://<branch>.hwquest-test.pages.dev/`, with the branch name in lower case and every other character than a letter or digit turned into a hyphen. The Cloudflare check on the pull request links to it.
 The test copies still use the same Supabase project as the live app.
 
 ### Before other families use it

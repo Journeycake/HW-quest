@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28 (Test copies at their own address)
+- Pull request test copies are now built by Cloudflare Pages, each at its own web address. The copies under /preview/ and the workflow that built them are gone. No change to the app itself.
+
 ## 2026-12-28 (Parents can read writing and reading notes)
 - Parent > Today: a read-only card with each kid's writing plans and drafts (English, Science, Social studies) and reading notes. It syncs, encrypted, to every family device. A piece leaves the card when the kid clears it or after 14 days without changes. The text pasted into Reading isn't shared, only how it starts.
 - The kids' writing and reading screens say that a parent can read this. A piece started before this update stays private until the kid taps OK.
