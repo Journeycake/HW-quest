@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (Reliability fixes, part 3)
+- Streaks: a new daily goal counts from the day it is set. Earlier days keep the goal they had, also in the 14-day chart. A trip west across time zones no longer marks the day already used as a clock change.
+- Works on older iPads: the writer no longer uses a text pattern that Safari before 16.4 can't read.
+- Full device: writing, readings, maps and History progress are kept in the second storage when the main one is full, as quests already were.
+- Backup: the code no longer holds the parent PIN, and a restore keeps the PIN the device has. The Backup card says what isn't included.
+- Parent panel: "Choose your own PIN" closes and locks after the auto-lock time. A PIN box approves one request at a time.
+- Tests: tests/panel-streak-test.js. SW cache hq-v55.
+
 ## 2026-12-28 (Reliability fixes, part 2)
 - Family sync: the same turn-in, self-check or school goal marked on two devices pays once. Two devices that change different settings both keep their change. Large families are compressed before they are encrypted, and Parent > Family & data warns before the space runs out. Every family device needs this version before a very large family syncs to it.
 - Two open windows of the app keep each other's changes.
