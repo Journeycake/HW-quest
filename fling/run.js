@@ -98,7 +98,7 @@ Object.assign(Run.prototype,{
   // Duchess folds her tail and drops
   if(this.dive&&!low)for(const q of this.b)q.v[1]-=DIVE*DT;
   // the big rigs throw faster than anything on the course can: that lasts until he first touches something, then the usual top speed is back within a second
-  if(this.used.size||low&&this.t>.5)this.met=true;if(this.met&&this.top>TOP)this.top-=40*DT;
+  if(this.used.size||low&&this.t>.5)this.topOff=true;if(this.topOff&&this.top>TOP)this.top-=40*DT;
   v=this.vel();sp=len(v);const top=Math.max(TOP,this.top);if(sp>top)for(const q of this.b)q.v=mix(q.v,v,top/sp-1);
   const k=sp<2&&low?.985:.9998;for(const q of this.b)q.v=[q.v[0]*k,q.v[1]*k,q.v[2]*k];
   c=this.mid();this.best=Math.max(this.best,c[0]);if(this.done)return;
