@@ -84,7 +84,7 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  await app.evaluate(()=>{localStorage.__skip=60000});await app.reload();await app.waitForTimeout(900);await toBreak();check('setting the clock back does not bring it back',!await canPlay(),await T('#brkCard'));
  await app.click('[data-a=pass]');await pin('1234');await app.click('[data-a=unpass]');await pin('1234');check('a parent can put the limits back',!await canPlay());
  // from inside the game: the day's minutes run out in play
- await app.evaluate(()=>{const S=HQGAME.save(),n=Date.now(),k=LIMITS.dayKey(n);S.days={...S.days,[k]:{...S.days[k],key:k,events:S.days[k]?.events||[],quests:[{id:'a',subject:'Math',task:'x',chunks:1,done:1,sprints:[{at:n}]}]}};localStorage.fling1=JSON.stringify({k0:{best:9,day:k,played:19*60000}})});
+ await app.evaluate(()=>{const S=HQGAME.save(),n=Date.now(),k=LIMITS.dayKey(n);S.days={...S.days,[k]:{...S.days[k],clockOk:true,key:k,events:S.days[k]?.events||[],quests:[{id:'a',subject:'Math',task:'x',chunks:1,done:1,sprints:[{at:n}]}]}};localStorage.fling1=JSON.stringify({k0:{best:9,day:k,played:19*60000}})});
  await toBreak();await app.click('[data-a=play]');g=await game();await g.evaluate(()=>{for(let i=0;i<70;i++)GAME.clock(1);GAME.checkGate()});const btn=()=>g.click('#cardB button:has-text("Parent")');
  check('time is up in the game, with a parent button',/all the play time/.test(await g.textContent('#cardT'))&&/Parent/.test(await g.textContent('#cardB')));
  await btn();check('the PIN box opens over the game',await app.isEnabled('#pinIn')&&await app.evaluate(()=>{const r=document.querySelector('#pinIn').getBoundingClientRect();return document.elementFromPoint(r.x+9,r.y+9)?.id==='pinIn'}));

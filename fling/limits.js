@@ -5,6 +5,7 @@
 //   3. While any of today's quests is unfinished, the game is only open during a break: the parent's break length, counted from the last finished sprint or study round.
 //   4. A daily limit on playing time, set in the Parent tab.
 //   5. A parent can lift all of it for one kid until midnight, with the Parent PIN. The app keeps that as a 'gpass' event on the day, with the moment it ends.
+//   6. A day whose date or time looked changed keeps the game closed, until a parent counts the day or lifts the limits.
 (function(root){
 const DAY_MIN=20; // minutes a day, unless a parent sets another number (0 turns games off)
 const pad=n=>String(n).padStart(2,'0'),dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
@@ -22,13 +23,14 @@ function status(save,kid,now,played,timer,real){
  const ever=Object.values(days).some(d=>list(d&&d.quests).some(q=>mine(q)&&done(q))),earned=quests.some(done)||rounds.length>0,first=!ever&&sprints.length>0;
  const left=Math.max(0,K.play*60000-played),until=todo.length&&last?Math.max(last+K.brk*60000,timer||0):0,o={kid:K.id,todo,left,until,first:first&&!earned,brk:K.brk,play:K.play};
  if(events.some(e=>mine(e)&&e.kind==='gpass'&&e.end>(real||now)))return {...o,open:true,why:'',pass:true,first:false,until:0,left:Infinity};
+ if(K.play>0&&day.clock&&!day.clockOk)return {...o,open:false,why:'clock'};
  if(K.play<=0)return {...o,open:false,why:'off'};
  if(!earned&&!first)return {...o,open:false,why:'homework'};
  if(left<=0)return {...o,open:false,why:'day'};
  if(todo.length&&now>=until)return {...o,open:false,why:'break'};
  return {...o,open:true,why:''}}
 // how it is said, in the app and in the game alike
-const say=o=>o.why==='off'?['Games are off','A parent has turned games off for now.']:o.why==='day'?['That\'s all the play time today',o.todo.length?'More flights tomorrow. These are still waiting:':'More flights tomorrow, after homework.']:o.why==='break'?['Break\'s over','Finish the next sprint to open the game again. Still to do:']:['Homework first',o.todo.length?'Finish one quest or one study round to open the game. On your list:':'Finish one quest or one study round to open the game for the day.'];
+const say=o=>o.why==='clock'?['Check the date','The date or time on this device looks changed, so the game is closed for this day. Ask a parent for help.']:o.why==='off'?['Games are off','A parent has turned games off for now.']:o.why==='day'?['That\'s all the play time today',o.todo.length?'More flights tomorrow. These are still waiting:':'More flights tomorrow, after homework.']:o.why==='break'?['Break\'s over','Finish the next sprint to open the game again. Still to do:']:['Homework first',o.todo.length?'Finish one quest or one study round to open the game. On your list:':'Finish one quest or one study round to open the game for the day.'];
 const todo=o=>o.todo.map(q=>`${q.subject}: ${q.left} sprint${q.left>1?'s':''} left`);
 // a test copy (/preview/pr-N/) keeps its data apart, the way the app's test copy does
 const spot=path=>{const m=/\/preview\/pr-(\d+)\//.exec(path);return m?`pr${m[1]}-`:''};
