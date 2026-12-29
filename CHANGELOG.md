@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 (Parents can read writing and reading notes)
+- Parent > Today: a read-only card with each kid's writing plans and drafts (English, Science, Social studies) and reading notes. It syncs, encrypted, to every family device. A piece leaves the card when the kid clears it or after 14 days without changes. The text pasted into Reading isn't shared, only how it starts.
+- The kids' writing and reading screens say that a parent can read this. A piece started before this update stays private until the kid taps OK.
+- Backup codes hold the same work. A restore puts it back unless the device has a newer copy, and Undo reverses it. "Download all family data" no longer holds the parent PIN.
+- Test copies: tools/build-test-copy.sh builds one for hosting at its own web address (see README).
+- Tests: tests/backup-notes-test.js. SW cache hq-v57.
+
 ## 2026-12-28 (Reliability fixes, part 3)
 - Streaks: a new daily goal counts from the day it is set. Earlier days keep the goal they had, also in the 14-day chart. A trip west across time zones no longer marks the day already used as a clock change.
 - Works on older iPads: the writer no longer uses a text pattern that Safari before 16.4 can't read.
