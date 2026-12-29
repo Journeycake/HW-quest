@@ -4,6 +4,9 @@
 - The shop sells five steps of each bird's own quirk, at 1, 2, 4, 8 and 16 credits: Scrap stomps on longer, Noodle's neck grows, Mop bounces higher, Dumpling rolls farther, Duchess falls slower, Zip's static pulls harder, Pip slips past more, Boots kicks more slow-downs away, Major flaps harder. A quirk is sold once its bird is unlocked, and works only while that bird flies.
 - Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v61.
 
+## 2026-12-28 (Test copies at their own address)
+- Pull request test copies are now built by Cloudflare Pages, each at its own web address. The copies under /preview/ and the workflow that built them are gone. No change to the app itself.
+
 ## 2026-12-28 (Far Flung credits and shop)
 - Game credits: each finished quest earns 3 once a parent confirms it in To check. A slider in Parent > Settings sets 1 to 8, per kid. Quests marked not done earn nothing, and quests confirmed before this update earned none. Credits are separate from reward points.
 - Shop in Far Flung: catapult power (5 steps of 25% launch distance), wider angles (7 steps of 2 degrees), flaps (4 steps) and boosters on the course (3 steps of 10%). Each step costs more than the one before.

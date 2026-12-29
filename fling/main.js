@@ -11,7 +11,7 @@ const num=n=>Math.round(n).toLocaleString('en-US'),say=t=>{$('#say').textContent
 const NS=spot(location.pathname),KEEP=NS+'fling1';
 // HW-quest opens the game inside itself and hands over its live quests, break timer and a way back (HQGAME in the app's index.html). On its own, the game reads the app's saved data instead
 let HOST=null;try{HOST=parent!==window&&parent.HQGAME||null}catch(e){}
-const TEST=!HOST&&(!!NS||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+const TEST=!HOST&&(!!NS||/^(localhost|127\.0\.0\.1|[\w-]+\.hwquest-test\.pages\.dev)$/.test(location.hostname));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let mine=read(KEEP);if(!mine||typeof mine!=='object'||Array.isArray(mine))mine={};
 let kid='k0';const me=()=>{const m=mine[kid]=mine[kid]&&typeof mine[kid]==='object'?mine[kid]:{};return m},store=()=>{const m=me();m.day=dayKey(Date.now());m.played=Math.round(G.played);try{localStorage.setItem(KEEP,JSON.stringify(mine))}catch(e){}};
