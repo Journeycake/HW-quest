@@ -5,7 +5,15 @@
 - Shop in Far Flung: catapult power (5 steps of 25% launch distance), wider angles (7 steps of 2 degrees), flaps (4 steps) and boosters on the course (3 steps of 10%). Each step costs more than the one before.
 - Birds: Scrap, Noodle and Mop are free. Zip, Pip, Boots, Dumpling and Duchess are bought with credits. Major joins at Level 6 (Captain).
 - Purchases are events on the day (`gbuy`), so they sync and show in Today's log. The same quest confirmed, or the same step bought, on two devices counts once.
-- Tests: tests/fling-shop-test.js, fling-ui-test.js shop, family-sync-test extended. SW cache hq-v59.
+- Tests: tests/fling-shop-test.js, fling-ui-test.js shop, family-sync-test extended. SW cache hq-v60.
+
+## 2026-12-28 (Reliability fixes, part 4)
+- Parent panel: changing the PIN or making a new recovery code asks for the current PIN. The PIN box closes when the app is left or after a minute with no taps. A PIN changed on another device locks this one.
+- Family sync: leaving a family clears its code from this device.
+- Points: removing quests keeps the streak bonus only while the day still meets its goal.
+- Far Flung stays closed on a day with a clock change until a parent counts the day. Both game pages load only from the places they need.
+- Server: supabase/setup.sql has updated limits. Run it again in Supabase; it keeps every family's data.
+- SW cache hq-v58.
 
 ## 2026-12-28 (Parents can read writing and reading notes)
 - Parent > Today: a read-only card with each kid's writing plans and drafts (English, Science, Social studies) and reading notes. It syncs, encrypted, to every family device. A piece leaves the card when the kid clears it or after 14 days without changes. The text pasted into Reading isn't shared, only how it starts.

@@ -224,7 +224,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 68 (f1a5098). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 68 (d1cb628). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -332,7 +332,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=3"></script><script src="fling/shop.js?v=1"></script>
+<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=1"></script>
 
 <script>
 {
@@ -819,7 +819,7 @@ const plRight=()=>lsW(PL_KEY,{pinAt:S.settings?.pinAt||0});
 const mins=ms=>{const m=Math.ceil(ms/60000);return m+' minute'+(m===1?'':'s')};
 function ask(title,msg){if($('#pinDlg').open)return Promise.resolve(false);return new Promise(res=>{const dl=$('#pinDlg'),inp=$('#pinIn'),okB=$('#pinOk'),er=$('#pinErr');
   $('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;inp.value='';er.textContent='';let waited=false;
-  const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;
+  let seen=performance.now();const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;if(l>0||waited)seen=performance.now();else if(performance.now()-Math.max(seen,LK.t)>60000)return done(false); // left alone for a minute: close it
     if(l>0){waited=true;er.textContent=`Too many wrong PINs. Try again in ${fmt(l)}.`}
     else if(waited){waited=false;er.textContent='You can try again now.';inp.focus()}};
   const ok=e=>{e.preventDefault();if(plLeft()>0)return paint();const v=inp.value;
@@ -827,8 +827,9 @@ function ask(title,msg){if($('#pinDlg').open)return Promise.resolve(false);retur
     const o=plWrong();inp.value='';
     if(o.left)paint();else{const n=5-o.fails;er.textContent=`Wrong PIN. ${n} more ${n===1?'try':'tries'} before a ${plNext(o)}-minute wait.`;inp.focus()}};
   const no=()=>done(false),esc_=e=>{e.preventDefault();done(false)},fg=()=>{done(false);recOpen()};
+  const away=()=>{if(document.visibilityState==='hidden')done(false)};document.addEventListener('visibilitychange',away);
   const iv=setInterval(paint,1000);
-  const done=v=>{clearInterval(iv);dl.close();$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no);dl.removeEventListener('cancel',esc_);$('#pinForgot').removeEventListener('click',fg);res(v)};
+  const done=v=>{clearInterval(iv);document.removeEventListener('visibilitychange',away);inp.value='';dl.close();$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no);dl.removeEventListener('cancel',esc_);$('#pinForgot').removeEventListener('click',fg);res(v)};
   $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.addEventListener('cancel',esc_);$('#pinForgot').addEventListener('click',fg);
   paint();dl.showModal();if(!inp.disabled)inp.focus()})}
 
@@ -869,6 +870,8 @@ function recPaint(){const el=$('#recIn');let h='';
     <p class="recCode" aria-label="Recovery code">${esc(RC.code)}</p><p class="muted" style="font-size:14px;margin:0">It won't be shown again. You can make a new one any time in Parent &gt; Settings.</p>
     <div class="row" style="margin-top:12px"><button class="go" data-rc="close">I saved it</button></div>`;
   el.innerHTML=h;const f=el.querySelector('input');if(f)f.focus()}
+/* an open Parent panel is not enough to change the PIN or make a recovery code: the current PIN is asked again (not for the starting PIN) */
+let PINOK=false;const askPin=t=>String(st().pin)===DEF.pin?Promise.resolve(true):ask(t,'Enter the current parent PIN.');
 async function savePin(pin){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),pin,pinAt:Date.now(),rec});plRight();return code}
 async function rcMakeNew(){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),rec});return code}
 $('#recDlg').addEventListener('cancel',e=>{if(RC.view==='code'||RC.code==='must')e.preventDefault()});
@@ -877,7 +880,7 @@ $('#recDlg').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
     const rec=S.settings?.rec;if(!rec)return;const v=$('#recCodeIn').value;
     if(rcNorm(v).length===12&&await rcHash(v,rec.salt)===rec.h){plRight();parent=true;LK.t=performance.now();tab='parent';ptab='settings';use('recover');render();recOpen('newpin','must');return}
     const o=plWrong();$('#recCodeIn').value='';er.textContent=o.left?`Too many wrong tries. Try again in ${mins(o.len*60000)}.`:'That code doesn\'t match. Check for typos.'}
-  if(f.id==='npF'){const a=$('#np1').value.trim(),b=$('#np2').value.trim(),er=$('#npErr');
+  if(f.id==='npF'){if(!parent)return recClose();const a=$('#np1').value.trim(),b=$('#np2').value.trim(),er=$('#npErr');
     if(!/^\d{4,8}$/.test(a))return er.textContent='Use 4 to 8 digits.';if(a==='1234')return er.textContent='Pick something other than 1234.';if(a!==b)return er.textContent='The two PINs don\'t match.';
     const code=await savePin(a);toast('New PIN saved.');recOpen('code',code)}});
 $('#recDlg').addEventListener('click',async e=>{const b=e.target.closest('button[data-rc]');if(!b)return;const a=b.dataset.rc;
@@ -891,7 +894,7 @@ $('#recDlg').addEventListener('click',async e=>{const b=e.target.closest('button
 /* auto-lock */
 const LK={t:performance.now()};
 const lockMins=()=>{const m=Number(S.settings?.lockMin);return Number.isFinite(m)&&m>=1&&m<=15?m:2};
-function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;if($('#recDlg').open&&RC.view!=='code'&&RC.code!=='must')recClose();
+function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;SYS.show=false;delete DR.sPin;if($('#recDlg').open&&RC.view!=='code')recClose();
   if($('#main').contains(document.activeElement))document.activeElement.blur?.();pend=false;render();if(msg)toast(msg)}
 for(const ev of ['pointerdown','keydown','input','wheel'])addEventListener(ev,()=>{LK.t=performance.now()},{capture:true,passive:true});
 /* the PIN help window locks and closes too, except while it shows a recovery code to write down */
@@ -979,7 +982,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=6',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=7',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
@@ -2788,7 +2791,8 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='setF'){if(!parent)return;const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
-    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.')}
+    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.');
+      if(!PINOK){askPin('Change the PIN').then(v=>{const g=$('#setF');if(!v||!parent||!g)return toast('Not saved.');PINOK=true;try{g.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{PINOK=false}});return}}
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
     use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20),cred:num('#sCred',1,8,3)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
@@ -2808,7 +2812,9 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='qstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),i=Number(b.dataset.i);if(!q?.steps?.[i])return;q.steps[i]={...q.steps[i],d:q.steps[i].d?0:1,u:stamp(q.steps[i].u)};if(q.steps[i].d)use('tstep');saveDay(d);return}
   if(a==='bagq'){if(bagDone())return;const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:'Bag clean-out',task:'Empty the bag, toss trash, file papers, pack for tomorrow',chunks:1,kid:cid(),done:0,packed:false,init:false,sprints:[],bag:true,steps:BAGSTEPS.map(t=>({t}))};
     d.quests.push(q);add(d,'record','Bag clean-out: written down',s.vals.record,q.id);use('tbag');commit(d,'Bag clean-out added.');return}
-  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
+  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);
+    const sb=evs(d).filter(e=>e.kind==='streak'),left=evs(d).filter(e=>e.pts>0&&e.kind!=='streak').reduce((n,e)=>n+e.pts,0);if(sb.length&&left<goalOn(cid(),d.key)){S.gone.push(...sb.map(e=>e.id));d.events=d.events.filter(e=>!sb.includes(e))} // under the goal again: the streak bonus goes too
+    saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${esc(r.cost)} points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
@@ -2816,7 +2822,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='hhseen'){try{localStorage.setItem('pr68-hq1hhseen',String(Date.now()))}catch(x){}return render()}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');wkPublish();render()}}
   if(a==='forgot'){recOpen();return}
-  if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
+  if(a==='lock')return lockNow();
   if(a==='qsub'){const v=b.dataset.s;if(![...QSUBS,'Other'].includes(v))return;QSUB=QSUB===v?null:v;render();if(QSUB==='Other')setTimeout(()=>$('#fSub')?.focus(),50);return}
   if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
@@ -2828,8 +2834,8 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     else{SY=u.sync&&parseCode(u.sync.code)?u.sync:null;saveSY();if(y.settings)y.settings=stampRec(y.settings,old);y.kids=y.kids.map(x=>stampRec(x,S.kids.find(z=>z.id===x.id),true));
       y.rewards=y.rewards.map(x=>({...x,updatedAt:stamp(x.updatedAt,S.rewards.find(z=>z.id===x.id)?.updatedAt)}));Object.assign(S,y)}
     wkUndo(u.work);wkPublish();undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
-  if(a==='newPin'){recOpen('newpin');return}
-  if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;use('recover');recOpen('code',await rcMakeNew());return}
+  if(a==='newPin'){if(await askPin('Change the PIN')&&parent)recOpen('newpin');return}
+  if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;if(!await askPin('New recovery code')||!parent)return;use('recover');recOpen('code',await rcMakeNew());return}
   if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
   if(a==='resetCancel'){const r=S.settings?.reset;saveSettings({...(S.settings||{}),reset:null,resetGone:[...(S.settings?.resetGone||[]),r?.id].filter(Boolean).slice(-20)});toast('Reset canceled on every family device.');return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
@@ -2962,6 +2968,8 @@ function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=ne
   Object.assign(S,{settings,rewards,days,kids,decks,ef,notes,gone:[...new Set([...S.gone,...gone])]});return km}
 const undoSave=u=>{UNDO=u;idb.set('pr68-hq1undo',u?JSON.stringify(u):'')};
 
+const undoOut=()=>{if(UNDO?.sync)undoSave({...UNDO,sync:null})}; // a device that left the family keeps no family code in its Undo copy
+
 /* ---------- family sync (end-to-end encrypted) ---------- */
 const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
 let SY=null;try{SY=JSON.parse(localStorage.getItem('pr68-hq1sync')||'null')}catch(e){}
@@ -3036,7 +3044,7 @@ async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navig
   try{const K=await keys(SY);let ok=false;
     for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw new Error('family data not found on the server')}
       const mine=snap(),merged=r?merge(mine,r.data):merge(mine,mine);
-      if(r)adopt(r.data);
+      if(r){const was=String(st().pin);adopt(r.data);if(String(st().pin)!==was)lockNow('The parent PIN was changed on another device.')}
       if(r&&stable(merged)===stable(merge(r.data,r.data))){ok=true;break}
       const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
     if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
@@ -3064,9 +3072,9 @@ async function syncAction(a){
   if(a==='syncShow'){SYS.show=!SYS.show;render()}
   if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
   if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-  if(a==='syncLeave'){SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
+  if(a==='syncLeave'){SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
   if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
-    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
+    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
 }
 async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
   try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}
