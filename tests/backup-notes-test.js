@@ -16,7 +16,7 @@ const base=(x={})=>({settings:{name:'Alex',pin:'1234',updatedAt:1,...x.settings}
  async function dev(seed,o={}){const c=await b.newContext({...devices['iPad Pro 11'],permissions:['clipboard-read','clipboard-write'],timezoneId:o.tz||'America/Chicago'});
   await c.route('https://tjzxrhsruhgssqzztpfk.supabase.co/**',async r=>{const fn=r.request().url().split('/').pop();try{await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(rpc(fn,JSON.parse(r.request().postData())))})}catch(e){await r.fulfill({status:400,contentType:'application/json',body:'{}'})}});
   await c.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,body:''}));
-  await c.addInitScript(([s,k])=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(!localStorage.getItem('seeded')){localStorage.setItem('hq1',JSON.stringify(s));if(k)localStorage.setItem('hq1kid',k);localStorage.setItem('hq1tour','1');localStorage.setItem('seeded','1')}},[seed,o.kid||null]);
+  await c.addInitScript(([s,k])=>{navigator.clipboard.writeText=async t=>{window.__clip=t};/* pages here run side by side and would share one clipboard */Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(!localStorage.getItem('seeded')){localStorage.setItem('hq1',JSON.stringify(s));if(k)localStorage.setItem('hq1kid',k);localStorage.setItem('hq1tour','1');localStorage.setItem('seeded','1')}},[seed,o.kid||null]);
   const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(o.time)await p.clock.install({time:o.time});await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(700);
   p.S=()=>p.evaluate(()=>JSON.parse(localStorage.hq1));p.tab=t=>p.click(`#tabs button[data-t=${t}]`);
   p.unlock=async()=>{await p.tab('parent');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(200)}};
@@ -29,7 +29,7 @@ const base=(x={})=>({settings:{name:'Alex',pin:'1234',updatedAt:1,...x.settings}
  const rc={on:true,goals:[{id:'g1',t:'Raised hand',p:5}]},young=()=>base({settings:{updatedAt:0}});
  const W=(x={})=>({type:'opinion',step:'draft',dump:'my essay idea',plan:{},draft:{},checks:{},part:0,at:Date.now(),bk:1,...x}),RD=(x={})=>({text:'First part.\n\nSecond part.',size:'p1',self:false,i:1,qs:['Who?'],recaps:['my note'],at:Date.now(),bk:1,...x});
  const put=(p,o)=>p.evaluate(o=>{for(const k in o)localStorage.setItem(k,JSON.stringify(o[k]))},o),get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),k);
- const copy=async p=>{await p.sub('family');await p.click('[data-a=backup]');await p.waitForTimeout(200);return p.evaluate(()=>navigator.clipboard.readText())};
+ const copy=async p=>{await p.sub('family');await p.click('[data-a=backup]');await p.waitForTimeout(200);return p.evaluate(()=>window.__clip)};
  const rest=async(p,c,...v)=>{await p.sub('family');await p.fill('#restIn',typeof c==='string'?c:JSON.stringify(c));await p.click('#restF button');for(const x of v)await p.click(`#askDlg [data-v=${x}]`);await p.waitForTimeout(300)};
  const eng=async(p,e)=>{await p.tab('help');await p.click('.hSub [data-h=english]');if(await p.$(`[data-e=${e}]`))await p.click(`[data-e=${e}]`);await p.waitForTimeout(150)},txt=p=>p.textContent('#main');
  const parts={
