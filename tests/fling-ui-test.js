@@ -1,6 +1,6 @@
-// Far Flung in a browser at iPad and phone size: launch, steer, flap, results, and the homework gate, first with made-up homework and then with quests done in the real app. Run: node tests/fling-ui-test.js [play|gate|app|tab|sizes], or with no name for all of it
+// Far Flung in a browser at iPad and phone size: launch, steer, flap, results, and the homework gate, first with made-up homework and then with quests done in the real app. Run: node tests/fling-ui-test.js [play|gate|app|tab|pass|sizes], or with no name for all of it
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const pickSub=require('./pick-subject.js');
-const root=path.resolve(__dirname,'..'),PART=process.argv[2],PORT=8871+['play','gate','app','sizes','tab'].indexOf(PART),U=`http://localhost:${PORT}`;
+const root=path.resolve(__dirname,'..'),PART=process.argv[2],PORT=8871+['play','gate','app','sizes','tab','pass'].indexOf(PART),U=`http://localhost:${PORT}`;
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0].replace(/^\/preview\/pr-\d+/,'');if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'}[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))}).listen(PORT);
 const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'  -> '+JSON.stringify(i)));ok?pass++:fail++};
 (async()=>{const b=await chromium.launch(),errs=[],outside=[];
@@ -59,13 +59,37 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  check('the app behind it cannot be reached',await app.evaluate(()=>document.querySelector('#ov').inert));
  await g.evaluate(()=>{GAME.tap();GAME.tap();for(let i=0;i<40;i++)GAME.advance(1/60)});await app.evaluate(()=>{window.__skip=4*60000+3000});await app.waitForTimeout(1300);await g.evaluate(()=>GAME.checkGate());
  check('the real timer ending stops the game',/Break's over/.test(await g.textContent('#cardT'))&&/Science: 2/.test(await g.textContent('#cardL')),await g.textContent('#cardT'));
- await g.click('#cardB button:last-child');await app.waitForTimeout(300);check('leaving it lands on the next step of the homework',await app.isHidden('#gameBox')&&/Break's over/.test(await T('#ovIn'))&&!await app.$('#gameBox iframe')&&!await app.evaluate(()=>document.querySelector('#ov').inert));
+ await g.click('#cardB button:has-text("homework now")');await app.waitForTimeout(300);check('leaving it lands on the next step of the homework',await app.isHidden('#gameBox')&&/Break's over/.test(await T('#ovIn'))&&!await app.$('#gameBox iframe')&&!await app.evaluate(()=>document.querySelector('#ov').inert));
  await app.click('#tx');await tabTo('break');check('and the tab is shut again',/Break's over/.test(await T('#brkCard'))&&!await app.$('[data-a=play]'),await T('#brkCard'));
  await tabTo('quests');await sprint();await app.click('#tx');await tabTo('break');check('one more sprint opens it again',await app.isVisible('[data-a=play]'));
  await app.click('[data-a=play]');g=await game();await g.click('#exit');await app.waitForTimeout(200);check('Leave game comes back to the tab',await app.isVisible('#brkCard'));
  await app.evaluate(()=>{const S=HQGAME.save();S.settings={...S.settings,play:0};document.querySelector('#tabs [data-t=break]').click()});check('a parent can turn games off',/Games are off/.test(await T('#brkCard'))&&!await app.$('[data-a=play]'));
  if(process.env.SHOT){await app.evaluate(()=>{const S=HQGAME.save();S.settings={...S.settings,play:20};document.querySelector('#tabs [data-t=break]').click()});for(const [w,h] of [[1180,820],[820,1180],[390,760]]){await app.setViewportSize({width:w,height:h});await app.waitForTimeout(400);await app.screenshot({path:`/tmp/t${w}.png`})}}
  for(const w of [820,390,320]){await app.setViewportSize({width:w,height:760});check(`six tabs fit at ${w} px`,await app.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#tabs button')].every(b=>{const r=b.getBoundingClientRect(),n=document.querySelector('#tabs');return r.right<=innerWidth+1||n.scrollWidth>n.clientWidth})))}
+ }
+ // a parent's override with the PIN, in the app and from inside the game
+ if(part('pass')){const r=await ctx(820,1180);await r.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{get:()=>true});if(/fling/.test(location.pathname))window.requestAnimationFrame=()=>0;const D=Date.now,R=Date;window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now())}};R.now=Date.now=()=>D()+(+localStorage.__skip||0)});await r.route(/\?time=/,x=>x.abort());
+ const app=await r.newPage();app.on('pageerror',e=>errs.push('pass: '+e.message));await app.goto(U+'/');await app.waitForTimeout(700);
+ const T=s=>app.textContent(s),toBreak=()=>app.click('#tabs [data-t=break]'),pin=async v=>{await app.fill('#pinIn',v);await app.click('#pinOk');await app.waitForTimeout(250)},game=async()=>{await app.waitForFunction(()=>document.querySelector('#gameBox iframe')?.contentWindow?.GAME);return app.frames().find(f=>/fling/.test(f.url()))},canPlay=()=>app.isVisible('[data-a=play]');
+ await toBreak();check('locked before homework, with a parent button',!await canPlay()&&await app.isVisible('[data-a=pass]'));
+ await app.click('[data-a=pass]');await pin('9999');check('a wrong PIN lifts nothing',/Wrong PIN/.test(await T('#pinErr'))&&await app.evaluate(()=>JSON.parse(localStorage.hq1pinlock).fails)===1);
+ for(let i=0;i<4;i++)await pin('9999');check('five wrong PINs start the same wait as everywhere',/Try again in/.test(await T('#pinErr'))&&await app.isDisabled('#pinIn'));await app.click('#pinNo');check('cancel leaves it locked',!await canPlay());
+ await app.evaluate(()=>localStorage.removeItem('hq1pinlock'));await app.click('[data-a=pass]');await pin('1234');check('the right PIN opens it with no homework done',await canPlay()&&/lifted the limits/.test(await T('#brkCard')));
+ await app.click('[data-a=play]');let g=await game();check('the game shows no limits',await g.evaluate(()=>GAME.G.gate)==='open'&&/No limits today/.test(await g.textContent('#time')));
+ await g.evaluate(()=>{for(let i=0;i<25*60;i++)GAME.clock(1);GAME.checkGate()});check('25 minutes later it is still open',await g.evaluate(()=>GAME.G.gate)==='open');await g.click('#exit');await app.waitForTimeout(200);
+ await app.click('#tabs [data-t=progress]');check('it is in Today\'s log',/lifted the game limits/.test(await T('.log')));await toBreak();
+ await app.reload();await app.waitForTimeout(700);await toBreak();check('it is kept after a reload',await canPlay());
+ await app.evaluate(()=>{localStorage.__skip=864e5});await app.reload();await app.waitForTimeout(700);await toBreak();check('the next day it is locked again',!await canPlay()&&/Homework first/.test(await T('#brkCard')));
+ await app.evaluate(()=>{localStorage.__skip=60000});await app.reload();await app.waitForTimeout(900);await toBreak();check('setting the clock back does not bring it back',!await canPlay(),await T('#brkCard'));
+ await app.click('[data-a=pass]');await pin('1234');await app.click('[data-a=unpass]');await pin('1234');check('a parent can put the limits back',!await canPlay());
+ // from inside the game: the day's minutes run out in play
+ await app.evaluate(()=>{const S=HQGAME.save(),n=Date.now(),k=LIMITS.dayKey(n);S.days={...S.days,[k]:{...S.days[k],key:k,events:S.days[k]?.events||[],quests:[{id:'a',subject:'Math',task:'x',chunks:1,done:1,sprints:[{at:n}]}]}};localStorage.fling1=JSON.stringify({k0:{best:9,day:k,played:19*60000}})});
+ await toBreak();await app.click('[data-a=play]');g=await game();await g.evaluate(()=>{for(let i=0;i<70;i++)GAME.clock(1);GAME.checkGate()});const btn=()=>g.click('#cardB button:has-text("Parent")');
+ check('time is up in the game, with a parent button',/all the play time/.test(await g.textContent('#cardT'))&&/Parent/.test(await g.textContent('#cardB')));
+ await btn();check('the PIN box opens over the game',await app.isEnabled('#pinIn')&&await app.evaluate(()=>{const r=document.querySelector('#pinIn').getBoundingClientRect();return document.elementFromPoint(r.x+9,r.y+9)?.id==='pinIn'}));
+ await app.click('#pinNo');await app.waitForTimeout(200);check('cancel brings the card back',await g.isVisible('#card')&&await g.evaluate(()=>GAME.G.gate)==='ask');
+ await btn();await pin('1234');check('the right PIN lets play go on',!await g.isVisible('#card')&&await g.evaluate(()=>GAME.G.gate==='open'&&!GAME.G.pause)&&/No limits/.test(await g.textContent('#time')));
+ if(process.env.SHOT){await g.click('#exit');await app.waitForTimeout(300);await app.screenshot({path:'/tmp/p1.png'});await app.click('[data-a=unpass]');await app.waitForTimeout(200);await pin('1234');await app.waitForTimeout(3500);await app.screenshot({path:'/tmp/p2.png'});await app.click('[data-a=pass]');await app.waitForTimeout(300);await app.screenshot({path:'/tmp/p3.png'})}
  }
  // phones and tablets
  if(part('sizes'))for(const [w,h,n] of [[390,760,'phone'],[844,390,'phone sideways'],[820,1180,'iPad upright'],[1180,820,'iPad'],[320,568,'small phone']]){const c2=await ctx(w,h),q=await open(c2),bad=[];
