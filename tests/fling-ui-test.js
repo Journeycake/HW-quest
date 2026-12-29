@@ -9,6 +9,7 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  const G=(p,k)=>p.evaluate(k=>GAME.G[k],k),step=(p,t)=>p.evaluate(t=>{for(let i=0;i<t*60;i++)GAME.advance(1/60);GAME.render(1/60)},t);
  const end=p=>p.evaluate(()=>{let n=0;while(GAME.G.phase!=='card'&&n++<20000)GAME.advance(1/60);GAME.render(1/60);return GAME.G.last}),txt=(p,s)=>p.textContent(s),shown=(p,s)=>p.isVisible(s);
  if(part('play')){const c=await ctx(1180,820),p=await open(c);
+ check('the shop button shows the credits from the start',/500/.test(await txt(p,'#shopB')),await txt(p,'#shopB'));
  check('opens ready to aim, with the test menu on',await G(p,'phase')==='aim'&&await shown(p,'#test'));
  await step(p,1);await p.click('#go');check('the first tap sets the angle',await G(p,'phase')==='power');const a=await G(p,'angle');await step(p,.8);await p.touchscreen.tap(700,400);check('a tap on the picture launches, with the angle kept',await G(p,'phase')==='swing'&&await G(p,'angle')===a);
  await step(p,.6);check('he is flying',await G(p,'phase')==='fly'&&await shown(p,'#flap'));
