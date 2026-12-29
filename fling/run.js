@@ -23,6 +23,18 @@ const BOOST=['spring','spring','bomb','bomb','trampoline','fan','dynamite','cann
 //   slip: how much of a slow-down's width still catches Pip. kicks: slow-downs Boots kicks out of his way in one flight. flaps: Major's extra flaps, flap: how strong his flaps are.
 
 const PERK={scrap:{hops:[[4.6,5],[3.6,4]]},noodle:{reach:.75},mop:{},dumpling:{k:{roll:.998,give:.5}},duchess:{glide:3,k:{chute:.5,brisk:60}},zip:{pull:12},pip:{slip:.75},boots:{kicks:1,k:{grab:0,give:.8,toe:0}},major:{flaps:1,flap:1.35,k:{puffs:null}}};
+// The quirk upgrades: what a bird's quirk becomes after n of the shop's five steps. Step 0 is PERK as it stands
+const MORE={
+ scrap:(p,n)=>({...p,hops:[...p.hops,...Array(Math.ceil(n/2)).fill([3.6,4])].map(h=>h.map(v=>v*(1+.08*n)))}),
+ noodle:(p,n)=>({...p,reach:p.reach+.183*n}),
+ mop:(p,n)=>({...p,k:{boing:.76+.028*n,drag:.2-.02*n}}),
+ dumpling:(p,n)=>({...p,k:{...p.k,roll:.998+.0003*n,give:.5+.05*n}}),
+ duchess:(p,n)=>({...p,glide:p.glide+.2*n,k:{...p.k,chute:.5+.045*n}}),
+ zip:(p,n)=>({...p,pull:p.pull+4*n}),
+ pip:(p,n)=>({...p,slip:p.slip-.07*n}),
+ boots:(p,n)=>({...p,kicks:p.kicks+n}),
+ major:(p,n)=>({...p,flap:p.flap+.18*n})};
+const perkOf=(who,gear)=>{const n=gear&&gear['q_'+who]||0;return n&&MORE[who]?MORE[who](PERK[who],n):PERK[who]||{}};
 const DIVE=30; // how hard Duchess drops while she dives, on top of gravity
 const FLAPS=3,FLAP={up:8.5,go:3.5},STEER={push:20,top:9};
 
@@ -42,8 +54,8 @@ const LEVEL={id:'fling',solids:[[-60,-9,-60,1e6,0,60,'grass']],cork:[],nest:[0,-
 const SPEED=(power,gear)=>(14+15*power)*Math.sqrt(1+.25*(gear&&gear.power||0));
 const ANGLES=gear=>{const n=gear&&gear.angle||0;return [20-n,65+n]};
 function Run(seed,angle,power,who,gear){Sim.call(this,LEVEL,[],0,angle,power,who);
- this.course=typeof seed==='object'?seed:course(seed);this.used=new Map();this.steer=0;this.flaps=FLAPS;this.inside=new Set();this.held=null;this.soot=0;this.boosts=0;this.hopsLeft=(PERK[who]&&PERK[who].hops||[]).slice();this.best=0;this.lowT=0;
- const P=this.perk=PERK[who]||{};this.k={...this.k,...P.k};this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
+ this.course=typeof seed==='object'?seed:course(seed);this.used=new Map();this.steer=0;this.flaps=FLAPS;this.inside=new Set();this.held=null;this.soot=0;this.boosts=0;this.best=0;this.lowT=0;
+ const P=this.perk=perkOf(who,gear);this.hopsLeft=(P.hops||[]).slice();this.k={...this.k,...P.k};this.boing=this.k.boing;this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
  // the spoon throws harder here than in the puzzle game
  const a=angle*Math.PI/180,v=SPEED(power,gear),was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
 Run.prototype=Object.create(Sim.prototype);
@@ -102,6 +114,6 @@ const MARKS=[
  {ft:882,name:'Titanic',as:'the Titanic was long'},{ft:1250,name:'Empire State Building',as:'the Empire State Building is tall, up to its roof'},{ft:2717,name:'Burj Khalifa',as:'the Burj Khalifa, the tallest building in the world, is tall'},
  {ft:4200,name:'Golden Gate Bridge',as:'the Golden Gate Bridge stretches between its towers'},{ft:5280,name:'One mile',as:'one whole mile'}];
 const passed=ft=>MARKS.filter(m=>m.ft<=ft).pop()||null,ahead=ft=>MARKS.find(m=>m.ft>ft)||null;
-const api={Run,THINGS,PERK,MARKS,FLAPS,SPEED,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
+const api={Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
 if(typeof module!=='undefined')module.exports=api;else root.FLING=api;
 })(this);

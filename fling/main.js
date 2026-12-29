@@ -24,7 +24,7 @@ const PRETEND={
  done:['Homework done today',n=>[[q('Math',2,2,n)]]],break1:['On a break, 1 minute left',n=>[[q('Math',2,2,n-3*MIN),q('Reading',0,2),q('Science',1,3,n-3*MIN)]]],
  first:['First quest ever, on a break',n=>[[q('Math',1,3,n)],true]],late:['1 minute of play left today',n=>[[q('Math',2,2,n)],false,19*MIN]],captain:['Level 6 (Captain) reached',n=>[[q('Math',2,2,n)]]],none:['No homework done yet',n=>[[q('Math',0,2),q('Reading',0,1)]]],real:['Use this test copy\'s real quests',null]};
 let pretend=TEST?'done':'real',fake=null;
-function setPretend(k){pretend=k;const n=Date.now(),f=PRETEND[k][1];fake=null;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};G.played=played||0}else G.played=kept(mine,kid,n).played;$('#shop').hidden=true;G.fakeW=fake?{credits:200,own:{},captain:k==='captain'}:null;G.lastOne=false;G.pause=false;G.shown=null;G.openOnce=G.told=false;$('#card').hidden=true;checkGate();if(G.gate==='open'&&G.phase==='card')ready()}
+function setPretend(k){pretend=k;const n=Date.now(),f=PRETEND[k][1];fake=null;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};G.played=played||0}else G.played=kept(mine,kid,n).played;$('#shop').hidden=true;G.fakeW=fake?{credits:500,own:{},captain:k==='captain'}:null;G.lastOne=false;G.pause=false;G.shown=null;G.openOnce=G.told=false;$('#card').hidden=true;checkGate();if(G.gate==='open'&&G.phase==='card')ready()}
 let now={open:true,todo:[],left:0,until:0};
 function checkGate(){const t=Date.now(),day=dayKey(t);if(G.day!==day){G.day=day;if(!fake)G.played=kept(mine,kid,Date.now()).played}
  const look=()=>fake?status(fake,'k0',t,G.played):HOST?status(HOST.save(),HOST.kid(),t,G.played,HOST.timer(),HOST.real()):status(read(NS+'hq1'),raw(NS+'hq1kid'),t,G.played);now=look();
@@ -57,12 +57,14 @@ function closeShop(){$('#shop').hidden=true;G.pause=false;ready()}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function shopList(){const w=wallet(),wait=w.wait||0;$('#shopN').textContent=credits(w.credits);
  $('#shopP').textContent=(wait?`${wait} finished quest${wait>1?'s are':' is'} waiting for a grown-up to check. `:'')+`Each quest a grown-up confirms earns ${credits(w.rate||SHOP.CREDITS)}.`;
- const row=(g,name,text,n,max,price,note)=>{const r=el('div','item'),d=el('div'),h=el('b','',name);r.dataset.g=g;if(BIRDS.includes(g)){const i=el('i',g);h.prepend(i)}d.append(h,el('span','',text));if(max>1){const s=el('span','steps');s.setAttribute('role','img');s.setAttribute('aria-label',`${n} of ${max} bought`);for(let i=0;i<max;i++)s.append(el('i',i<n?'on':''));d.append(s)}r.append(d);
+ const row=(g,name,text,n,max,price,note)=>{const r=el('div','item'),d=el('div'),h=el('b','',name);r.dataset.g=g;const who=g.replace('q_','');if(BIRDS.includes(who)){const i=el('i',who);h.prepend(i)}d.append(h,el('span','',text));if(max>1){const s=el('span','steps');s.setAttribute('role','img');s.setAttribute('aria-label',`${n} of ${max} bought`);for(let i=0;i<max;i++)s.append(el('i',i<n?'on':''));d.append(s)}r.append(d);
   if(price===null)r.append(el('em','',note));else{const b=el('button',w.credits>=price?'main':'',credits(price));b.disabled=w.credits<price||!G.fakeW&&!HOST;b.setAttribute('aria-label',`Buy ${name} for ${credits(price)}`);b.onclick=()=>{wake();if(!buy(g))return shopList();NOISE.best();say(`${name} bought. ${credits(wallet().credits)} left.`);shopList();const again=$(`#shop [data-g=${g}] button:not(:disabled)`)||$('#shopX');again.focus({preventScroll:true})};
    const s=el('div','buy');s.append(b);if(w.credits<price)s.append(el('small','',`${num(price-w.credits)} more to go`));r.append(s)}return r};
- const out=[el('h2','','Upgrades for every bird')];for(const [g,o] of Object.entries(SHOP.ITEMS))if(!o.bird){const n=SHOP.has(w,g),p=SHOP.price(w,g);out.push(row(g,o.name,p===null?o.now(n):`${o.now(n)}. Next: ${o.next(n+1)}`,n,o.cost.length,p,'All bought'))}
+ const step=(g,o)=>{const n=SHOP.has(w,g),p=SHOP.price(w,g);return row(g,o.name,p===null?o.now(n):`${o.now(n)}. Next: ${o.next(n+1)}`,n,o.cost.length,p,'All bought')};
+ const out=[el('h2','','Upgrades for every bird')];for(const [g,o] of Object.entries(SHOP.ITEMS))if(!o.bird&&!o.for)out.push(step(g,o));
  out.push(el('h2','','Birds'));for(const [g,o] of Object.entries(SHOP.ITEMS))if(o.bird)out.push(row(g,o.name,QUIRK[g],SHOP.has(w,g),1,SHOP.price(w,g),'Yours'));
- out.push(row('major',BODY.major.name,QUIRK.major,0,1,null,w.captain?'Yours':'Reach Level 6'));$('#shopL').replaceChildren(...out)}
+ out.push(row('major',BODY.major.name,QUIRK.major,0,1,null,w.captain?'Yours':'Reach Level 6'));
+ out.push(el('h2','','Quirk upgrades'));if(BIRDS.some(b=>!SHOP.canFly(w,b)))out.push(el('p','','Each bird you unlock adds his own quirk here.'));for(const [g,o] of Object.entries(SHOP.ITEMS))if(o.for&&SHOP.canFly(w,o.for))out.push(step(g,o));$('#shopL').replaceChildren(...out)}
 
 function tap(){if(G.pause||!$('#card').hidden)return;wake();
  if(G.phase==='aim'){ACT.stop();G.bubble=null;G.phase='power';G.t0=G.t;NOISE.click();hud()}
@@ -88,10 +90,12 @@ function remark(k,odds,secs){if(G.t-G.said<1.8||Math.random()>odds)return;G.bubb
 function hud(){const air=G.phase==='fly',aim=G.phase==='aim'||G.phase==='power';document.body.dataset.mode=air?'fly':aim?'aim':'still';
  $('#flock').hidden=G.phase!=='aim';$('#go').hidden=!aim;$('#go').textContent=G.phase==='power'?'Launch!':'Set the angle';$('#dial').hidden=!aim&&G.phase!=='swing';$('#pw').hidden=G.phase==='aim'||!aim&&G.phase!=='swing';$('#fly').hidden=!air;
  $('#hint').hidden=!aim;$('#hint').textContent=G.phase==='power'?'Tap again when the bar is full.':'Tap when the angle looks good.';
- document.querySelectorAll('#flock [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===G.bird));flockLocks();$('#shopB').hidden=G.phase!=='aim'||G.gate!=='open';price$($('#shopB small'),wallet().credits);$('#quirk').textContent=QUIRK[G.bird];$('#dive').hidden=G.bird!=='duchess';$('#best').textContent=bestOf()?'Best '+num(bestOf())+' ft':'No best yet';score()}
+ document.querySelectorAll('#flock [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===G.bird));flockLocks();$('#shopB').hidden=G.phase!=='aim'||G.gate!=='open';price$($('#shopB small'),wallet().credits);$('#quirk').textContent=quirkOf(G.bird);$('#dive').hidden=G.bird!=='duchess';$('#best').textContent=bestOf()?'Best '+num(bestOf())+' ft':'No best yet';score()}
 let shownFt=-1,shownFl=-1;function score(){const ft=G.run?G.run.feet():0,fl=G.run?G.run.flaps:FLAPS+(PERK[G.bird].flaps||0)+(gear().flaps||0);if(ft!==shownFt){shownFt=ft;$('#ft').textContent=num(ft)}if(fl!==shownFl){shownFl=fl;$('#flap').disabled=!fl;$('#flapN').textContent=fl;$('#flap').setAttribute('aria-label',`Flap, ${fl} left`)}}
+// once his quirk is upgraded, the line says how strong it is now
+const quirkOf=b=>{const n=SHOP.has({own:G.gear},'q_'+b);return n?SHOP.ITEMS['q_'+b].now(n):QUIRK[b]};
 const QUIRK={scrap:'Stomps on after he stops',noodle:'Long neck reaches boosters',mop:'Bounces higher',dumpling:'Rolls on and on',duchess:'Floats down slowly. Hold Dive to drop',zip:'Pulled to boosters, pushed off slow stuff',pip:'So small he slips past slow stuff',boots:'Kicks the first slow thing out of his way',major:'Stronger flaps, and one extra'};
-for(const k of BIRDS){const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('b');i.className=k;b.className='bird';n.textContent=BODY[k].name;b.append(i,n);b.dataset.b=k;b.onclick=()=>{wake();if(G.phase!=='aim'||G.pause||k===G.bird)return;if(!SHOP.canFly(wallet(),k)){if(G.gate==='open')openShop(k);return}pickBird(k);SND.hello();ACT.reset();say(BODY[k].name+' is in the spoon. '+QUIRK[k]+'.');hud()};$('#flock').append(b)}
+for(const k of BIRDS){const b=document.createElement('button'),i=document.createElement('i'),n=document.createElement('b');i.className=k;b.className='bird';n.textContent=BODY[k].name;b.append(i,n);b.dataset.b=k;b.onclick=()=>{wake();if(G.phase!=='aim'||G.pause||k===G.bird)return;if(!SHOP.canFly(wallet(),k)){if(G.gate==='open')openShop(k);return}pickBird(k);SND.hello();ACT.reset();say(BODY[k].name+' is in the spoon. '+quirkOf(k)+'.');hud()};$('#flock').append(b)}
 function pickBird(k){G.bird=k;G.bubble=null;VIEW.setBird(k);SND.bird(k)}
 // "15 credits", with the word in its own span so that the smallest phones can leave it out
 function price$(s,n){const [a,b]=credits(n).split(' ');s.replaceChildren(a,el('span','',' '+b))}
@@ -168,14 +172,17 @@ function advance(dt){if(G.pause)return;G.t+=dt;G.shake*=Math.pow(.002,dt);G.glow
   score();if(G.run.done)land()}
  else if(G.phase==='end'){G.after-=dt;if(G.after<=0)results()}}
 let noteT=0;function note(t){$('#note').textContent=t;$('#note').hidden=false;noteT=G.t+1.8}
+// Noodle's neck upgrade also shows, less while he waits, so his head stays clear of the bird menu. Only the picture changes: run.js has the reach
+function longNeck(p,k){const N=BODY.noodle.names,a=p[N.indexOf('neck')];return p.map((q,i)=>/^(neck2|neck3|head)$/.test(N[i])?q.map((v,j)=>Math.max(j===1?.25:-1e9,a[j]+(v-a[j])*k)):q)}
 function view(){const k=G.phase==='swing'?G.swing*G.swing:G.run||G.phase==='card'?1:0,sp=spoon(0,G.angle,G.power/100,k),r=G.run;let balls=null,ring=null,rt=0,dots=[];
  if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
+ if(G.bird==='noodle'&&G.gear.q_noodle)balls=longNeck(balls,1+(r?.13:.05)*G.gear.q_noodle);
  if(G.phase==='aim'||G.phase==='power'){const p=spoon(0,G.angle,.7,1).p,a=G.angle*rad,v=SPEED(G.phase==='power'?G.power/100:.7,gear());for(let i=1;i<=18;i++){const t=i*.055;dots.push([p[0]+Math.cos(a)*v*t,p[1]+.5+Math.sin(a)*v*t-5*t*t,0])}}
  return {t:G.t,arm:sp.arm,balls,hidden:!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,kicked:r?r.kicked:null,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}
 function render(dt){VIEW.draw(view(),dt);
  $('#needle').setAttribute('transform',`rotate(${-G.angle} 12 92)`);$('#deg').textContent=Math.round(G.angle)+'°';$('#pwI').style.transform=`scaleX(${G.power/100})`;$('#pwN').textContent=Math.round(G.power)+'%';
  if(noteT&&G.t>noteT){noteT=0;$('#note').hidden=true}
- const b=$('#bub');b.hidden=!G.bubble||!$('#card').hidden||!$('#shop').hidden;if(!b.hidden){b.textContent=G.bubble;const c=G.run?G.run.mid():spoon(0,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+({noodle:2.4,mop:1.7,dumpling:1.7,zip:1.6,pip:1.3}[G.bird]||1.9),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x+14))}px,${Math.max(74,Math.min(cv.clientHeight-60,y-46))}px)`}}
+ const b=$('#bub');b.hidden=!G.bubble||!$('#card').hidden||!$('#shop').hidden;if(!b.hidden){b.textContent=G.bubble;const c=G.run?G.run.mid():spoon(0,G.angle,G.power/100,0).p,[x,y]=VIEW.toScreen([c[0],c[1]+({noodle:2.4,mop:1.7,dumpling:1.7,zip:1.6,pip:1.3}[G.bird]||1.9)+(G.bird==='noodle'?(G.run?.16:.06)*(G.gear.q_noodle||0):0),c[2]]),w=b.offsetWidth;b.style.transform=`translate(${Math.max(10,Math.min(cv.clientWidth-w-10,x+14))}px,${Math.max(74,Math.min(cv.clientHeight-60,y-46))}px)`}}
 let last=0,slow=0,quality=1,gateT=0,keepT=0;
 function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;
  if(real<.2){slow=slow*.97+real*.03;if(slow>.024&&G.t>2&&quality>.55){quality-=.15;slow=.016;VIEW.quality(quality)}}
