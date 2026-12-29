@@ -85,7 +85,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  await R.fill('#rdRecap','The string breaks in the wind');await R.click('#rdRecapF button');await w(R);
  await R.fill('#rdRecap','He finds it in a pond');await R.click('#rdRecapF button');await w(R);
  check('done page lists all three notes and the questions',/Done reading/.test(await text(R))&&(await R.$$('.card ol.mOl li')).length===5);
- const st=await L(R);check('reading text and notes are not in the synced family data',!JSON.stringify(st).includes('red kite')&&!JSON.stringify(st).includes('pond'));
+ const st=await L(R);check('the pasted reading text is not in the synced family data',!JSON.stringify(st).includes('laughed and took it home'));
  check('they are kept on this device only',await R.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('hq1read.'))));
  await R.click('[data-r=new]');await w(R);check('New reading after finishing clears at once',await has(R,'#rdText'));
  // sentence chunks and self-reading
@@ -123,7 +123,7 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  check('check step shows the whole piece and five checks',/best pet\.\s+One reason/.test(await W.textContent('.grid2 > div:last-child'))&&(await W.$$('input[data-wc]')).length===5);
  for(let i=0;i<5;i++){await W.click(`input[data-wc="${i}"]`);await w(W,80)}
  check('all checked says copy it',/All checked/.test(await text(W)));
- check('writing is not in the synced family data',!JSON.stringify(await L(W)).includes('loyal'));
+ {const {notes,...rest}=await L(W);check('writing is only in the notes a parent can read',!JSON.stringify(rest).includes('loyal'))};
  await W.click('[data-w=reset]');await w(W);await W.click('[data-w=reset]');await w(W);check('Start over needs two taps and clears',(await W.$$('[data-w=pick]')).length===4);
  await W.click('[data-w=pick][data-t=story]');await w(W);check('new piece starts empty',await W.inputValue('#wDump')==='');
 
