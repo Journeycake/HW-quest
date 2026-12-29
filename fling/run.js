@@ -50,14 +50,17 @@ function course(seed,more){const kept=new Map();return {seed,at(k){if(k<0)return
  near(x,back,ahead){const o=[];for(let k=Math.floor((x-back)/CHUNK);k<=Math.floor((x+ahead)/CHUNK);k++)for(const t of this.at(k))o.push(t);return o}}}
 
 const LEVEL={id:'fling',solids:[[-60,-9,-60,1e6,0,60,'grass']],cork:[],nest:[0,-900,0],range:0,birds:1,quirks:[]};
-// what the shop's upgrades change. gear: {power,angle,flaps}, the steps bought. Power is counted in distance: +25% carries an undisturbed throw about 25% farther, so the speed grows with its square root
-const SPEED=(power,gear)=>(14+15*power)*Math.sqrt(1+.25*(gear&&gear.power||0));
+// what throws him, and how much farther than the plain catapult. gear.rig names the one in use. The numbers are a little over 3 and 6 to make up for the air: measured, the throws are 3 and 6 times as long
+const RIGS={catapult:1,trebuchet:3.12,cannon:6.6};
+// what the shop's upgrades change. gear: {power,angle,flaps,rig}, the steps bought. Power is counted in distance: +25% carries an undisturbed throw about 25% farther, so the speed grows with its square root.
+// The power steps add the same amount to every rig: a trebuchet with all five throws about 3 + 1.25 times as far
+const SPEED=(power,gear)=>(14+15*power)*Math.sqrt((RIGS[gear&&gear.rig]||1)+.25*(gear&&gear.power||0));
 const ANGLES=gear=>{const n=gear&&gear.angle||0;return [20-n,65+n]};
 function Run(seed,angle,power,who,gear){Sim.call(this,LEVEL,[],0,angle,power,who);
  this.course=typeof seed==='object'?seed:course(seed);this.used=new Map();this.steer=0;this.flaps=FLAPS;this.inside=new Set();this.held=null;this.soot=0;this.boosts=0;this.best=0;this.lowT=0;
  const P=this.perk=perkOf(who,gear);this.hopsLeft=(P.hops||[]).slice();this.k={...this.k,...P.k};this.boing=this.k.boing;this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
  // the spoon throws harder here than in the puzzle game
- const a=angle*Math.PI/180,v=SPEED(power,gear),was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
+ const a=angle*Math.PI/180,v=this.top=SPEED(power,gear),was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
 Run.prototype=Object.create(Sim.prototype);
 Object.assign(Run.prototype,{
  feet(){return Math.max(0,Math.round(this.best*FT))},
@@ -94,7 +97,9 @@ Object.assign(Run.prototype,{
   if(this.perk.glide&&!this.dive&&!low&&this.fallV<-2)for(const q of this.b)q.v[0]+=this.perk.glide*DT;
   // Duchess folds her tail and drops
   if(this.dive&&!low)for(const q of this.b)q.v[1]-=DIVE*DT;
-  v=this.vel();sp=len(v);if(sp>TOP)for(const q of this.b)q.v=mix(q.v,v,TOP/sp-1);
+  // the big rigs throw faster than anything on the course can: that lasts until he first touches something, then the usual top speed is back within a second
+  if(this.used.size||low&&this.t>.5)this.met=true;if(this.met&&this.top>TOP)this.top-=40*DT;
+  v=this.vel();sp=len(v);const top=Math.max(TOP,this.top);if(sp>top)for(const q of this.b)q.v=mix(q.v,v,top/sp-1);
   const k=sp<2&&low?.985:.9998;for(const q of this.b)q.v=[q.v[0]*k,q.v[1]*k,q.v[2]*k];
   c=this.mid();this.best=Math.max(this.best,c[0]);if(this.done)return;
   // once he is only shuffling along the grass, the flight is over
@@ -112,8 +117,9 @@ Run.prototype.constructor=Run;
 const MARKS=[
  {ft:305,name:'Statue of Liberty',as:'the Statue of Liberty is tall'},{ft:481,name:'Great Pyramid',as:'the Great Pyramid was tall when new'},{ft:555,name:'Washington Monument',as:'the Washington Monument is tall'},
  {ft:882,name:'Titanic',as:'the Titanic was long'},{ft:1250,name:'Empire State Building',as:'the Empire State Building is tall, up to its roof'},{ft:2717,name:'Burj Khalifa',as:'the Burj Khalifa, the tallest building in the world, is tall'},
- {ft:4200,name:'Golden Gate Bridge',as:'the Golden Gate Bridge stretches between its towers'},{ft:5280,name:'One mile',as:'one whole mile'}];
+ {ft:4200,name:'Golden Gate Bridge',as:'the Golden Gate Bridge stretches between its towers'},{ft:5280,name:'One mile',as:'one whole mile'},
+ {ft:8981,name:'Whole Golden Gate',as:'the whole Golden Gate Bridge is long, end to end'},{ft:12388,name:'Mount Fuji',as:'Mount Fuji, the highest mountain in Japan, is tall'},{ft:19341,name:'Kilimanjaro',as:'Mount Kilimanjaro, the highest mountain in Africa, is tall'}];
 const passed=ft=>MARKS.filter(m=>m.ft<=ft).pop()||null,ahead=ft=>MARKS.find(m=>m.ft>ft)||null;
-const api={Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
+const api={Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,RIGS,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
 if(typeof module!=='undefined')module.exports=api;else root.FLING=api;
 })(this);

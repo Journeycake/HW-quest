@@ -41,6 +41,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #dial output,#pw output{font-size:24px;font-weight:800;color:var(--butter);min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
 #pw{display:flex;align-items:center;gap:8px;background:#2a2140d9;border-radius:18px;padding:12px 14px;height:94px}
 #pw>div{width:min(260px,34vw);height:30px;border-radius:15px;background:#15102a;overflow:hidden}#pwI{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#3d9c98,#ffdc7c 65%,#ff6f59)}
+#rig{pointer-events:auto;height:94px;border-radius:18px;line-height:1.2}#rig b,#rig small{display:block}#rig b{font-size:20px;color:var(--butter)}#rig small{font-size:14px}
 #hint{margin:0;background:#2a2140b8;border-radius:12px;padding:3px 14px}
 #go{pointer-events:auto;background:var(--coral);color:#2a0d12;font-size:26px;font-weight:800;min-width:230px;min-height:66px;border-radius:20px}
 #fly button{position:absolute;bottom:var(--b);width:92px;height:92px;border-radius:28px;font-size:34px;font-weight:800;padding:0;touch-action:none}
@@ -68,7 +69,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px){#flock{width:auto;grid-template-columns:repeat(5,1fr);gap:5px;left:var(--l);right:var(--r);top:calc(var(--t) + 168px)}#flock button{min-height:50px;padding:4px 0;gap:1px}#flock i{width:20px;height:20px;border-top-width:6px}#flock b{font-size:13px}#flock small,#flock #shopB small{font-size:12px}#flock #shopB{grid-column:auto;display:grid;gap:1px}#shop>div{padding:0 16px 16px}.steps i{width:16px}#quirk{font-size:14px;padding:3px 8px}#score b{font-size:32px}#score{padding:4px 12px 6px}#right{max-width:58%;gap:6px}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#note{font-size:22px}#bub{font-size:18px}#gauges{gap:6px}#pw>div{width:26vw}#fly button{width:78px;height:78px}#fly #right-b{left:calc(var(--l) + 88px)}#fly #flap{width:112px;height:92px;font-size:24px}#fly #dive{width:112px;height:60px;bottom:calc(var(--b) + 102px)}#card>div{padding:18px 20px}#card h1{font-size:30px}}
 @media(max-width:380px){#flock small span{display:none}#gauges{gap:4px}#dial,#pw{padding-left:8px;padding-right:8px}#dial svg{width:52px}#dial output,#pw output{font-size:19px;min-width:44px}#pw>div{width:22vw}}
-@media(max-height:500px){#score b{font-size:30px}#flock{top:calc(var(--t) + 70px);gap:5px;width:214px;right:auto;grid-template-columns:repeat(3,1fr)}#flock button{min-height:48px;padding:2px 0;gap:1px}#flock i{width:18px;height:18px;border-top-width:6px}#flock b{font-size:13px}#flock small,#flock #shopB small{font-size:12px}#flock #shopB{grid-column:1/-1;display:flex;gap:6px}#quirk{font-size:13px;padding:3px 6px}#bottom{gap:6px;left:230px}#hint{display:none}#gauges{gap:8px}#dial,#pw{padding:4px 10px;height:64px}#dial svg{height:54px;width:60px}#go{min-height:52px;font-size:21px}#fly button{width:80px;height:80px}#fly #right-b{left:calc(var(--l) + 90px)}#fly #flap{height:84px}#fly #dive{height:56px;bottom:calc(var(--b) + 92px)}#card>div{padding:14px 22px}#card h1{font-size:27px}#card p{margin-bottom:8px;font-size:16px}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}}
+@media(max-height:500px){#score b{font-size:30px}#flock{top:calc(var(--t) + 70px);gap:5px;width:214px;right:auto;grid-template-columns:repeat(3,1fr)}#flock button{min-height:48px;padding:2px 0;gap:1px}#flock i{width:18px;height:18px;border-top-width:6px}#flock b{font-size:13px}#flock small,#flock #shopB small{font-size:12px}#flock #shopB{grid-column:1/-1;display:flex;gap:6px}#quirk{font-size:13px;padding:3px 6px}#bottom{gap:6px;left:230px}#hint{display:none}#gauges{gap:8px}#dial,#pw,#rig{padding:4px 10px;height:64px}#dial svg{height:54px;width:60px}#go{min-height:52px;font-size:21px}#fly button{width:80px;height:80px}#fly #right-b{left:calc(var(--l) + 90px)}#fly #flap{height:84px}#fly #dive{height:56px;bottom:calc(var(--b) + 92px)}#card>div{padding:14px 22px}#card h1{font-size:27px}#card p{margin-bottom:8px;font-size:16px}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body data-mode="aim">
@@ -82,6 +83,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <p id="hint"></p>
     <div id="gauges">
       <div id="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 92 L87.2 64.6 A80 80 0 0 0 45.8 19.5 Z" fill="#ffdc7c" opacity=".28"/><path d="M12 92 H92 M12 92 V12" stroke="#fff6dc" stroke-width="3" opacity=".5"/><g id="needle"><path d="M12 92 H90" stroke="#ff6f59" stroke-width="8" stroke-linecap="round"/></g><circle cx="12" cy="92" r="7" fill="#fff6dc"/></svg><output id="deg"></output></div>
+      <button id="rig" hidden><b id="rigN"></b><small>Tap to change</small></button>
       <div id="pw" hidden><div><i id="pwI"></i></div><output id="pwN"></output></div>
     </div>
     <button id="go">Set the angle</button>
@@ -95,7 +97,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="say" class="sr" aria-live="polite"></div>
 <script src="../game/sim.js?v=28"></script>
 <script src="../game/sounds.js?v=28"></script><script src="../game/sound.js?v=28"></script>
-<script src="run.js?v=7"></script><script src="shop.js?v=2"></script><script src="limits.js?v=4"></script><script src="lines.js?v=5"></script><script src="noise.js?v=2"></script>
-<script type="module" src="main.js?v=7"></script>
+<script src="run.js?v=8"></script><script src="shop.js?v=4"></script><script src="limits.js?v=4"></script><script src="lines.js?v=5"></script><script src="noise.js?v=2"></script>
+<script type="module" src="main.js?v=8"></script>
 </body>
 </html>

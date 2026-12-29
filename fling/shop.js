@@ -11,6 +11,7 @@ const ITEMS={
  angle:{name:'Wider angles',cost:[1,2,3,4,5,6,7],now:n=>`Angles from ${20-n}° to ${65+n}°`,next:n=>`${20-n}° to ${65+n}°`},
  flaps:{name:'More flaps',cost:[3,6,9,12],now:n=>`${3+n} flaps in each flight`,next:n=>`${3+n} flaps in each flight`},
  boosts:{name:'More boosters',cost:[4,8,12],now:n=>n?`${n*10}% more boosters on the course`:'Normal number of boosters',next:n=>`${n*10}% more boosters`},
+ trebuchet:{name:'Trebuchet',rig:true,cost:[30],now:()=>'Throws 3 times as far as the catapult'},cannon:{name:'Cannon',rig:true,cost:[75],now:()=>'Shoots 6 times as far as the catapult'},
  zip:{name:'Zip',bird:true,cost:[6]},pip:{name:'Pip',bird:true,cost:[9]},boots:{name:'Boots',bird:true,cost:[12]},dumpling:{name:'Dumpling',bird:true,cost:[15]},duchess:{name:'Duchess',bird:true,cost:[18]}};
 // each bird's own quirk, sold once he is his. The numbers in the texts are the ones in MORE in run.js (fling-shop-test.js checks them)
 const QCOST=[1,2,4,8,16],quirk=(b,name,now)=>{ITEMS['q_'+b]={name:b[0].toUpperCase()+b.slice(1)+': '+name,for:b,cost:QCOST,now,next:now}};
@@ -37,9 +38,12 @@ const has=(w,g)=>w.own[g]||0;
 // the price of the next step, or null when there is none left
 const price=(w,g)=>Object.hasOwn(ITEMS,g)&&has(w,g)<ITEMS[g].cost.length?ITEMS[g].cost[has(w,g)]:null;
 const canBuy=(w,g)=>{const p=price(w,g);return p!==null&&w.credits>=p&&(!ITEMS[g].for||canFly(w,ITEMS[g].for))};
+// what throws him: the one he picked, if it is his
+const rigOf=(w,want)=>ITEMS[want]&&ITEMS[want].rig&&has(w,want)?want:'catapult';
+const rigs=w=>['catapult',...Object.keys(ITEMS).filter(g=>ITEMS[g].rig&&has(w,g))];
 const canFly=(w,b)=>FREE.includes(b)||(b===EARNED?w.captain:has(w,b)>0);
 // what goes in Today's log
 const label=(g,l)=>'Far Flung: '+(ITEMS[g].bird?ITEMS[g].name+' joined':ITEMS[g].name+(ITEMS[g].cost.length>1?' '+l:''));
-const api={ITEMS,FREE,EARNED,CREDITS,CAPTAIN,wallet,has,price,canBuy,canFly,label};
+const api={ITEMS,FREE,EARNED,CREDITS,CAPTAIN,wallet,has,price,canBuy,canFly,rigOf,rigs,label};
 if(typeof module!=='undefined')module.exports=api;else root.SHOP=api;
 })(this);

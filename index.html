@@ -332,7 +332,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=2"></script>
+<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=4"></script>
 
 <script>
 {
@@ -982,7 +982,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=8',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=10',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);

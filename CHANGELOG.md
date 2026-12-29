@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 (Far Flung trebuchet and cannon)
+- The shop sells a trebuchet (30 credits), which throws 3 times as far as the catapult, and a cannon (75 credits), which shoots 6 times as far. That is the first throw, before any booster. Each is bought once and works for every bird. A button beside the angle dial, or the shop, changes which one launches; the choice is kept on the device.
+- Power upgrades help all three. The extra speed lasts until the bird first touches something.
+- Three farther landmarks: the whole Golden Gate Bridge (8,981 ft), Mount Fuji (12,388 ft) and Mount Kilimanjaro (19,341 ft).
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v63.
+
 ## 2026-12-28 (Far Flung quirk upgrades)
 - The shop sells five steps of each bird's own quirk, at 1, 2, 4, 8 and 16 credits: Scrap stomps on longer, Noodle's neck grows, Mop bounces higher, Dumpling rolls farther, Duchess falls slower, Zip's static pulls harder, Pip slips past more, Boots kicks more slow-downs away, Major flaps harder. A quirk is sold once its bird is unlocked, and works only while that bird flies.
 - Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v61.
