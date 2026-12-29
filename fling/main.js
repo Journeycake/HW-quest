@@ -1,5 +1,5 @@
 // Far Flung: turns, touch controls, the homework gate and the animation loop.
-import * as VIEW from './scene.js?v=7';
+import * as VIEW from './scene.js?v=8';
 import {makeActor} from '../game/acts.js?v=28';
 const {Run,BIRDS,PERK,FLAPS,SPEED,ANGLES,course,passed,ahead,MARKS}=window.FLING,{spoon,BIRDS:BODY,DT}=window.SIM,{status,dayKey,say:whyOf,todo:todoOf,spot,kept}=window.LIMITS,SND=window.SND,NOISE=window.NOISE,SHOP=window.SHOP,$=q=>document.querySelector(q);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ACT=makeActor(calm);
@@ -143,6 +143,7 @@ function hits(){let top=null;for(const h of G.run.hits){const p=h.p;
  if(h.on==='flap'){NOISE.flap();SND.flap();burst(p,5);remark('flap',.6);continue}
  if(h.on==='huff'){SND.huff();puff([p[0],.2,p[2]],6,.8,DUST);G.said=-9;remark('huff',1);G.mood='ouch';G.moodT=.5;continue}
  if(h.on==='kick'){SND.thud(24);NOISE.spring();puff([h.thing.x,.6,h.thing.z],8,.9,DUST,4);remark('kick',.9,1.7);continue}
+ if(h.on==='skim'){NOISE.skim();burst(p,12,false,['#ffffff','#9be8ff','#dff6ff']);puff([p[0],p[1],p[2]],8,1.3,['#ffffff','#d6f4ff'],G.run.vel()[0]*.5);G.moodT=0;remark('skim',G.run.skims===1?1:.25,1.8);continue}
  if(h.on==='zap'){burst(p,3,true);remark('zap',.12);continue}
  if(h.thing){const k=h.on,type=h.thing.type,o=[h.thing.x,.8,h.thing.z];if(k==='load'){NOISE.load();burst(p,4);continue}(NOISE[k]||SND.hay)();
   if(k==='bomb'||k==='dynamite'||k==='cannon'){const big=k==='dynamite'?1.5:1;puff(o,k==='cannon'?14:18*big,1.5*big,SMOKE,k==='cannon'?5:0);burst(p,10);G.glow=1;G.glowAt=o;G.shake=.3*big;G.mood='ouch';G.moodT=.9;SND.thud(38);remark('boom',.8,1.7)}
@@ -188,7 +189,7 @@ let noteT=0;function note(t){$('#note').textContent=t;$('#note').hidden=false;no
 // Noodle's neck upgrade also shows, less while he waits, so his head stays clear of the bird menu. Only the picture changes: run.js has the reach
 function longNeck(p,k){const N=BODY.noodle.names,a=p[N.indexOf('neck')];return p.map((q,i)=>/^(neck2|neck3|head)$/.test(N[i])?q.map((v,j)=>Math.max(j===1?.25:-1e9,a[j]+(v-a[j])*k)):q)}
 function view(){const k=G.phase==='swing'?G.swing*G.swing:G.run||G.phase==='card'?1:0,sp=seat(G.power/100,k),r=G.run;let balls=null,ring=null,rt=0,dots=[];
- if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
+ if(r){balls=r.b.map(q=>q.p);if(ACT.weight)balls=sitting(null,balls);if(G.phase==='fly'&&!r.held&&!r.above()){const L=r.landing();if(L.t>.35){ring=L.p;rt=L.t}}}else balls=sitting(sp.p);
  if(G.bird==='noodle'&&G.gear.q_noodle)balls=longNeck(balls,1+(r?.13:.05)*G.gear.q_noodle);
  if(G.phase==='aim'||G.phase==='power'){const p=seat(.7,1).p,a=G.angle*rad,v=SPEED(G.phase==='power'?G.power/100:.7,gear());for(let i=1;i<=18;i++){const t=i*.055;dots.push([p[0]+Math.cos(a)*v*t,p[1]+.5+Math.sin(a)*v*t-5*t*t,0])}}
  return {t:G.t,arm:sp.arm,angle:G.angle*rad,big:G.gear.rig!=='catapult',balls,hidden:G.phase==='swing'&&G.gear.rig==='cannon'||!!(r&&r.held&&r.held.t>.18),mood:ACT.mood||G.mood,vel:r?r.vel():[0,0,0],soot:r?r.soot:0,kicked:r?r.kicked:null,follow:r?r.mid():null,ended:G.phase==='end'||G.phase==='card'&&r?3.2-Math.max(0,G.after):0,used:r?r.used:null,now:r?r.t:0,ring,ringT:rt,dots,bits:G.bits,puffs:G.puffs,glow:G.glow,glowAt:G.glowAt,shake:G.shake}}

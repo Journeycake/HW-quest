@@ -35,6 +35,9 @@ const MORE={
  boots:(p,n)=>({...p,kicks:p.kicks+n}),
  major:(p,n)=>({...p,flap:p.flap+.18*n})};
 const perkOf=(who,gear)=>{const n=gear&&gear['q_'+who]||0;return n&&MORE[who]?MORE[who](PERK[who],n):PERK[who]||{}};
+// The top of the air. A bird falling onto it from above skips along it like a flat stone on water: some of his fall turns into speed, and each skip is lower than the last. The flatter he comes, the better he skips.
+// Only strong launches get this high. Duchess goes straight through while she dives. Set SKIM to null to take all of this out, picture included
+const SKIM={y:70,keep:.68,steep:.12,go:.3,least:5};
 const DIVE=30; // how hard Duchess drops while she dives, on top of gravity
 const FLAPS=3,FLAP={up:8.5,go:3.5},STEER={push:20,top:9};
 
@@ -97,6 +100,7 @@ Object.assign(Run.prototype,{
    const want=this.steer*STEER.top*(low?.5:1)*Math.min(1,sp/6),dz=Math.max(-STEER.push*DT,Math.min(STEER.push*DT,want-v[2]));if(this.steer||!low&&!this.tugged)for(const q of this.b)q.v[2]+=dz*(this.steer?1:.25);
    // soft hedges along both sides
    const over=Math.abs(c[2])-HALF+1;if(over>0)for(const q of this.b)q.v[2]-=Math.sign(c[2])*Math.min(over,2)*40*DT}
+  if(SKIM&&!this.held)this.skim(c,v);
   this.tugged=false;if(this.perk.pull&&!this.held&&c[1]<6)this.pull(c,v);
   this.things();this.fallV=this.vel()[1];
   if(this.perk.glide&&!this.dive&&!low&&this.fallV<-2)for(const q of this.b)q.v[0]+=this.perk.glide*DT;
@@ -112,6 +116,8 @@ Object.assign(Run.prototype,{
   if(this.stillT>.35||this.lowT>1.2){const hop=this.hopsLeft.shift();if(hop){this.stillT=this.lowT=0;for(const q of this.b)q.v=mix(q.v,[hop[1],hop[0],0],1);this.hits.push({n:7,p:c.slice(),on:'huff'})}else this.done='still'}
   if(this.t>240)this.done='time'}});
 Object.assign(Run.prototype,{
+ above(){return !!SKIM&&!this.dive&&this.mid()[1]>SKIM.y},
+ skim(c,v){const was=this.wasY;this.wasY=c[1];if(!(was>=SKIM.y&&c[1]<SKIM.y)||this.dive||-v[1]<SKIM.least)return;const fall=-v[1],k=SKIM.keep-SKIM.steep*Math.min(2.5,fall/Math.max(1,v[0]));for(const q of this.b)q.v=mix(q.v,[fall*SKIM.go,fall*(1+k),0],1);this.skims=(this.skims||0)+1;this.hits.push({n:5,p:c.slice(),on:'skim'})},
  // Zip's static: the nearest thing ahead draws her over if it is a booster and pushes her off if it isn't. Sideways only
  pull(c,v){let a=0;for(const o of this.course.near(c[0],0,16)){const q=THINGS[o.type],dx=o.x-c[0],dz=o.z-c[2],l=Math.abs(dz);if(dx<-1||dx>16||l>6||q.once&&this.used.has(o.id))continue;const k=(1-dx/20)*(1-l/8);a+=q.good?Math.sign(dz)*Math.min(1,l)*k:l<q.r+1.5?-(Math.sign(dz)||1)*k:0}
   a=Math.max(-1,Math.min(1,a))*this.perk.pull;this.tugged=Math.abs(a)>1;if(a*v[2]<0||Math.abs(v[2])<6)for(const q of this.b)q.v[2]+=a*DT;
@@ -127,6 +133,6 @@ const MARKS=[
  {ft:29032,name:'Mount Everest',as:'Mount Everest, the highest mountain in the world, is tall'},{ft:35876,name:'Deepest ocean',as:'the deepest spot in the ocean goes down'},{ft:52800,name:'Ten miles',as:'ten whole miles'},
  {ft:70752,name:'Manhattan',as:'the island of Manhattan, in New York, is long'},{ft:92928,name:'Chesapeake Bay',as:'the bridge and tunnel across Chesapeake Bay are long'}];
 const passed=ft=>MARKS.filter(m=>m.ft<=ft).pop()||null,ahead=ft=>MARKS.find(m=>m.ft>ft)||null;
-const api={Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,RIGS,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
+const api={SKIM,Run,THINGS,PERK,perkOf,MARKS,FLAPS,SPEED,RIGS,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
 if(typeof module!=='undefined')module.exports=api;else root.FLING=api;
 })(this);
