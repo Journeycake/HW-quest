@@ -230,7 +230,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;padding:20px;text-align:center;overflow:auto;overscroll-behavior:contain}
 #ovIn{margin:auto;min-width:0}
-@media(max-height:520px){#ov{padding:10px 20px}#ov #ring{width:min(30vw,34vh);margin:4px auto}#ov .t{font-size:44px}#ov h2{font-size:26px;margin-bottom:0}#ov .acts{margin-top:8px}}
+@media(max-height:520px){#ov{padding:10px 20px}#ov #ring{width:min(30vw,34vh);margin:4px auto}#ov #ovIn .t{font-size:44px}#ov #ovIn h2{font-size:26px;margin-bottom:0}#ov #ovIn .acts{margin-top:8px}}
 #ov.on{display:grid}
 #ov h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
 #ring{width:min(70vw,300px);height:auto;margin:12px auto;display:block}
@@ -2729,7 +2729,7 @@ function tResume(){if(T||TR)return;const o=lsJ(TK),now=Date.now(),num=Number.isF
   tSave()}
 function ring(frac){const r=120,c=2*Math.PI*r;return `<svg id="ring" viewBox="0 0 280 280"><circle cx="140" cy="140" r="${r}" fill="none" stroke="#0a2a42" stroke-width="22"/><circle id="arc" cx="140" cy="140" r="${r}" fill="none" stroke="#ffc93c" stroke-width="22" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 140 140)"/></svg>`}
 function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on');wall();if(!gameOn()&&!document.querySelector('dialog[open]')&&!$('#ov').contains(document.activeElement))$('#ovIn').focus({preventScroll:true})}
-function ovOff(){$('#ov').classList.remove('on');wall();refocus()}
+function ovOff(){if($('#ov').contains(document.activeElement))document.activeElement.blur();$('#ov').classList.remove('on');wall();refocus()}
 function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();ovOff();tSave()}
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)}
 function startTimer(kind,qid,mins,carry){
@@ -3132,7 +3132,7 @@ function vSync(){
     <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
     <div class="row" style="margin-top:8px"><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div>
     <div class="row" style="margin-top:8px"><button data-a="syncLost">Lost a device?</button><span class="muted" style="font-size:14px;flex:1 1 200px">Makes a new family code, so the lost device gets nothing new.</span></div>
-    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><span class="muted" style="font-size:14px;flex:1 1 200px">Saves a plain file with your kids' names, homework, points and notes. Anyone who opens the file can read it, so keep it private. The parent PIN and family code aren't in it.</span></div></div>`}
+    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><span class="muted" style="font-size:14px;flex:1 1 200px">The download is a plain file with your kids' names, homework, points and notes. Anyone who opens it can read it, so keep it private. The parent PIN and family code aren't in it.</span></div></div>`}
 async function syncAction(a){
   if(a==='syncLost'){if(!(await ask('Lost a device?','This makes a new family code and deletes the old copy from the server. The lost device then gets nothing new, but what is already on it stays there. Your other devices stop syncing until you join them with the new code. Enter the PIN to go ahead.')))return toast('Nothing changed.');
     const old=SY?.code,no=()=>toast('Nothing changed. Connect to the internet and try again.');if(!old)return;toast('Making a new family code…');

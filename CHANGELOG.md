@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29 (Reliability fixes, part 6)
+- Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
+- Many cards at once: lines like "5 - 3 = 2" and "What time is 3:00? = three" split in the right place, and the first cards show before you save.
+- Dictionary: finds words typed with accents, and 30 common short forms like "don't".
+- Math practice: reads °, cm², raised digits, -$11, {1, 2, 3}, "x > -2 and x <= 4" and "15 R. 2". Very long searches are cut at 200 characters.
+- "Ask a parent first" cards and lessons open for one kid at a time, and the lesson list shows no question for them.
+- The sprint timer scrolls and shrinks on short screens, and the keyboard stays inside it. Tab keeps its place when a page is drawn again. Long links wrap.
+- Far Flung ignores play data that isn't a sensible number. Only the app's own files are saved for offline use. The family data download says what it holds.
+- Tests: tests/forms-focus-files-test.js. SW cache hq-v64.
+
 ## 2026-12-28 (Reliability fixes, part 5)
 - Points owed: when two offline devices trade the same points, the kid sees points owed instead of 0, and Parent > Today lets a parent undo a trade or forgive the points.
 - Points earned on a day with a changed clock wait until a parent taps Count it. Days flagged before this update keep their points.
