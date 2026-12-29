@@ -8,7 +8,7 @@
 - Bounciness (`BOUNCE`): after a hard fall, a spring, trampoline or explosion gives part of it back, according to the bird. Mop, Zip and Pip often go back above the air for another fireball. Gentle falls, and so the plain catapult, are unchanged.
 - Five farther landmarks: Mount Everest, the deepest spot in the ocean, ten miles, Manhattan and the Chesapeake Bay Bridge-Tunnel.
 - The camera keeps up at high speed, the course is drawn farther ahead, and signs past 10,000 feet stand every 500 feet.
-- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v67.
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v68.
 
 ## 2026-12-28 (Far Flung trebuchet and cannon)
 - The shop sells a trebuchet (30 credits), which throws 3 times as far as the catapult, and a cannon (75 credits), which shoots 6 times as far. That is the first throw, before any booster. Each is bought once and works for every bird. A button beside the angle dial, or the shop, changes which one launches; the choice is kept on the device.
