@@ -9,7 +9,12 @@
 - The page only loads from the places it needs, and opens only as its own page.
 - Math help: a slash between two fractions, such as 2 1/4 / 3/8, means divide.
 - Server: supabase/setup.sql has size and hourly limits. Run it again in Supabase (see README); it keeps every family's data.
-- Tests: tests/family-sync-test.js. Tests that move the clock now run at late morning (tests/midday.js), so they pass at any time of day. SW cache hq-v53.
+- Tests: tests/family-sync-test.js. Tests that move the clock now run at late morning (tests/midday.js), so they pass at any time of day. SW cache hq-v54.
+
+## 2026-12-28 (Parent override for Far Flung)
+- A parent can lift every Far Flung limit (homework first, breaks, daily minutes) for the kid on screen until midnight, with the Parent PIN. The button is on the Break tab and on the game's own "time is up" and "homework first" cards. The same button puts the limits back.
+- It uses the usual PIN box, with the same wait after wrong PINs. It is kept as an event on the day (`gpass`), so it syncs and shows in Today's log. It ends at midnight by server time when that is known, and setting the device clock back ends it.
+- Tests: tests/fling-ui-test.js pass; fling-limits-test extended. SW cache hq-v53.
 
 ## 2026-12-28 (Pip, Boots and Major)
 - Pigeon game: three new birds, each with his own model, sounds, lines, acts, quirk and upgrade. The bird and Upgrades menus fit nine birds and 14 upgrades.
