@@ -9,6 +9,7 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  const G=(p,k)=>p.evaluate(k=>GAME.G[k],k),step=(p,t)=>p.evaluate(t=>{for(let i=0;i<t*60;i++)GAME.advance(1/60);GAME.render(1/60)},t);
  const end=p=>p.evaluate(()=>{let n=0;while(GAME.G.phase!=='card'&&n++<20000)GAME.advance(1/60);GAME.render(1/60);return GAME.G.last}),txt=(p,s)=>p.textContent(s),shown=(p,s)=>p.isVisible(s);
  if(part('play')){const c=await ctx(1180,820),p=await open(c);
+ check('the shop button shows the credits from the start',/500/.test(await txt(p,'#shopB')),await txt(p,'#shopB'));
  check('opens ready to aim, with the test menu on',await G(p,'phase')==='aim'&&await shown(p,'#test'));
  await step(p,1);await p.click('#go');check('the first tap sets the angle',await G(p,'phase')==='power');const a=await G(p,'angle');await step(p,.8);await p.touchscreen.tap(700,400);check('a tap on the picture launches, with the angle kept',await G(p,'phase')==='swing'&&await G(p,'angle')===a);
  await step(p,.6);check('he is flying',await G(p,'phase')==='fly'&&await shown(p,'#flap'));
@@ -20,6 +21,7 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  await p.evaluate(()=>{for(const g in SHOP.ITEMS)if(SHOP.ITEMS[g].bird)GAME.buy(g);GAME.wallet().captain=true;GAME.ready()});
  for(const k of await p.evaluate(()=>FLING.BIRDS)){await p.click(`[data-b=${k}]`);await p.evaluate(()=>{GAME.render(.1);GAME.fly();for(let i=0;i<40;i++)GAME.advance(1/60);GAME.render(.1)});if(k==='duchess'){const v=()=>p.evaluate(()=>GAME.G.run.vel()[1]);check('Duchess has a Dive button',await shown(p,'#dive'));const a=await v();await p.keyboard.down('ArrowDown');await step(p,.3);const b2=await v();await p.keyboard.up('ArrowDown');await step(p,.3);const c3=await v();check('down arrow dives until it is let go',a-b2>8&&b2-c3<5,[a,b2,c3])}else if(await shown(p,'#dive'))check(k+' has no Dive button',false);await p.evaluate(()=>GAME.ready())}check('all nine birds fly',await p.evaluate(()=>document.querySelectorAll('#flock [data-b]').length)===9);
  await p.click('[data-b=mop]');check('another bird can be picked',await G(p,'bird')==='mop');
+ {await p.evaluate(()=>{for(let i=0;i<5;i++)GAME.buy('q_noodle');GAME.ready()});await p.click('[data-b=noodle]');check('an upgraded quirk says how strong it is and is used',/5.5 ft/.test(await txt(p,'#quirk'))&&await p.evaluate(()=>{GAME.fly();const r=GAME.G.run.reach;for(let i=0;i<30;i++)GAME.advance(1/60);GAME.render(.1);GAME.ready();return r})>1.6,await txt(p,'#quirk'));if(process.env.SHOTS){await p.evaluate(()=>GAME.render(.1));await p.screenshot({path:process.env.SHOTS+'/noodle.png'})}await p.click('[data-b=mop]')}
  {const m=await p.evaluate(()=>{const r=[];for(let i=0;i<5;i++){GAME.ready();GAME.G.angle=42;GAME.G.power=95;GAME.fly();for(let n=0;n<700;n++){GAME.advance(1/20);if(n%20===0)GAME.render(1);if(GAME.G.phase==='card')break}const q=GAME.VIEW.info();r.push([q.geos,q.tex,q.calls])}return r});check('graphics memory does not grow flight after flight',m[4][0]<m[1][0]*1.5&&m[4][1]<m[1][1]+25,m);check('few enough draws for an iPad',Math.max(...m.map(x=>x[2]))<900,m.map(x=>x[2]))}
  }
  // the gate, with made-up homework
@@ -116,6 +118,7 @@ const part=n=>!PART||PART===n;let pass=0,fail=0;const check=(n,ok,i)=>{console.l
  check('what costs too much cannot be bought',await g.isDisabled('[data-g=duchess] button')&&/7 more to go/.test(await g.textContent('[data-g=duchess]')));
  await g.click('[data-g=pip] button');check('Pip is bought',(await w()).credits===2&&(await w()).own.pip===1&&/Yours/.test(await g.textContent('[data-g=pip]')),await w());
  await g.click('[data-g=power] button');check('then a stronger catapult, and the credits are gone',(await w()).credits===0&&(await w()).own.power===1&&/\+25%/.test(await g.textContent('[data-g=power]'))&&/4 credits/.test(await g.textContent('[data-g=power] button')));
+ check('quirks are listed for the birds he has, and only those',await g.evaluate(()=>[...document.querySelectorAll('[data-g^=q_]')].map(e=>e.dataset.g).join())==='q_scrap,q_noodle,q_mop,q_pip'&&await app.evaluate(()=>HQGAME.buy('q_zip'))===false);
  check('the app refuses a sale without credits',await app.evaluate(()=>HQGAME.buy('flaps'))===false&&!(await w()).own.flaps);
  await g.click('#shopX');await g.click('[data-b=pip]');check('Pip flies, with the stronger throw',await g.evaluate(()=>{GAME.tap();GAME.tap();for(let i=0;i<20;i++)GAME.advance(1/60);return GAME.G.bird==='pip'&&GAME.G.gear.power===1&&!!GAME.G.run}));
  await g.click('#exit');await app.waitForTimeout(200);await go('progress');check('purchases are in Today\'s log',/Pip joined/.test(await T('.log'))&&/Stronger catapult 1/.test(await T('.log')));

@@ -13,7 +13,7 @@ Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/f
 - `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
 - From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.
 
-Each bird has one quirk (`PERK` in `run.js`): Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher, Dumpling rolls on, Duchess floats down until she dives (Dive button or down arrow), Zip is drawn sideways to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one slow-down away per flight, Major flaps harder and has one more flap. Models, voices and acts come from `game/`; lines are in `lines.js`.
+Each bird has one quirk (`PERK` in `run.js`): Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher, Dumpling rolls on, Duchess floats down until she dives (Dive button or down arrow), Zip is drawn sideways to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one slow-down away per flight, Major flaps harder and has one more flap. The shop's quirk steps are `MORE` in `run.js`; their texts in `shop.js` quote the same numbers. Models, voices and acts come from `game/`; lines are in `lines.js`.
 
 ## Homework rules
 
@@ -26,7 +26,7 @@ The game reads HW-quest's saved data on the same device and never writes to it. 
 
 Known limits: Safari and the home-screen app keep separate data on an iPad, so the game only sees quests from wherever it is opened. The app doesn't save when a break starts, so the break is counted from the end of the sprint. The puzzle game has none of these rules yet.
 
-On a test copy (and on localhost) a purple Test menu pretends different homework, so each rule can be tried. It never shows on the live address.
+On a test copy (Cloudflare address or localhost) a purple Test menu pretends different homework, so each rule can be tried. It never shows on the live address.
 
 It keeps each kid's best distance and today's playing time in its own `fling1` key.
 
