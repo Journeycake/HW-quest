@@ -1,5 +1,5 @@
 // What each bird says in Far Flung. Dealt like cards, 36 characters at most, kind to the player, never about being hurt.
-//   go: launched. up: a spring or trampoline, boom: a bomb, dynamite or cannon, fan: in the wind, slow: mud, hay or pillows, flap: a flap boost, huff: Scrap's angry hops.
+//   go: launched. up: a spring or trampoline, boom: a bomb, dynamite or cannon, fan: in the wind, slow: mud, hay or pillows, flap: a flap boost, huff: Scrap's angry hops, kick: Boots kicking something out of his way, zap: Zip's static.
 //   end: stopped, far: a new best, wait: on the spoon.
 window.FLINES={
 scrap:{
@@ -34,4 +34,70 @@ mop:{
  flap:['Flappy flappy!','Tiny wings! Big dreams!','Go go stubby wings!'],
  huff:['Hop hop!'],
  end:['Again! Again! Again!','I licked the finish!','That was my practice roll!','Did you see my tongue?'],
- far:['FARTHEST FLUFF EVER!','New record! I licked it!','Tell everyone! Tell the grass!']}};
+ far:['FARTHEST FLUFF EVER!','New record! I licked it!','Tell everyone! Tell the grass!']},
+dumpling:{
+ wait:['Wake me when we land.','This spoon is a good bed.','Five more minutes.','Zzz. Is it far? Zzz.'],
+ go:['Zzz... oh. We left.','Mmf. Too much breeze.','Who opened the window?','Flying. In my sleep. Good.'],
+ up:['A bouncy mattress!','Up again? I just lay down.','Yaaawn. Whee. Yaaawn.','Boing. Zzz. Boing.'],
+ boom:['Was that my alarm clock?','Loud. So loud. Night night.','I dreamed a dragon.','Toasty. Very cozy.'],
+ fan:['A lullaby made of wind.','Ooh. The cold side.','Who left the fan on?'],
+ slow:['Finally! A bed!','Tuck me in.','Soft. I live here now.','Mmm. Squishy blanket.'],
+ flap:['Do I have to?','One flap. Then nap.','Sleep-flapping.'],
+ huff:['Zzz.'],
+ end:['Rolled right into a nap.','Goodnight, grass.','Here is fine. Zzz.','Shh. Bedtime.'],
+ far:['I did that asleep.','A record? Tell me tomorrow.','Longest nap ever!']},
+duchess:{
+ wait:['One does not wait.','Is this spoon even polished?','Stand back. Admire. Good.','You may launch me. Gently.'],
+ go:['Announce me!','My carriage has no roof!','One flies first class only.','Wave, everyone. I am leaving.'],
+ up:['Up, where I belong.','How springy. How common.','Again. I mean: how rude!','A lady never says boing.'],
+ boom:['My FEATHERS!','I shall write a letter!','Who invited the bomb?','Soot is not my color!','Butler! BUTLER!'],
+ fan:['Finally, proper service.','Mind the tail!','Fan me. Yes. Like that.'],
+ slow:['Not the mud! NOT the mud!','This is not my pillow.','I did not order this.','One does not do puddles.'],
+ flap:['Fine. One flap.','Gracefully, now.','Behold the wings.'],
+ huff:['Well, I never!'],
+ end:['I shall be received here.','Fetch my slippers.','A perfect landing. Clap.','Where is the red carpet?'],
+ far:['Naturally.','Put it on a plaque.','Royal record. Do bow.']},
+zip:{
+ wait:['Bzzt! Ready! Ready! Ready!','Go? Go! Go? Go!','Hold on. Charging. POP!','I can feel boosters! BZZT!'],
+ go:['ZIP! ZAP! ZOOOOOM!','Too slow! Faster! Bzzt!','ByeByeByeBye!','My hair went first!'],
+ up:['Boing! Zing! Boing!','Up-up-up-up-up!','Again-again-again!','Springs love me!'],
+ boom:['More! More! More! BZZT!','Fully charged!','Did you see? Did you see?','I am a firework!'],
+ fan:['Wind! Zappy wind!','Whirrrrr! Me too!','My sparks blew away!'],
+ slow:['Ew-ew-ew! Sticky!','Too slow! Too slow!','Mud does not conduct fun!','Let go! Let go! Bzzt!'],
+ flap:['Flapflapflapflap!','Zip-flap! Zap-flap!','Turbo! Bzzt!'],
+ huff:['Bzzt!'],zap:['Bzzt! It is pulling me!','I am a booster magnet!','Ooh! Tingly! That way!'],
+ end:['Fzzzt. Out of juice.','Recharge me! Quick! Quick!','Is it over? Again! Again!','The grass is ticklish!'],
+ far:['RECORD! BZZZZT! RECORD!','Fastest! Farthest! Fizziest!','I counted every foot! Twice!']},
+pip:{
+ wait:['Stand back. I am huge.','Is this spoon strong enough?','March! March! March! Halt!','The sky had better make room.'],
+ go:['The giant flies!','Look out below! I am heavy!','The earth is shaking! From me!','PEEP! I mean: ROAR!'],
+ up:['I squashed that spring flat!','Mighty leap!','I jump over cities!','Big bird going up!'],
+ boom:['I win against bombs!','Ha! It tickled!','Was that my sneeze?','I am louder! PEEP!'],
+ fan:['I am blowing the fan back!','Not even a wobble! Wobble!','My goggles! My goggles!'],
+ slow:['I sank. Due to muscle.','This puddle is an ocean!','I will wrestle this hay!','Pillows fear me!'],
+ flap:['Enormous wings! Go!','Peep power!','Feel the wind I make!'],
+ huff:['Raaa! Peep!'],
+ end:['The giant rests.','I left a crater. Look closely.','I stopped the planet.','Someone build me a statue.'],
+ far:['Giant record! For a giant!','Tell the other giants!','Even my shadow is tired!']},
+boots:{
+ wait:['Did we lock the door?','Is it windy? It feels windy.','Please mind the boots.','Maybe we could walk there?'],
+ go:['Oh dear oh dear oh DEAR!','I left the oven on!','I was not ready! I am never ready!','Too high! Much too high!'],
+ up:['My tummy stayed down there!','Oh no, up again!','Is this spring safe?','Ba-gawk! Higher!'],
+ boom:['That was on my list!','Sorry! Was that my fault?','Are both boots here? Phew.','I knew it! I KNEW it!'],
+ fan:['It IS windy! I said so!','My scarf! I have no scarf!','Hold on to your socks!'],
+ slow:['Not the boots! Not in mud!','Oh, I will never get this out.','Sorry, hay. So sorry.','Was somebody sleeping here?'],
+ flap:['Flap! Flap! Is that right?','Am I doing it? Oh dear!','Careful flapping! Careful!'],
+ huff:['Oh dear!'],kick:['Excuse me! Sorry! KICK!','Good boots! GOOD boots!','Oh no, I kicked it!','I am so sorry, whoever you were!'],
+ end:['Ground! Lovely, safe ground!','Both boots. One, two. Good.','Can we go home now?','I would like a sit-down.'],
+ far:['That far? Without a map?','A record! Is that allowed?','Oh my! I should tell someone!']},
+major:{
+ wait:['Attention! That means you.','Chest out! Further! Further!','I once flew to the moon. Twice.','Salute first. Then launch.'],
+ go:['CHAAARGE!','Onward! Upward! Harrumph!','For crumbs and glory!','Forward, me!'],
+ up:['A tactical bounce!','Promoted! To the sky!','Higher ground! Excellent!','I ordered that spring!'],
+ boom:['Return fire! With what?','A salute! For me!','My mustache is smoking!','I have had louder breakfasts!'],
+ fan:['A stiff breeze! Splendid!','The mustache! Hold the line!','I could out-puff that!'],
+ slow:['An ambush! By mud!','Dig in, men! Oh. Just me.','Retreat! Sideways!','Camouflage. As planned.'],
+ flap:['Wings! Quick march!','Left wing, right wing!','Reinforcements!'],
+ huff:['Harrumph!'],
+ end:['Mission complete. Tea?','I claim this grass!','A strategic stop.','Plant the flag here!'],
+ far:['A medal! Make it two!','History! Write that down!','The troops are cheering! I am.']}};

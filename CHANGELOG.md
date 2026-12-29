@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (Six more birds in Far Flung)
+- Dumpling, Duchess, Zip, Pip, Boots and Major join Scrap, Noodle and Mop, each with his own lines and a quirk made for this game: Dumpling rolls on, Duchess floats down (Dive button or down arrow to drop), Zip is drawn to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one out of his way each flight, Major flaps harder and has one more flap.
+- The bird menu fits nine birds and shows the chosen bird's quirk, on phones too.
+- Tests: fling-sim-test and fling-ui-test extended. SW cache hq-v55.
+
 ## 2026-12-28 (Parent override for Far Flung)
 - A parent can lift every Far Flung limit (homework first, breaks, daily minutes) for the kid on screen until midnight, with the Parent PIN. The button is on the Break tab and on the game's own "time is up" and "homework first" cards. The same button puts the limits back.
 - It uses the usual PIN box, with the same wait after wrong PINs. It is kept as an event on the day (`gpass`), so it syncs and shows in Today's log. It ends at midnight by server time when that is known, and setting the device clock back ends it.
