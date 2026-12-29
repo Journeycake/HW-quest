@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://tjzxrhsruhgssqzztpfk.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>if(top!==self&&!window.claude){window.stop();document.documentElement.innerHTML='<body style="font:18px system-ui;padding:2em"><p>Homework quest only opens on its own page.</p><p><a target="_top" href="'+location.pathname+'">Open Homework quest</a></p></body>'}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -314,6 +316,7 @@ body.trOn main{padding-bottom:60vh}
   <div class="row" style="margin-top:12px"><button type="button" id="pinNo" class="ghost">Cancel</button><button class="go" id="pinOk">OK</button></div>
   <p style="margin:10px 0 0"><button type="button" id="pinForgot" class="ghost" style="font-size:15px">Forgot the PIN?</button></p>
 </form></dialog>
+<dialog id="askDlg" aria-labelledby="askT"><h3 id="askT" style="margin:0"></h3><p id="askM" class="muted" style="margin:8px 0 12px"></p><div id="askB" style="display:grid;gap:8px"></div></dialog>
 <dialog id="recDlg" aria-label="Parent PIN help"><div id="recIn"></div></dialog>
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
 <dialog id="sDlg" aria-label="Study cards"><div id="sDlgIn"></div></dialog>
@@ -402,18 +405,19 @@ function streak(kid){kid=kid||cid();const g=st(kid).goal,t=today();const ks=Obje
 /* ---------- school report card (stage 6c part 1: marked by a parent) ----------
    Off by default, per kid: settings.rc (one kid) or kid.rc (2+ kids; the first kid falls back to settings.rc from before a second kid was added) = {on, goals:[{id,t,p}]}, up to RCMAX goals.
    A mark is a point event on that school day: kind 'rc', g = goal id, m = 'y' (pays the goal's points) or 'n' (pays 0, never takes points).
-   Changing or clearing a mark retires the old event through S.gone, so the change syncs. A day with no mark counts as neither.
+   Each kid, goal and day has one event with a fixed id; the newest mark wins, and a cleared mark has no m. A day with no mark counts as neither.
    A note from school is kind 'rcn' (pts 0). Marks can be made for today or the 6 days before it. */
 const RCMAX=3,RCBACK=6;
 function rcfg(k){k=k||cid();const lk=liveKids(),s=S.settings||{},r=lk.length>1?(lk.find(x=>x.id===k)?.rc??(k===lk[0].id?s.rc:undefined)):s.rc;
   return{on:!!r?.on,goals:(Array.isArray(r?.goals)?r.goals:[]).filter(g=>g&&g.id&&String(g.t||'').trim()).slice(0,RCMAX).map(g=>({id:g.id,t:String(g.t).trim(),p:Math.max(0,Math.min(10,Math.round(Number(g.p))||0))}))}}
 const rcOn=k=>{const c=rcfg(k);return c.on&&c.goals.length>0};
-const rcMark=(d,k,g)=>evs(d,k).filter(e=>e.kind==='rc'&&e.g===g).sort((a,b)=>b.at-a.at)[0];
+const rcMark=(d,k,g)=>evs(d,k).filter(e=>e.kind==='rc'&&e.g===g&&e.m).sort((a,b)=>b.at-a.at)[0]; // no m: the mark was cleared
 const rcNote=(d,k)=>evs(d,k).filter(e=>e.kind==='rcn').sort((a,b)=>b.at-a.at)[0];
 const rcDays=()=>{const t=new Date();return Array.from({length:RCBACK+1},(_,i)=>dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)))};
 let RCD=null;const rcDay=()=>rcDays().includes(RCD)?RCD:today();
 function rcRetire(d,e){if(!e)return;S.gone=[...(S.gone||[]),e.id];d.events=d.events.filter(x=>x.id!==e.id)}
-const add=(d,kind,label,pts,qid,kid)=>{if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
+/* id: a fixed event id for things two devices could both confirm, so they pay once */
+const add=(d,kind,label,pts,qid,kid,id)=>{if(id&&Object.values(S.days).some(x=>(x.events||[]).some(e=>e.id===id)))return;if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:id||uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
 
 /* ---------- skills check (executive function check, piece 2: parent check per kid) ----------
    Questions come from ef/bank.js, built from docs/executive-function/ by tools/build-ef-bank.js. Scoring follows docs/executive-function/scoring.md.
@@ -699,7 +703,14 @@ const idb={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=in
   async get(k){const d=await this.open();if(!d)return undefined;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
   async set(k,v){const d=await this.open();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
 const HEALTH={ls:true,idb:null,ios:typeof navigator.standalone==='boolean',app:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
-function saveAll(){let ok=true;try{localStorage.setItem('hq1',JSON.stringify(S))}catch(e){ok=false}HEALTH.ls=ok;idb.set('hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
+/* RAW is what this window last read or wrote. If another window saved since, its changes are merged in first. */
+let RAW=null,NOSAVE=false;
+function tabMerge(raw){try{const x=JSON.parse(raw);if(!isO(x))return;const mm=merge(snap(),tidy(x));if(stable(mm)===stable(merge(snap(),snap())))return;Object.assign(S,mm);setTimeout(render)}catch(e){}}
+addEventListener('storage',e=>{if(mode!=='local')return;if(e.key==='hq1re'){NOSAVE=true;location.reload()}else if(e.key==='hq1'&&e.newValue&&e.newValue!==RAW){RAW=e.newValue;tabMerge(e.newValue)}});
+/* after a restore, other open windows start again from the restored data */
+const tabReset=()=>{try{RAW=null;localStorage.setItem('hq1re',uid())}catch(e){}};
+function saveAll(){if(NOSAVE)return;let ok=true;if(RAW!==null&&mode==='local'){let cur=null;try{cur=localStorage.getItem('hq1')}catch(e){}if(cur&&cur!==RAW)tabMerge(cur)}
+  try{const o=JSON.stringify(S);localStorage.setItem('hq1',o);RAW=o}catch(e){ok=false}HEALTH.ls=ok;idb.set('hq1',JSON.stringify(S)).then(v=>{if(HEALTH.idb!==v){HEALTH.idb=v;storeWarn()}});if(!ok)storeWarn()}
 function storeWarn(){const el=$('#warn');if(!el)return;let m='';
   if(HEALTH.ios&&!HEALTH.app)m="You're in Safari, not the installed app. Data saved here stays separate from the home-screen app. Close this and open Homework quest from its home-screen icon (or use Share, then Add to Home Screen).";
   else if(!HEALTH.ls&&HEALTH.idb===false)m="This device is blocking storage, so nothing will be kept when the app closes. On iPhone or iPad: Settings > Apps > Safari, turn off Block All Cookies, and don't use Private Browsing.";
@@ -715,10 +726,19 @@ async function netTime(){if(!navigator.onLine)return 0;const ac=new AbortControl
 const stamp=(...prev)=>Math.round(Math.max(realNow()||Date.now(),...prev.map(x=>(Number(x)||0)+1)));
 function keepLocal(){saveAll();schedSync()}
 function saveDay(d){S.days[d.key]=d;render();if(db)write('days/'+d.key,()=>db.doc('days/'+d.key).set(d));else keepLocal()}
-function saveSettings(s){s={...s,updatedAt:stamp(s.updatedAt,S.settings?.updatedAt)};S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
+/* fs keeps a change time per field (settings and kids), so two devices changing different things both keep their change */
+const META=['id','updatedAt','fs','kids','reset','resetGone'],FDEF={...DEF,lockMin:2,hide:[],hh:'note',pts:{fix:1,cap:3},track:true,tools:{}};
+const fval=(k,v,kid)=>{const d=kid?undefined:FDEF[k];return stable(v===undefined?d:isO(v)&&isO(d)?{...d,...v}:v)};
+function stampRec(n,o,kid){o=o||{};const a=n.fs||{},b=o.fs||{},fs={};for(const k of [...Object.keys(a),...Object.keys(b)])fs[k]=Math.max(a[k]||0,b[k]||0);
+  const t=stamp(n.updatedAt,o.updatedAt,...Object.values(fs));for(const k of new Set([...Object.keys(n),...Object.keys(o)]))if(!META.includes(k)&&fval(k,n[k],kid)!==fval(k,o[k],kid))fs[k]=t;
+  const x={...n,updatedAt:t};if(Object.keys(fs).length)x.fs=fs;return x}
+function mergeRec(a,b){const w=newer(a,b,'updatedAt'),fa=a.fs||{},fb=b.fs||{},o={...w},fs={};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b),...Object.keys(fa),...Object.keys(fb)])){if(META.includes(k))continue;const x=fa[k]||0,y=fb[k]||0,c=x>y?a:y>x?b:w;if(c[k]===undefined)delete o[k];else o[k]=c[k];if(x||y)fs[k]=Math.max(x,y)}
+  if(Object.keys(fs).length)o.fs=fs;else delete o.fs;return o}
+function saveSettings(s){s=stampRec(s,S.settings);S.settings=s;render();if(db)write('app/settings',()=>db.doc('app/settings').set(s));else keepLocal()}
 function saveReward(r){r={...r,updatedAt:stamp(r.updatedAt,S.rewards.find(x=>x.id===r.id)?.updatedAt)};S.rewards=[...S.rewards.filter(x=>x.id!==r.id),r];render();if(db)write('rewards/'+r.id,()=>db.doc('rewards/'+r.id).set(r));else keepLocal()}
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
-function saveKids(list){const now=stamp(S.settings?.updatedAt);S.kids=list.map(k=>({...k,updatedAt:k.updatedAt||now}));S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
+function saveKids(list){const now=stamp(S.settings?.updatedAt),was=kidList();S.kids=list.map(k=>{const o=was.find(x=>x.id===k.id);return o&&k.updatedAt!==o.updatedAt?stampRec(k,o,true):{...k,updatedAt:k.updatedAt||now}});S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
 function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
@@ -985,13 +1005,15 @@ function vProgress(){
 }
 
 /* ---------- parent ---------- */
+/* self-checks wait for a parent as long as finished quests do */
+const ckLo=()=>{const t=new Date();return dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-CHKD))};
 let ptab='today';
 function vParent(){
   const s=st(),v=s.vals;
   if(!parent)return `<div class="card" style="max-width:420px"><h2 style="font-size:26px">Parent panel</h2><p class="muted">Agree with self-checks, confirm turned-in work, manage rewards and settings.</p><div class="row"><button class="go" data-a="unlock">Unlock with PIN</button><button class="ghost" data-a="forgot">Forgot the PIN?</button></div>${String(s.pin)===DEF.pin?'<p class="muted" style="font-size:14px">The starting PIN is 1234. You\'ll be asked to choose your own.</p>':''}</div>`;
   const d=dayOf(today());
   const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),KN=q=>multi?`<b>${esc(kname(ks.find(k=>k.id===kidOf(q))))}</b> · `:'';
-  const checks=(multi?d.quests.filter(live):myQ(d)).flatMap(q=>(q.sprints||[]).map((sp,i)=>({q,sp,i}))).filter(x=>!x.sp.checked);
+  const checks=Object.values(S.days).filter(x=>x.key<=today()&&x.key>=ckLo()).sort((a,b)=>a.key<b.key?1:-1).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).flatMap(q=>(q.sprints||[]).map((sp,i)=>({k:x.key,q,sp,i})))).filter(x=>!x.sp.checked);
   const R=['','Drifted a lot','Mostly focused','Locked in'];
   const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
   const open=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>(multi?(x.quests||[]).filter(live):myQ(x)).filter(q=>!q.turned).map(q=>({k:x.key,q})));
@@ -1008,7 +1030,7 @@ function vParent(){
    ${vClock()}
    ${vHHParent()}
    ${vRcParent()}
-   <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
+   <div class="card"><h2 style="font-size:24px">Self-checks to review</h2><p class="muted" style="margin:4px 0">Agree if the student's rating matches what you saw (+${v.check} each).</p>${checks.length?checks.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b>, sprint ${x.i+1}: ${R[x.sp.rate]||'No rating'}${x.k<today()?` <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span>`:''}</span><span class="row" style="flex:none"><button class="go" data-a="agree" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}" data-i="${x.i}">Agree</button><button class="ghost" data-a="disagree" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}" data-i="${x.i}">Not quite</button></span></div>`).join(''):'<p class="muted">Nothing waiting.</p>'}</div>
   </div><div>
    <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
    <div class="card"><h2 style="font-size:24px">Point cost</h2>${multi?`<label style="display:block;margin:6px 0">Take points from<select id="costKid" style="margin-left:8px">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===ck.id?'selected':''}>${esc(kname(k))} (${totals(k.id).coins})</option>`).join('')}</select></label>`:''}<p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today${multi?' for '+esc(kname(ck)):''}`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" data-k="${esc(ck.id)}" ${capLeft<1||ckc<1?'disabled':''}>−${esc(c.pts)}</button></div>`).join('')}</div>
@@ -1049,7 +1071,7 @@ function vParent(){
    <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(PKS.maps,true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Full dictionary</h2><p class="muted" style="margin:4px 0 0">About 147,000 words and phrases for the English Dictionary, saved on this device so any word works with no internet. The school words are always saved with the app.</p><p id="pkDP" style="margin:8px 0 0">${pkLine(PKS.dict,true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
-    <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form>${UNDO?`<p class="muted" style="margin:10px 0 6px">The data from before your last restore (${esc(when(UNDO.at))}) is still on this device.${SY?' Quests and points that already synced stay.':''}</p><button class="ghost" data-a="undoRest">Undo the last restore</button>`:''}</div>
+    <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form>${UNDO?`<p class="muted" style="margin:10px 0 6px">The data from before your last restore (${esc(when(UNDO.at))}) is still on this device.${UNDO.how==='replace'?' Undo puts it back on every family device and keeps anything added since.':SY?' Quests and points that already synced stay.':''}</p><button class="ghost" data-a="undoRest">Undo the last restore</button>`:''}</div>
   </div><div>
    ${vUsage()}
    ${vFeatures()}
@@ -1084,7 +1106,7 @@ function vRcKid(){const k=cid();if(!rcOn(k))return'';const c=rcfg(k),rows=rcDays
    ${rows.map(r=>{const n=rcNote(r.d,k);return `<p style="margin:8px 0 2px;font-weight:800">${r.key===today()?'Today':pkey(r.key).toLocaleDateString(undefined,{weekday:'long'})}</p>${c.goals.map(g=>`<div class="rw"><span>${esc(g.t)}</span><span style="flex:none">${cell(rcMark(r.d,k,g.id))}</span></div>`).join('')}${n?`<p class="muted" style="margin:2px 0">Note from school: ${esc(n.label)}</p>`:''}`}).join('')}</div>`}
 
 function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
-  return `<div class="card"><h2 style="font-size:24px">All kids today</h2>${kids().map(k=>{const g=st(k.id).goal,e=earned(d,k.id),L=level(totals(k.id).xp),sc=(d.quests||[]).filter(q=>kidOf(q)===k.id).flatMap(q=>q.sprints||[]).filter(x=>!x.checked).length,
+  return `<div class="card"><h2 style="font-size:24px">All kids today</h2>${kids().map(k=>{const g=st(k.id).goal,e=earned(d,k.id),L=level(totals(k.id).xp),sc=Object.values(S.days).filter(x=>x.key<=today()&&x.key>=ckLo()).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id).flatMap(q=>q.sprints||[]).filter(x=>!x.checked).length,
     ti=Object.values(S.days).filter(x=>x.key<today()&&x.key>=wk).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id&&!q.turned).length,sk=streak(k.id);
     return `<div class="rw"><span><b>${esc(kname(k))}</b> <span class="muted">· ${e} / ${g} today${e>=g?' (goal met)':''} · ${totals(k.id).coins} points · level ${L.n} · ${sk} day streak${sc||ti?` · waiting: ${[sc?sc+' self-check'+(sc>1?'s':''):'',ti?ti+' turn-in'+(ti>1?'s':''):''].filter(Boolean).join(', ')}`:''}</span></span>${k.id===cid()?'<span class="muted" style="flex:none">showing</span>':`<button class="ghost" data-a="showKid" data-k="${esc(k.id)}" style="flex:none">Show</button>`}</div>`}).join('')}</div>`}
 function vUsage(){
@@ -2665,8 +2687,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='restF'){if(!parent)return;let x=null;try{x=JSON.parse($('#restIn').value)}catch(err){}
     const y=isO(x)&&x.v===1&&isO(x.days)&&Array.isArray(x.rewards)?tidy(x):null,bad=TD.n;
     if(!y||!(y.settings||y.rewards.length||y.kids.length||y.decks.length||Object.keys(y.days).length))return toast('That is not a valid backup code.');
-    undoSave({at:Date.now(),data:clone(snap()),sync:SY});
-    Object.assign(S,y);if(x.sync&&parseCode(x.sync.code)){SY={code:x.sync.code,joined:true};saveSY()}keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();toast(bad?`Backup restored. ${bad} damaged ${bad>1?'entries were':'entry was'} left out.`:'Backup restored.')}
+    restore(x,y,bad,f);return}
   if(f.classList?.contains('rcNF')){if(!parent)return;const k=kids().find(x=>x.id===f.dataset.k)?.id;if(!k||!rcOn(k))return;const inp=f.querySelector('input'),v=inp.value.trim().slice(0,120);
     use('rc');pend=false;clearDrafts(f);document.activeElement.blur?.();const d=dayOf(rcDay()),old=rcNote(d,k);if((old?.label||'')===v)return;rcRetire(d,old);
     if(v)d.events.push({id:uid(),at:Date.now(),kind:'rcn',label:v,pts:0,qid:null,kid:k});saveDay(d);toast(v?'Note saved.':'Note removed.');return}
@@ -2685,7 +2706,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='setF'){const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
-    const pin=$('#sPin').value.trim()||s.pin;
+    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.')}
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
     use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin);
@@ -2719,10 +2740,11 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a.startsWith('ef')){await efAct(a,b);return}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
-  if(a==='undoRest'){const u=UNDO;if(!u)return;const y=tidy(u.data),old=S.settings;SY=u.sync&&parseCode(u.sync.code)?u.sync:null;saveSY();
-    if(y.settings)y.settings.updatedAt=stamp(y.settings.updatedAt,old?.updatedAt);
-    for(const f of ['rewards','kids'])y[f]=y[f].map(x=>({...x,updatedAt:stamp(x.updatedAt,S[f].find(z=>z.id===x.id)?.updatedAt)}));
-    Object.assign(S,y);undoSave(null);use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
+  if(a==='undoRest'){const u=UNDO;if(!u)return;b.disabled=true;const y=tidy(u.data),old=S.settings,same=u.how==='replace'&&SY&&u.sync?.code===SY.code;
+    if(same){await sync();if(!parent)return;replaceAll(y,u.at)}
+    else{SY=u.sync&&parseCode(u.sync.code)?u.sync:null;saveSY();if(y.settings)y.settings=stampRec(y.settings,old);y.kids=y.kids.map(x=>stampRec(x,S.kids.find(z=>z.id===x.id),true));
+      y.rewards=y.rewards.map(x=>({...x,updatedAt:stamp(x.updatedAt,S.rewards.find(z=>z.id===x.id)?.updatedAt)}));Object.assign(S,y)}
+    undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
   if(a==='newPin'){recOpen('newpin');return}
   if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;use('recover');recOpen('code',await rcMakeNew());return}
   if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
@@ -2739,7 +2761,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     use('kids');let base=kidList().filter(x=>x.id!==k.id);const left=liveKids().filter(x=>x.id!==k.id);
     if(left.length===1){const o=left[0],s0={...(S.settings||{})},e=st(o.id),rc=o.rc??(o.id===liveKids()[0].id?s0.rc:undefined); // one kid left: that kid's own choices become the family settings
       const own={...Object.fromEntries(KSET.map(f=>[f,e[f]])),alarm:e.alarm,tools:tcfg(o.id),hide:hidden(o.id),hh:hhMode(o.id),pts:{...(s0.pts||{}),...(o.pts||{})}};delete s0.rc;
-      S.settings={...s0,...own,...(rc?{rc}:{})};
+      S.settings=stampRec({...s0,...own,...(rc?{rc}:{})},S.settings);
       base=base.map(x=>{if(x.id!==o.id)return x;const {set,tools,rc:_r,hide,hh,pts,...y}=x;return{...y,updatedAt:stamp(x.updatedAt)}})}
     S.gone=[...(S.gone||[]),k.id];saveKids(base);toast(kname(k)+' removed.')}
   if(a==='qsome'){CHK={some:b.dataset.q,all:null};render();setTimeout(()=>$('#qtbN')?.focus(),50);return}
@@ -2754,13 +2776,15 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     const d=k===td?od:dayOf(td);if(k!==td)saveDay(od);
     if(n>0){add(d,'takeback',`${q.subject}: taken back`,-n,q.id,kidOf(q));d.events[d.events.length-1].id='tb_'+q.id}
     if(n>0||k===td)saveDay(d);toast(a==='qok'?'Confirmed.':n>0?`${n} point${n>1?'s':''} taken back.`:'Marked as not done. No points were left to take back.');return}
-  if(a==='agree'||a==='disagree'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp)return;use('selfcheck');sp.checked=true;if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id);commit(d,null,kidOf(q))}
+  if(a==='agree'||a==='disagree'){const od=dayOf(b.dataset.k||today()),q=od.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp||sp.checked)return;use('selfcheck');sp.checked=true;
+    const same=od.key===today(),d=same?od:dayOf(today());if(!same)saveDay(od);if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id,kidOf(q),`chk_${q.id}_${sp.at}`);if(same||a==='agree')commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
-    if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q));commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
+    if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q),'tin_'+q.id);commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
   if(a==='rc'){if(!parent)return;const k=kids().find(x=>x.id===b.dataset.k)?.id,m=b.dataset.m;if(!k||!['y','n'].includes(m))return;const goal=rcfg(k).goals.find(x=>x.id===b.dataset.g);if(!rcOn(k)||!goal)return;
-    use('rc');const d=dayOf(rcDay()),old=rcMark(d,k,goal.id);rcRetire(d,old);
-    if(old&&old.m===m){saveDay(d);toast('Mark cleared.');return}
-    d.events.push({id:uid(),at:Date.now(),kind:'rc',label:'School: '+goal.t,pts:m==='y'?goal.p:0,qid:null,kid:k,g:goal.id,m});
+    use('rc');const d=dayOf(rcDay()),old=rcMark(d,k,goal.id),id=`rc_${k}_${goal.id}_${d.key}`,was=d.events.find(x=>x.id===id),at=stamp(was?.at,old?.at); // one id per kid, goal and day, so two devices can't both pay; the newest mark wins
+    if(old&&old.id!==id)rcRetire(d,old);d.events=d.events.filter(x=>x.id!==id);
+    if(old&&old.m===m){d.events.push({id,at,kind:'rc',label:'School: '+goal.t,pts:0,qid:null,kid:k,g:goal.id});saveDay(d);toast('Mark cleared.');return}
+    d.events.push({id,at,kind:'rc',label:'School: '+goal.t,pts:m==='y'?goal.p:0,qid:null,kid:k,g:goal.id,m});
     commit(d,m==='y'?(goal.p?`+${goal.p} for ${goal.t}.`:'Marked yes.'):'Marked not today. No points taken.',k);return}
   if(a==='cost'){const c=s.costs[Number(b.dataset.i)],d=dayOf(today()),k=kids().find(x=>x.id===b.dataset.k)?.id||cid();if(!c)return;const pts=Math.min(c.pts,totals(k).coins,s.costCap-costToday(d,k));if(pts<=0)return toast('No points to take, or the daily limit is reached.');use('cost');add(d,'cost',c.label,-pts,null,k);saveDay(d);toast(`${pts} point${pts>1?'s':''} taken${kids().length>1?' from '+kname(kids().find(x=>x.id===k)):''}.`)}
   if(a==='pdEdit'){const d=deckOf(b.dataset.d);if(!d)return;tab='help';htab=isSpell(d)?'english':'study';if(isSpell(d))etab='spell';SD.edit=d.id;SD.rd=null;bump('views',['tab','help']);render();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
@@ -2779,7 +2803,8 @@ const tList=(x,fn)=>(Array.isArray(x)?x:[]).filter(e=>{const ok=isO(e)&&fn(e)!==
 const tStrs=x=>x.filter(e=>typeof e==='string');
 function tOwn(o){tNum(o,'sprint',.01,180);tNum(o,'brk',.01,180);tNum(o,'goal',1,100000);tNum(o,'play',0,1440);
   if(o.alarm!==undefined&&!isO(o.alarm))delete o.alarm;if(o.alarm)tStr(o.alarm,'sound')}
-function tMore(o){for(const f of ['tools','pts','rc'])if(o[f]!==undefined&&!isO(o[f]))delete o[f];
+function tMore(o){if(o.fs!==undefined){const f=isO(o.fs)?Object.fromEntries(Object.entries(o.fs).filter(([,v])=>typeof v==='number'&&v>0&&v<TMAX)):{};if(Object.keys(f).length)o.fs=f;else delete o.fs}
+  for(const f of ['tools','pts','rc'])if(o[f]!==undefined&&!isO(o[f]))delete o[f];
   if(o.pts)for(const f of ['round','fix','cap'])tNum(o.pts,f,0,1000);
   if(o.rc)o.rc.goals=tList(o.rc.goals,g=>{if(!tId(g.id))return false;tStr(g,'t');tNum(g,'p',0,10,0)});
   if(o.hide!==undefined){if(Array.isArray(o.hide))o.hide=tStrs(o.hide);else delete o.hide}
@@ -2811,6 +2836,40 @@ function tidy(x){TD.n=0;x=isO(x)?x:{};const settings=tSettings(x.settings);
   return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef)}}
 /* the data a restore replaced, kept on this device for one Undo */
 let UNDO=null;
+function pick(title,msg,opts){return new Promise(res=>{const dl=$('#askDlg');$('#askT').textContent=title;$('#askM').textContent=msg;
+  $('#askB').innerHTML=opts.map(([v,l],i)=>`<button class="${i?'':'go'}" data-v="${v}">${esc(l)}</button>`).join('')+'<button class="ghost" data-v="">Cancel</button>';
+  const end=v=>{dl.close();dl.onclick=dl.oncancel=null;res(v||null)};dl.onclick=e=>{const b=e.target.closest('button[data-v]');if(b)end(b.dataset.v)};dl.oncancel=e=>{e.preventDefault();end(null)};dl.showModal()})}
+async function restore(x,y,bad,f){const code=parseCode(x.sync?.code)?.code,had=SY;let how='here';
+  if(code&&code!==SY?.code){const v=await pick(SY?'This backup is from another family':'This backup has a family code',SY?"It carries a different family sync code. Keep this device in its own family unless you meant to move it.":"It can also turn on family sync here. This device's quests and points would then be shared with that family.",[['keep',SY?"Keep this device's family":'Restore without family sync'],['join',SY?'Move to the other family':'Restore and join that family']]);if(!v)return;if(v==='join')how='join'}
+  if(SY&&how!=='join'){how=await pick('Restore for the whole family?',"Family sync is on, so this changes every family device. Replacing removes quests, points and rewards that aren't in the backup.",[['replace',"Replace the family's data"],['merge','Add the backup to what we have']]);if(!how)return;if(how==='replace')await sync()}
+  if(!parent||SY!==had)return toast('Not restored. Unlock the Parent tab and try again.');
+  const u={data:clone(snap()),sync:SY,how};
+  if(how==='replace')replaceAll(y);else if(how==='merge')Object.assign(S,merge(snap(),y));else Object.assign(S,y);
+  if(how==='join'){SY={code,joined:true};saveSY()}
+  undoSave({...u,at:Date.now()});tabReset();keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();
+  toast(bad?`Backup restored. ${bad} damaged ${bad>1?'entries were':'entry was'} left out.`:'Backup restored.')}
+/* put y in place of the whole family's data. Sync joins lists by id and never brings a removed id back, so everything here now is removed
+   and the restored entries get new ids. since: entries made after that time are kept (used by Undo). */
+function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=new Map(),later=t=>!!since&&(Number(t)||0)>since;
+  const nid=(id,p='')=>{const n=p+uid();ids.set(id,n);return n};
+  let yk=y.kids.length?y.kids:(y.settings?.kids||[]);if(!yk.length&&kidList().length)yk=[{id:K0,name:y.settings?.name||'',c:0}];
+  for(const id of new Set([K0,...yk.map(k=>k.id)]))if(G.has(id))km.set(id,'k'+uid());
+  const kd=id=>km.get(id||K0)||id;
+  yk=yk.map(k=>({...k,id:kd(k.id)}));const have=new Set(yk.map(k=>k.id));
+  const nowKids=kidList().filter(k=>{if(have.has(k.id))return false;if(later(k.c))return true;gone.push(k.id);return false});
+  const days=y.days,all=Object.values(days);
+  for(const d of all)for(const q of d.quests){q.id=nid(q.id);q.kid=kd(q.kid)}
+  for(const d of all)for(const e of d.events){const m=/^(tin|tb|chk)_(.+?)(_\d+)?$/.exec(e.id);if(ids.has(e.qid))e.qid=ids.get(e.qid);
+    const k=kd(e.kid);if(e.kind==='rc'&&e.g){e.id=`rc_${k||K0}_${e.g}_${d.key}`;e.at=stamp(e.at,S.days[d.key]?.events.find(x=>x.id===e.id)?.at)}else e.id=m&&ids.has(m[2])?`${m[1]}_${ids.get(m[2])}${m[3]||''}`:uid();e.kid=k}
+  for(const d of Object.values(S.days)){const t=days[d.key]=days[d.key]||{key:d.key,quests:[],events:[]};
+    for(const q of d.quests||[])if(later(q.c))t.quests.push(q);else gone.push(q.id);
+    for(const e of d.events||[]){if(later(e.at)&&!t.events.some(x=>x.id===e.id))t.events.push(e);else if(/^rc_/.test(e.id)){if(!t.events.some(x=>x.id===e.id)){const {m,...c}=e;t.events.push({...c,pts:0,at:stamp(e.at)})}}else if(!t.events.some(x=>x.id===e.id))gone.push(e.id)}}
+  const swap=(old,list,t,p)=>[...old.filter(x=>{if(later(x[t]))return true;gone.push(x.id);return false}),...list.map(x=>({...x,id:nid(x.id,p)}))];
+  const rewards=swap(S.rewards,y.rewards.map(r=>r.kids?{...r,kids:r.kids.map(kd)}:r),'updatedAt',''),decks=swap(S.decks||[],y.decks.map(d=>({...d,kid:kd(d.kid)})),'u','d'),ef=swap(S.ef||[],y.ef.map(x=>({...x,kid:kd(x.kid)})),'u','ef');
+  const was=kidList(),kids=[...yk.map(k=>stampRec(k,was.find(x=>x.id===k.id),true)),...nowKids];
+  const settings=y.settings?stampRec({...y.settings,kids,reset:S.settings?.reset||null,resetGone:S.settings?.resetGone||[]},S.settings):S.settings;
+  if(km.has(KID||K0)){KID=km.get(KID||K0);try{localStorage.setItem('hq1kid',KID)}catch(e){}}
+  Object.assign(S,{settings,rewards,days,kids,decks,ef,gone:[...new Set([...S.gone,...gone])]})}
 const undoSave=u=>{UNDO=u;idb.set('hq1undo',u?JSON.stringify(u):'')};
 
 /* ---------- family sync (end-to-end encrypted) ---------- */
@@ -2825,13 +2884,16 @@ function parseCode(code){const c=String(code||'').trim().replace(/\s+/g,'');if(!
   const h=hex(b.slice(0,16));return{code:c,fid:`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`,raw:b.slice(16)}}
 async function keys(sy){const p=parseCode(sy.code);const k=await crypto.subtle.importKey('raw',p.raw,'AES-GCM',false,['encrypt','decrypt']);
   const tb=new Uint8Array([...enc.encode('hwq-auth:'),...p.raw]);return{fid:p.fid,key:k,token:hex(await crypto.subtle.digest('SHA-256',tb))}}
-async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
-async function open_(k,s){const b=b64d(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}
+/* big families are packed (gzip) before encryption, so years of days fit under the server's limit; small ones stay readable for older app versions */
+const SYMAX=3000000,PACKAT=1200000;
+async function gz(u,un){const st=new Blob([u]).stream().pipeThrough(un?new DecompressionStream('gzip'):new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function seal(k,obj){let u=enc.encode(JSON.stringify(obj));if(u.length>PACKAT&&window.CompressionStream)u=await gz(u);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,u));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function open_(k,s){const b=b64d(s);let u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));if(u[0]===31&&u[1]===139)u=await gz(u,true);return JSON.parse(dec.decode(u))}
 async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const dh=Date.parse(r.headers.get('date')||'');if(dh){SRV.off=dh-Date.now();SRV.at=Date.now();tmSet(dh)}
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
-async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;return{data:tidy(await open_(K.key,rows[0].blob)),version:rows[0].version}}
-async function push(K,data,v){return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob:await seal(K.key,data),p_version:v})}
+async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;SYS.size=rows[0].blob.length;return{data:tidy(await open_(K.key,rows[0].blob)),version:rows[0].version}}
+async function push(K,data,v){const p_blob=await seal(K.key,data);SYS.size=p_blob.length;return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob,p_version:v})}
 const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef});
 function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
 /* steps: the later tick or untick wins, step by step (u = when it changed) */
@@ -2847,16 +2909,17 @@ function mq(a,b){const sp=new Map();for(const s of [...(a.sprints||[]),...(b.spr
 const newer=(a,b,f)=>{const x=a[f]||0,y=b[f]||0;return y>x||(y===x&&stable(b)>stable(a))?b:a};
 function merge(a,b){
   const gone=[...new Set([...(a.gone||[]),...(b.gone||[])])].sort(),G=new Set(gone);
-  const sa=a.settings,sb=b.settings;let settings=!sa?(sb||null):!sb?sa:newer(sa,sb,'updatedAt');
+  const sa=a.settings,sb=b.settings;let settings=!sa?(sb||null):!sb?sa:mergeRec(sa,sb);
   if(settings)settings=mreset(settings,sa,sb);
   const rw=new Map();for(const r of [...(a.rewards||[]),...(b.rewards||[])])if(r&&r.id&&!G.has(r.id)){const o=rw.get(r.id);rw.set(r.id,o?newer(o,r,'updatedAt'):r)}
-  const days={};for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
+  const days={},paid=new Set();for(const k of [...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].sort()){
     const x=a.days?.[k]||{},y=b.days?.[k]||{},qm=new Map(),em=new Map();
     for(const q of [...(x.quests||[]),...(y.quests||[])]){if(!q||G.has(q.id))continue;const o=qm.get(q.id);qm.set(q.id,o?mq(o,q):clone(q))}
-    for(const e of [...(x.events||[]),...(y.events||[])])if(e&&!G.has(e.id))em.set(e.id,e);
+    for(const e of [...(x.events||[]),...(y.events||[])]){if(!e||G.has(e.id)||(/^(tin|tb|chk)_/.test(e.id)&&paid.has(e.id)))continue;const o=em.get(e.id);em.set(e.id,o?newer(o,e,'at'):e)}
+    for(const id of em.keys())paid.add(id);
     const cl=x.clock||y.clock,cok=x.clockOk||y.clockOk;
     days[k]={key:k,...(cl?{clock:cl}:{}),...(cok?{clockOk:cok}:{}),quests:[...qm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1)),events:[...em.values()].sort((p,q)=>(p.at-q.at)||(p.id<q.id?-1:1))}}
-  const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);km.set(k.id,o?newer(o,k,'updatedAt'):k)}
+  const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);km.set(k.id,o?mergeRec(o,k):k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
   const fm=new Map();for(const r of [...(a.ef||[]),...(b.ef||[])]){if(!r||!r.id||G.has(r.id))continue;const o=fm.get(r.id);fm.set(r.id,o?newer(o,r,'u'):r)}
   return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
@@ -2900,6 +2963,7 @@ function vSync(){
   const when=SYS.last?new Date(SYS.last).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'not yet';
   return`<div class="card"><h2 style="font-size:24px">Family sync</h2>${devLine()}
     <p style="margin:4px 0"><b>${SYS.err?'Problem: '+esc(SYS.err):'On'}</b> <span class="muted">· last synced ${esc(when)}</span></p>
+    ${SYS.size>SYMAX*.7?`<p class="warn">Your family's data fills ${Math.min(100,Math.round(SYS.size/SYMAX*100))}% of what sync can hold. Copy a backup now. When it's full, sync stops, but each device keeps working.</p>`:''}
     <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
     ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
     <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
@@ -3059,7 +3123,7 @@ addEventListener('scroll',trPlace,{capture:true,passive:true});addEventListener(
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(TR)trEnd();else $('#trBox').hidden=true}});
 
 /* ---------- boot ---------- */
-function useLocal(){if(mode!=='loading')return;mode='local';try{const x=JSON.parse(localStorage.getItem('hq1')||'null');if(x)Object.assign(S,tidy(x));}catch(e){}
+function useLocal(){if(mode!=='loading')return;mode='local';try{RAW=localStorage.getItem('hq1');const x=JSON.parse(RAW||'null');if(x)Object.assign(S,tidy(x));}catch(e){}
   bump('opens');render();syncLine();storeWarn();recoverStore();clockCheck();netTime();tResume()}
 async function recoverStore(){
   try{localStorage.setItem('hq1t','1');HEALTH.ls=localStorage.getItem('hq1t')==='1';localStorage.removeItem('hq1t')}catch(e){HEALTH.ls=false}
