@@ -1,6 +1,6 @@
 # Far Flung
 
-A second pigeon game: launch a bird down a long 3D course and see how far he goes. Bombs, dynamite, springs, trampolines, fans and cannons send him on; mud, hay and pillows slow him down. The bird is never hurt: smoke, loose feathers and a sooty face that wears off. HW-quest doesn't link to it yet. The puzzle game in `game/` is separate and unchanged.
+A second pigeon game: launch a bird down a long 3D course and see how far he goes. Bombs, dynamite, springs, trampolines, fans and cannons send him on; mud, hay and pillows slow him down. The bird is never hurt: smoke, loose feathers and a sooty face that wears off. HW-quest opens it from the Break tab. The puzzle game in `game/` is separate and unchanged.
 
 Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/preview/pr-N/fling/`.
 
@@ -8,6 +8,7 @@ Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/p
 - HW-quest's Break tab opens the game in a frame on top of the app (`gameOpen` in the root `index.html`). `window.HQGAME` there hands the game the live quests, the running break timer and a way back. Opened on its own, the game reads the app's saved data instead. When files here change, raise the `?v=` numbers here, in the root `index.html` (`GAMEV`, `limits.js`) and in `sw.js`.
 - `cover.jpg`: the picture on the Break tab.
 - Parent override: `gamePass` in the root `index.html` asks for the Parent PIN and adds a `gpass` event to the day; rule 5 in `limits.js` reads it. The game's cards reach it through `HQGAME.pass()`.
+- `shop.js`: what the shop sells, the prices, and the sum of a kid's credits and purchases from HW-quest's saved data (`q.conf.cr` on confirmed quests, `gbuy` events). HW-quest does the saving (`gameBuy` in the root `index.html`). `Run`'s `gear` and `course`'s `more` in `run.js` are what the upgrades change. Raise `shop.js?v=` in the same three places when it changes. On a test copy opened on its own, the shop has 200 made-up credits and forgets what was bought.
 - `limits.js`: the homework rules (below). No page access, so it can be tested alone and reused.
 - `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
 - From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.
@@ -23,7 +24,7 @@ The game reads HW-quest's saved data on the same device and never writes to it. 
 3. While any of today's quests is unfinished, it is only open during a break: the parent's break length, counted from the last finished sprint or study round. When the break ends, the flight stops and the unfinished quests are listed. One last flight, then it stays shut until the next sprint is finished.
 4. 20 minutes of play a day (`DAY_MIN`), then the same stop.
 
-Known limits: Safari and the home-screen app keep separate data on an iPad, so the game only sees quests from wherever it is opened. The app doesn't save when a break starts, so the break is counted from the end of the sprint. The Parent tab has no setting for the 20 minutes yet, and the puzzle game has none of these rules yet.
+Known limits: Safari and the home-screen app keep separate data on an iPad, so the game only sees quests from wherever it is opened. The app doesn't save when a break starts, so the break is counted from the end of the sprint. The puzzle game has none of these rules yet.
 
 On a test copy (and on localhost) a purple Test menu pretends different homework, so each rule can be tried. It never shows on the live address.
 
@@ -43,4 +44,4 @@ It keeps each kid's best distance and today's playing time in its own `fling1` k
 
 ## Tests
 
-`node tests/fling-sim-test.js` (flights), `node tests/fling-limits-test.js` (homework rules), `node tests/fling-ui-test.js` (in a browser, with the real app; add `play`, `gate`, `app` or `sizes` to run one part).
+`node tests/fling-sim-test.js` (flights), `node tests/fling-shop-test.js` (credits, prices and upgrades), `node tests/fling-limits-test.js` (homework rules), `node tests/fling-ui-test.js` (in a browser, with the real app; add `play`, `gate`, `app` or `sizes` to run one part).
