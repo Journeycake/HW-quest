@@ -6,7 +6,7 @@ import {MAKE as LAST} from '../game/birds3.js?v=28';
 import {bake} from '../game/things.js?v=28';
 const {THINGS,MARKS,FT,HALF,CHUNK}=window.FLING,{PIVOT,ARM}=window.SIM;
 const MAKE={...FIRST,...LATER,...LAST},V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)};
-const ZONE=192,SEE=230,BEHIND=48; // how long each kind of country lasts, how far ahead and behind things are drawn, in metres
+let SEE=230;const ZONE=192,BEHIND=48; // how long each kind of country lasts, how far ahead and behind things are drawn, in metres
 let gl,scene,cam,cv,W=1,H=1,ratio=1,calm=false,sun,dome,hills,cat,ring,bird,birds={},bits,smoke,dots,glow;
 const std=o=>new T.MeshStandardMaterial({roughness:.85,...o}),mats={},mat=(c,o)=>mats[c+(o||1)]=mats[c+(o||1)]||(o?new T.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide}):std({color:c}));
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
@@ -103,8 +103,8 @@ function chunk(k){const g=new T.Group(),x0=k*CHUNK,mid=x0+CHUNK/2,L=landAt(mid);
  g.add(ground(mat(L.grass),G1,mid,-.03,0),ground(lt,G2,mid,0,0));for(const s of [-1,1]){const h=ground(mat(L.hedge),HG,mid,.5,s*(HALF+1.2));h.castShadow=true;g.add(h)}
  for(let i=0;i<7;i++){const n=k*31+i*7.7,s=i%2?1:-1,kind=L.props[i%L.props.length],p=stock('p-'+kind,PROP[kind]),off=i<4?4:20;p.position.set(x0+rnd(n)*CHUNK,0,s*(HALF+3+off*.9+rnd(n+.5)*(i<4?7:26)));p.rotation.y=rnd(n+.9)*6.28;p.scale.setScalar(.85+rnd(n+.3)*.35);g.add(p)}
  if(k>=0)for(const o of course.at(k)){const m=new T.Group();m.position.set(o.x,0,o.z);m.add(stock(o.type,MODEL[o.type]));if(o.type==='fan'){const b=stock('blades',MODEL.blades);b.position.y=.62;m.add(b);m.userData.blades=b;const w=new T.Mesh(wind,mat('#eafcff',.16));w.position.y=6.6;m.add(w);m.userData.wind=[0,1,2,3,4].map(i=>{const s=new T.Mesh(streak,mat('#ffffff',.5));m.add(s);return s})}m.userData.o=o;g.add(m);g.userData.things.push(m)}
- // a small sign every 100 feet, and an arch at each landmark's length
- for(let f=Math.ceil(x0*FT/100)*100;f<(x0+CHUNK)*FT;f+=100)if(f>0&&!MARKS.some(m=>Math.abs(m.ft-f)<34)){g.add(cyl(.07,.07,2.4,'#fff1d0',f/FT,1.2,-HALF-.3,8),sign(f.toLocaleString('en-US')+' ft',f/FT-.1,2.5,-HALF-.3,2.6,.9,'#5b4875'))}
+ // a small sign every 100 feet (every 500 once past 10,000, where he flies by fast), and an arch at each landmark's length
+ for(let f=Math.ceil(x0*FT/100)*100;f<(x0+CHUNK)*FT;f+=100)if(f>0&&(f<=10000||f%500===0)&&!MARKS.some(m=>Math.abs(m.ft-f)<34)){g.add(cyl(.07,.07,2.4,'#fff1d0',f/FT,1.2,-HALF-.3,8),sign(f.toLocaleString('en-US')+' ft',f/FT-.1,2.5,-HALF-.3,2.6,.9,'#5b4875'))}
  for(const m of MARKS){const x=m.ft/FT;if(x<x0||x>=x0+CHUNK)continue;for(const z of [-HALF-.4,HALF+.4])g.add(cyl(.35,.45,11,'#3d9c98',x,5.5,z,14),ball(.6,'#ffc93c',x,11.2,z));g.add(box(.3,3.1,17,'#2a2140',x+.2,10.2,0),sign(m.name,x,10.2,0,16.6,2.8,'#ff6f59',m.ft.toLocaleString('en-US')+' ft'))}
  for(const [v,t,c,z] of [[marks.best,'Best','#ffc93c',HALF-.2],[marks.last,'Last flight','#fff6dc',-HALF+.4]]){const x=(v||0)/FT;if(!v||x<x0||x>=x0+CHUNK)continue;g.add(cyl(.09,.09,4.6,'#fff1d0',x,2.3,z,8),sign(t,x-.1,4.2,z,c==='#ffc93c'?2.4:3.6,1.1,'#fff6dc'),box(.1,.03,HALF*2,c,x,.03,0))}
  scene.add(g);return g}
@@ -133,7 +133,7 @@ function camera(s,dt){const tall=W/H<1;let fov=tall?72:56,rate=5;
   if(s.ended){const a=calm?.7:.7+Math.min(.5,s.ended*.12);want.set(x-Math.cos(a)*6.4,y+2.6,z*.9-Math.sin(a)*6.4);look.set(x,y+.5,z);rate=2.6}
   else{const hc=Math.min(h,40),back=(tall?11:9.2)+hc*.22+sp*2;want.set(x-back,y+3.4+hc*.3,z*.82);look.set(x+7+h*.35,Math.max(.5,y-.4-h*.34),z*.88);rate=7}}
  else{want.set(tall?-8.5:-6.4,tall?4.6:3.9,tall?6:6.2);look.set(tall?3:5.4,tall?1.2:.9,-1);if(s.big){want.x-=1.6;want.y+=.7;look.x-=tall?0:2.4;look.y+=.7}rate=4}
- const k=C.cut?1:1-Math.exp(-rate*dt),kx=C.cut?1:s.follow&&!s.ended?1-Math.exp(-12*dt):k;C.cut=false;C.pos.y+=(want.y-C.pos.y)*k;C.pos.z+=(want.z-C.pos.z)*k;C.pos.x+=(want.x-C.pos.x)*kx;C.at.y+=(look.y-C.at.y)*k;C.at.z+=(look.z-C.at.z)*k;C.at.x+=(look.x-C.at.x)*kx;
+ const k=C.cut?1:1-Math.exp(-rate*dt),kx=C.cut?1:s.follow&&!s.ended?1-Math.exp(-12*Math.max(1,Math.abs(s.vel[0])/44)*dt):k;C.cut=false;C.pos.y+=(want.y-C.pos.y)*k;C.pos.z+=(want.z-C.pos.z)*k;C.pos.x+=(want.x-C.pos.x)*kx;C.at.y+=(look.y-C.at.y)*k;C.at.z+=(look.z-C.at.z)*k;C.at.x+=(look.x-C.at.x)*kx;
  C.pos.y=Math.max(1.2,C.pos.y);cam.position.copy(C.pos);if(s.shake>.02&&!calm){cam.position.y+=Math.sin(s.t*71)*s.shake;cam.position.z+=Math.cos(s.t*83)*s.shake}cam.lookAt(C.at);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}
 export function toScreen(p){const v=V(...p).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]}
 export function resize(){const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);gl.setPixelRatio(Math.min(window.devicePixelRatio||1,2)*ratio);gl.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
@@ -142,7 +142,9 @@ export function quality(q){ratio=q;resize()}
 /* ---- each frame ---- */
 const obj=new T.Object3D(),col=new T.Color(),fogTo=new T.Color();
 function spots(m,list,f){const n=Math.min(list.length,m.instanceMatrix.count);for(let i=0;i<n;i++){obj.rotation.set(0,0,0);obj.position.fromArray(list[i].p||list[i]);f(list[i],i);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);if(list[i].col)m.setColorAt(i,col.set(list[i].col))}m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
-export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]:0;layout(x);things(s);
+export function draw(s,dt){const x=s.follow?s.follow[0]:0,z=s.follow?s.follow[2]:0;
+ {const fast=s.follow&&!s.ended?Math.max(0,Math.min(1,(s.vel[0]-44)/80)):0;SEE+=(230+80*fast-SEE)*(C.cut?1:Math.min(1,dt*1.5))} // the faster he goes, the farther ahead the course is drawn
+ layout(x);things(s);
  cat.userData.arm.rotation.z=s.arm;gun.rotation.z=s.angle-Math.PI/2;cat.visible=x<60;
  bird.root.visible=!!s.balls&&!s.hidden;if(s.balls){bird.update(s.balls,s.mood,s.t,s.vel,dt);soot(s.soot)}
  ring.visible=!!s.ring;if(s.ring){ring.position.set(s.ring[0],.06,s.ring[2]);ring.scale.setScalar(1+Math.min(1.2,s.ringT*.4))}

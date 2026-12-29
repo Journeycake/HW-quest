@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-29 (Far Flung: longer flights, height and speed gauges)
+- A stronger launch now also makes the boosters throw harder and raises the top speed, from about 100 up to about 400 miles an hour. With everything bought, flights go more than 4 times as far as before, for every bird. The plain catapult flies as it did, up to 7,900 feet; past that, boosters slowly get rarer.
+- In the air, a height gauge (feet) and a speed gauge (miles an hour). The results card shows the highest and fastest of each flight.
+- Five farther landmarks: Mount Everest, the deepest spot in the ocean, ten miles, Manhattan and the Chesapeake Bay Bridge-Tunnel.
+- The camera keeps up at high speed, the course is drawn farther ahead, and signs past 10,000 feet stand every 500 feet.
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v65.
+
 ## 2026-12-28 (Far Flung trebuchet and cannon)
 - The shop sells a trebuchet (30 credits), which throws 3 times as far as the catapult, and a cannon (75 credits), which shoots 6 times as far. That is the first throw, before any booster. Each is bought once and works for every bird. A button beside the angle dial, or the shop, changes which one launches; the choice is kept on the device.
 - Power upgrades help all three. The extra speed lasts until the bird first touches something.
