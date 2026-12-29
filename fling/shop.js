@@ -12,6 +12,17 @@ const ITEMS={
  flaps:{name:'More flaps',cost:[3,6,9,12],now:n=>`${3+n} flaps in each flight`,next:n=>`${3+n} flaps in each flight`},
  boosts:{name:'More boosters',cost:[4,8,12],now:n=>n?`${n*10}% more boosters on the course`:'Normal number of boosters',next:n=>`${n*10}% more boosters`},
  zip:{name:'Zip',bird:true,cost:[6]},pip:{name:'Pip',bird:true,cost:[9]},boots:{name:'Boots',bird:true,cost:[12]},dumpling:{name:'Dumpling',bird:true,cost:[15]},duchess:{name:'Duchess',bird:true,cost:[18]}};
+// each bird's own quirk, sold once he is his. The numbers in the texts are the ones in MORE in run.js (fling-shop-test.js checks them)
+const QCOST=[1,2,4,8,16],quirk=(b,name,now)=>{ITEMS['q_'+b]={name:b[0].toUpperCase()+b.slice(1)+': '+name,for:b,cost:QCOST,now,next:now}};
+quirk('scrap','longer stomps',n=>`${2+Math.ceil(n/2)} stomps after he stops${n?`, ${8*n}% stronger`:''}`);
+quirk('noodle','longer neck',n=>`Reaches ${(2.46+.6*n).toFixed(1).replace('.0','')} ft for boosters`);
+quirk('mop','bouncier fluff',n=>`Keeps ${Math.round(76+2.8*n)}% of his speed in a bounce`);
+quirk('dumpling','longer rolls',n=>n?`Grass slows him ${15*n}% less`:'Rolls on and on');
+quirk('duchess','slower float',n=>`Her tail cuts her fall by ${Math.round(44+3.96*n)}%`);
+quirk('zip','stronger static',n=>n?`Static ${Math.round(n*100/3)}% stronger`:'Pulled to boosters, pushed off slow stuff');
+quirk('pip','slipperier',n=>`Slow stuff catches ${25+7*n}% less of him`);
+quirk('boots','more kicks',n=>`Kicks away ${n+1} slow thing${n?'s':''} a flight`);
+quirk('major','stronger flaps',n=>`Flaps ${35+18*n}% harder, and one extra`);
 const list=x=>Array.isArray(x)?x:[],kidOf=x=>x&&x.kid||'k0',whole=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
 // credits: what can be spent. own: {thing: steps bought}. captain: Level 6 reached
 function wallet(save,kid){let earned=0,xp=0;const steps=new Map();
@@ -25,7 +36,7 @@ function wallet(save,kid){let earned=0,xp=0;const steps=new Map();
 const has=(w,g)=>w.own[g]||0;
 // the price of the next step, or null when there is none left
 const price=(w,g)=>Object.hasOwn(ITEMS,g)&&has(w,g)<ITEMS[g].cost.length?ITEMS[g].cost[has(w,g)]:null;
-const canBuy=(w,g)=>{const p=price(w,g);return p!==null&&w.credits>=p};
+const canBuy=(w,g)=>{const p=price(w,g);return p!==null&&w.credits>=p&&(!ITEMS[g].for||canFly(w,ITEMS[g].for))};
 const canFly=(w,b)=>FREE.includes(b)||(b===EARNED?w.captain:has(w,b)>0);
 // what goes in Today's log
 const label=(g,l)=>'Far Flung: '+(ITEMS[g].bird?ITEMS[g].name+' joined':ITEMS[g].name+(ITEMS[g].cost.length>1?' '+l:''));

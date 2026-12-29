@@ -8,6 +8,10 @@
 - Family sync: gives up on a server that doesn't answer and says so, uses plainer messages, finds the family code in whatever was pasted, and has a "Lost a device?" button that makes a new family code.
 - Tests: tests/offline-points-test.js. SW cache hq-v62.
 
+## 2026-12-28 (Far Flung quirk upgrades)
+- The shop sells five steps of each bird's own quirk, at 1, 2, 4, 8 and 16 credits: Scrap stomps on longer, Noodle's neck grows, Mop bounces higher, Dumpling rolls farther, Duchess falls slower, Zip's static pulls harder, Pip slips past more, Boots kicks more slow-downs away, Major flaps harder. A quirk is sold once its bird is unlocked, and works only while that bird flies.
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v61.
+
 ## 2026-12-28 (Test copies at their own address)
 - Pull request test copies are now built by Cloudflare Pages, each at its own web address. The copies under /preview/ and the workflow that built them are gone. No change to the app itself.
 
