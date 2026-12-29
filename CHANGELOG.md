@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 (Reliability fixes, part 5)
+- Points owed: when two offline devices trade the same points, the kid sees points owed instead of 0, and Parent > Today lets a parent undo a trade or forgive the points.
+- Points earned on a day with a changed clock wait until a parent taps Count it. Days flagged before this update keep their points.
+- The daily cost limit holds across devices. A quest removed on one device stays if work was done on it on another.
+- Two kids can't have the same name, and the trade window names the kid.
+- Family sync: gives up on a server that doesn't answer and says so, uses plainer messages, finds the family code in whatever was pasted, and has a "Lost a device?" button that makes a new family code.
+- Tests: tests/offline-points-test.js. SW cache hq-v61.
+
 ## 2026-12-28 (Test copies at their own address)
 - Pull request test copies are now built by Cloudflare Pages, each at its own web address. The copies under /preview/ and the workflow that built them are gone. No change to the app itself.
 
