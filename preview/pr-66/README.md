@@ -88,6 +88,11 @@ Its limits for new families are listed at the top of `hwq_put`.
 The app uses the project URL and publishable key in `index.html`. Both are meant to be public.
 Never put the secret (`sb_secret_...`) or service_role key in this repo.
 
+### Test copies at their own web address (Cloudflare Pages)
+Each branch gets its own address, so a test copy can't read the live app's data on the same device. Project settings:
+production branch `main`, framework preset None, build command `bash tools/build-test-copy.sh`, output folder `test-copy`.
+The test copies still use the same Supabase project as the live app.
+
 ### Before other families use it
 - Move the Supabase project to a paid plan (free projects pause after a week of low activity).
 - Add a privacy policy, a data retention and deletion policy, and parental notice and consent.

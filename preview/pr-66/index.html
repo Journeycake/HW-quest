@@ -224,7 +224,7 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 #tDlgIn .row button:disabled{opacity:.4}
 </style>
 <p id="warn" hidden role="alert" style="margin:0;background:#ff5a5f;color:#fff;font-weight:700;padding:12px max(4vw,16px)"></p>
-<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 66 (7e48da3). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
+<div style="background:#7c3aed;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">TEST COPY of PR 66 (9a8ca43). Its data is kept apart from the real app. Don't join your real family code here.</div><main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
 #ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
@@ -350,7 +350,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,play:20,pin:'1234',costCap:5,
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
-const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[]};
+const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[],notes:{}};
 let TR=null; /* the running app tour, or null */
 let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
@@ -1059,6 +1059,7 @@ function vParent(){
   </div><div>
    <div class="card"><h2 style="font-size:24px">Turned in?</h2><p class="muted" style="margin:4px 0">Check the school portal or the teacher's note (+${v.turnin} each).</p>${open.length?open.map(x=>`<div class="rw"><span>${KN(x.q)}<b>${esc(x.q.subject)}</b> · ${esc(x.q.task)} <span class="muted">(${pkey(x.k).toLocaleDateString(undefined,{weekday:'short'})})</span></span><span class="row" style="flex:none"><button class="go" data-a="tin" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">Yes</button><button class="ghost" data-a="tno" data-k="${esc(x.k)}" data-q="${esc(x.q.id)}">No</button></span></div>`).join(''):'<p class="muted">Nothing to confirm from the past week.</p>'}</div>
    <div class="card"><h2 style="font-size:24px">Point cost</h2>${multi?`<label style="display:block;margin:6px 0">Take points from<select id="costKid" style="margin-left:8px">${ks.map(k=>`<option value="${esc(k.id)}" ${k.id===ck.id?'selected':''}>${esc(kname(k))} (${totals(k.id).coins})</option>`).join('')}</select></label>`:''}<p class="muted" style="margin:4px 0">Only for these named behaviors. Never below zero; ${capLeft>0?`${capLeft} points left today${multi?' for '+esc(kname(ck)):''}`:'daily limit reached'}.</p>${s.costs.map((c,i)=>`<div class="rw"><span>${esc(c.label)}</span><button class="hot" data-a="cost" data-i="${i}" data-k="${esc(ck.id)}" ${capLeft<1||ckc<1?'disabled':''}>−${esc(c.pts)}</button></div>`).join('')}</div>
+   ${vNotes()}
   </div></div>`,
   kids:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Rewards are for <b>${who}</b>: switch kids with the names at the top.</p>`:''}<div class="grid2"><div>
    <div class="card"><h2 style="font-size:24px">Kids</h2><p class="muted" style="margin:4px 0 8px">Each kid has their own quests, points, level and streak. Pick who is using the app with the names at the top of the screen.</p>
@@ -1095,7 +1096,7 @@ function vParent(){
    ${vSync()}
    <div class="card"><h2 style="font-size:24px">Offline maps pack</h2><p class="muted" style="margin:4px 0 0">Every Geography border map from 3000 BC to today, saved on this device so the globe works with no internet. Place cards and History lessons are always saved with the app.</p><p id="pkP" style="margin:8px 0 0">${pkLine(PKS.maps,true)}</p></div>
    <div class="card"><h2 style="font-size:24px">Full dictionary</h2><p class="muted" style="margin:4px 0 0">About 147,000 words and phrases for the English Dictionary, saved on this device so any word works with no internet. The school words are always saved with the app.</p><p id="pkDP" style="margin:8px 0 0">${pkLine(PKS.dict,true)}</p></div>
-   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code, so keep it private. It doesn't include the parent PIN, or work kept only on one device: writing, readings and their notes, maps, and History and map quiz progress.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
+   <div class="card"><h2 style="font-size:24px">Backup</h2><p class="muted" style="margin:4px 0 8px">Copy a backup code now and then and keep it in a note or email to yourself. It includes the family sync code, so keep it private. It also holds kids' writing and reading notes, and their screens tell them so. It doesn't include the parent PIN, maps, or History and map quiz progress.</p><div class="row"><button data-a="backup">Copy backup code</button></div>
     <form id="restF" class="add" style="margin-top:10px"><textarea id="restIn" rows="3" placeholder="Paste a backup code to restore" aria-label="Backup code" style="width:100%;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;font:16px Nunito,sans-serif"></textarea><button class="hot">Restore (replaces current data)</button></form>${UNDO?`<p class="muted" style="margin:10px 0 6px">The data from before your last restore (${esc(when(UNDO.at))}) is still on this device.${UNDO.how==='replace'?' Undo puts it back on every family device and keeps anything added since.':SY?' Quests and points that already synced stay.':''}</p><button class="ghost" data-a="undoRest">Undo the last restore</button>`:''}</div>
   </div><div>
    ${vUsage()}
@@ -1552,7 +1553,7 @@ function vHelpParent(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())
 /* ---------- English: Spelling & words, Reading, Writing (one sub tab, three sections) ----------
    Spelling lists are decks with kind 'spell', so they sync, merge and use the same spaced review and points as Study,
    but the kid types each word and the app checks it (look, say, cover, write, check).
-   Reading and Writing keep the pasted text, recaps and drafts on this device only (never synced) and forget them after KEEPD days untouched.
+   Reading and Writing keep the pasted text, recaps and drafts on this device (what a parent can read is synced: see S.notes) and forget them after KEEPD days untouched.
    Reading and Writing pay no points of their own: they are used inside a sprint, and the sprint pays. */
 const EN=[['spell','Spelling & words'],['read','Reading'],['write','Writing'],['dict','Dictionary']],KEEPD=14;
 let etab='spell';
@@ -1694,7 +1695,59 @@ function spNext(ok){const rd=SD.rd;rd.stage=rd.mode==='hear'?'write':'look';answ
 /* ---- Reading: one chunk at a time, read aloud with word highlighting, a one-line recap before the next chunk ---- */
 const rdKey=k=>'pr66-hq1read.'+(k||sKid());
 function lsGet(key){try{const x=JSON.parse(lsRead(key)||'null');if(x&&x.at&&Date.now()-x.at>KEEPD*864e5){lsKeep(key,null);return null}return x}catch(e){return null}}
-function lsSet(key,v){lsKeep(key,v?JSON.stringify({...v,at:Date.now()}):null)}
+function lsSet(key,v){lsKeep(key,v?JSON.stringify({...v,at:Date.now()}):null);if(/^(write|sci|ss|read)\./.test(wkName(key)))wkLater()}
+/* kids' writing and reading notes also go into a parent's backup code. They also show, read only, in the Parent tab on every family device.
+   bk marks a piece whose kid has been told so on its screen; a piece without it stays on this device. */
+const WKNOTE="<b>A parent can read this.</b> Your writing and reading notes show in the Parent tab and go in backups. A parent can read them there, not change them.";
+/* shown above every open piece. One started before these words were here stays private until the kid taps OK. */
+const wkNote=v=>v?.bk?`<p class="sTip" style="margin:0 0 10px">${WKNOTE}</p>`:`<div class="sTip" style="margin:0 0 10px"><b>New: a parent can read your writing and reading notes.</b> They show in the Parent tab and go in backups. You started this one before that, so it's still private. You can share it or keep it private.<div class="row" style="margin-top:8px"><button class="go" data-wk="ok">OK, share this one too</button></div></div>`;
+const WKS={write:'pr66-hq1write.',sci:'pr66-hq1sci.',ss:'pr66-hq1ss.',read:'pr66-hq1read.'};
+function wkAll(){const o={};for(const [n,p] of Object.entries(WKS))for(const k of kids()){const v=lsGet(p+k.id);if(v&&v.bk)o[n+'.'+k.id]=v}return o}
+const wkStr=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+/* only well-formed work is put back; anything else in the code is left out */
+function wkTidy(n,v){if(!isO(v)||!(Number(v.at)>0))return null;
+  if(n==='read'){const text=wkStr(v.text,60000);if(!text.trim())return null;const L=(x,m,k)=>(Array.isArray(x)?x:[]).slice(0,m).map(y=>wkStr(y,k));
+    return{text,qs:L(v.qs,10,300).filter(Boolean),size:['s2','p1','p2'].includes(v.size)?v.size:'p1',self:v.self===true,i:Math.max(0,Math.min(60000,Math.round(Number(v.i))||0)),recaps:L(v.recaps,5000,200)}}
+  const X={write:WXE,sci:WXS,ss:WXSS}[n],T=X&&Object.hasOwn(X.T,v.type)?X.T[v.type]:null;if(!T)return null;
+  const part=(o,m)=>Object.fromEntries(T.s.map(s=>[s[0],wkStr(isO(o)?o[s[0]]:'',m)]).filter(x=>x[1]));
+  return{type:v.type,step:['dump','plan','draft','check'].includes(v.step)?v.step:'dump',dump:wkStr(v.dump,6000),plan:part(v.plan,1000),draft:part(v.draft,6000),checks:Object.fromEntries(X.checks.map((_,i)=>[i,isO(v.checks)&&v.checks[i]===true])),part:Math.max(0,Math.min(T.s.length-1,Math.round(Number(v.part))||0))}}
+/* puts work back where this device has none, or an older copy. Returns what it replaced, for Undo. */
+function wkPut(work,km){const was={};if(!isO(work))return was;const live=new Set(kids().map(k=>k.id));
+  for(const [f,v] of Object.entries(work)){const j=f.indexOf('.'),n=f.slice(0,j),id=f.slice(j+1),k=km?.get(id)||id;if(!Object.hasOwn(WKS,n)||!live.has(k))continue;const x=wkTidy(n,v);if(!x)continue;
+    const key=WKS[n]+k,cur=lsGet(key);if(cur&&(cur.at||0)>=v.at)continue;const old=cur?lsRead(key):null;lsSet(key,{...x,bk:1});was[n+'.'+k]={old,at:lsGet(key)?.at||0}}
+  if(Object.keys(was).length)wkFresh();return was}
+function wkUndo(was){if(!isO(was))return;for(const [f,w] of Object.entries(was)){const j=f.indexOf('.'),n=f.slice(0,j);if(!Object.hasOwn(WKS,n)||!isO(w))continue;const key=WKS[n]+f.slice(j+1);if(lsGet(key)?.at===w.at)lsKeep(key,typeof w.old==='string'?w.old:null)}wkFresh()}
+const wkName=key=>{for(const [n,p] of Object.entries(WKS))if(key.startsWith(p))return n+'.'+key.slice(p.length);return''};
+/* S.notes: what a parent can read. One entry per kind, kid and device ("read.k0.<device>"), newest wins, and x marks a cleared piece.
+   Left out: the text pasted into Reading (only how it starts). Entries go after KEEPD days, like the pieces, and all together stay under NOTEMAX. */
+const NOTEMAX=500000,NOTEID=/^(write|sci|ss|read)\.(.+)\.[a-z0-9]{4,12}$/,wkKid=id=>id.slice(id.indexOf('.')+1,id.lastIndexOf('.'));
+function tNotes(x){const o={};for(const [id,v] of Object.entries(isO(x)?x:{})){const n=NOTEID.exec(id)?.[1];if(!n||!isO(v)||!(Number.isFinite(v.at)&&v.at>0)){TD.n++;continue}
+    if(v.x){o[id]={x:1,at:v.at};continue}
+    const w=n==='read'?{about:wkStr(v.about,160),n:Math.max(0,Math.round(Number(v.n))||0),...(({qs,recaps,i})=>({qs,recaps:recaps.slice(0,500),i}))(wkTidy('read',{...v,text:'-'}))}:(({type,step,dump,plan,draft}={})=>type?{type,step,dump,plan,draft}:null)(wkTidy(n,v)||{});
+    if(w)o[id]={...w,at:v.at};else TD.n++}
+  return mNotes(o,{})}
+function mNotes(a,b){a=a||{};b=b||{};const now=Date.now(),all=[];
+  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){const v=a[id]&&b[id]?newer(a[id],b[id],'at'):a[id]||b[id];if(v.at>now-KEEPD*864e5&&v.at<now+864e5)all.push([id,v])}
+  let n=0;return Object.fromEntries(all.sort((p,q)=>q[1].at-p[1].at||(p[0]<q[0]?-1:1)).filter(([,v])=>{const z=JSON.stringify(v).length;if(n+z>NOTEMAX)return false;n+=z;return true}).sort((p,q)=>p[0]<q[0]?-1:1))}
+let wkT=null,wkReady=false;
+const wkLater=()=>{wkT=wkT||setTimeout(wkPublish,60000)}; // while a kid types, at most once a minute
+function wkPublish(){clearTimeout(wkT);wkT=null;if(!wkReady||mode!=='local'||NOSAVE)return;const add={};
+  for(const n of Object.keys(WKS))for(const k of kids()){const v=lsGet(WKS[n]+k.id),id=`${n}.${k.id}.${DEVID}`,cur=S.notes?.[id];
+    if(v?.bk){if(cur&&!cur.x&&cur.at===v.at)continue;add[id]=n==='read'?{...v,about:String(v.text||'').trim().slice(0,160),n:chunkText(v.text,v.size).length}:v}
+    else if(cur&&!cur.x)add[id]={x:1,at:stamp(cur.at)}}
+  if(!Object.keys(add).length)return;S.notes=mNotes(S.notes,tNotes(add));keepLocal();if(tab==='parent'&&parent)render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')wkPublish()});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-wk=ok]');if(!b)return;const key=b.closest('#main,#sDlgIn')?.querySelector('[data-w]')?wrKey():rdKey(),v=lsGet(key);if(!v)return;lsSet(key,{...v,bk:1});wkPublish();sPaint()});
+const WKO=new Set();document.addEventListener('toggle',e=>{const id=e.target.dataset?.note;if(id)e.target.open?WKO.add(id):WKO.delete(id)},true);
+/* the parent's read-only view */
+function vNotes(){const ks=kids(),multi=ks.length>1,L={write:'Writing',sci:'Science',ss:'Social studies',read:'Reading'},par=(h,t)=>t?`<p style="margin:8px 0 0"><b>${esc(h)}</b><br><span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t)}</span></p>`:'';
+  const seen=new Set(); // the same piece on two devices shows once
+  const rows=ks.flatMap(k=>Object.entries(S.notes||{}).filter(([id,v])=>!v.x&&wkKid(id)===k.id).sort((p,q)=>q[1].at-p[1].at).filter(([id,v])=>{const c=k.id+id.slice(0,id.indexOf('.'))+JSON.stringify({...v,at:0});return!seen.has(c)&&seen.add(c)}).map(([id,v])=>{const n=NOTEID.exec(id)?.[1];if(!n)return'';let t,h;
+    if(n==='read'){t='notes';h=par('The reading starts with',v.about)+(v.qs?.length?par('Questions to answer',v.qs.map((q,i)=>`${i+1}. ${q}`).join('\n')):'')+(par('Notes',(v.recaps||[]).map((x,i)=>x?`${i+1}. ${x}`:'').filter(Boolean).join('\n'))||'<p class="muted">No notes yet.</p>')+`<p class="muted" style="font-size:14px">${Math.min(v.i,v.n)} of ${v.n} pieces read</p>`}
+    else{const T={write:WXE,sci:WXS,ss:WXSS}[n].T[v.type];if(!T)return'';t=T.n;h=par('Ideas',v.dump)+T.s.map(x=>par('Plan: '+x[1],v.plan?.[x[0]])).join('')+T.s.map(x=>par('Written: '+x[1],v.draft?.[x[0]])).join('')||'<p class="muted">Nothing written yet.</p>'}
+    return `<details data-note="${esc(id)}" ${WKO.has(id)?'open':''} style="border-top:1px solid var(--line);padding:4px 0"><summary style="cursor:pointer;min-height:44px;padding:10px 0">${multi?`<b>${esc(kname(k))}</b> · `:''}<b>${L[n]}</b>: ${esc(t)} <span class="muted">· ${esc(when(v.at))}</span></summary>${h}</details>`}));
+  return `<div class="card" id="kidNotes"><h2 style="font-size:24px">Writing and reading notes</h2><p class="muted" style="margin:4px 0 8px">Read only. ${multi?'The kids are':'Your kid is'} told on ${multi?'their':'the'} writing and reading screens that you can see this. Talking about it in person works best. Each piece is cleared after ${KEEPD} days without changes.</p>${rows.join('')||'<p class="muted">Nothing yet.</p>'}</div>`}
+function wkFresh(){clearTimeout(wrT);WS.slot=WS.stuck=null;for(const k in DR)if(/^(w(Dump|p_|d_)|rd)/.test(k))delete DR[k]}
 const RS={say:null,word:-1};
 function sentences(p){return (p.match(/[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)\s*/g)||[p]).map(x=>x.trim()).filter(Boolean)}
 function chunkText(t,size){const paras=String(t).replace(/\r/g,'').split(/\n\s*\n|\n(?=\s*\S)/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),out=[];
@@ -1708,7 +1761,7 @@ function vRead(){const k=sKid(),R=lsGet(rdKey(k));
     <p class="sTip"><b>Questions first.</b> If you have questions to answer, put them in first, so you know what to look for.</p>
     <p class="sTip"><b>One piece at a time.</b> Read one short piece, then write one line about it before the next one opens.</p>
     <p class="sTip"><b>Hear it if it helps.</b> The iPad can read each piece aloud and light up each word. Turn that off when the homework is to practice reading the words yourself.</p>
-    <p class="muted" style="font-size:14px;margin:8px 0 0">The text you paste and your notes stay on this iPad only and are cleared after ${KEEPD} days. For a paper book, take a photo, press and hold the text in the photo, choose Select All, copy, and paste it here.</p></div>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">The text you paste and your notes are kept on this iPad and cleared after ${KEEPD} days. ${WKNOTE} For a paper book, take a photo, press and hold the text in the photo, choose Select All, copy, and paste it here.</p></div>
   </div><div><div class="card"><form id="rdNewF" class="add">
     <label for="rdText" style="font-weight:800">Paste the text to read</label><textarea id="rdText" class="sTa" rows="8" required placeholder="Paste the story, article or chapter here"></textarea>
     <label for="rdQs" style="font-weight:800">Questions to answer (optional, one per line)</label><textarea id="rdQs" class="sTa" rows="3" placeholder="Why did the main character leave home?"></textarea>
@@ -1717,11 +1770,11 @@ function vRead(){const k=sKid(),R=lsGet(rdKey(k));
     <button class="go">Start reading</button></form></div></div></div>`;
   const ch=chunkText(R.text,R.size),i=Math.min(R.i,ch.length),done=i>=ch.length,qs=R.qs||[];
   const qBox=qs.length?`<div class="card"><h3 class="mH">Look for</h3><ol class="mOl">${qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></div>`:'';
-  if(done)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Done reading!</h2><p class="muted">${ch.length} piece${ch.length===1?'':'s'} read. Here are your notes. Use them to answer the questions.</p>
+  if(done)return `${wkNote(R)}<div class="grid2"><div><div class="card"><h2 style="font-size:26px">Done reading!</h2><p class="muted">${ch.length} piece${ch.length===1?'':'s'} read. Here are your notes. Use them to answer the questions.</p>
     <ol class="mOl">${(R.recaps||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
     <div class="row" style="margin-top:8px"><button class="go" data-r="copy">Copy my notes</button><button class="ghost" data-r="again">Read it again</button><button class="ghost" data-r="new">New reading</button></div></div></div><div>${qBox}</div></div>`;
   const words=[];let pos=0;const txt=ch[i];const html=txt.split(/(\s+)/).map(t=>{if(!t.trim()){pos+=t.length;return t.includes('\n')?'<br><br>':' '}const s=pos;pos+=t.length;words.push(s);return `<span data-o="${s}">${esc(t)}</span>`}).join('');
-  return `<div class="grid2"><div>
+  return `${wkNote(R)}<div class="grid2"><div>
    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b style="flex:1 1 auto">Piece ${i+1} of ${ch.length}</b><button class="ghost" data-r="new" style="flex:0 0 auto;min-height:36px">New reading</button></div>
     <div class="sProg" aria-hidden="true" style="margin:8px 0"><i style="width:${i/ch.length*100}%"></i></div>
     <div class="rdText" id="rdChunk">${html}</div>
@@ -1764,7 +1817,7 @@ function vWrite(){return vWriter(WXE)}
 function vWriter(ctx){WX=ctx;const W=wrGet();
   if(!W)return `<div class="grid2"><div><div class="card"><h2 style="font-size:26px">${esc(ctx.title)}</h2><p class="muted" style="margin:4px 0 8px">${esc(ctx.sub||'Say it first, plan it, then write one part at a time.')}</p>
     ${ctx.intro}
-    <p class="muted" style="font-size:14px;margin:8px 0 0">Your writing stays on this iPad only and is cleared after ${KEEPD} days without changes. Copy it out when you're done.</p></div></div>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">Your writing is kept on this iPad and cleared after ${KEEPD} days without changes. Copy it out when you're done. ${WKNOTE}</p></div></div>
    <div><div class="card"><h3 class="mH">What are you writing?</h3><div class="mList">${Object.entries(WX.T).map(([k,t])=>`<button class="mItem" data-w="pick" data-t="${k}"><b>${t.n}</b><span>${t.g} · ${esc(t.how)}</span></button>`).join('')}</div></div></div></div>`;
   const T=WX.T[W.type]||WX.T[WX.def],step=W.step||'dump',steps=[['dump','1 Talk'],['plan','2 Plan'],['draft','3 Write'],['check','4 Check']];
   const nav=`<div class="mBands" role="group" aria-label="Writing steps" style="margin:0 0 10px">${steps.map(([k,l])=>`<button data-w="step" data-t="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}<button class="ghost" data-w="reset" style="margin-left:auto">${WS.del?'Tap again to clear it':'Start over'}</button></div>`;
@@ -1794,7 +1847,7 @@ function vWriter(ctx){WX=ctx;const W=wrGet();
      <div class="row" style="margin-top:10px">${'speechSynthesis' in window?'<button data-w="say">Read my writing aloud</button>':''}<button class="${all?'go':''}" data-w="copy">Copy my writing</button></div>
      ${all?'<p class="mMsg ok">All checked. Copy it into your assignment.</p>':''}</div></div>
      <div><div class="card"><h3 class="mH">My writing: ${esc(T.n)}</h3><p style="white-space:pre-wrap;margin:0">${esc(full)||'<span class="muted">Nothing written yet.</span>'}</p><p class="muted" style="font-size:14px">${full.split(/\s+/).filter(Boolean).length} words</p></div></div></div>`}
-  return nav+body}
+  return nav+wkNote(W)+body}
 function wrPaint(){sPaint()}
 document.addEventListener('input',e=>{const t=e.target;if(!WX||!(t.dataset?.wf||t.dataset?.wp||t.dataset?.wd))return;const W=wrGet();if(!W)return;
   if(t.dataset?.wf==='dump')W.dump=t.value.slice(0,6000);
@@ -1816,7 +1869,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-e],[data-r
     if(r==='copy'){const qs=R.qs||[];return copyText([...(qs.length?['Questions:',...qs.map((q,i)=>`${i+1}. ${q}`),'']:[]),'My notes:',...(R.recaps||[]).map((x,i)=>`${i+1}. ${x}`)].join('\n'),'Notes copied.')}
     return}
   const w=b.dataset.w,W=wrGet();if(w!=='reset')WS.del=false;
-  if(w==='pick'){for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k];wrSet({type:b.dataset.t,step:'dump',dump:'',plan:{},draft:{},checks:{},part:0});WS.slot=null;WS.stuck=null;use(WX.feat);sPaint();spFocusSel('#wDump');return}
+  if(w==='pick'){for(const k in DR)if(/^w(Dump|p_|d_)/.test(k))delete DR[k];wrSet({type:b.dataset.t,step:'dump',dump:'',plan:{},draft:{},checks:{},part:0,bk:1});WS.slot=null;WS.stuck=null;use(WX.feat);sPaint();spFocusSel('#wDump');return}
   if(!W)return;
   if(w==='reset'){if(!WS.del){WS.del=true;return sPaint()}WS.del=false;wrSet(null);return sPaint()}
   if(w==='step'){W.step=b.dataset.t;if(W.step==='draft')W.part=W.part||0;wrSet(W);WS.stuck=null;sPaint();scrollTo({top:$('#tabs').offsetTop,behavior:'instant'});return}
@@ -1835,7 +1888,7 @@ document.addEventListener('submit',e=>{const f=e.target,id=f.id;if(!['spNewF','s
   if(id==='spFixF')return spFix(f.querySelector('#spFixIn').value);
   if(id==='spNewF'){const n=f.querySelector('#spNewN').value.trim();if(!n)return;use('deck');blur();const d=newDeck(n,sKid(),'kid',[],'spell');SD.edit=d.id;sPaint();toast('List made. Add your words.');return}
   if(id==='rdNewF'){const t=f.querySelector('#rdText').value.trim();if(!t)return;blur();
-    lsSet(rdKey(),{text:t.slice(0,60000),qs:f.querySelector('#rdQs').value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,10),size:f.querySelector('#rdSize').value,self:f.querySelector('#rdSelf').checked,i:0,recaps:[]});use('read');sPaint();return}
+    lsSet(rdKey(),{text:t.slice(0,60000),qs:f.querySelector('#rdQs').value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,10),size:f.querySelector('#rdSize').value,self:f.querySelector('#rdSelf').checked,i:0,recaps:[],bk:1});use('read');sPaint();return}
   if(id==='rdRecapF'){const R=lsGet(rdKey());if(!R)return;const v=f.querySelector('#rdRecap').value.trim();
     if(v.split(/\s+/).filter(Boolean).length<2)return toast('Write a few words about this piece first.');rdStop();blur();
     R.recaps=[...(R.recaps||[])];R.recaps[R.i]=v.slice(0,200);R.i++;lsSet(rdKey(),R);if(R.i>=chunkText(R.text,R.size).length)use('readdone');sPaint();
@@ -2609,7 +2662,7 @@ $('#main').addEventListener('input',keepDraft,true);$('#main').addEventListener(
 function clearDrafts(f){for(const el of f.elements||[])if(el.id)delete DR[el.id]}
 $('#main').addEventListener('focusout',e=>{const nx=e.relatedTarget;if(nx&&$('#main').contains(nx)&&/INPUT|SELECT|TEXTAREA/.test(nx.tagName))return;setTimeout(()=>{if(pend)render()},250)});
 $('#kidBar').addEventListener('click',e=>{const b=e.target.closest('button[data-kid]');if(!b||b.dataset.kid===cid())return;use('kid');setKid(b.dataset.kid);toast(`Now showing ${kname(curKid())}.`)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(parent&&!['parent','help'].includes(b.dataset.t))lockNow();tab=b.dataset.t;rdStop();MP.view=false;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}pend=false;document.activeElement.blur?.();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(parent&&!['parent','help'].includes(b.dataset.t))lockNow();tab=b.dataset.t;rdStop();MP.view=false;for(const k in EYE)EYE[k]=false;bump('views',['tab',tab]);if(tab==='shop'||tab==='progress')use(tab);if(tab==='help'){use('help');hOpened()}if(tab==='parent')wkPublish();pend=false;document.activeElement.blur?.();render()});
 
 /* ---------- sprint timer ---------- */
 let T=null;
@@ -2760,20 +2813,20 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
   if(a==='mguide'){tab='help';htab='math';bump('views',['tab',tab]);bump('views',['htab','math']);MS.q='';mOpen(b.dataset.g);return}
   if(a==='hhseen'){try{localStorage.setItem('pr66-hq1hhseen',String(Date.now()))}catch(x){}return render()}
-  if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');render()}}
+  if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');wkPublish();render()}}
   if(a==='forgot'){recOpen();return}
   if(a==='lock')return lockNow();
   if(a==='qsub'){const v=b.dataset.s;if(![...QSUBS,'Other'].includes(v))return;QSUB=QSUB===v?null:v;render();if(QSUB==='Other')setTimeout(()=>$('#fSub')?.focus(),50);return}
   if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
-  if(a==='backup'){use('backup');const code=JSON.stringify({v:1,settings:noPin(S.settings),rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,sync:SY?{code:SY.code}:undefined});try{await navigator.clipboard.writeText(code);toast('Backup copied. Paste it somewhere safe.')}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
+  if(a==='backup'){use('backup');const wk=wkAll(),code=JSON.stringify({v:1,settings:noPin(S.settings),rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,notes:S.notes,work:wk,sync:SY?{code:SY.code}:undefined}),wn=Object.keys(wk).length;try{await navigator.clipboard.writeText(code);toast(`Backup copied${wn?`, with ${wn} piece${wn>1?'s':''} of kids' work`:''}. Paste it somewhere safe.`)}catch(x){const t=$('#restIn');if(t){t.value=code;t.select()}toast('Copy blocked. The code is in the box: select it and copy.')}}
   if(a.startsWith('ef')){await efAct(a,b);return}
   if(a==='eye'){const id=b.dataset.for;eyeSet(id,!EYE[id]);return}
   if(a==='undoRest'){const u=UNDO;if(!u)return;b.disabled=true;const y=tidy(u.data),old=S.settings,same=u.how==='replace'&&SY&&u.sync?.code===SY.code;
     if(same){await sync();if(!parent)return;replaceAll(y,u.at)}
     else{SY=u.sync&&parseCode(u.sync.code)?u.sync:null;saveSY();if(y.settings)y.settings=stampRec(y.settings,old);y.kids=y.kids.map(x=>stampRec(x,S.kids.find(z=>z.id===x.id),true));
       y.rewards=y.rewards.map(x=>({...x,updatedAt:stamp(x.updatedAt,S.rewards.find(z=>z.id===x.id)?.updatedAt)}));Object.assign(S,y)}
-    undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
+    wkUndo(u.work);wkPublish();undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
   if(a==='newPin'){if(await askPin('Change the PIN')&&parent)recOpen('newpin');return}
   if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;if(!await askPin('New recovery code')||!parent)return;use('recover');recOpen('code',await rcMakeNew());return}
   if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
@@ -2863,7 +2916,7 @@ const tDecks=x=>tList(x,d=>{if(!tId(d.id))return false;tStr(d,'name','kid','by',
   d.cards=tList(d.cards,c=>{if(!tId(c.id))return false;tStr(c,'f','b');tNum(c,'c',0,TMAX);tTime(c,'u');if(c.r!==undefined&&!isO(c.r))delete c.r;if(c.r){tNum(c.r,'box',0,5);tNum(c.r,'n',0,1e6);tTime(c.r,'at');tStr(c.r,'due','mday')}})});
 const tEf=x=>tList(x,r=>{if(!tId(r.id))return false;tStr(r,'kid','who','band','form','flag');tTime(r,'at','u');if(!isO(r.a))r.a={};for(const f of Object.keys(r.a))tNum(r.a,f,-1,3);for(const f of ['fu','pick'])if(r[f]!==undefined)r[f]=Array.isArray(r[f])?tStrs(r[f]):[]});
 function tidy(x){TD.n=0;x=isO(x)?x:{};const settings=tSettings(x.settings);
-  return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef)}}
+  return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef),notes:tNotes(x.notes)}}
 /* the data a restore replaced, kept on this device for one Undo */
 let UNDO=null;
 function pick(title,msg,opts){if($('#askDlg').open)return Promise.resolve('');return new Promise(res=>{const dl=$('#askDlg');$('#askT').textContent=title;$('#askM').textContent=msg;
@@ -2878,9 +2931,9 @@ async function restore(x,y,bad,f){const code=parseCode(x.sync?.code)?.code,had=S
   if(SY&&how!=='join'){how=await pick('Restore for the whole family?',"Family sync is on, so this changes every family device. Replacing removes quests, points and rewards that aren't in the backup.",[['replace',"Replace the family's data"],['merge','Add the backup to what we have']]);if(!how)return;if(how==='replace')await sync()}
   if(!parent||SY!==had)return toast('Not restored. Unlock the Parent tab and try again.');
   const u={data:clone(snap()),sync:SY,how};y.settings=keepPin(y.settings,S.settings);
-  if(how==='replace')replaceAll(y);else if(how==='merge')Object.assign(S,merge(snap(),y));else Object.assign(S,y);
+  let km=null;if(how==='replace')km=replaceAll(y);else if(how==='merge')Object.assign(S,merge(snap(),y));else Object.assign(S,y);
   if(how==='join'){SY={code,joined:true};saveSY()}
-  undoSave({...u,at:Date.now()});tabReset();keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();
+  u.work=wkPut(x.work,km);wkPublish();undoSave({...u,at:Date.now()});tabReset();keepLocal();use('backup');pend=false;clearDrafts(f);document.activeElement.blur?.();render();
   toast(bad?`Backup restored. ${bad} damaged ${bad>1?'entries were':'entry was'} left out.`:'Backup restored.')}
 /* put y in place of the whole family's data. Sync joins lists by id and never brings a removed id back, so everything here now is removed
    and the restored entries get new ids. since: entries made after that time are kept (used by Undo). */
@@ -2903,7 +2956,8 @@ function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=ne
   const was=kidList(),kids=[...yk.map(k=>stampRec(k,was.find(x=>x.id===k.id),true)),...nowKids];
   const settings=y.settings?stampRec({...y.settings,kids,reset:S.settings?.reset||null,resetGone:S.settings?.resetGone||[]},S.settings):S.settings;
   if(km.has(KID||K0)){KID=km.get(KID||K0);try{localStorage.setItem('pr66-hq1kid',KID)}catch(e){}}
-  Object.assign(S,{settings,rewards,days,kids,decks,ef,gone:[...new Set([...S.gone,...gone])]})}
+  const notes=mNotes(S.notes,Object.fromEntries(Object.entries(y.notes||{}).map(([id,v])=>{const [n,d]=[id.slice(0,id.indexOf('.')),id.slice(id.lastIndexOf('.')+1)];return[`${n}.${kd(wkKid(id))}.${d}`,v]})));
+  Object.assign(S,{settings,rewards,days,kids,decks,ef,notes,gone:[...new Set([...S.gone,...gone])]});return km}
 const undoSave=u=>{UNDO=u;idb.set('pr66-hq1undo',u?JSON.stringify(u):'')};
 
 const undoOut=()=>{if(UNDO?.sync)undoSave({...UNDO,sync:null})}; // a device that left the family keeps no family code in its Undo copy
@@ -2930,7 +2984,7 @@ async function rpc(fn,args){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{m
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;SYS.size=rows[0].blob.length;return{data:tidy(await open_(K.key,rows[0].blob)),version:rows[0].version}}
 async function push(K,data,v){const p_blob=await seal(K.key,data);SYS.size=p_blob.length;return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob,p_version:v})}
-const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef});
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,notes:S.notes});
 function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
 /* steps: the later tick or untick wins, step by step (u = when it changed) */
 function msteps(a,b){if(!Array.isArray(a)||!Array.isArray(b))return Array.isArray(a)?a:Array.isArray(b)?b:undefined;
@@ -2958,7 +3012,7 @@ function merge(a,b){
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);km.set(k.id,o?mergeRec(o,k):k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
   const fm=new Map();for(const r of [...(a.ef||[]),...(b.ef||[])]){if(!r||!r.id||G.has(r.id))continue;const o=fm.get(r.id);fm.set(r.id,o?newer(o,r,'u'):r)}
-  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1),notes:mNotes(a.notes,b.notes)}}
 /* a parent-settings reset survives any settings merge until it is canceled or finished (its id then sits in resetGone on every device) */
 function mreset(w,sa,sb){const rg=[...new Set([...(sa?.resetGone||[]),...(sb?.resetGone||[])])].sort().slice(-20);
   const rs=[sa?.reset,sb?.reset].filter(r=>r&&r.id&&!rg.includes(r.id)).sort((x,y)=>(y.srv?1:0)-(x.srv?1:0)||x.at-y.at);
@@ -2968,7 +3022,7 @@ function mdeck(a,b,G){const top=(b.u||0)>(a.u||0)||((b.u||0)===(a.u||0)&&String(
   for(const c of [...(a.cards||[]),...(b.cards||[])]){if(!c||!c.id||G.has(c.id))continue;const o=cm.get(c.id);if(!o){cm.set(c.id,c);continue}
     const t=(c.u||0)>(o.u||0)?c:o,r=(c.r?.at||0)>(o.r?.at||0)?c.r:o.r;cm.set(c.id,{...t,...(r?{r}:{})})}
   return{...top,cards:[...cm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1))}}
-function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;S.ef=mm.ef;
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;S.ef=mm.ef;S.notes=mm.notes;
   saveAll();render()}
 function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
   if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
@@ -3006,7 +3060,7 @@ function vSync(){
     <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div></div>`}
 async function syncAction(a){
   if(a==='syncNew'){SY={code:newCode(),joined:false};saveSY();SYS.show=true;SYS.err='';await sync();if(SYS.err){toast('Could not reach the sync server: '+SYS.err)}else toast('Family sync is on. Copy the family code for the other devices.');render()}
-  if(a==='syncNow')await sync();
+  if(a==='syncNow'){wkPublish();await sync()}
   if(a==='syncShow'){SYS.show=!SYS.show;render()}
   if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
   if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
@@ -3170,6 +3224,7 @@ async function recoverStore(){
   else if(SY&&iSy===undefined)idb.set('pr66-hq1sync',JSON.stringify(SY));
   if(iS){try{const x=JSON.parse(iS);adopt(tidy(x))}catch(e){}}
   else saveAll();
+  wkReady=true;wkPublish();
   storeWarn();syncLine();if(tab==='parent')render();if(SY)schedSync(200)}
 const wait=setTimeout(useLocal,10000);
 render();
