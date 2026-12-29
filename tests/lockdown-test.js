@@ -105,7 +105,7 @@ const dayW=(k,pts)=>({key:k,quests:[qd(k)],events:[ev(k,pts)]});
  check('the used code no longer works',await locked(A));
  await A.click('#recDlg button[data-rc=close]');
  // PIN changed in Settings: new code shown
- await unlock(A,'2468');await sub(A,'settings');await A.fill('#sPin','1357');await A.click('#setF button.go');await A.waitForTimeout(400);
+ await unlock(A,'2468');await sub(A,'settings');await A.fill('#sPin','1357');await A.click('#setF button.go');await A.waitForTimeout(200);check('changing the PIN asks for the current one',await A.isVisible('#pinIn')&&(await S(A)).pin==='2468');await A.fill('#pinIn','2468');await A.click('#pinOk');await A.waitForTimeout(400);
  check('changing the PIN in Settings shows a new code',await has(A,'.recCode')&&(await S(A)).pin==='1357');
  await A.click('#recDlg button[data-rc=close]');
 
@@ -115,7 +115,7 @@ const dayW=(k,pts)=>({key:k,quests:[qd(k)],events:[ev(k,pts)]});
  check('second device got the family PIN',(await S(B)).pin==='1357');
  await toParent(B);await B.click('button[data-a=unlock]');for(let i=0;i<5;i++)await tryPin(B,'0000');
  check('second device is in a wait',await B.$eval('#pinIn',e=>e.disabled));await B.click('#pinNo');
- await sub(A,'settings');await A.fill('#sPin','8642');await A.click('#setF button.go');await A.waitForTimeout(2500);await A.click('#recDlg button[data-rc=close]');
+ await sub(A,'settings');await A.fill('#sPin','8642');await A.click('#setF button.go');await A.waitForTimeout(200);if(await A.isVisible('#pinIn')){await A.fill('#pinIn','1357');await A.click('#pinOk')}await A.waitForTimeout(2500);await A.click('#recDlg button[data-rc=close]');
  await B.evaluate(()=>window.dispatchEvent(new Event('online')));await B.waitForTimeout(1200);
  await B.click('button[data-a=unlock]');await B.waitForTimeout(100);
  check('a new PIN from the other device ends the wait there',!(await B.$eval('#pinIn',e=>e.disabled)),[await S(B),await B.evaluate(()=>localStorage.hq1pinlock),await B.textContent('#sync')]);

@@ -332,7 +332,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=3"></script>
+<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=1"></script>
 
 <script>
 {
@@ -345,7 +345,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const today=()=>dkey(new Date());
 const clone=o=>JSON.parse(JSON.stringify(o));
 const NAMES=['Rookie','Scout','Pathfinder','Ranger','Navigator','Captain','Champion','Legend'];
-const DEF={name:'',sprint:15,brk:4,goal:20,play:20,pin:'1234',costCap:5,
+const DEF={name:'',sprint:15,brk:4,goal:20,play:20,cred:3,pin:'1234',costCap:5,
   vals:{record:2,init:1,sprint:3,quest:3,check:1,pack:2,turnin:3,streak:10},
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
@@ -361,7 +361,7 @@ const eyeBtn=(id,label)=>`<button type="button" class="ghost eye" data-a="eye" d
 function eyeSet(id,on){EYE[id]=on;const el=document.getElementById(id);if(el){el.type=on||MASK_CSS?'text':'password';el.classList.toggle('masked',!on&&MASK_CSS)}
   const b=document.querySelector(`button[data-a=eye][data-for="${id}"]`);if(b){b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^(Show|Hide)/,on?'Hide':'Show'))}}
 /* st(kid): family settings, with that kid's own sprint, break, goal and alarm on top when there are 2+ kids (default: the selected kid) */
-const KSET=['sprint','brk','goal','play'];
+const KSET=['sprint','brk','goal','play','cred'];
 const st=k=>{const s=S.settings||{},o={...DEF,...s,vals:{...DEF.vals,...(s.vals||{})},costs:s.costs||DEF.costs,alarm:{...DEF.alarm,...(s.alarm||{})}};
   const lk=liveKids();if(lk.length<2)return o;const kd=lk.find(x=>x.id===(k||KID))||lk[0],ks=kd.set||{};
   for(const f of KSET)if(Number.isFinite(ks[f]))o[f]=ks[f];if(ks.alarm)o.alarm={...o.alarm,...ks.alarm};return o};
@@ -389,8 +389,9 @@ const earned=(d,k)=>evs(d,k).filter(e=>e.pts>0).reduce((a,e)=>a+e.pts,0);
 const costToday=(d,k)=>evs(d,k).filter(e=>e.kind==='cost').reduce((a,e)=>a-e.pts,0);
 /* Parent check list (points part 2): a finished quest waits in Parent > Today > To check for up to CHKD days.
    Points are already paid; a parent confirms, takes some back, or takes all back.
-   q.conf={s:'ok'|'part'|'none',at,pts}: ok = confirmed, part = pts taken back, none = all taken back.
-   qConfirmed(q) is the hook for later features (such as game credits) that need a parent's confirm. */
+   q.conf={s:'ok'|'part'|'none',at,pts,cr}: ok = confirmed, part = pts taken back, none = all taken back.
+   cr = game credits the finished quest earned (fling/shop.js adds them up).
+   qConfirmed(q) is the hook for later features that need a parent's confirm. */
 const CHKD=7;
 const qEarly=q=>(q.sprints||[]).filter(x=>x.early);
 function qConfirmed(q){return !!q?.conf&&q.conf.s!=='none'}
@@ -686,7 +687,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!
   if(sub){const m=u[sub[0]]=u[sub[0]]||{};m[sub[1]]=(m[sub[1]]||0)+1}
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
-const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['gpass','Parent lifts game limits'],['pack','Packed in bag'],
+const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['gpass','Parent lifts game limits'],['gbuy','Buy in the Far Flung shop'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
@@ -818,7 +819,7 @@ const plRight=()=>lsW(PL_KEY,{pinAt:S.settings?.pinAt||0});
 const mins=ms=>{const m=Math.ceil(ms/60000);return m+' minute'+(m===1?'':'s')};
 function ask(title,msg){if($('#pinDlg').open)return Promise.resolve(false);return new Promise(res=>{const dl=$('#pinDlg'),inp=$('#pinIn'),okB=$('#pinOk'),er=$('#pinErr');
   $('#pinTitle').textContent=title;$('#pinMsg').textContent=msg;inp.value='';er.textContent='';let waited=false;
-  const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;
+  let seen=performance.now();const paint=()=>{const l=plLeft();inp.disabled=okB.disabled=l>0;if(l>0||waited)seen=performance.now();else if(performance.now()-Math.max(seen,LK.t)>60000)return done(false); // left alone for a minute: close it
     if(l>0){waited=true;er.textContent=`Too many wrong PINs. Try again in ${fmt(l)}.`}
     else if(waited){waited=false;er.textContent='You can try again now.';inp.focus()}};
   const ok=e=>{e.preventDefault();if(plLeft()>0)return paint();const v=inp.value;
@@ -826,8 +827,9 @@ function ask(title,msg){if($('#pinDlg').open)return Promise.resolve(false);retur
     const o=plWrong();inp.value='';
     if(o.left)paint();else{const n=5-o.fails;er.textContent=`Wrong PIN. ${n} more ${n===1?'try':'tries'} before a ${plNext(o)}-minute wait.`;inp.focus()}};
   const no=()=>done(false),esc_=e=>{e.preventDefault();done(false)},fg=()=>{done(false);recOpen()};
+  const away=()=>{if(document.visibilityState==='hidden')done(false)};document.addEventListener('visibilitychange',away);
   const iv=setInterval(paint,1000);
-  const done=v=>{clearInterval(iv);dl.close();$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no);dl.removeEventListener('cancel',esc_);$('#pinForgot').removeEventListener('click',fg);res(v)};
+  const done=v=>{clearInterval(iv);document.removeEventListener('visibilitychange',away);inp.value='';dl.close();$('#pinForm').removeEventListener('submit',ok);$('#pinNo').removeEventListener('click',no);dl.removeEventListener('cancel',esc_);$('#pinForgot').removeEventListener('click',fg);res(v)};
   $('#pinForm').addEventListener('submit',ok);$('#pinNo').addEventListener('click',no);dl.addEventListener('cancel',esc_);$('#pinForgot').addEventListener('click',fg);
   paint();dl.showModal();if(!inp.disabled)inp.focus()})}
 
@@ -868,6 +870,8 @@ function recPaint(){const el=$('#recIn');let h='';
     <p class="recCode" aria-label="Recovery code">${esc(RC.code)}</p><p class="muted" style="font-size:14px;margin:0">It won't be shown again. You can make a new one any time in Parent &gt; Settings.</p>
     <div class="row" style="margin-top:12px"><button class="go" data-rc="close">I saved it</button></div>`;
   el.innerHTML=h;const f=el.querySelector('input');if(f)f.focus()}
+/* an open Parent panel is not enough to change the PIN or make a recovery code: the current PIN is asked again (not for the starting PIN) */
+let PINOK=false;const askPin=t=>String(st().pin)===DEF.pin?Promise.resolve(true):ask(t,'Enter the current parent PIN.');
 async function savePin(pin){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),pin,pinAt:Date.now(),rec});plRight();return code}
 async function rcMakeNew(){const {code,rec}=await rcNew();saveSettings({...(S.settings||{}),rec});return code}
 $('#recDlg').addEventListener('cancel',e=>{if(RC.view==='code'||RC.code==='must')e.preventDefault()});
@@ -876,7 +880,7 @@ $('#recDlg').addEventListener('submit',async e=>{e.preventDefault();const f=e.ta
     const rec=S.settings?.rec;if(!rec)return;const v=$('#recCodeIn').value;
     if(rcNorm(v).length===12&&await rcHash(v,rec.salt)===rec.h){plRight();parent=true;LK.t=performance.now();tab='parent';ptab='settings';use('recover');render();recOpen('newpin','must');return}
     const o=plWrong();$('#recCodeIn').value='';er.textContent=o.left?`Too many wrong tries. Try again in ${mins(o.len*60000)}.`:'That code doesn\'t match. Check for typos.'}
-  if(f.id==='npF'){const a=$('#np1').value.trim(),b=$('#np2').value.trim(),er=$('#npErr');
+  if(f.id==='npF'){if(!parent)return recClose();const a=$('#np1').value.trim(),b=$('#np2').value.trim(),er=$('#npErr');
     if(!/^\d{4,8}$/.test(a))return er.textContent='Use 4 to 8 digits.';if(a==='1234')return er.textContent='Pick something other than 1234.';if(a!==b)return er.textContent='The two PINs don\'t match.';
     const code=await savePin(a);toast('New PIN saved.');recOpen('code',code)}});
 $('#recDlg').addEventListener('click',async e=>{const b=e.target.closest('button[data-rc]');if(!b)return;const a=b.dataset.rc;
@@ -890,7 +894,7 @@ $('#recDlg').addEventListener('click',async e=>{const b=e.target.closest('button
 /* auto-lock */
 const LK={t:performance.now()};
 const lockMins=()=>{const m=Number(S.settings?.lockMin);return Number.isFinite(m)&&m>=1&&m<=15?m:2};
-function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;if($('#recDlg').open&&RC.view!=='code'&&RC.code!=='must')recClose();
+function lockNow(msg){if(!parent)return;parent=false;ptab='today';for(const k in EYE)EYE[k]=false;SYS.show=false;delete DR.sPin;if($('#recDlg').open&&RC.view!=='code')recClose();
   if($('#main').contains(document.activeElement))document.activeElement.blur?.();pend=false;render();if(msg)toast(msg)}
 for(const ev of ['pointerdown','keydown','input','wheel'])addEventListener(ev,()=>{LK.t=performance.now()},{capture:true,passive:true});
 /* the PIN help window locks and closes too, except while it shows a recovery code to write down */
@@ -978,12 +982,12 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=5',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=7',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
-function vBreak(){const o=gState(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
+function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
   const time=o.pass?'A parent lifted the limits for today.':o.until&&o.until-Date.now()<o.left?`Your break has about ${min(o.until-Date.now())} min left.`:`You have ${min(o.left)} min of play left today.`;
-  return `<div class="card brk" id="brkCard" data-k="${gKey2(o)}"><img src="fling/cover.jpg?v=1" alt="A pigeon flying down a long course toward a cannon, a spring and an arch" width="900" height="560"><div><h2 style="font-size:28px">Far Flung</h2>${o.open?`<p>Launch a pigeon as far as you can.</p><p><b>${time}</b></p>`:`<h3 style="font-size:22px;margin:6px 0">${h}</h3><p>${p}</p>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}${b?`<p class="muted">Best flight: ${b.toLocaleString('en-US')} ft</p>`:''}${o.open?'<button class="go" data-a="play">Play Far Flung</button>':o.why==='off'?'':'<button class="go" data-a="toQuests">Go to my quests</button>'}<p style="margin:14px 0 0"><button class="ghost" data-a="${o.pass?'unpass':'pass'}" style="font-size:15px">${o.pass?"Parent: put the limits back":"Parent: lift today's limits"}</button></p></div></div>`}
+  return `<div class="card brk" id="brkCard" data-k="${gKey2(o)}"><img src="fling/cover.jpg?v=1" alt="A pigeon flying down a long course toward a cannon, a spring and an arch" width="900" height="560"><div><h2 style="font-size:28px">Far Flung</h2>${o.open?`<p>Launch a pigeon as far as you can.</p><p><b>${time}</b></p>`:`<h3 style="font-size:22px;margin:6px 0">${h}</h3><p>${p}</p>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}<p id="gCred"><b>${gs.credits} credit${gs.credits===1?'':'s'}</b> for the game's shop${gs.wait?`. ${gs.wait} finished quest${gs.wait>1?'s are':' is'} waiting for a grown-up to check`:''}.</p>${b?`<p class="muted">Best flight: ${b.toLocaleString('en-US')} ft</p>`:''}${o.open?'<button class="go" data-a="play">Play Far Flung</button>':o.why==='off'?'':'<button class="go" data-a="toQuests">Go to my quests</button>'}<p style="margin:14px 0 0"><button class="ghost" data-a="${o.pass?'unpass':'pass'}" style="font-size:15px">${o.pass?"Parent: put the limits back":"Parent: lift today's limits"}</button></p></div></div>`}
 /* A parent's override: the Parent PIN lifts every game limit for the kid on screen until midnight (rule 5 in fling/limits.js). It is an event on the day, so it syncs and shows in Today's log. */
 const gPasses=(d,k)=>(d.events||[]).filter(e=>e.kind==='gpass'&&(!k||kidOf(e)===k));
 function gUnpass(d,k){const x=gPasses(d,k);if(x.length){S.gone=[...(S.gone||[]),...x.map(e=>e.id)];d.events=d.events.filter(e=>!x.includes(e))}return x.length}
@@ -999,7 +1003,12 @@ function gameOpen(){if(TR||gameOn())return;if(!gState().open){render();return}
   use('fling');lockNow();const f=document.createElement('iframe');f.title='Far Flung';f.src=GAMEV;$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;gameWall(true);f.onload=()=>f.contentWindow?.focus()}
 function gameClose(){const f=$('#gameBox iframe');try{f?.contentWindow?.GAME?.end()}catch(e){}$('#gameBox').replaceChildren();$('#gameBox').hidden=true;gameWall(false);lockNow();
   if(!T&&!gState().open)tab='quests';render();($('#ov.on button')||$('#tabs [aria-selected=true]'))?.focus?.({preventScroll:true})}
-window.HQGAME={save:()=>S,kid:()=>cid(),timer:brkEnd,real:()=>realNow(),pass:()=>gamePass(true),close:gameClose};
+/* The game's shop: fling/shop.js works out credits and what is owned from the saved days. A purchase is a 'gbuy' event on the day, so it syncs. */
+const gWait=()=>{const k=cid();return toCheck().filter(x=>kidOf(x.q)===k&&x.q.done>=x.q.chunks).length};
+function gameShop(){const k=cid();return{...SHOP.wallet(S,k),wait:gWait(),rate:st(k).cred}}
+function gameBuy(g){if(TR)return false;const k=cid(),w=SHOP.wallet(S,k);if(!SHOP.canBuy(w,g))return false;const l=SHOP.has(w,g)+1,d=dayOf(today());
+  add(d,'gbuy',SHOP.label(g,l),0,null,k);Object.assign(d.events[d.events.length-1],{g,l,c:SHOP.price(w,g)});use('gbuy');saveDay(d);return true}
+window.HQGAME={save:()=>S,kid:()=>cid(),timer:brkEnd,real:()=>realNow(),pass:()=>gamePass(true),close:gameClose,shop:gameShop,buy:gameBuy};
 function vShop(){
   const {coins}=totals(),tiers=['Small','Medium','Big'];
   if(!myR().length)return `<div class="card empty"><h3 style="font-size:24px">${kids().length>1?esc(kname(curKid()))+"'s shop is empty":'The shop is empty'}</h3><p class="muted">A parent adds rewards the student picked. Small ones should be reachable in one good night.</p>${parent?'<button class="go" data-a="starter">Add starter rewards</button>':'<button class="go" data-a="gotoParent">Parent: add rewards</button>'}</div>`;
@@ -1072,7 +1081,8 @@ function vParent(){
   settings:()=>`${multi?`<p class="muted" style="margin:0 0 10px">Sprints, goal and alarm are for <b>${who}</b>: switch kids with the names at the top. PIN, limit and points are for the whole family.</p>`:''}
    <form id="setF" class="add setF"><div class="grid2"><div>
     <div class="card"><h2 style="font-size:24px">${multi?who+"'s sprints and goal":'Sprints and goal'}</h2>${multi?`<p class="muted" style="font-size:14px;margin:0 0 4px">Each kid has their own sprint length, break, daily goal and alarm. Switch kids at the top to change another kid's.</p>`:''}    ${kidList().length?'':`<label>Student's first name<input id="sName" value="${esc(s.name)}" maxlength="30"></label>`}
-    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${esc(s.sprint)}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${esc(s.brk)}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${esc(s.goal)}"></label><label>Game minutes a day<input id="sPlay" type="number" min="0" max="60" value="${esc(s.play)}"></label></div><p class="muted" style="font-size:14px;margin:6px 0 0">The game in the Break tab opens after a finished quest or study round. 0 turns it off.</p></div>
+    <div class="vals"><label>Sprint minutes<input id="sSpr" type="number" min="3" max="45" value="${esc(s.sprint)}"></label><label>Break minutes<input id="sBrk" type="number" min="1" max="15" value="${esc(s.brk)}"></label><label>Daily goal<input id="sGoal" type="number" min="1" max="500" value="${esc(s.goal)}"></label><label>Game minutes a day<input id="sPlay" type="number" min="0" max="60" value="${esc(s.play)}"></label></div><p class="muted" style="font-size:14px;margin:6px 0 0">The game in the Break tab opens after a finished quest or study round. 0 turns it off.</p>
+    <label for="sCred" style="display:block;margin-top:10px">Game credits for each quest you confirm: <b id="sCredN">${esc(DR.sCred??s.cred)}</b></label><input id="sCred" type="range" min="1" max="8" step="1" value="${esc(s.cred)}" oninput="document.getElementById('sCredN').textContent=this.value" style="width:100%;max-width:420px;height:44px;accent-color:#ffc83d"><p class="muted" style="font-size:14px;margin:0">Credits buy birds and upgrades in Far Flung. They are separate from reward points.</p></div>
     <div class="card"><h2 style="font-size:24px">Sprint alarm${multi?' for '+who:''}</h2>
     <label>Sound<select id="aSnd">${[['bright','Bright chime (younger kids)'],['soft','Soft tone (older kids and teens)'],['none','No sound, flash the screen only']].map(([k,l])=>`<option value="${k}" ${s.alarm.sound===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="chk"><input type="checkbox" id="aRep" ${s.alarm.repeat?'checked':''}> Keep ringing until tapped (up to 1 minute)</label>
@@ -2781,10 +2791,11 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.id==='setF'){if(!parent)return;const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
     const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
     const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
-    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.')}
+    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.');
+      if(!PINOK){askPin('Change the PIN').then(v=>{const g=$('#setF');if(!v||!parent||!g)return toast('Not saved.');PINOK=true;try{g.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{PINOK=false}});return}}
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
     const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
+    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20),cred:num('#sCred',1,8,3)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
     if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,...hist,set:{...own,alarm},updatedAt:stamp(k.updatedAt)}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
     else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...hist,...fam,alarm});toast('Settings saved.')}
     if(pinNew){plRight();rcMakeNew().then(c=>recOpen('code',c))}}
@@ -2801,7 +2812,9 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='qstep'){const d=dayOf(today()),q=d.quests.find(x=>x.id===b.dataset.q),i=Number(b.dataset.i);if(!q?.steps?.[i])return;q.steps[i]={...q.steps[i],d:q.steps[i].d?0:1,u:stamp(q.steps[i].u)};if(q.steps[i].d)use('tstep');saveDay(d);return}
   if(a==='bagq'){if(bagDone())return;const d=dayOf(today()),q={id:uid(),c:Date.now(),subject:'Bag clean-out',task:'Empty the bag, toss trash, file papers, pack for tomorrow',chunks:1,kid:cid(),done:0,packed:false,init:false,sprints:[],bag:true,steps:BAGSTEPS.map(t=>({t}))};
     d.quests.push(q);add(d,'record','Bag clean-out: written down',s.vals.record,q.id);use('tbag');commit(d,'Bag clean-out added.');return}
-  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);saveDay(d)}
+  if(a==='delq'){const d=dayOf(today());S.gone=[...(S.gone||[]),b.dataset.q,...d.events.filter(x=>x.qid===b.dataset.q).map(x=>x.id)];d.quests=d.quests.filter(x=>x.id!==b.dataset.q);d.events=d.events.filter(x=>x.qid!==b.dataset.q);
+    const sb=evs(d).filter(e=>e.kind==='streak'),left=evs(d).filter(e=>e.pts>0&&e.kind!=='streak').reduce((n,e)=>n+e.pts,0);if(sb.length&&left<goalOn(cid(),d.key)){S.gone.push(...sb.map(e=>e.id));d.events=d.events.filter(e=>!sb.includes(e))} // under the goal again: the streak bonus goes too
+    saveDay(d)}
   if(a==='buy'){const r=S.rewards.find(x=>x.id===b.dataset.r);if(!r)return;if(!(await ask('Approve trade',`Trade ${esc(r.cost)} points for: ${r.name}`)))return toast('Not approved.');
     if(!forKid(r))return toast('That reward is not in this shop.');if(totals().coins<r.cost)return toast('Not enough points.');use('trade');const d=dayOf(today());add(d,'trade',`Traded for ${r.name}`,-r.cost,null,cid());saveDay(d);burst();toast('Enjoy: '+r.name)}
   if(a==='gotoParent'){tab='parent';ptab='kids';render()}
@@ -2809,7 +2822,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='hhseen'){try{localStorage.setItem('hq1hhseen',String(Date.now()))}catch(x){}return render()}
   if(a==='unlock'){if(await ask('Parent PIN','Enter the parent PIN.')){parent=true;LK.t=performance.now();use('parent');wkPublish();render()}}
   if(a==='forgot'){recOpen();return}
-  if(a==='lock'){parent=false;ptab='today';EYE.sPin=false;render()}
+  if(a==='lock')return lockNow();
   if(a==='qsub'){const v=b.dataset.s;if(![...QSUBS,'Other'].includes(v))return;QSUB=QSUB===v?null:v;render();if(QSUB==='Other')setTimeout(()=>$('#fSub')?.focus(),50);return}
   if(a.startsWith('kc')){kcAct(a,b);return}
   if(!parent)return;
@@ -2821,8 +2834,8 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     else{SY=u.sync&&parseCode(u.sync.code)?u.sync:null;saveSY();if(y.settings)y.settings=stampRec(y.settings,old);y.kids=y.kids.map(x=>stampRec(x,S.kids.find(z=>z.id===x.id),true));
       y.rewards=y.rewards.map(x=>({...x,updatedAt:stamp(x.updatedAt,S.rewards.find(z=>z.id===x.id)?.updatedAt)}));Object.assign(S,y)}
     wkUndo(u.work);wkPublish();undoSave(null);tabReset();use('backup');keepLocal();render();syncLine();toast('The restore was undone.');return}
-  if(a==='newPin'){recOpen('newpin');return}
-  if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;use('recover');recOpen('code',await rcMakeNew());return}
+  if(a==='newPin'){if(await askPin('Change the PIN')&&parent)recOpen('newpin');return}
+  if(a==='newRec'){if(S.settings?.rec&&!confirm('Make a new recovery code? The old one stops working.'))return;if(!await askPin('New recovery code')||!parent)return;use('recover');recOpen('code',await rcMakeNew());return}
   if(a==='clockOk'){const d=dayOf(b.dataset.k);d.clockOk=true;saveDay(d);toast('That day counts again.');return}
   if(a==='resetCancel'){const r=S.settings?.reset;saveSettings({...(S.settings||{}),reset:null,resetGone:[...(S.settings?.resetGone||[]),r?.id].filter(Boolean).slice(-20)});toast('Reset canceled on every family device.');return}
   if(a.startsWith('sync')){use('sync');return syncAction(a)}
@@ -2849,9 +2862,10 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     if(a==='qall')n=can;
     document.activeElement?.blur?.();pend=false;CHK={some:null,all:null};use(a==='qok'?'qcheck':'qtake');
     q.conf={s:a==='qok'?'ok':(a==='qall'||n>=net)?'none':'part',at:Date.now(),pts:n};
+    const cr=qConfirmed(q)&&q.done>=q.chunks?Math.round(st(kidOf(q)).cred):0;if(cr)q.conf.cr=cr;
     const d=k===td?od:dayOf(td);if(k!==td)saveDay(od);
     if(n>0){add(d,'takeback',`${q.subject}: taken back`,-n,q.id,kidOf(q));d.events[d.events.length-1].id='tb_'+q.id}
-    if(n>0||k===td)saveDay(d);toast(a==='qok'?'Confirmed.':n>0?`${n} point${n>1?'s':''} taken back.`:'Marked as not done. No points were left to take back.');return}
+    if(n>0||k===td)saveDay(d);toast(a==='qok'?`Confirmed.${cr?` ${cr} game credit${cr>1?'s':''} earned.`:''}`:n>0?`${n} point${n>1?'s':''} taken back.`:'Marked as not done. No points were left to take back.');return}
   if(a==='agree'||a==='disagree'){const od=dayOf(b.dataset.k||today()),q=od.quests.find(x=>x.id===b.dataset.q),sp=q?.sprints?.[Number(b.dataset.i)];if(!sp||sp.checked)return;use('selfcheck');sp.checked=true;
     const same=od.key===today(),d=same?od:dayOf(today());if(!same)saveDay(od);if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id,kidOf(q),`chk_${q.id}_${sp.at}`);if(same||a==='agree')commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
@@ -2877,7 +2891,7 @@ const tTime=(o,...fs)=>{for(const f of fs)if(o[f]!==undefined&&!(typeof o[f]==='
 const tStr=(o,...fs)=>{for(const f of fs)if(o[f]!==undefined&&typeof o[f]!=='string')o[f]=o[f]===null||typeof o[f]==='object'?'':String(o[f])};
 const tList=(x,fn)=>(Array.isArray(x)?x:[]).filter(e=>{const ok=isO(e)&&fn(e)!==false;if(!ok)TD.n++;return ok});
 const tStrs=x=>x.filter(e=>typeof e==='string');
-function tOwn(o){tNum(o,'sprint',.01,180);tNum(o,'brk',.01,180);tNum(o,'goal',1,100000);tNum(o,'play',0,1440);
+function tOwn(o){tNum(o,'sprint',.01,180);tNum(o,'brk',.01,180);tNum(o,'goal',1,100000);tNum(o,'play',0,1440);tNum(o,'cred',1,8);
   if(o.alarm!==undefined&&!isO(o.alarm))delete o.alarm;if(o.alarm)tStr(o.alarm,'sound')}
 function tMore(o){if(o.fs!==undefined){const f=isO(o.fs)?Object.fromEntries(Object.entries(o.fs).filter(([,v])=>typeof v==='number'&&v>0&&v<TMAX)):{};if(Object.keys(f).length)o.fs=f;else delete o.fs}
   if(o.gh!==undefined){o.gh=(Array.isArray(o.gh)?o.gh:[]).filter(x=>isO(x)&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(x.g)&&x.g>0).slice(-100);if(!o.gh.length)delete o.gh}
@@ -2901,7 +2915,7 @@ const tRewards=x=>tList(x,r=>{if(!tId(r.id))return false;tStr(r,'name','tier');t
 function tQuest(q){if(!tId(q.id))return false;tStr(q,'subject','task','kid','guide');if(q.subject===undefined)q.subject='';tNum(q,'c',0,TMAX);tNum(q,'chunks',1,100,1);tNum(q,'done',0,q.chunks,0);tNum(q,'guess',1,1440);tTime(q,'gu');
   q.sprints=tList(q.sprints,p=>{tTime(p,'at');for(const f of ['ms','early','len','calm','chk'])tNum(p,f,0,TMAX);tNum(p,'rate',0,3)});
   if(q.steps!==undefined)q.steps=tList(q.steps,p=>{if(typeof p.t!=='string')return false;tTime(p,'u')});
-  if(q.conf!==undefined&&!isO(q.conf))delete q.conf;if(q.conf){tTime(q.conf,'at');tNum(q.conf,'pts',0,1e6)}}
+  if(q.conf!==undefined&&!isO(q.conf))delete q.conf;if(q.conf){tTime(q.conf,'at');tNum(q.conf,'pts',0,1e6);tNum(q.conf,'cr',0,8)}}
 function tDayOf(d,k){if(!isO(d)){TD.n++;return null}d.key=k;d.quests=tList(d.quests,tQuest);
   d.events=tList(d.events,e=>{if(!tId(e.id))return false;if(e.at===undefined)e.at=0;tTime(e,'at','end');tStr(e,'kind','label','kid');tNum(e,'pts',-1e6,1e6,0)});
   if(d.clock!==undefined&&!isO(d.clock))delete d.clock;return d}
@@ -2953,6 +2967,8 @@ function replaceAll(y,since){const G=new Set(S.gone),gone=[],ids=new Map(),km=ne
   const notes=mNotes(S.notes,Object.fromEntries(Object.entries(y.notes||{}).map(([id,v])=>{const [n,d]=[id.slice(0,id.indexOf('.')),id.slice(id.lastIndexOf('.')+1)];return[`${n}.${kd(wkKid(id))}.${d}`,v]})));
   Object.assign(S,{settings,rewards,days,kids,decks,ef,notes,gone:[...new Set([...S.gone,...gone])]});return km}
 const undoSave=u=>{UNDO=u;idb.set('hq1undo',u?JSON.stringify(u):'')};
+
+const undoOut=()=>{if(UNDO?.sync)undoSave({...UNDO,sync:null})}; // a device that left the family keeps no family code in its Undo copy
 
 /* ---------- family sync (end-to-end encrypted) ---------- */
 const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
@@ -3028,7 +3044,7 @@ async function sync(){if(!SY)return;if(SYS.busy){SYS.again=true;return}if(!navig
   try{const K=await keys(SY);let ok=false;
     for(let i=0;i<4&&!ok;i++){const r=await pull(K);if(!r&&SY.joined){throw new Error('family data not found on the server')}
       const mine=snap(),merged=r?merge(mine,r.data):merge(mine,mine);
-      if(r)adopt(r.data);
+      if(r){const was=String(st().pin);adopt(r.data);if(String(st().pin)!==was)lockNow('The parent PIN was changed on another device.')}
       if(r&&stable(merged)===stable(merge(r.data,r.data))){ok=true;break}
       const v=await push(K,merged,r?r.version:0);if(v>=0){ok=true;SY.joined=true;saveSY()}}
     if(!ok)throw new Error('busy, will retry');SYS.err='';SYS.last=Date.now()}
@@ -3056,9 +3072,9 @@ async function syncAction(a){
   if(a==='syncShow'){SYS.show=!SYS.show;render()}
   if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
   if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-  if(a==='syncLeave'){SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
+  if(a==='syncLeave'){SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
   if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
-    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
+    try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+String(e.message||e).slice(0,60))}}
 }
 async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That code is not complete. It starts with HWQ- and is about 68 characters.');
   try{const K=await keys({code:p.code});const r=await pull(K);if(!r)return toast('No family found for that code.');SY={code:p.code,joined:true};saveSY();adopt(r.data);await sync();toast(SYS.err?'Joined, but sync had a problem: '+SYS.err:'Joined your family. Everything is in sync.')}

@@ -19,7 +19,7 @@ const base=(x={})=>({settings:{name:'Alex',pin:'1234',updatedAt:1,...x.settings}
   await c.addInitScript(([s,k])=>{Object.defineProperty(navigator,'standalone',{get:()=>true,configurable:true});if(!localStorage.getItem('seeded')){localStorage.setItem('hq1',JSON.stringify(s));if(k)localStorage.setItem('hq1kid',k);localStorage.setItem('hq1tour','1');localStorage.setItem('seeded','1')}},[seed,o.kid||null]);
   const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(o.time)await p.clock.install({time:o.time});await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(700);
   p.S=()=>p.evaluate(()=>JSON.parse(localStorage.hq1));p.tab=t=>p.click(`#tabs button[data-t=${t}]`);
-  p.unlock=async()=>{await p.tab('parent');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn','1234');await p.click('#pinOk');await p.waitForTimeout(200)}};
+  p.unlock=async()=>{await p.tab('parent');if(await p.$('button[data-a=unlock]')){await p.click('button[data-a=unlock]');await p.fill('#pinIn',(await p.S()).settings.pin);await p.click('#pinOk');await p.waitForTimeout(200)}};
   p.sub=async k=>{await p.unlock();await p.click(`.sub button[data-p=${k}]`);await p.waitForTimeout(120)};return p}
  const join=async(A,B)=>{await A.sub('family');await A.click('[data-a=syncNew]');await A.waitForTimeout(700);if(!B)return;const code=JSON.parse(await A.evaluate(()=>localStorage.hq1sync)).code;
   await B.sub('family');await B.fill('#joinIn',code);await B.click('#joinF button:not([type=button])');await B.waitForTimeout(900)};
@@ -35,6 +35,11 @@ const base=(x={})=>({settings:{name:'Alex',pin:'1234',updatedAt:1,...x.settings}
   await off(false,A,B);await sync(A,B);const ev=k=>async p=>Object.values((await p.S()).days).flatMap(d=>d.events).filter(e=>e.kind===k).reduce((n,e)=>n+e.pts,0);
   for(const [p,n] of [[A,'first'],[B,'second']]){const s=(await p.S()).settings;check(`${n} device: turned-in points count once`,await ev('turnin')(p)===3,await ev('turnin')(p));check(`${n} device: school goal points count once`,await ev('rc')(p)===5,await ev('rc')(p));
    check(`${n} device: both settings changes are kept`,s.pin==='7777'&&s.goal===35,s)}},
+ // ---- Far Flung's credits: the same quest confirmed, and the same thing bought, on two devices while offline ----
+ async credits(){const A=await dev(base({days:day(dk(-1),[Q('q1')])})),B=await dev(young()),shop=p=>p.evaluate(()=>HQGAME.shop());await join(A,B);await off(true,A,B);for(const p of [A,B]){await p.sub('today');await p.click('[data-a=qok]');await p.waitForTimeout(150)}await off(false,A,B);await sync(A,B);
+  for(const [p,n] of [[A,'first'],[B,'second']])check(`${n} device: a quest confirmed twice earns credits once`,(await shop(p)).credits===3,await shop(p));
+  await off(true,A,B);for(const p of [A,B])await p.evaluate(()=>HQGAME.buy('power'));await off(false,A,B);await sync(A,B);
+  for(const [p,n] of [[A,'first'],[B,'second']]){const w=await shop(p);check(`${n} device: the same step bought twice is charged once`,w.credits===1&&w.own.power===1,w)}},
  // ---- the app open in two windows ----
  async windows(){const A=await dev(base()),B=await A.context().newPage();await B.goto(A.url());await B.waitForTimeout(700);
   for(const [p,s] of [[A,'Math'],[B,'Science']]){await p.click(`.subPick button[data-s=${s}]`);await p.click('#addF button.go');await p.waitForTimeout(300)}

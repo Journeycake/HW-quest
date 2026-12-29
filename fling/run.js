@@ -29,19 +29,23 @@ const FLAPS=3,FLAP={up:8.5,go:3.5},STEER={push:20,top:9};
 // the same seed always lays out the same course
 function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // everything standing on one stretch of course. The further out, the fewer boosters and the more slow-downs
-function lay(seed,k){const R=rng(seed*7919+k*104729),x0=k*CHUNK,far=Math.min(1,x0/800),out=[],put=(type,tries)=>{const q=THINGS[type];
+function lay(seed,k,more){const R=rng(seed*7919+k*104729),x0=k*CHUNK,far=Math.min(1,x0/800),out=[],put=(type,tries)=>{const q=THINGS[type];
   for(let i=0;i<tries;i++){const x=x0+2+R()*(CHUNK-4),z=(R()*2-1)*(HALF-q.r-.4);if(x>FIRST&&out.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+q.r+1)){out.push({id:k+':'+out.length,type,x,z,r:q.r});return}}};
- const n=3-1.9*far,m=1.4+2*far,count=v=>Math.floor(v)+(R()<v%1?1:0);
+ const n=(3-1.9*far)*(1+(more||0)*.1),m=1.4+2*far,count=v=>Math.floor(v)+(R()<v%1?1:0);
  for(let i=count(n);i--;)put(BOOST[Math.floor(R()*BOOST.length)],8);for(let i=count(m);i--;)put(SLOW[Math.floor(R()*SLOW.length)],8);return out}
-function course(seed){const kept=new Map();return {seed,at(k){if(k<0)return [];if(!kept.has(k))kept.set(k,lay(seed,k));return kept.get(k)},
+// more: how many 'More boosters' steps were bought, 10% each
+function course(seed,more){const kept=new Map();return {seed,at(k){if(k<0)return [];if(!kept.has(k))kept.set(k,lay(seed,k,more));return kept.get(k)},
  near(x,back,ahead){const o=[];for(let k=Math.floor((x-back)/CHUNK);k<=Math.floor((x+ahead)/CHUNK);k++)for(const t of this.at(k))o.push(t);return o}}}
 
 const LEVEL={id:'fling',solids:[[-60,-9,-60,1e6,0,60,'grass']],cork:[],nest:[0,-900,0],range:0,birds:1,quirks:[]};
-function Run(seed,angle,power,who){Sim.call(this,LEVEL,[],0,angle,power,who);
+// what the shop's upgrades change. gear: {power,angle,flaps}, the steps bought. Power is counted in distance: +25% carries an undisturbed throw about 25% farther, so the speed grows with its square root
+const SPEED=(power,gear)=>(14+15*power)*Math.sqrt(1+.25*(gear&&gear.power||0));
+const ANGLES=gear=>{const n=gear&&gear.angle||0;return [20-n,65+n]};
+function Run(seed,angle,power,who,gear){Sim.call(this,LEVEL,[],0,angle,power,who);
  this.course=typeof seed==='object'?seed:course(seed);this.used=new Map();this.steer=0;this.flaps=FLAPS;this.inside=new Set();this.held=null;this.soot=0;this.boosts=0;this.hopsLeft=(PERK[who]&&PERK[who].hops||[]).slice();this.best=0;this.lowT=0;
- const P=this.perk=PERK[who]||{};this.k={...this.k,...P.k};this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=P.flaps||0;this.dive=false;this.fallV=0;
+ const P=this.perk=PERK[who]||{};this.k={...this.k,...P.k};this.reach=P.reach||0;this.kicks=P.kicks||0;this.kicked=new Set();this.flaps+=(P.flaps||0)+(gear&&gear.flaps||0);this.dive=false;this.fallV=0;
  // the spoon throws harder here than in the puzzle game
- const a=angle*Math.PI/180,v=14+15*power,was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
+ const a=angle*Math.PI/180,v=SPEED(power,gear),was=this.vel(),d=[Math.cos(a)*v-was[0],Math.sin(a)*v-was[1],-was[2]];for(const q of this.b)q.v=mix(q.v,d,1)}
 Run.prototype=Object.create(Sim.prototype);
 Object.assign(Run.prototype,{
  feet(){return Math.max(0,Math.round(this.best*FT))},
@@ -98,6 +102,6 @@ const MARKS=[
  {ft:882,name:'Titanic',as:'the Titanic was long'},{ft:1250,name:'Empire State Building',as:'the Empire State Building is tall, up to its roof'},{ft:2717,name:'Burj Khalifa',as:'the Burj Khalifa, the tallest building in the world, is tall'},
  {ft:4200,name:'Golden Gate Bridge',as:'the Golden Gate Bridge stretches between its towers'},{ft:5280,name:'One mile',as:'one whole mile'}];
 const passed=ft=>MARKS.filter(m=>m.ft<=ft).pop()||null,ahead=ft=>MARKS.find(m=>m.ft>ft)||null;
-const api={Run,THINGS,PERK,MARKS,FLAPS,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
+const api={Run,THINGS,PERK,MARKS,FLAPS,SPEED,ANGLES,FT,HALF,CHUNK,course,passed,ahead,BIRDS:Object.keys(PERK)};
 if(typeof module!=='undefined')module.exports=api;else root.FLING=api;
 })(this);
