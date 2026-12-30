@@ -34,8 +34,9 @@ const say=o=>o.why==='clock'?['Check the date','The date or time on this device 
 const todo=o=>o.todo.map(q=>`${q.subject}: ${q.left} sprint${q.left>1?'s':''} left`);
 // a test copy (/preview/pr-N/) keeps its data apart, the way the app's test copy does
 const spot=path=>{const m=/\/preview\/pr-(\d+)\//.exec(path);return m?`pr${m[1]}-`:''};
-// this kid's best flight and the time played today, from what the game keeps
-const kept=(all,kid,now)=>{const m=all&&typeof all==='object'&&all[kid]||{};return {best:m.best||0,played:m.day===dayKey(now)?m.played||0:0}};
+// this kid's best flight and the time played today, from what the game keeps. Anything that isn't a sensible number counts as 0, and a day has no more than 24 hours
+const DAY=864e5,BEST=1e7,ok=x=>typeof x==='number'&&x>=0;
+const kept=(all,kid,now)=>{const o=all&&typeof all==='object'&&Object.prototype.hasOwnProperty.call(all,kid)&&all[kid],m=o&&typeof o==='object'?o:{};return {best:ok(m.best)&&m.best<=BEST?m.best:0,played:m.day===dayKey(now)&&ok(m.played)?Math.min(DAY,m.played):0}};
 // when an override given at t ends: the next midnight
 const passEnd=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
 const api={status,passEnd,say,todo,spot,kept,dayKey,DAY_MIN};

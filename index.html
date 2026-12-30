@@ -100,7 +100,8 @@ nav button[aria-selected=true]{background:var(--gold);color:#3a2700}
 </nav>
 
 <style>
-main{padding-bottom:60px}
+main{padding-bottom:60px}#main:focus,#ovIn:focus{outline:none}
+.card,.q,.rw,dialog,#ov{overflow-wrap:anywhere}button,input,select,label,.cost,.tag{overflow-wrap:break-word}
 .card{background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:16px}
 .sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:6px;border-radius:14px;background:var(--soft)}
 .sub button{flex:1 1 140px;background:transparent}
@@ -227,7 +228,9 @@ textarea.sTa{width:100%;border-radius:10px;border:2px solid var(--line);backgrou
 <main class="band"><div class="wrap" id="main"><p class="muted">Loading your quests…</p></div></main>
 
 <style>
-#ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;place-items:center;padding:20px;text-align:center}
+#ov{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;display:none;padding:20px;text-align:center;overflow:auto;overscroll-behavior:contain}
+#ovIn{margin:auto;min-width:0}
+@media(max-height:520px){#ov{padding:10px 20px}#ov #ring{width:min(30vw,34vh);margin:4px auto}#ov #ovIn .t{font-size:44px}#ov #ovIn h2{font-size:26px;margin-bottom:0}#ov #ovIn .acts{margin-top:8px}}
 #ov.on{display:grid}
 #ov h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
 #ring{width:min(70vw,300px);height:auto;margin:12px auto;display:block}
@@ -306,7 +309,7 @@ body.trOn main{padding-bottom:60vh}
 @media(max-width:480px){#trBox{padding:10px 14px}#trBox h2{font-size:22px}#trBox .trTx{font-size:16px;line-height:1.35;margin:2px 0 6px}.trWhy{font-size:15px;line-height:1.3;padding:6px 10px;margin:0 0 8px}#trBox button{padding:0 12px}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:40;max-width:90vw}
 </style>
-<div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn"></div></div>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Sprint timer"><div id="ovIn" tabindex="-1"></div></div>
 <canvas id="burst"></canvas>
 <div id="gameBox" role="dialog" aria-modal="true" aria-label="Far Flung" hidden></div>
 <dialog id="pinDlg"><form method="dialog" id="pinForm">
@@ -332,7 +335,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=4"></script><script src="fling/shop.js?v=6"></script>
+<script src="fling/limits.js?v=5"></script><script src="fling/shop.js?v=6"></script>
 
 <script>
 {
@@ -648,11 +651,11 @@ const EFHELP={
   SM:['The focus self-rating pays a bonus when you agree. Finish checklists in the writing tools.']};
 function vTools(){const who=esc(kname(curKid())),t=tcfg();
   return`<div class="card vtools"><h2 style="font-size:24px">Support tools for ${who}</h2><p class="muted" style="margin:4px 0 8px">Each tool helps a skill area. They are off until you turn them on, and they never add or take away points.</p>
-    ${TOOLS.map(x=>{const a=EFB.areas.find(z=>z.c===x.a);return`<div class="rw"><span><b>${esc(x.n)}</b> <span class="muted">· helps ${esc(a?.kn||'')}</span><br><span class="muted" style="font-size:14px">${esc(x.d)}</span></span><button class="${t[x.f]?'':'go'}" data-a="efTool" data-f="${x.f}" aria-pressed="${t[x.f]}" aria-label="${t[x.f]?'Turn off':'Turn on'} ${esc(x.n)}">${t[x.f]?'On · Turn off':'Turn on'}</button></div>`}).join('')}</div>`}
+    ${TOOLS.map(x=>{const a=EFB.areas.find(z=>z.c===x.a);return`<div class="rw"><span><b>${esc(x.n)}</b> <span class="muted">· helps ${esc(a?.kn||'')}</span><br><span class="muted" style="font-size:14px">${esc(x.d)}</span></span><button style="flex:none" class="${t[x.f]?'':'go'}" data-a="efTool" data-f="${x.f}" aria-pressed="${t[x.f]}" aria-label="${t[x.f]?'Turn off':'Turn on'} ${esc(x.n)}">${t[x.f]?'On · Turn off':'Turn on'}</button></div>`}).join('')}</div>`}
 function vEfHelp(sc){const need=sc.areas.filter(x=>x.lv>=1||x.picked).sort((p,q)=>((q.lv??0)-(p.lv??0))||(EFTIE.indexOf(p.a.c)-EFTIE.indexOf(q.a.c))),t=tcfg();if(!need.length)return'';
   return`<div class="efHelp"><h3 style="font-size:20px;margin:14px 0 4px">What may help</h3>${need.map(x=>{const tls=TOOLS.filter(y=>y.a===x.a.c||y.also?.includes(x.a.c));
     return`<div class="efHelpA"><b>${esc(x.a.kn)}</b> <span class="muted">(${x.lv!=null?esc(EFLV[x.lv].toLowerCase()):''}${x.picked?`${x.lv!=null?', ':''}your child asked for help`:''})</span>
-      ${tls.map(tl=>`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`).join('')}
+      ${tls.map(tl=>`<div class="rw"><span>${esc(tl.n)}: <span class="muted">${esc(tl.d)}</span></span><button style="flex:none" class="${t[tl.f]?'':'go'}" data-a="efTool" data-f="${tl.f}" aria-pressed="${t[tl.f]}" aria-label="${t[tl.f]?'Turn off':'Turn on'} ${esc(tl.n)}">${t[tl.f]?'On · Turn off':'Turn on'}</button></div>`).join('')}
       <ul class="muted" style="margin:4px 0 8px;padding-left:20px">${(EFHELP[x.a.c]||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`}).join('')}</div>`}
 const W2='class="ghost" style="color:#fff;border-color:#bfe0f7"';
 function stepLine(q){const i=nextStep(q);if(!q?.steps?.length)return'';if(i<0)return'<p class="tstep">All steps done!</p>';
@@ -756,7 +759,7 @@ function saveReward(r){r={...r,updatedAt:stamp(r.updatedAt,S.rewards.find(x=>x.i
 /* kids are kept twice: in S.kids, and in settings.kids so that a device still on an older app version (which keeps settings whole) can't drop them while syncing */
 function saveKids(list){const now=stamp(S.settings?.updatedAt),was=kidList();S.kids=list.map(k=>{const o=was.find(x=>x.id===k.id);return o&&k.updatedAt!==o.updatedAt?stampRec(k,o,true):{...k,updatedAt:k.updatedAt||now}});S.settings={...(S.settings||{}),kids:S.kids,updatedAt:now};render();
   if(db){write('app/kids',()=>db.doc('app/kids').set({list:S.kids}));write('app/settings',()=>db.doc('app/settings').set(S.settings))}else keepLocal()}
-function setKid(id){KID=id;SD.rd=null;SD.edit=null;try{localStorage.setItem('hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
+function setKid(id){KID=id;GC.ok.clear();HI.ok.clear();SD.rd=null;SD.edit=null;try{localStorage.setItem('hq1kid',id)}catch(e){}lastCoins=null;for(const k in DR)delete DR[k];render()}
 function delReward(id){S.rewards=S.rewards.filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];render();if(db)write('rewards/'+id,()=>db.doc('rewards/'+id).delete());else keepLocal()}
 
 let actx=null;
@@ -995,7 +998,7 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=15',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMEV='fling/index.html?v=16',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
@@ -1011,10 +1014,11 @@ async function gamePass(on){if(TR)return false;const k=cid(),n=kids().length>1?`
   saveDay(d);toast(on?`No game limits${n} until midnight.`:'The game limits are back on.');if(gameOn())$('#gameBox iframe')?.contentWindow?.focus();return true}
 const gKey2=o=>[o.open,o.why,o.todo.length,o.open?Math.ceil(Math.min(o.left,o.until?o.until-Date.now():o.left)/60000):''].join();
 setInterval(()=>{const c=$('#brkCard');if(tab==='break'&&c&&!gameOn()&&c.dataset.k!==gKey2(gState()))render()},3000);
-const gameWall=on=>{for(const e of document.body.children)if(!/^(gameBox|pinDlg|recDlg)$/.test(e.id)&&!/SCRIPT|STYLE/.test(e.tagName))e.inert=on}; // nothing behind the game can be reached, only the PIN box over it
+/* nothing behind the game can be reached, only the PIN box over it. Behind the timer screen, only what opens on top of it */
+function wall(){const g=gameOn(),o=$('#ov').classList.contains('on');for(const e of document.body.children)if(!/SCRIPT|STYLE/.test(e.tagName))e.inert=g?!/^(gameBox|pinDlg|recDlg)$/.test(e.id):o&&e.tagName!=='DIALOG'&&!/^(ov|toast|gameBox)$/.test(e.id)}
 function gameOpen(){if(TR||gameOn())return;if(!gState().open){render();return}
-  use('fling');lockNow();const f=document.createElement('iframe');f.title='Far Flung';f.src=GAMEV;$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;gameWall(true);f.onload=()=>f.contentWindow?.focus()}
-function gameClose(){const f=$('#gameBox iframe');try{f?.contentWindow?.GAME?.end()}catch(e){}$('#gameBox').replaceChildren();$('#gameBox').hidden=true;gameWall(false);lockNow();
+  use('fling');lockNow();const f=document.createElement('iframe');f.title='Far Flung';f.src=GAMEV;$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;wall();f.onload=()=>f.contentWindow?.focus()}
+function gameClose(){const f=$('#gameBox iframe');try{f?.contentWindow?.GAME?.end()}catch(e){}$('#gameBox').replaceChildren();$('#gameBox').hidden=true;wall();lockNow();
   if(!T&&!gState().open)tab='quests';render();($('#ov.on button')||$('#tabs [aria-selected=true]'))?.focus?.({preventScroll:true})}
 /* The game's shop: fling/shop.js works out credits and what is owned from the saved days. A purchase is a 'gbuy' event on the day, so it syncs. */
 const gWait=()=>{const k=cid();return toCheck().filter(x=>kidOf(x.q)===k&&x.q.done>=x.q.chunks).length};
@@ -1263,7 +1267,7 @@ function mSmartPaint(){const r=mRoot();const el=r&&r.querySelector('.mSmart');if
 if(MX&&MX.sem){MX.sem.on(mSmartPaint);if(MS.smart)setTimeout(()=>MX.sem.start().catch(()=>{}),1500)}
 function mHome(){
   return `<div class="card"><h2 style="font-size:26px">Math help</h2><p class="muted" style="margin:4px 0 10px">Step-by-step guides from counting to Algebra 1. Search a topic, or type the problem you are stuck on.</p>
-  <div class="mInWrap"><input id="mSearch" type="search" placeholder="Search, like “percent of” or 2x + 5 = 17" aria-label="Search math guides" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(MS.q)}"></div>
+  <div class="mInWrap"><input id="mSearch" type="search" maxlength="200" placeholder="Search, like “percent of” or 2x + 5 = 17" aria-label="Search math guides" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(MS.q)}"></div>
   ${mSym('search')}
   <div class="row" style="margin-top:10px"><button class="go" data-m="stuck" style="flex:0 1 auto">I'm stuck: help me find it</button></div>
   <p class="mSmart muted" aria-live="polite">${mSmartLine()}</p>
@@ -1366,7 +1370,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(m==='new'){mNew(c);r.querySelector('.mTry').innerHTML=mTry(c);r.querySelector('.mAns')?.focus();return}
   if(m==='pin'&&parent){const p=mPins();saveSettings({...(S.settings||{}),mathPins:p.includes(c.id)?p.filter(x=>x!==c.id):[c.id,...p].slice(0,12)});toast(p.includes(c.id)?'Unpinned.':'Pinned to the top of Math help.');return}
 });
-document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.target.value;if(MS.stuck&&MS.q.trim()){MS.stuck=null;MS.leaf=null}mUpdate(e.target.closest('#main,#mDlgIn'))}});
+document.addEventListener('input',e=>{if(e.target.id==='mSearch'&&MX){MS.q=e.target.value.slice(0,200);if(MS.stuck&&MS.q.trim()){MS.stuck=null;MS.leaf=null}mUpdate(e.target.closest('#main,#mDlgIn'))}});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.mSym button'))e.preventDefault()});
 $('#mDlg').addEventListener('close',()=>{MS.dlg=false;MS.id=null;try{speechSynthesis.cancel()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('mAns')){e.preventDefault();mCheck(e.target.value)}});
@@ -1419,10 +1423,21 @@ function saveDeck(d){d={...d,u:stamp(d.u)};S.decks=[...(S.decks||[]).filter(x=>x
 function delDeck(id){S.decks=(S.decks||[]).filter(x=>x.id!==id);S.gone=[...(S.gone||[]),id];if(SD.edit===id)SD.edit=null;sPaint();if(db)write('decks/'+id,()=>db.doc('decks/'+id).delete());else keepLocal()}
 function newDeck(name,kid,by,cards,kind){const now=Date.now();return saveDeck({id:'d'+uid(),kid:kid||cid(),name:String(name).trim().slice(0,40)||'My deck',by:by||'kid',c:now,...(kind?{kind}:{}),
   cards:(cards||[]).slice(0,CMAX).map((x,i)=>({id:'c'+uid(),f:x.f,b:x.b,c:now+i,u:now}))})}
-/* one card per line: "question = answer" (also a tab, ";", " - ", " – " or ":") */
-function parseCards(t){const out=[];for(const line of String(t||'').split(/\r?\n/)){const l=line.trim();if(!l)continue;
-  const m=l.match(/^(.+?)\s*(?:\t|=|;|\s[-–—]\s|:)\s*(.+)$/);if(m&&m[1].trim()&&m[2].trim())out.push({f:m[1].trim().slice(0,200),b:m[2].trim().slice(0,200)})}
-  return out.slice(0,CMAX)}
+/* one card per line: "question = answer". Also a tab, ";", " - " or ":". A tab wins, then "=", then whichever of the others comes first.
+   With more than one "=", the first one counts after plain words (force = mass, F = ma) and the last one after a sum (5 - 3 = 2).
+   A dash or colon between two numbers (1861 - 1865, 3:00) only counts when the line has nothing else. */
+const wordy=t=>/\p{L}{2}/u.test(t)&&!/[\d×÷+*/^]/.test(t);
+function splitCard(line){const l=line.replace(/[^\S\t]+/g,' ').trim(),at=(i,n)=>{const f=l.slice(0,i).trim(),b=l.slice(i+n).trim();return i>0&&f&&b?[f,b]:null};
+  const eq=s=>{const i=l.indexOf(s);return i<0?null:wordy(l.slice(0,i))?at(i,s.length):s==='='?null:at(l.lastIndexOf(s),s.length)};
+  const first=(re,all)=>{for(const m of l.matchAll(re)){const e=m.index+m[0].length;if(!all&&m[0]!==';'&&/\d/.test(l[m.index-1]||'')&&/\d/.test(l[e]||''))continue;const r=at(m.index,m[0].length);if(r)return r}return null};
+  return at(l.indexOf('\t'),1)||eq(' = ')||eq('=')||first(/;| [-–—] |:(?!\/\/)/g)||at(l.lastIndexOf('='),1)||first(/ [-–—] |:(?!\/\/)/g,true)}
+const cardLines=t=>String(t||'').split(/\r?\n/).filter(l=>l.trim());
+function parseCards(t){const out=[];for(const l of cardLines(t)){const m=splitCard(l);if(m)out.push({f:m[0].slice(0,200),b:m[1].slice(0,200)});if(out.length>=CMAX)break}return out}
+/* what the first lines will become, shown while typing or right after a paste */
+document.addEventListener('input',e=>{const t=e.target;if(!['sBulk','pdC','swC'].includes(t.id))return;
+  const sp=t.id==='sBulk'?isSpell(deckOf(SD.edit)||{}):t.id==='pdC'&&!!t.form.querySelector('#pdSp')?.checked,ls=cardLines(t.value.slice(0,20000)),cs=(sp?parseWords:parseCards)(ls.slice(0,3).join('\n')),no=sp?null:ls.slice(0,100).find(l=>!splitCard(l));
+  let p=t.parentNode.querySelector('.bulkPv');if(!p){p=document.createElement('p');p.className='bulkPv muted';p.setAttribute('aria-live','polite');p.style.margin='0';t.after(p)}
+  p.innerHTML=(cs.length?`<b>${ls.length>3?'First cards':'Cards'}:</b><br>${cs.map(c=>`${esc(c.f)}${c.b?` <b>→</b> ${esc(c.b)}`:''}`).join('<br>')}`:'')+(no?`${cs.length?'<br>':''}Left out, because it has no = yet: ${esc(no.trim().slice(0,80))}`:'')});
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
 const sayBtn=(what,label)=>'speechSynthesis' in window?`<button class="ghost" data-s="say" data-w="${what}" style="flex:0 1 auto">${label||'Read it aloud'}</button>`:'';
 
@@ -1509,7 +1524,7 @@ function vRound(){const rd=SD.rd,d=deckOf(rd.deck);
     <div class="row"><button class="go sBig" data-s="yes">I got it</button><button class="sBig" data-s="no">Not yet</button></div>`
    :`<p class="muted" style="text-align:center;margin:4px 0">Say or think your answer first.</p><div class="row"><button class="go sBig" data-s="flip">Show the answer</button></div>`}
    <div class="row" style="margin-top:12px">${sayBtn(rd.flip?'both':'front')}<button class="ghost" data-s="stop" style="flex:0 1 auto">Stop this round</button></div></div>`}
-function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':SD.view==='geography'?'Geography help':SD.view==='history'?'History help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():SD.view==='geography'?vGeography():SD.view==='history'?vHistory():vStudy())}return}document.activeElement?.blur?.();pend=false;render()}
+function sPaint(){if(SD.dlg){const el=$('#sDlgIn');if(el){document.activeElement?.blur?.();el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${SD.view==='english'?'English help':SD.view==='science'?'Science help':SD.view==='social'?'Social studies help':SD.view==='geography'?'Geography help':SD.view==='history'?'History help':'Study cards'}</b><button data-s="dlgx" style="flex:none">Back to the timer</button></div>`+(SD.view==='english'?vEnglish():SD.view==='science'?vScience():SD.view==='social'?vSocial():SD.view==='geography'?vGeography():SD.view==='history'?vHistory():vStudy());refocus()}return}document.activeElement?.blur?.();pend=false;render()}
 function sOpenDlg(kid,view,sec){SD.dlg=true;SD.kid=kid;SD.view=view||'study';if(sec)etab=sec;SD.edit=null;SD.rd=null;sPaint();const d=$('#sDlg');if(!d.open)d.showModal();use(SD.view==='study'?'studysprint':SD.view+'sprint')}
 function sCloseDlg(){const d=$('#sDlg');if(d.open)d.close();SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()}
 $('#sDlg').addEventListener('close',()=>{SD.dlg=false;SD.kid=null;SD.rd=null;SD.edit=null;SD.view=null;rdStop()});
@@ -1585,9 +1600,7 @@ const spDecks=k=>(S.decks||[]).filter(d=>d&&isSpell(d)&&(d.kid||K0)===(k||sKid()
 const spWord=f=>String(f||'').replace(/[+·]/g,'').trim();
 const spParts=f=>/[+·]/.test(f||'')?String(f).split(/[+·]/).map(x=>x.trim()).filter(Boolean):null;
 const spNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[‘’ʼ`]/g,"'").replace(/\s+/g,' ').trim();
-function parseWords(t){const out=[];for(const line of String(t||'').split(/\r?\n/)){const l=line.trim();if(!l)continue;
-  const m=l.match(/^(.+?)\s*(?:\t|=|;|\s[-–—]\s|:)\s*(.+)$/);const f=(m?m[1]:l).trim().slice(0,60),b=m?m[2].trim().slice(0,200):'';if(spWord(f))out.push({f,b})}
-  return out.slice(0,CMAX)}
+function parseWords(t){const out=[];for(const l of cardLines(t)){const m=splitCard(l),f=(m?m[0]:l.trim()).slice(0,60),b=m?m[1].slice(0,200):'';if(spWord(f))out.push({f,b});if(out.length>=CMAX)break}return out}
 /* marks the letters of the right spelling that the typed try is missing or has wrong (longest common subsequence) */
 function spDiff(typed,word){const a=spNorm(typed),w=String(word),b=spNorm(w),n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -1604,7 +1617,7 @@ function vEnglish(){const v=ens();if(!v.length)return '';if(!v.some(([id])=>id==
 const DI={q:'',w:null,more:false,full:{},words:null,wait:0};
 const DBAND={2:'K–2',5:'3–5',8:'6–8',12:'9–12'};
 const DPOS={adj:'adjective',adv:'adverb',conj:'conjunction (joining word)',prep:'preposition',pron:'pronoun',det:'determiner',contr:'contraction (short form)',helper:'helping verb',vform:'verb',qword:'question word'},dPos=p=>DPOS[p]||p;
-const dNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[‘’ʼ`]/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
+const dNorm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ø/g,'o').replace(/ß/g,'ss').replace(/[‘’ʼ`]/g,"'").replace(/[^a-z' -]/g,'').replace(/\s+/g,' ').trim();
 let DSI=null;const dSchool=()=>{if(!window.DICTS)return null;if(!DSI){DSI=new Map();for(const e of DICTS.W)DSI.set(e[0].toLowerCase(),e)}return DSI};
 function dictLoad(cb){if(window.DICTS)return cb&&cb();(DI.cbs=DI.cbs||[]).push(cb);if(DI.ld)return;DI.ld=1;
   const s=document.createElement('script');s.src='dict/school.js';s.onload=()=>{const c=DI.cbs||[];DI.cbs=[];c.forEach(f=>f&&f())};s.onerror=()=>{DI.ld=0;DI.err='The school words could not load. Check the internet connection and try again.';sPaint()};document.head.appendChild(s)}
@@ -2449,7 +2462,7 @@ function gcTxt(t){const C=gcAll(),W=window.GEOCARDS?.W||{};
     .replace(/\{([^}|]+)(?:\|([^}]+))?\}/g,(_,w,l)=>{const k=w.toLowerCase();return W[k]?`<button class="gcWord" data-gc="word" data-w="${esc(k)}">${l||w}</button>`:(l||w)})}
 const gcPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([\w-]+)\]\]/g,(_,id)=>gcAll()[id]?.s||gcAll()[id]?.n||id).replace(/\{[^}|]+\|([^}]+)\}/g,'$1').replace(/\{([^}]+)\}/g,'$1');
 const gcCur=()=>gcAll()[GC.stack[GC.stack.length-1]];
-const gcLocked=(id,c)=>!!(c.hh&&hhMode(sKid())==='ask'&&!parent&&!GC.ok.has(id));
+const gcLocked=(id,c)=>!!(c.hh&&hhMode(sKid())==='ask'&&!parent&&!GC.ok.has(sKid()+'|'+id));
 function gcTabText(c,t){if(t==='tl')return (c.tl||[]).slice(0,4).map(([y,x,a])=>`${gyA(y,a)}: ${gcPlain(gcL(x))}`);
   if(t==='nb')return (c.nb||[]).slice(0,4).map(([y,r,rel,x])=>`${GREL[rel]||''}, ${gy(y)}: ${gcPlain(gcL(x))}`);
   if(t==='sides')return (c.sides||[]).slice(0,4).map(([p,x])=>`${p}: ${gcPlain(gcL(x))}`);
@@ -2511,7 +2524,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]'
   if(a==='study'){const first=c.k==='person'?c.who?.[0]:c.ov?.[0];return gcStudy(c.k==='person'?`Who was ${c.n}?`:c.k==='dispute'?`What is the dispute over ${c.n}?`:`What was ${c.n}?`,gcPlain(gcL(first)))}
   if(a==='globe')return gcGlobe(Number(b.dataset.y),b.dataset.id||id);
   if(a==='life')return gcLife(id);
-  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this card.')){GC.ok.add(id);gcLog(id);gcPaint()}else toast('Wrong PIN.')}
+  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this card.')){GC.ok.add(sKid()+'|'+id);gcLog(id);gcPaint()}else toast('Wrong PIN.')}
 });
 /* Parent tab: hard-history cards the kids opened, newest first; "new" is remembered on this device */
 function hhReads(){const out=[];for(const d of Object.values(S.days||{}))for(const e of (d.events||[]))if(e.kind==='hh'&&!(S.gone||[]).includes(e.id))out.push(e);return out.sort((a,b)=>b.at-a.at)}
@@ -2543,7 +2556,7 @@ const hiPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace
 /* the pages of a lesson, in order */
 function hiPages(l){return [['intro','The big question'],...l.steps.map((s,i)=>['s'+i,s.t]),['tl','Timeline'],['views','Different points of view'],...(l.words?.length?[['words','Words to know']]:[]),['check','Check yourself'],['end','Finished']]}
 const hiFor=cardId=>Object.entries(hiAll()).filter(([,l])=>(l.cards||[]).includes(cardId)).map(([id])=>id);
-const hiLocked=(id,l)=>!!(l.hh&&hhMode(sKid())==='ask'&&!parent&&!HI.ok.has(id));
+const hiLocked=(id,l)=>!!(l.hh&&hhMode(sKid())==='ask'&&!parent&&!HI.ok.has(sKid()+'|'+id));
 function hiLog(id){const l=hiAll()[id];if(!l?.hh||parent||hiLocked(id,l))return;const k=sKid(),d=dayOf(today()),card='h:'+id;
   if((d.events||[]).some(e=>e.kind==='hh'&&e.card===card&&(e.kid||K0)===k))return;d.events.push({id:uid(),at:Date.now(),kind:'hh',label:'History lesson: '+l.n,pts:0,qid:null,kid:k,card});saveDay(d)}
 /* ---------- History part 2: side-by-side world timeline ----------
@@ -2599,7 +2612,7 @@ function vHistory(){if(!window.HISTORY||!window.GEOCARDS){cardsLoad(()=>hisLoad(
   const cards=cm.length?`<h3 style="margin:12px 0 6px">Places and people</h3><div class="row hiCards" style="flex-wrap:wrap;gap:8px">${cm.map(([id,c])=>`<button class="go hiCard" data-hi="tlcard" data-id="${esc(id)}">${esc(c.n)} <span class="muted" style="font-size:13px">· ${c.k==='person'?'Person':esc(c.kl||'')} · ${esc(c.w||'')}</span></button>`).join('')}</div>`:'';
   const eras=`<div class="row hiEras" role="group" aria-label="Pick an era"><button data-hi="era" data-e="" aria-pressed="${!HI.era}">All</button>${HERAS.map(e=>`<button data-hi="era" data-e="${e}" aria-pressed="${HI.era===e}">${e}</button>`).join('')}</div>`;
   const tiles=list.map(([id,l])=>{const p=pr[id],n=hiPages(l).length-1,pct=p?.d?100:Math.round(100*Math.min(p?.p||0,n)/n);
-    return `<button class="card hiTile" data-hi="open" data-id="${id}"><span class="muted">${esc(l.era)} · ${esc(l.w)} · ${esc(l.reg)}</span><b>${esc(l.n)}</b><span>${esc(hiL(l.q))}</span>
+    return `<button class="card hiTile" data-hi="open" data-id="${id}"><span class="muted">${esc(l.era)} · ${esc(l.w)} · ${esc(l.reg)}</span><b>${esc(l.n)}</b><span>${hiLocked(id,l)?'Ask a parent first':esc(hiL(l.q))}</span>
       <span class="row" style="gap:6px;margin-top:4px">${p?.d?'<span class="tag">Finished ✓</span>':p?`<span class="tag">${pct}% read</span>`:''}${l.hh?'<span class="tag gcHHtag">Hard history</span>':''}</span></button>`}).join('');
   return `<div class="card"><h2 style="margin:0 0 4px">History</h2><p class="muted" style="margin:0 0 10px">Lessons that go deeper than the place cards: why things happened, who was there, and how people saw it differently.</p>${vt}
     <input class="hiSearch" type="search" placeholder="Search lessons, places or people" aria-label="Search lessons" value="${esc(HI.q)}" data-hi="q">${eras}</div>
@@ -2657,7 +2670,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-hi]'
   if(a==='lvl'){HI.lvl=HI.lv?0:1;return sPaint()}
   if(a==='say')return say(hiSayText(l));
   if(a==='reveal'){HI.show.add(+b.dataset.i);return sPaint()}
-  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this lesson.')){HI.ok.add(HI.id);hiLog(HI.id);sPaint()}else toast('Wrong PIN.');return}
+  if(a==='ask'){if(await ask('Ask a parent','A parent enters the PIN to open this lesson.')){HI.ok.add(sKid()+'|'+HI.id);hiLog(HI.id);sPaint()}else toast('Wrong PIN.');return}
   if(a==='cstudy')return hiStudy(l.check.map(([q,x])=>[hiPlain(hiL(q)),hiPlain(hiL(x))]));
   if(a==='wstudy')return hiStudy(l.words.map(([w,x])=>[`What does "${w}" mean?`,hiPlain(hiL(x))]))});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-hi=q]');if(!t)return;HI.q=t.value;const pos=t.selectionStart;sPaint();const n=document.querySelector('[data-hi=q]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
@@ -2674,8 +2687,19 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   m.innerHTML=resetNote()+(parent&&tab!=='parent'?'<div class="lockBar"><span>Parent mode is on.</span><button class="ghost" data-a="lock">Lock</button></div>':'')+({quests:vQuests,help:vHelp,break:vBreak,shop:vShop,progress:vProgress,parent:vParent})[tab]();
   for(const [id,v] of Object.entries(DR)){const el=document.getElementById(id);if(!el||!m.contains(el))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v}
+  refocus();
   if(TR)trPaint();
 }
+/* someone moving through the page with the Tab key keeps their place when it is drawn again. Touch and mouse are left alone.
+   A text box would hold back the next redraw, so its form's button gets the focus instead. */
+let KB=false,LF=null;const FR='#main,#sDlgIn,#mDlgIn,#tabs,#kidBar';
+addEventListener('keydown',e=>{if(e.key==='Tab')KB=true},true);addEventListener('pointerdown',()=>{KB=false},true);
+const fSel=e=>e.id?'#'+CSS.escape(e.id):e.tagName+[...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+addEventListener('focusin',e=>{const t=e.target,r=t.closest?.(FR);if(!r){if(!t.closest?.('#ov,dialog'))LF=null;return}if(t===r)return;
+  const f=t.closest('form[id]'),el=/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&f?f.querySelector('button:not([type=button])')||t:t,s=(f?'#'+CSS.escape(f.id)+' ':'')+fSel(el);LF={r:r.id,s,i:[...r.querySelectorAll(s)].indexOf(el)}},true);
+function refocus(){const a=document.activeElement;if(!KB||!LF||TR||(a&&a!==document.body))return;const r=document.getElementById(LF.r);if(!r)return;
+  const m=r.querySelectorAll(LF.s),el=m[LF.i]||m[0];if(el&&!/INPUT|SELECT|TEXTAREA/.test(el.tagName))el.focus({preventScroll:true});
+  if(document.activeElement===document.body&&r.id==='main'){r.tabIndex=-1;r.focus({preventScroll:true})}}
 /* unsaved entries survive every redraw until their form is submitted */
 const DR={};
 const keepDraft=e=>{const t=e.target;if(t&&t.id&&/INPUT|SELECT|TEXTAREA/.test(t.tagName)&&t.id!=='pinIn')DR[t.id]=t.type==='checkbox'?t.checked:t.value};
@@ -2704,8 +2728,9 @@ function tResume(){if(T||TR)return;const o=lsJ(TK),now=Date.now(),num=Number.isF
   else{timerScreen();return}
   tSave()}
 function ring(frac){const r=120,c=2*Math.PI*r;return `<svg id="ring" viewBox="0 0 280 280"><circle cx="140" cy="140" r="${r}" fill="none" stroke="#0a2a42" stroke-width="22"/><circle id="arc" cx="140" cy="140" r="${r}" fill="none" stroke="#ffc93c" stroke-width="22" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-frac)}" transform="rotate(-90 140 140)"/></svg>`}
-function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on')}
-function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();$('#ov').classList.remove('on');tSave()}
+function ov(html){$('#ovIn').innerHTML=html;$('#ov').classList.add('on');wall();if(!gameOn()&&!document.querySelector('dialog[open]')&&!$('#ov').contains(document.activeElement))$('#ovIn').focus({preventScroll:true})}
+function ovOff(){if($('#ov').contains(document.activeElement))document.activeElement.blur();$('#ov').classList.remove('on');wall();refocus()}
+function closeOv(){clearInterval(T?.iv);T=null;stopAlarm();wakeOff();ovOff();tSave()}
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)}
 function startTimer(kind,qid,mins,carry){
   clearInterval(T?.iv);const day=carry?.day||tDay();
@@ -2779,7 +2804,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     const base=kidList().length?kidList().slice():[{id:K0,name:s.name||'',c:0}];
     if(w){saveKids(base.map(k=>k.id===w?{...k,name:n,updatedAt:stamp(k.updatedAt)}:k));toast('Name saved.')}
     else{const id='k'+uid();saveKids([...base,{id,name:n,c:Date.now(),updatedAt:Date.now()}]);toast(`${n} added. Tap a name at the top to switch kids.`)}return}
-  if(f.id==='rwF'){if(!parent)return;const n=$('#rName').value.trim(),c=Math.round(Number($('#rCost').value));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
+  if(f.id==='rwF'){if(!parent)return;const n=$('#rName').value.trim(),c=Math.min(2000,Math.round(Number($('#rCost').value)));if(!n||!(c>0))return;use('reward');pend=false;clearDrafts(f);document.activeElement.blur?.();const fo=$('#rFor');saveReward({id:uid(),name:n,cost:c,tier:$('#rTier').value,...(fo&&fo.value==='me'?{kids:[cid()]}:{})});if(fo)toast(fo.value==='me'?`Added to ${kname(curKid())}'s shop.`:'Added for all kids.')}
   if(f.id==='efF'){if(!parent)return;const bd=EFBANDS.find(x=>x[0]===$('#efBand').value);if(!bd)return toast('Pick a grade band first.');pend=false;clearDrafts(f);document.activeElement.blur?.();
     const last=efRecs().find(r=>r.done),r=saveEf({id:'ef'+uid(),kid:cid(),band:bd[0],form:bd[2],at:Date.now(),done:false,a:{},fu:last?[...efFollow(last)]:[]});use('efstart');EFS.run=r.id;EFS.i=0;render();return}
   if(f.id==='joinF'){if(!parent)return;EYE.joinIn=false;const v=$('#joinIn').value;pend=false;clearDrafts(f);document.activeElement.blur?.();joinFamily(v);return}
@@ -2802,16 +2827,19 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
     use('settings');pend=false;clearDrafts(f);document.activeElement.blur?.();
     if(liveKids().length>1){const me=cid();saveKids(liveKids().map(k=>k.id===me?{...k,hide,pts,hh,updatedAt:stamp(k.updatedAt)}:k));toast(`Homework help saved for ${kname(curKid())}.`)}
     else{const ns={...(S.settings||{}),hide,pts,hh};if(r===null)delete ns.pts.round;saveSettings(ns);toast('Homework help saved.')}return}
-  if(f.id==='setF'){if(!parent)return;const num=(id,lo,hi,dv)=>{const x=Math.round(Number($(id).value));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):dv};
-    const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,DEF.vals[k]);
-    const costs=[0,1].map(i=>({label:$('#c'+i).value.trim(),pts:num('#cp'+i,1,10,2)})).filter(c=>c.label);
-    const pin=$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.');
+  if(f.id==='setF'){if(!parent)return;
+    /* only boxes that differ from what the form showed are saved, so a change that came in from another device meanwhile stays */
+    const ch=id=>{const e=$(id);return !!e&&(e.type==='checkbox'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?!e.options[e.selectedIndex]?.defaultSelected:e.value!==e.defaultValue)};
+    const num=(id,lo,hi,cur)=>{const t=$(id).value.trim(),x=Math.round(Number(t));return ch(id)&&t!==''&&Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):cur};
+    const vals={};for(const k of Object.keys(DEF.vals))vals[k]=num('#v_'+k,0,100,s.vals[k]);
+    const costs=[0,1].map(i=>({label:ch('#c'+i)?$('#c'+i).value.trim():s.costs[i]?.label||'',pts:num('#cp'+i,1,10,s.costs[i]?.pts||2)})).filter(c=>c.label);
+    const pin=ch('#sPin')&&$('#sPin').value.trim()||s.pin;if(String(pin)!==String(s.pin)){if(!/^\d{4,8}$/.test(pin))return toast('Use 4 to 8 digits for the PIN.');if(pin==='1234')return toast('Pick a PIN other than 1234.');
       if(!PINOK){askPin('Change the PIN').then(v=>{const g=$('#setF');if(!v||!parent||!g)return toast('Not saved.');PINOK=true;try{g.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{PINOK=false}});return}}
     pend=false;clearDrafts(f);EYE.sPin=false;document.activeElement.blur?.();
-    const alarm={sound:['bright','soft','none'].includes($('#aSnd').value)?$('#aSnd').value:'bright',repeat:$('#aRep').checked,warn:$('#aWarn').checked};
-    use('settings');const own={sprint:num('#sSpr',3,45,15),brk:num('#sBrk',1,15,4),goal:num('#sGoal',1,500,20),play:num('#sPlay',0,60,20),cred:num('#sCred',1,8,3)},fam={costCap:num('#sCap',0,50,5),pin,vals,costs,lockMin:num('#sLock',1,15,2),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
+    const alarm={...s.alarm,...(ch('#aSnd')?{sound:$('#aSnd').value}:{}),...(ch('#aRep')?{repeat:$('#aRep').checked}:{}),...(ch('#aWarn')?{warn:$('#aWarn').checked}:{})};
+    use('settings');const own={sprint:num('#sSpr',3,45,s.sprint),brk:num('#sBrk',1,15,s.brk),goal:num('#sGoal',1,500,s.goal),play:num('#sPlay',0,60,s.play),cred:num('#sCred',1,8,s.cred)},fam={costCap:num('#sCap',0,50,s.costCap),pin,vals,costs,lockMin:num('#sLock',1,15,lockMins()),...(String(pin)!==String(s.pin)?{pinAt:Date.now()}:{})};const pinNew=String(pin)!==String(s.pin),gh=ghNew(cid(),own.goal),hist=gh.length?{gh}:{};
     if(liveKids().length>1){const me=cid(),base=S.settings||{};saveSettings({...base,...fam});saveKids(liveKids().map(k=>k.id===me?{...k,...hist,set:{...own,alarm},updatedAt:stamp(k.updatedAt)}:k));toast(`Settings saved. Sprints, goal and alarm are for ${kname(curKid())}.`)}
-    else{saveSettings({...(S.settings||{}),name:$('#sName')?$('#sName').value.trim():s.name,...own,...hist,...fam,alarm});toast('Settings saved.')}
+    else{saveSettings({...(S.settings||{}),name:ch('#sName')?$('#sName').value.trim():s.name,...own,...hist,...fam,alarm});toast('Settings saved.')}
     if(pinNew){plRight();rcMakeNew().then(c=>recOpen('code',c))}}
 });
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
@@ -3102,8 +3130,9 @@ function vSync(){
     <div class="row" style="margin:8px 0"><button class="go" data-a="syncNow">Sync now</button><button data-a="syncCopy">Copy family code</button><button class="ghost" data-a="syncShow">${SYS.show?'Hide code':'Show code'}</button></div>
     ${SYS.show?`<p style="word-break:break-all;font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px">${esc(SY.code)}</p>`:''}
     <p class="muted" style="font-size:14px;margin:4px 0">To add a device: install the app there, open Parent, choose Join family and paste this code. Keep it private: anyone with it can see and change your family's data. It's also in your backup code.</p>
-    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div>
-    <div class="row" style="margin-top:8px"><button data-a="syncLost">Lost a device?</button><span class="muted" style="font-size:14px;flex:1 1 200px">Makes a new family code, so the lost device gets nothing new.</span></div></div>`}
+    <div class="row" style="margin-top:8px"><button class="ghost" data-a="syncLeave">Stop syncing on this device</button><button class="hot" data-a="syncWipe">Delete family data from server</button></div>
+    <div class="row" style="margin-top:8px"><button data-a="syncLost">Lost a device?</button><span class="muted" style="font-size:14px;flex:1 1 200px">Makes a new family code, so the lost device gets nothing new.</span></div>
+    <div class="row" style="margin-top:8px"><button data-a="syncExport">Download all family data</button><span class="muted" style="font-size:14px;flex:1 1 200px">The download is a plain file with your kids' names, homework, points and notes. Anyone who opens it can read it, so keep it private. The parent PIN and family code aren't in it.</span></div></div>`}
 async function syncAction(a){
   if(a==='syncLost'){if(!(await ask('Lost a device?','This makes a new family code and deletes the old copy from the server. The lost device then gets nothing new, but what is already on it stays there. Your other devices stop syncing until you join them with the new code. Enter the PIN to go ahead.')))return toast('Nothing changed.');
     const old=SY?.code,no=()=>toast('Nothing changed. Connect to the internet and try again.');if(!old)return;toast('Making a new family code…');
@@ -3205,7 +3234,7 @@ function trStart(k){const t=TOURS[k];if(!t||mode==='loading'||T)return;const rd=
 const trShowBox=h=>{const b=$('#trBox');b.className='';b.hidden=false;b.innerHTML=h;b.focus({preventScroll:true})};
 function trMenu(){if(mode==='loading'||TR||T)return;trShowBox(`<h2>Show me around</h2><p class="trTx">Who is this tour for? Nothing you do in it is saved.</p>${trBtns(TRWHO.map(([k,n])=>`<button class="go" data-tr="who" data-k="${k}">${n}</button>`).join(''))}`)}
 function trParts(k){const w=TRWHO.find(x=>x[0]===k);if(!w||TR)return;trShowBox(`<h2>Pick a part</h2><div class="trParts">${w[2].map((p,i)=>`<button class="${i?'':'go'}" data-tr="start" data-k="${p}">${i+1}. ${esc(TOURS[p].name)}</button>`).join('')}<button class="ghost" data-tr="skip">Skip</button></div>`)}
-function trEnd(){const k=TR?.k;clearInterval(TR?.iv);if(TR&&!T)$('#ov').classList.remove('on');TR=null;QSUB=null;document.body.classList.remove('trOn');$('#trBox').hidden=true;$('#trRing').style.display='none';
+function trEnd(){const k=TR?.k;clearInterval(TR?.iv);if(TR&&!T)ovOff();TR=null;QSUB=null;document.body.classList.remove('trOn');$('#trBox').hidden=true;$('#trRing').style.display='none';
   try{speechSynthesis.cancel()}catch(e){}
   if(!k)return;tab=TOURS[k].unlock?'parent':'quests';ptab='today';pend=false;render();scrollTo({top:0,behavior:'instant'})}
 const trTarget=()=>{if(!TR||TR.i>=TR.steps.length)return null;const s=trStep().sel;return typeof s==='function'?s():$(s)};
@@ -3254,7 +3283,7 @@ addEventListener('click',e=>{const x=e.target;if(!x.closest)return;const c=x.clo
     else if(TR&&a==='next'){TR.i++;trPaint()}
     return}
   if(!TR)return;if(x.closest('dialog'))return;
-  const q=x.closest('#ov [data-tq]');if(q){e.stopPropagation();if(q.dataset.tq==='rate')trRated();else{$('#ov').classList.remove('on');TR.q.done=1;trNext()}return}
+  const q=x.closest('#ov [data-tq]');if(q){e.stopPropagation();if(q.dataset.tq==='rate')trRated();else{ovOff();TR.q.done=1;trNext()}return}
   const el=trTarget(),s=el&&trStep();
   if(!el||!s.done||!el.contains(x)){e.preventDefault();e.stopPropagation();return}
   if(s.tap){e.preventDefault();e.stopPropagation();s.tap();if(!$('#ov').classList.contains('on'))trNext();else trPaint()}
