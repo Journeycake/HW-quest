@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30 (Flip Tide, a dolphin tricks game on the Break tab)
+- A second Break game in `dolphin/`: dive, leap out of the sea, flip and land nose first, in rounds of two minutes. Clean landings with a trick build a chain, up to x5. Hoops give points, fish give speed. Full 3D in one lagoon, with the camera behind him. Steer by tilting the iPad or phone (it asks first, "Set level" and three strengths), with a finger as a stick, or with the arrow keys. Two buttons flip him in the air.
+- New tricks, bought in three steps: barrel roll (Roll button or R), tail spin (T), and corkscrew (Roll and a flip together). Four looks to buy, just for show: Sunset, Orca, Tiger and Galaxy.
+- A shop with nine upgrades, bought in steps: swim speed, leap power, flip speed, trick streak, smooth landing, fish power, fish magnet, golden hoops and streak saver. Both games spend from the same credits.
+- It follows the same homework rules as Far Flung, and both games share one daily playing time. A parent's PIN override opens both.
+- `dolphin/gate.js` holds the homework limits in a form that later Break games can use too.
+- The Break tab shows both games, and the break screen has a button for each.
+- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v74.
+
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
 - Many cards at once: lines like "5 - 3 = 2" and "What time is 3:00? = three" split in the right place, and the first cards show before you save.
