@@ -41,7 +41,8 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  await A.click('#gcDlgIn [data-gc=less]');await w(A);check('Show less folds it away',!(await has(A,'.gcP'))&&await has(A,'[data-gc=more]'));
  await more(A);await A.click('#gcDlgIn .gcP [data-gc=go][data-id=champa]');await w(A);
  check('a name in the story opens its card, with the story closed',/Champa/.test(await A.textContent('#gcDlgIn h2'))&&!(await has(A,'.gcP')));
- check('a card without a longer story has no button',!(await has(A,'[data-gc=more]')));
+ const plain=await G(A,()=>Object.keys(GEOCARDS.C).find(k=>!GEOCARDS.C[k].mo)); // none left once every card has a story
+ if(plain){await open(A,plain);check('a card without a longer story has no button',!(await has(A,'[data-gc=more]')),plain)}
  await A.click('#gcDlgIn [data-gc=close]');await w(A);
  /* what is spoken */
  await open(A,'khmer');await more(A);
