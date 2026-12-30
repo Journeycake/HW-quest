@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>if(top!==self){let own=false;try{own=!!top.location.href}catch(e){}if(!own){window.stop();document.documentElement.innerHTML='<body style="font:18px system-ui;padding:2em"><p>This game only opens on its own page.</p></body>'}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flip Tide">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e3550">
+<title>Flip Tide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{--ink:#0e3550;--butter:#ffdc7c;--cream:#fff6e6;--coral:#ff7f66;--panel:#0e3550d9;--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{position:fixed;inset:0;font:600 17px/1.3 "Baloo 2",ui-rounded,system-ui,sans-serif;color:var(--cream);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,select{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;min-width:48px;border-radius:14px;background:var(--panel);padding:0 14px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+#stage{position:absolute;inset:0;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#score{position:absolute;left:var(--l);top:var(--t);display:flex;gap:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+#score>div{background:var(--panel);border-radius:18px;padding:6px 16px 8px}#score small{display:block;font-size:15px;line-height:1.1}#score b{display:block;font-size:36px;font-weight:800;line-height:1;color:var(--butter);min-width:46px}#score .up b{color:var(--ink)}#score .up{background:var(--butter);color:var(--ink)}#score .low b{color:#ffb3a1}
+#right{position:absolute;right:var(--r);top:var(--t);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;max-width:52%}
+#time{background:var(--panel);border-radius:14px;padding:12px 14px;line-height:24px}#time.soon{background:var(--butter);color:var(--ink)}#test{max-width:200px;text-overflow:ellipsis;background:#5a2f8ad9}
+#pads button{position:absolute;bottom:var(--b);width:124px;height:112px;border-radius:30px;padding:0;touch-action:none;display:grid;justify-items:center;align-content:center;font-size:18px;line-height:1.1}#pads svg{width:56px;height:56px;display:block}#pads button.on{background:var(--coral);color:#2c0f0a}
+#up{left:var(--l)}#pads #down{right:var(--r)}
+#hint{position:absolute;left:50%;bottom:calc(var(--b) + 24px);transform:translateX(-50%);margin:0;background:var(--panel);border-radius:14px;padding:8px 18px;font-size:19px;text-align:center;pointer-events:none;max-width:calc(100% - 300px)}
+#note{position:absolute;left:50%;top:24%;transform:translateX(-50%);margin:0;text-align:center;pointer-events:none;white-space:nowrap;background:var(--cream);color:var(--ink);border-radius:20px 20px 20px 5px;padding:6px 22px 8px;line-height:1.1}#note b{display:block;font-size:32px;font-weight:800}#note span{font-size:19px}#note.bad{background:var(--coral);color:#2c0f0a}
+#spin{position:absolute;left:0;top:0;font-size:34px;font-weight:800;color:var(--butter);text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink);pointer-events:none}
+#card{position:absolute;inset:0;display:grid;place-items:center;background:#0e355040;padding:12px;overflow:auto}
+#card>div{background:var(--cream);color:var(--ink);border-radius:26px 26px 26px 6px;padding:22px 30px;text-align:center;max-width:480px;width:100%}
+#card h1{font-size:36px;line-height:1.05;margin:0 0 8px}#card p{margin:0 0 14px;font-size:18px;white-space:pre-line}
+#cardL{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}#cardL li{background:#dcecec;border-radius:12px;padding:8px 14px}
+#cardB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button{background:#d5e4e4;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 26px;min-height:54px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){#score{gap:5px}#score>div{padding:4px 10px 6px;border-radius:14px}#score b{font-size:25px;min-width:34px}#score small{font-size:13px}#right{top:calc(var(--t) + 62px);max-width:calc(100% - 28px)}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#pads button{width:104px;height:98px;font-size:16px}#pads svg{width:46px;height:46px}#hint{bottom:calc(var(--b) + 110px);max-width:calc(100% - 28px);width:max-content;font-size:17px}#note{top:29%}#note b{font-size:25px}#note span{font-size:16px}#note{white-space:normal;width:max-content;max-width:calc(100% - 28px)}#card>div{padding:18px 20px}#card h1{font-size:30px}}
+@media(max-height:500px){#score b{font-size:25px}#score small{font-size:13px}#pads button{width:104px;height:88px;font-size:15px}#pads svg{width:42px;height:42px}#hint{font-size:16px;bottom:var(--b)}#note{top:20%}#note b{font-size:25px}#note span{font-size:16px}#card>div{padding:12px 22px}#card h1{font-size:27px;margin-bottom:4px}#card p{font-size:16px;margin-bottom:8px;line-height:1.25}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}#right{max-width:46%}#snd,#time,#test,#exit{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:140px}}
+@media(max-width:360px){#note{top:34%}#test{max-width:110px}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="cv" tabindex="-1" aria-label="Game. Hold the left or up arrow to turn his nose up, right or down arrow to turn it down. In the air the same keys flip him."></canvas>
+  <div id="score"><div><small>Score</small><b id="pts">0</b></div><div id="chain"><small>Chain</small><b id="mult">x1</b></div><div id="clock"><small>Time</small><b id="secs">2:00</b></div></div>
+  <div id="right"><span id="time" hidden></span><select id="test" aria-label="Test: pretend homework" hidden></select><button id="snd">Sound on</button><button id="exit" hidden>Leave game</button></div>
+  <div id="pads" hidden><button id="up"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 34A15 15 0 1 0 12 30"/><path d="M4 23l8 8 9-7"/></svg><span id="upT">Nose up</span></button><button id="down"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 34A15 15 0 1 1 36 30"/><path d="M44 23l-8 8-9-7"/></svg><span id="downT">Nose down</span></button></div>
+  <p id="hint" hidden></p>
+  <p id="note" hidden><b></b><span></span></p>
+  <div id="spin" hidden></div>
+  <div id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><ul id="cardL" hidden></ul><div id="cardB"></div></div></div>
+</main>
+<div id="say" class="sr" aria-live="polite"></div>
+<script src="swim.js?v=1"></script><script src="../fling/limits.js?v=6"></script>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>

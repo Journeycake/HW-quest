@@ -1,0 +1,96 @@
+// Flip Tide: rounds, controls, what is shown on screen and the animation loop.
+import * as VIEW from './scene.js?v=1';
+import {NOISE} from './noise.js?v=1';
+import {makeGate} from './gate.js?v=1';
+const {Swim,DT,FT,ROUND,GRAV,TOP}=window.SWIM,$=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G={phase:'start',run:null,t:0,acc:0,bits:[],pops:{},roll:0,beat:0,amp:.2,curl:0,shake:0,note:0,leaps:0,tricks:0,fresh:true};
+const TAU=Math.PI*2,num=n=>Math.round(n).toLocaleString('en-US'),say=t=>{$('#say').textContent=t};
+const wake=()=>NOISE.wake();
+
+/* ---- cards ---- */
+function card(t,p,bs,list){$('#cardT').textContent=t;$('#cardP').textContent=p;const l=$('#cardL');l.hidden=!list||!list.length;l.replaceChildren(...(list||[]).map(x=>{const e=document.createElement('li');e.textContent=x;return e}));
+ $('#cardB').replaceChildren(...bs.map(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;if(!i)b.className='main';b.onclick=()=>{wake();NOISE.click();f()};return b}));$('#card').hidden=false;hud();$('#cardB button').focus({preventScroll:true})}
+const hide=()=>{$('#card').hidden=true;hud()},open=()=>!$('#card').hidden;
+const gate=makeGate({field:'dolphin',round:'round',card,hide,busy:()=>G.phase==='swim',rest:()=>G.phase==='card',ready,halt(){G.phase='start';G.run=null;letGo();clear()},calm:letGo});
+
+/* ---- rounds ---- */
+function clear(){G.bits=[];G.pops={};G.note=0;$('#note').hidden=$('#spin').hidden=true}
+// go: true starts at once, for the one last round after a break has ended
+function ready(go){G.phase='start';G.run=null;letGo();clear();VIEW.cut();if(go===true)return begin();
+ const b=gate.best();card('Flip Tide',`Dive deep, swim up fast and leap out of the sea. Flip in the air, then land nose first. Let go when the ring turns gold.${b?`\nYour best is ${num(b)} points.`:''}`,[['Start swimming',begin],...gate.leave])}
+function begin(){if(!gate.now.open&&!gate.lastOne)return gate.check();hide();clear();G.run=new Swim(1+Math.floor(Math.random()*1e5));G.phase='swim';G.acc=0;G.roll=0;G.leaps=G.tricks=0;G.ticked=11;VIEW.cut();NOISE.chat();hud()}
+function finish(){const r=G.run,B=r.best,was=gate.best(),pts=r.score,isBest=pts>was;letGo();G.phase='card';G.note=0;$('#note').hidden=true;if(isBest)gate.setBest(pts);NOISE[isBest&&pts?'best':'end']();
+ const how=isBest&&was?`New best! ${num(pts-was)} more than before.`:isBest?'Your first score on the board!':`Your best is ${num(was)} points.`,F=['','a flip','a double flip','a triple flip'][B.flips]||(B.flips?`${B.flips} flips in one leap`:'');
+ const text=[how,`Highest leap: ${num(B.high)} feet.${F?` Best trick: ${F}.`:''}`,`Fastest: ${num(r.fast*2.23694)} miles an hour. A real bottlenose dolphin tops out at about 18.`].join('\n');
+ say(`${num(pts)} points. ${how}`);
+ if(gate.over())card(`${num(pts)} points`,text,[['Swim again',begin],...gate.leave]);else{const l=gate.last();card(`${num(pts)} points`,`${how}\n${l.text}`,l.buttons,l.list)}}
+
+/* ---- controls. Each source gives a number from -1 to 1 for turning and leaning; the strongest one counts. A tilted iPad would be one more source ---- */
+const SOURCE={keys:{turn:0,lean:0},pads:{turn:0,lean:0},finger:{turn:0,lean:0}};
+const strongest=k=>Object.values(SOURCE).reduce((a,s)=>Math.abs(s[k])>Math.abs(a)?s[k]:a,0);
+const held={up:new Set(),down:new Set()};
+function letGo(){for(const s of Object.values(SOURCE))s.turn=s.lean=0;held.up.clear();held.down.clear();lit()}
+const lit=()=>{const t=strongest('turn');$('#up').classList.toggle('on',t>.1);$('#down').classList.toggle('on',t<-.1)};
+const sum=()=>{SOURCE.pads.turn=(held.up.size?1:0)-(held.down.size?1:0);lit()};
+for(const k of ['up','down']){const b=$('#'+k);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();held[k].add(e.pointerId);sum();try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{held[k].delete(e.pointerId);sum()})}
+// a finger anywhere on the picture works too: the left half is nose up, the right half nose down
+const cv=$('#cv'),side=new Map(),fingers=()=>{const v=[...side.values()];SOURCE.finger.turn=v.length?v[v.length-1]:0;lit()};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();wake();if(G.phase!=='swim')return;side.set(e.pointerId,e.clientX<cv.clientWidth/2?1:-1);fingers();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{side.delete(e.pointerId);fingers()});
+const down={},KEY={ArrowLeft:1,ArrowUp:1,a:1,w:1,ArrowRight:-1,ArrowDown:-1,d:-1,s:-1};
+const keys=()=>{SOURCE.keys.turn=Math.sign(Object.values(down).reduce((a,b)=>a+b,0));lit()};
+addEventListener('keydown',e=>{const k=KEY[e.key];if(!k||open())return;down[e.key]=k;keys();e.preventDefault()});addEventListener('keyup',e=>{delete down[e.key];keys()});
+addEventListener('blur',()=>{for(const k in down)delete down[k];side.clear();letGo()});
+$('#snd').onclick=()=>{NOISE.on=!NOISE.on;wake();$('#snd').textContent=NOISE.on?'Sound on':'Sound off'};
+['gesturestart','dblclick','contextmenu'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+
+/* ---- drops, bubbles and what happens in the water ---- */
+const WHITE=['#ffffff','#d8f4f6','#a8e2ea'],SPARK=['#ffdc7c','#ff9a66','#fff6e6'];
+const bit=(p,v,r,life,col,o)=>{if(G.bits.length<250)G.bits.push({p,v,r,life,full:life,size:r,col,...o})};
+function burst(p,n,up,fwd,cols){if(calm)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=Math.random()*TAU,w=Math.random();bit([p[0]+Math.cos(a)*.5,.1,p[2]+Math.sin(a)*.5],[Math.cos(a)*(1+w*4)+fwd,up*(.35+Math.random()*.75),Math.sin(a)*(1+w*3)],.08+Math.random()*.2,1.6,cols[i%cols.length],{g:18,water:true})}}
+
+const TURNS=['','flip!','double flip!','triple flip!'];
+function hear(){const r=G.run;for(const e of r.events){const c=r.p;
+ if(e.on==='leap'){NOISE.leap();burst(c,8+e.v*.7,e.v*.42,r.v[0]*.3,WHITE);VIEW.splash(c[0],c[2],.7+e.v/40)}
+ else if(e.on==='flip'){NOISE.flip();G.spinT=.7}
+ else if(e.on==='hoop'){NOISE.hoop();for(let i=0;i<(calm?6:18);i++){const a=i/18*TAU;bit(e.p.slice(),[Math.cos(a)*3+2,Math.sin(a)*8,(Math.random()-.5)*5],.17,.7,SPARK[i%3],{g:4})}}
+ else if(e.on==='fish'){NOISE.fish();for(let i=0;i<4;i++)bit(e.p.slice(),[(Math.random()-.5)*4,Math.random()*3,Math.random()*2],.13,.6,'#c9f2f5',{g:-6})}
+ else if(e.on==='hop'){NOISE.leap();burst(c,6,4,r.v[0]*.3,WHITE)}
+ else if(e.on==='land'){G.leaps++;if(e.clean&&e.n)G.tricks++;const flop=e.how==='flop';NOISE[flop?'flop':'dive']();burst(c,flop?46:18,flop?11:6,r.v[0]*.2,WHITE);VIEW.splash(c[0],c[2],flop?2:1);if(flop)G.shake=.35;if(e.clean&&(e.n>1||e.how==='perfect'&&e.n))NOISE.chat();
+  const flip=e.n?`${e.back?'Back':'Front'} ${TURNS[e.n]||e.n+' flips!'}`:'',hoop=e.hoops?` + hoop`:'';
+  if(e.clean)note(flip?(e.n>1?flip.replace(/^(Back|Front) (double|triple) /,(_,a,b)=>`${b[0].toUpperCase()+b.slice(1)} ${a.toLowerCase()} `):flip):e.hoops?'Through the hoop!':e.how==='perfect'?'Perfect dive!':'Clean dive!',`${flip&&e.how==='perfect'?'Perfect dive. ':''}+${num(e.pts)}${flip?hoop:''}${e.x>1?` (x${e.x} chain)`:''}`);
+  else note(flop?'Belly flop!':'Wobbly landing',`+${num(e.pts)}. Point his nose into the water.`,true)}
+ else if(e.on==='end'){finish()}}
+ r.events.length=0}
+function note(a,b,bad){const n=$('#note');n.children[0].textContent=a;n.children[1].textContent=b;n.classList.toggle('bad',!!bad);n.hidden=false;G.note=1.7;say(a+' '+b)}
+// one hint at a time, only until he has got the idea
+function hint(){const r=G.run;if(!r||open()||G.phase!=='swim'||G.tricks>1)return '';if(r.air)return G.leaps<1?'Nose first into the water!':r.t-r.t0>.25&&Math.abs(r.rel)<5?'Hold a button to flip':r.landing().good?'Let go now!':'';if(G.leaps<1)return r.p[1]>-10&&Math.sin(r.a)<.2&&r.t<3?'Hold Nose down to dive deep':'Now hold Nose up to leap out';return r.p[1]>-9?'Dive deep for a higher leap':'Swim straight up for the highest leap'}
+
+/* ---- on screen ---- */
+let shown={};const put=(q,v)=>{if(shown[q]!==v){shown[q]=v;$(q).textContent=v}};
+function hud(){const s=G.phase==='swim',r=G.run;$('#pads').hidden=!s||open();$('#score').hidden=!r;if(!r)return;put('#pts',num(r.score));put('#mult','x'+r.chain);const left=Math.max(0,Math.ceil(r.left));put('#secs',`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`);$('#clock').className=left<=10?'low':'';$('#chain').className=r.chain>1?'up':'';put('#upT',r.air?'Back flip':'Nose up');put('#downT',r.air?'Front flip':'Nose down')}
+
+function advance(dt){if(gate.pause)return;G.t+=dt;G.shake*=Math.pow(.004,dt);if(G.note&&(G.note-=dt)<=0){G.note=0;$('#note').hidden=true}
+ for(const b of G.bits){b.life-=dt;b.v[1]-=(b.g||0)*dt;for(let i=0;i<3;i++)b.p[i]+=b.v[i]*dt;if(b.water&&b.p[1]<-.2)b.life=0;if(b.bubble&&b.p[1]>-.1)b.life=0;b.r=b.size*Math.min(1,b.life/b.full*2.5)}G.bits=G.bits.filter(b=>b.life>0);
+ for(const k in G.pops)if((G.pops[k]+=dt*3.5)>1)G.pops[k]=2;
+ const r=G.run;if(!r){G.beat+=dt*5;return}if(G.phase!=='swim')return;
+ r.turn=strongest('turn');r.lean=strongest('lean');G.acc+=dt;while(G.acc>=DT&&!r.done){r.step();G.acc-=DT}
+ for(const e of r.events)if(e.on==='hoop')for(const c of r.near(8))if(c.hoop&&r.taken.has(c.hoop.id)&&!(c.hoop.id in G.pops))G.pops[c.hoop.id]=0;
+ // his back is up when he swims to the left as well; in the air he keeps the side he left with, so a flip looks like one
+ if(!r.air){const w=Math.cos(r.a)<-.05?Math.PI:Math.cos(r.a)>.05?0:G.roll>Math.PI/2?Math.PI:0;G.roll+=(w-G.roll)*Math.min(1,dt*6)}
+ const v=r.speed();G.beat+=dt*(r.air?3:6+v*.42);G.amp+=((r.air?.12:.42)-G.amp)*Math.min(1,dt*6);G.curl+=((r.air?r.w/7.4*.9:r.w/3.3*.55)*(G.roll>Math.PI/2?-1:1)-G.curl)*Math.min(1,dt*9);
+ if(!r.air&&(G.bub=(G.bub||0)+dt*(v>20?26:9))>1&&!calm){G.bub=0;const a=r.a,back=[r.p[0]-Math.cos(a)*1.7,r.p[1]-Math.sin(a)*1.7,r.p[2]+(Math.random()-.5)*.6];if(back[1]<-.5)bit(back,[r.v[0]*.12+(Math.random()-.5),(Math.random())*1.5,(Math.random()-.5)],.07+Math.random()*.12,1.1,'#d5f5f7',{g:-3,bubble:true})}
+ const left=Math.ceil(r.left);if(left<=10&&left>0&&left<G.ticked){G.ticked=left;NOISE.tick()}hear()}
+function view(){const r=G.run,t=G.t;if(!r)return {p:[0,-6+Math.sin(t*.8)*.5,0],v:[8,0],a:.12*Math.sin(t*.8),yaw:0,roll:0,beat:G.beat,amp:.32,curl:0,hoops:[],fish:[],bits:G.bits,ring:null,dots:[],shake:0};
+ const near=r.near(100),hoops=near.map(c=>c.hoop).filter(h=>h&&!(G.pops[h.id]>1)).sort((a,b)=>Math.abs(a.x-r.p[0])-Math.abs(b.x-r.p[0])).slice(0,9).map(h=>({...h,pop:G.pops[h.id]||0})),L=r.landing(),dots=[];
+ if(L&&L.t>.12)for(let i=1;i<=14;i++){const s=i/15*L.t,d=r.v[0]*s;dots.push([r.p[0]+d*Math.cos(r.yaw),r.p[1]+r.v[1]*s-GRAV/2*s*s,r.p[2]+d*Math.sin(r.yaw)])}
+ return {p:r.p,v:r.v,a:r.a,yaw:r.yaw,roll:G.roll,beat:G.beat,amp:G.amp,curl:G.curl,hoops,fish:near.flatMap(c=>c.fish).filter(f=>!r.taken.has(f.id)),bits:G.bits,ring:L&&L.t>.12?L.p:null,good:L&&L.good,dots,shake:G.shake}}
+function render(dt){VIEW.draw(view(),dt);hud();const h=hint(),e=$('#hint');if(shown.h!==h){shown.h=h;e.textContent=h;e.hidden=!h}
+ const s=$('#spin'),r=G.run;if(G.spinT>0)G.spinT-=dt;s.hidden=!(r&&r.air&&r.spun&&!open());if(!s.hidden){s.textContent='x'+r.spun;const [x,y]=VIEW.toScreen([r.p[0],r.p[1]+2.6,r.p[2]]);s.style.transform=`translate(${Math.round(x+26)}px,${Math.round(Math.max(80,y-20))}px) scale(${1+Math.max(0,G.spinT||0)*.7})`}}
+let last=0,slow=0,quality=1;
+function tick(t){const real=(t-last)/1000||0,dt=Math.min(.05,real);last=t;if(real<.2){slow=slow*.97+real*.03;if(slow>.024&&G.t>2&&quality>.55){quality-=.15;slow=.016;VIEW.quality(quality)}}gate.clock(Math.min(real,1));advance(dt);render(dt);requestAnimationFrame(tick)}
+try{VIEW.init(cv,calm)}catch(e){card('This device can\'t show 3D','The game needs WebGL. Try updating iPadOS, or open this page in Safari.',[['Back',gate.home]]);throw e}
+VIEW.resize();new ResizeObserver(()=>{VIEW.resize();render(0)}).observe($('#stage'));
+gate.start();
+window.GAME={G,gate,VIEW,NOISE,SOURCE,advance,render,begin,ready,finish,view,clock:gate.clock,checkGate:gate.check,setPretend:gate.setPretend,end(){gate.store();VIEW.end();NOISE.on=false}};
+requestAnimationFrame(tick);

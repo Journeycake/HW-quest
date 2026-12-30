@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 (Flip Tide, a dolphin tricks game on the Break tab)
+- A second Break game in `dolphin/`: dive, leap out of the sea, flip and land nose first, in rounds of two minutes. Clean landings with a trick build a chain, up to x5. Hoops give points, fish give speed. Seen from the side in 3D, with two buttons, a finger on either half of the picture, or the arrow keys.
+- It follows the same homework rules as Far Flung, and both games share one daily playing time. A parent's PIN override opens both.
+- `dolphin/gate.js` holds the homework limits in a form that later Break games can use too.
+- The Break tab shows both games, and the break screen has a button for each.
+- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v70.
+
 ## 2026-12-29 (Far Flung: longer flights, height and speed gauges)
 - A stronger launch now also makes the boosters throw harder and raises the top speed, from about 100 up to about 400 miles an hour. With everything bought, flights go more than 4 times as far as before, for every bird. The plain catapult flies as it did, up to 7,900 feet; past that, boosters slowly get rarer.
 - In the air, a height gauge (feet) and a speed gauge (miles an hour). The results card shows the highest and fastest of each flight.

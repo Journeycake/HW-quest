@@ -30,7 +30,7 @@ function status(save,kid,now,played,timer,real){
  if(todo.length&&now>=until)return {...o,open:false,why:'break'};
  return {...o,open:true,why:''}}
 // how it is said, in the app and in the game alike
-const say=o=>o.why==='clock'?['Check the date','The date or time on this device looks changed, so the game is closed for this day. Ask a parent for help.']:o.why==='off'?['Games are off','A parent has turned games off for now.']:o.why==='day'?['That\'s all the play time today',o.todo.length?'More flights tomorrow. These are still waiting:':'More flights tomorrow, after homework.']:o.why==='break'?['Break\'s over','Finish the next sprint to open the game again. Still to do:']:['Homework first',o.todo.length?'Finish one quest or one study round to open the game. On your list:':'Finish one quest or one study round to open the game for the day.'];
+const say=o=>o.why==='clock'?['Check the date','The date or time on this device looks changed, so the game is closed for this day. Ask a parent for help.']:o.why==='off'?['Games are off','A parent has turned games off for now.']:o.why==='day'?['That\'s all the play time today',o.todo.length?'More play tomorrow. These are still waiting:':'More play tomorrow, after homework.']:o.why==='break'?['Break\'s over','Finish the next sprint to open the game again. Still to do:']:['Homework first',o.todo.length?'Finish one quest or one study round to open the game. On your list:':'Finish one quest or one study round to open the game for the day.'];
 const todo=o=>o.todo.map(q=>`${q.subject}: ${q.left} sprint${q.left>1?'s':''} left`);
 // a test copy (/preview/pr-N/) keeps its data apart, the way the app's test copy does
 const spot=path=>{const m=/\/preview\/pr-(\d+)\//.exec(path);return m?`pr${m[1]}-`:''};
