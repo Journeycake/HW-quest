@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 (Harder math problems)
+- Math help: every one of the 183 guides has a Harder level, picked with a Usual / Harder switch in Worked examples and Try one. Usual stays the default; the choice is remembered on the device.
+- 355 harder problem types (math/harder.js): more steps, mixed numbers, less friendly numbers, negatives, decimals and longer word problems, always inside the guide's own topic.
+- Divide fractions: a first step changes mixed and whole numbers to fractions, plus a matching "Watch out for" line.
+- Search finds Divide fractions for "2 1/4 / 3/8", "2 1/4/3/8", "divide 2 1/4 by 3/8" and "2 1/4 divided by 3/8".
+- Tests: tests/math-hard-test.js (every harder answer recomputed independently) and tests/math-hard-ui-test.js. SW cache hq-v70.
+
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
 - Many cards at once: lines like "5 - 3 = 2" and "What time is 3:00? = three" split in the right place, and the first cards show before you save.

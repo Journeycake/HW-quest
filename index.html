@@ -333,6 +333,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/glossary.js"></script>
 <script src="math/uses.js"></script>
 <script src="math/examples.js"></script>
+<script src="math/harder.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
 <script src="fling/limits.js?v=5"></script><script src="fling/shop.js?v=6"></script>
@@ -1214,6 +1215,8 @@ function vFeatures(){
 const MX=window.HWQMath||null;
 const MS={stuck:null,leaf:null,smart:false,q:'',id:null,meth:0,ex:1,exI:0,exN:3,exList:null,exFor:null,tryN:0,p:null,seed:0,shown:0,msg:null,dlg:false,band:null};
 try{MS.smart=localStorage.getItem('hq1msmart')==='1'}catch(e){}
+/* Usual or Harder problems in Worked examples and Try one (math/harder.js); Usual is the default */
+MS.lvl='usual';try{if(localStorage.getItem('hq1mlvl')==='hard')MS.lvl='hard'}catch(e){}
 try{const b=localStorage.getItem('hq1mband');MS.band=b===null||b===''?null:Number(b)}catch(e){}
 const mCard=id=>MX&&MX.CARDS.find(c=>c.id===id);
 const mRecent=()=>{try{return JSON.parse(localStorage.getItem('hq1mrec')||'[]').filter(mCard)}catch(e){return[]}};
@@ -1278,7 +1281,11 @@ function mSteps(c){const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const
    <ol class="mOl">${(seen=>steps.map(s=>`<li>${mk(s,c,seen)}</li>`).join(''))(new Set)}</ol>`}
 /* worked examples: at least 3 per guide, in different forms (math/examples.js), plus more on request */
 const EXMAX=12;
-function mExList(c){if(MS.exFor!==c.id||!MS.exList||MS.exList.length<MS.exN){MS.exList=MX.examples?MX.examples(c,MS.exN):[MX.problem(c,7)];MS.exFor=c.id}return MS.exList}
+const mHardOk=c=>!!(MX.hardForms&&MX.hardForms(c).length);
+const mHard=c=>MS.lvl==='hard'&&mHardOk(c);
+function mLvl(c){return mHardOk(c)?`<div class="mBands mLvl" role="group" aria-label="How hard"><button data-m="lvl" data-v="usual" aria-pressed="${!mHard(c)}">Usual</button><button data-m="lvl" data-v="hard" aria-pressed="${mHard(c)}">Harder</button></div>`:''}
+function mExList(c){const key=c.id+(mHard(c)?':hard':'');if(MS.exFor!==key||!MS.exList||MS.exList.length<MS.exN){
+  let L=mHard(c)?MX.hardExamples(c,MS.exN):null;if(!L||!L.length)L=MX.examples?MX.examples(c,MS.exN):[MX.problem(c,7)];MS.exList=L;MS.exFor=key}return MS.exList}
 function mExample(c){const L=mExList(c),i=Math.min(MS.exI,L.length-1),p=L[i],n=Math.min(MS.ex,p.steps.length),seen=new Set;
   return `${L.length>1?`<div class="mBands mExTabs" role="group" aria-label="Pick an example">${L.map((x,j)=>`<button data-m="exPick" data-i="${j}" aria-pressed="${j===i}">Example ${j+1}</button>`).join('')}</div>`:''}
    ${p.f?`<p class="mExForm"><span class="tag">${esc(p.f)}</span></p>`:''}
@@ -1287,6 +1294,7 @@ function mExample(c){const L=mExList(c),i=Math.min(MS.exI,L.length-1),p=L[i],n=M
    ${MX.examples&&L.length<EXMAX?`<button class="ghost" data-m="exMore">Show another example</button>`:''}</div>`}
 function mNew(c){let s=MS.seed;for(let i=0;i<20;i++){s=(s*7919+13)%1000003||17;if(s!==7)break}MS.seed=s;
   /* practice takes turns through the guide's problem forms, starting with the usual one */
+  if(mHard(c)){const L=MX.hardForms(c).length,fi=(MS.tryN||0)%L;MS.tryN=(MS.tryN||0)+1;MS.p=MX.hardProblem(c,fi,s)||MX.problem(c,s);MS.shown=0;MS.msg=null;return}
   const L=MX.forms?MX.forms(c).length:1,fi=(MS.tryN||0)%L;MS.tryN=(MS.tryN||0)+1;MS.p=(fi&&MX.formProblem(c,fi,s))||MX.problem(c,s);MS.shown=0;MS.msg=null}
 function mFb(){const p=MS.p;if(!p)return'';
   return `${MS.shown?`<ol class="mOl">${p.steps.slice(0,MS.shown).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${MS.msg?`<p class="mMsg ${MS.msg.ok?'ok':''}" role="status">${esc(MS.msg.ok?'Correct! Nice work.':MS.msg.msg)}</p>`:'<p class="mMsg" role="status"></p>'}`}
@@ -1310,8 +1318,8 @@ function mGuide(c){const d=dayOf(today()),qs=d.quests.filter(q=>q.done<q.chunks|
    ${c.mistakes?.length?`<div class="card"><h3 class="mH">Watch out for</h3><ul class="mOl">${(seen=>c.mistakes.map(x=>`<li>${mk(x,c,seen)}</li>`).join(''))(new Set)}</ul></div>`:''}
    ${c.words?.length?`<div class="card"><h3 class="mH">Words to know</h3><dl class="mDl">${c.words.map(([w,d])=>`<dt>${mk(w,null,new Set)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>${MX.GLOSS?'<p class="muted" style="font-size:14px;margin:8px 0 0">Tap a highlighted word anywhere in a guide to see what it means.</p>':''}</div>`:''}
   </div><div>
-   <div class="card"><h3 class="mH">Worked examples</h3><div class="mEx">${mExample(c)}</div></div>
-   <div class="card"><h3 class="mH">Try one</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Practice only. Showing steps never costs points.</p><div class="mTry">${mTry(c)}</div></div>
+   <div class="card"><h3 class="mH">Worked examples</h3>${mLvl(c)}<div class="mEx">${mExample(c)}</div></div>
+   <div class="card"><h3 class="mH">Try one</h3>${mLvl(c)}<p class="muted" style="margin:0 0 6px;font-size:14px">Practice only. Showing steps never costs points.${mHardOk(c)?' Harder problems have more steps or less friendly numbers.':''}</p><div class="mTry">${mTry(c)}</div></div>
   </div></div>`}
 function mBody(){if(!MX)return `<div class="card"><h2 style="font-size:26px">Math help</h2><p class="muted">The math guides did not load. Connect to the internet and reopen the app once, and they will be saved for offline use.</p></div>`;
   const c=MS.id&&mCard(MS.id);return c?mGuide(c):mHome()}
@@ -1361,6 +1369,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b
   if(!c)return;
   if(m==='meth'){MS.meth=Number(b.dataset.i)||0;r.querySelector('.mMeth').innerHTML=mSteps(c);return}
   if(m==='exNext'||m==='exAll'){MS.ex=m==='exAll'?99:MS.ex+1;r.querySelector('.mEx').innerHTML=mExample(c);return}
+  if(m==='lvl'){MS.lvl=b.dataset.v==='hard'?'hard':'usual';try{localStorage.setItem('hq1mlvl',MS.lvl)}catch(x){}
+    MS.exI=0;MS.ex=1;MS.exN=3;MS.exList=null;MS.tryN=0;mNew(c);
+    r.querySelectorAll('[data-m=lvl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===MS.lvl));
+    r.querySelector('.mEx').innerHTML=mExample(c);r.querySelector('.mTry').innerHTML=mTry(c);return}
   if(m==='exPick'){MS.exI=Number(b.dataset.i)||0;MS.ex=1;r.querySelector('.mEx').innerHTML=mExample(c);return}
   if(m==='exMore'){MS.exN=Math.min(EXMAX,MS.exN+1);MS.exI=MS.exN-1;MS.ex=1;r.querySelector('.mEx').innerHTML=mExample(c);use('mathmore');return}
   if(m==='say')return mSay(c);
@@ -2676,6 +2688,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-hi]'
 document.addEventListener('input',e=>{const t=e.target.closest('[data-hi=q]');if(!t)return;HI.q=t.value;const pos=t.selectionStart;sPaint();const n=document.querySelector('[data-hi=q]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 window.__hist={HI,hiAll,hiOpen,hiFor,hiProg};/* read by tests/history-test.js */
 window.__geo={GG,GB,GC,gItem,gMap,gPool,gNewQ,gMark,gYear,gT,snapFor,gbProj,gbTap,gcFor,gcOpen,hhMode};/* read by tests/geography-test.js */
+window.__math={MS};/* read by tests/math-hard-ui-test.js */
 const GEORE=/geograph|\bmaps?\b|countr|capitals?\b|continent|\bgeo\b/i;
 const SCIRE=/scien|\bbio(?!graph)|chem|physic|earth|\blab\b|\bstem\b|anatomy|ecolog|astronom|geolog/i;
 const ENGRE=/engl|\bela\b|read|writ|spell|language|lit|vocab|phonics|essay|journal|grammar/i;
