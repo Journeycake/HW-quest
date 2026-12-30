@@ -11,6 +11,7 @@
 | geo/lib/d3-array.min.js, d3-geo.min.js | d3 (Mike Bostock) 3.2.5 / 3.1.2 | ISC |
 | geo/lib/topojson-client.min.js | topojson-client 3.1.0 | ISC |
 | geo/cards.js | Place cards and geography words written for HW-quest by Claude from the reference works listed on each card (built by tools/build-cards.js from tools/cards/) | GPL-3.0 (this repo) |
+| geo/more.js | Longer card stories written for HW-quest by Claude; every part lists its own sources in the app (built by tools/build-cards.js from tools/cards-more/) | GPL-3.0 (this repo) |
 
 ## How the place cards are written
 

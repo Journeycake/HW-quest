@@ -265,6 +265,9 @@ nav.gcCrumbs{position:static;display:block;background:none;border:0;padding:0;ov
 nav.gcCrumbs button.linkBtn{color:light-dark(#16507a,#9fd3ff);padding:0;font-size:14px}
 .gcSrc{font-size:13px;margin:12px 0 0}
 .gcRelated{margin:10px 0 0;font-size:16px}
+.gcMore{border-top:3px solid var(--line);margin:16px 0 0;padding-top:4px}.gcMore h3{margin:18px 0 4px;font-size:22px}.gcMore p.gcP{margin:0;line-height:1.6;font-size:18px;max-width:62ch}
+.gcCite{font-size:14px;margin:4px 0 0}.gcMore .gcCite button{color:light-dark(#16507a,#9fd3ff);padding:8px 10px 8px 0;font-size:14px}
+.gcRefs{font-size:14px;margin:4px 0 0;padding-left:24px}.gcRefs li{margin:8px 0;overflow-wrap:anywhere}.gcRefs a{color:light-dark(#16507a,#9fd3ff)}
 .gcTip{background:var(--soft);margin:10px 0}
 button.gcName{all:unset;cursor:pointer;font-weight:800;color:light-dark(#16507a,#9fd3ff);border-bottom:2px solid currentColor;-webkit-tap-highlight-color:transparent}
 button.gcWord{all:unset;cursor:pointer;font-weight:700;background:light-dark(#fff3c4,#4a3d0a);border-bottom:2px dotted var(--coral);border-radius:4px;padding:0 3px;-webkit-tap-highlight-color:transparent}
@@ -704,7 +707,7 @@ const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Sta
   ['social','Open Social studies'],['sswrite','Start a social studies write-up'],['sswritedone','Finish a social studies write-up checklist'],['ssmap','Make a timeline or cause map'],['sswords','Make social studies word cards'],['socialsprint','Social studies help during a sprint'],
   ['geography','Open Geography'],['gquiz','Start a map quiz'],['gquizdone','Finish a map quiz round'],['gexplore','Explore a map'],['gcards','Make capitals study cards'],['gwords','Make geography word cards'],['geographysprint','Geography help during a sprint'],['historysprint','History help during a sprint'],
   ['gbtap','Tap a place on the globe'],['gbera','Jump to an era on the globe'],['gbplay','Play the border timeline'],['gbsave','Download the offline maps pack'],
-  ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gclife','Show a place\'s whole life on the globe'],
+  ['gcard','Open a full place card'],['gcname','Tap a name in a place card'],['gcword','Tap a geography word'],['gcstudy','Make a study card from a place card'],['gcmore','Read more in a place card'],['gclife','Show a place\'s whole life on the globe'],
   ['history','Open History'],['histlesson','Open a History lesson'],['histdone','Finish a History lesson'],['histstudy','Make study cards from a History lesson'],['histtl','Open the world timeline'],['histdeeper','Go deeper in History from a place card']];
 const use=f=>bump('uses',['feat',f]);
 
@@ -2438,7 +2441,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!
    Each bullet is [grades 3–5 wording, grades 6–12 wording]; K–2 gets the 3–5 wording plus read-aloud. The level comes from the kid's map-quiz grade, and the kid can switch it.
    Hard-history cards (field hh) follow a per-kid parent setting: show, show with a talk-to-a-grown-up note (default), or ask a parent first (parent PIN).
    Opening one logs a 0-point 'hh' event, so the Parent tab can list "Hard history read" (family data, encrypted like the rest; never shown in the kid's log). */
-const GC={load:0,wait:null,stack:[],tab:null,lvl:null,lv:0,tip:null,ok:new Set(),idx:null};
+/* Read more: longer paragraphs for some cards, in geo/more.js (window.GEOMORE, built with the cards), loaded when first opened. A card with them has c.mo = how many parts.
+   Each part is {h:heading, t:[3–5, 6–12], s:[source numbers]} and names at least two sources. c.mhh = the paragraphs cover hard history that the short card doesn't, so the hard-history setting applies when they open. */
+const GC={more:false,mload:0,load:0,wait:null,stack:[],tab:null,lvl:null,lv:0,tip:null,ok:new Set(),idx:null};
 function cardsLoad(cb){if(window.GEOCARDS)return cb&&cb();(GC.wait=GC.wait||[]).push(cb);if(GC.load===1)return;GC.load=1;
   const s=document.createElement('script');s.src='geo/cards.js';s.onload=()=>{GC.load=2;GC.idx=null;const w=GC.wait||[];GC.wait=null;w.forEach(f=>f&&f())};
   s.onerror=()=>{GC.load=0;GC.wait=null;s.remove();toast('The place cards could not load. Try again when online.')};document.head.appendChild(s)}
@@ -2462,6 +2467,17 @@ function gcTxt(t){const C=gcAll(),W=window.GEOCARDS?.W||{};
   return esc(t).replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,l)=>{const c=C[id],lab=l||c?.s||c?.n||id;return c?`<button class="gcName" data-gc="go" data-id="${id}">${lab}</button>`:lab})
     .replace(/\{([^}|]+)(?:\|([^}]+))?\}/g,(_,w,l)=>{const k=w.toLowerCase();return W[k]?`<button class="gcWord" data-gc="word" data-w="${esc(k)}">${l||w}</button>`:(l||w)})}
 const gcPlain=t=>String(t||'').replace(/\[\[[\w-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([\w-]+)\]\]/g,(_,id)=>gcAll()[id]?.s||gcAll()[id]?.n||id).replace(/\{[^}|]+\|([^}]+)\}/g,'$1').replace(/\{([^}]+)\}/g,'$1');
+function moreLoad(cb){if(window.GEOMORE)return cb();if(GC.mload)return;GC.mload=1;const s=document.createElement('script');s.src='geo/more.js';s.onload=()=>{GC.mload=0;cb()};
+  s.onerror=()=>{GC.mload=0;s.remove();toast('The longer story could not load. Try again when online.')};document.head.appendChild(s)}
+const gcMoreLocked=(id,c)=>!!(c.mhh&&!c.hh&&hhMode(sKid())==='ask'&&!parent&&!GC.ok.has(id));
+function gcMoreH(id,c){if(!c.mo)return '';const m=GC.more&&!gcMoreLocked(id,c)&&window.GEOMORE?.[id];
+  if(!m)return `<div class="gcMore"><button class="go" data-gc="more" aria-expanded="false" style="margin-top:12px">Read more: the longer story (${c.mo} parts)</button></div>`;
+  const note=c.mhh&&!c.hh&&hhMode(sKid())==='note'&&!parent?`<div class="card gcHH"><p style="margin:0"><b>Hard history.</b> This longer story is partly about ${esc(c.mhh)}. It's OK to stop, and it's a good idea to talk about it with a grown-up.</p></div>`:'';
+  return `<section class="gcMore" aria-label="The longer story"><h2 style="font-size:24px;margin:10px 0 0" tabindex="-1" id="gcMoreTop">The longer story</h2>${note}
+   ${m.p.map((x,i)=>`<h3>${esc(x.h)}</h3><p class="gcP">${gcTxt(gcL(x.t))}</p><p class="muted gcCite">${'speechSynthesis' in window?`<button class="linkBtn" data-gc="saypart" data-i="${i}" aria-label="Read aloud: ${esc(x.h)}">Read aloud</button>`:''}Sources: ${x.s.map(n=>n+1).join(', ')}</p>`).join('')}
+   <h3>Where these facts come from</h3><p class="muted" style="margin:0;font-size:14px">Each part above was checked against at least two of these. Links need the internet.</p>
+   <ol class="gcRefs">${m.src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ol>
+   <button class="ghost" data-gc="less" style="margin-top:12px">Show less</button></section>`}
 const gcCur=()=>gcAll()[GC.stack[GC.stack.length-1]];
 const gcLocked=(id,c)=>!!(c.hh&&hhMode(sKid())==='ask'&&!parent&&!GC.ok.has(sKid()+'|'+id));
 function gcTabText(c,t){if(t==='tl')return (c.tl||[]).slice(0,4).map(([y,x,a])=>`${gyA(y,a)}: ${gcPlain(gcL(x))}`);
@@ -2489,12 +2505,12 @@ function gcView(){const id=GC.stack[GC.stack.length-1],c=gcAll()[id];if(!c)retur
   const tools=`<div class="row" style="margin-top:12px">${'speechSynthesis' in window?'<button data-gc="say">Read this aloud</button>':''}<button class="ghost" data-gc="lvl">${GC.lv?'Simpler words':'More detail'}</button><button class="ghost" data-gc="study">Make a study card</button>${deeper}${c.c&&t!=='where'?`<button class="ghost" data-gc="globe" data-y="${c.at??9999}" data-id="${id}">Show on the globe</button>`:''}${shut}</div>`;
   const src=c.src?.length?`<p class="muted gcSrc">Sources: ${c.src.map(esc).join('; ')}. ${c.k==='dispute'?'Facts checked on the date shown; disputes can change.':'Dates long ago are estimates, and historians sometimes disagree.'}</p>`:'';
   const rel=(c.rel||[]).filter(r=>gcAll()[r]);const relH=rel.length?`<p class="gcRelated"><b>Related:</b> ${rel.map(r=>`<button class="gcName" data-gc="go" data-id="${r}">${esc(gcAll()[r].n)}</button>`).join(', ')}</p>`:'';
-  return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+relH+tools+src}
+  return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+gcMoreH(id,c)+relH+tools+src}
 function gcPaint(){const el=$('#gcDlgIn');if(el)el.innerHTML=gcView()}
 function gcDlg(){let dl=$('#gcDlg');if(!dl){dl=document.createElement('dialog');dl.id='gcDlg';dl.setAttribute('aria-label','Place card');dl.innerHTML='<div id="gcDlgIn"></div>';document.body.appendChild(dl);
-  dl.addEventListener('close',()=>{GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}
-function gcOpen(id){cardsLoad(()=>{if(!gcAll()[id])return;GC.stack=[id];GC.tab=null;GC.tip=null;GC.lvl=null;const dl=gcDlg();gcPaint();if(!dl.open)dl.showModal();$('#gcDlgIn')?.scrollIntoView?.();use('gcard');gcLog(id)})}
-function gcLog(id){const c=gcAll()[id];if(!c?.hh||parent)return;const k=sKid();if(gcLocked(id,c))return;const d=dayOf(today());
+  dl.addEventListener('close',()=>{if(dl.open)return;GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}
+function gcOpen(id){cardsLoad(()=>{if(!gcAll()[id])return;GC.stack=[id];GC.tab=null;GC.tip=null;GC.more=false;GC.lvl=null;const dl=gcDlg();gcPaint();if(!dl.open)dl.showModal();$('#gcDlgIn')?.scrollIntoView?.();use('gcard');gcLog(id)})}
+function gcLog(id,more){const c=gcAll()[id];if(!(c?.hh||(more&&c?.mhh))||parent)return;const k=sKid();if(gcLocked(id,c))return;const d=dayOf(today());
   if((d.events||[]).some(e=>e.kind==='hh'&&e.card===id&&(e.kid||K0)===k))return;d.events.push({id:uid(),at:Date.now(),kind:'hh',label:c.n,pts:0,qid:null,kid:k,card:id});saveDay(d)}
 function gcStudy(f,b){const k=sKid();b=String(b||'').trim();if(!b)return;let d=myDecks(k).find(x=>x.subj==='Geography'&&x.name==='Geography cards');
   if(d&&(d.cards||[]).some(x=>x.f===f))return toast('That card is already in your Geography cards deck.');
@@ -2511,8 +2527,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]'
   if(a==='open')return gcOpen(b.dataset.id);
   if(a==='deeper'){use('histdeeper');return hiOpen(b.dataset.l)}
   if(a==='close')return $('#gcDlg')?.close();
-  if(a==='go'){const n=b.dataset.id;if(!gcAll()[n])return;GC.stack.push(n);GC.tab=null;GC.tip=null;gcPaint();top();gcLog(n);return use('gcname')}
-  if(a==='back'){GC.stack=GC.stack.slice(0,Number(b.dataset.i)+1);GC.tab=null;GC.tip=null;gcPaint();return top()}
+  if(a==='go'){const n=b.dataset.id;if(!gcAll()[n])return;GC.stack.push(n);GC.tab=null;GC.tip=null;GC.more=false;gcPaint();top();gcLog(n);return use('gcname')}
+  if(a==='back'){GC.stack=GC.stack.slice(0,Number(b.dataset.i)+1);GC.tab=null;GC.tip=null;GC.more=false;gcPaint();return top()}
   if(a==='tab'){GC.tab=b.dataset.t;GC.tip=null;return gcPaint()}
   if(a==='word'){GC.tip=GC.tip===b.dataset.w?null:b.dataset.w;if(GC.tip)use('gcword');gcPaint();return $('#gcDlgIn .gcTip')?.scrollIntoView?.({block:'nearest'})}
   if(a==='tipx'){GC.tip=null;return gcPaint()}
@@ -2520,6 +2536,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gc]'
   if(a==='tipsay'&&tw)return say(`${GC.tip}. ${tw[GC.lv]||tw[0]}${tw[2]?'. For example: '+tw[2]:''}`);
   if(a==='tipstudy'&&tw)return gcStudy(`What does "${GC.tip}" mean?`,tw[GC.lv]||tw[0]);
   if(!c)return;
+  if(a==='more'){if(gcMoreLocked(id,c)){if(!await ask('Ask a parent',`This longer story is partly about ${c.mhh}. A parent enters the PIN to open it.`))return toast('Wrong PIN.');GC.ok.add(id)}
+    return moreLoad(()=>{if(gcCur()!==c)return;GC.more=true;gcPaint();const t=$('#gcMoreTop');t?.scrollIntoView?.({block:'start'});t?.focus({preventScroll:true});gcLog(id,1);use('gcmore')})}
+  if(a==='less'){GC.more=false;gcPaint();return top()}
+  if(a==='saypart'){const x=window.GEOMORE?.[id]?.p[+b.dataset.i];return x&&say(`${x.h}. ${gcPlain(gcL(x.t))}`)}
   if(a==='lvl'){GC.lvl=GC.lv?0:1;return gcPaint()}
   if(a==='say'){const tabs=GCT[c.k]||GCT.civ,tl=(tabs.find(x=>x[0]===GC.tab)||tabs[0])[1];return say([c.n,tl,...gcTabText(c,GC.tab)].join('. '))}
   if(a==='study'){const first=c.k==='person'?c.who?.[0]:c.ov?.[0];return gcStudy(c.k==='person'?`Who was ${c.n}?`:c.k==='dispute'?`What is the dispute over ${c.n}?`:`What was ${c.n}?`,gcPlain(gcL(first)))}
