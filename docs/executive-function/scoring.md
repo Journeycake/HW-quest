@@ -94,6 +94,7 @@ The profile lists up to **three top areas** to work on first: highest profile le
 - Same form, same items (by ID), every 3–4 months or when the family asks.
 - Show change per area as "better", "about the same" or "harder", using a change of **1 level or more**. Smaller changes are noise.
 - Comparing a kid with themselves is the most meaningful use of an un-normed check.
+- **How the app does it:** each kid's recheck is due 3 months after their last finished parent check. The parent can change this to 4 or 6 months, or turn the reminder off, in Skills check (one setting for the family). When a recheck is due, Parent > Today shows a "Skills recheck due" card and the Skills check tab shows a badge. "Start the recheck" uses the same grade band and asks follow-ups for every area that had them last time. It can also ask the kid to do their own check again. Results show, for each area, "Since <date>: better / about the same / harder", with the earlier level, plus a one-line summary. The change is worked out from the parent's own answers, not from the levels after the kid's view is added, so like is compared with like. The kid's answers are compared with the kid's last answers on the same form.
 
 ## 7. When to suggest a professional
 

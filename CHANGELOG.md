@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 (Skills check rechecks)
+- Each kid's skills recheck is due 3 months after their last finished check. "Recheck reminder" in Skills check can change it to 4 or 6 months, or off.
+- When due: a "Skills recheck due" card on Parent > Today, a badge on the Skills check tab, and "Start the recheck" in Skills check. The recheck uses the same grade band and follow-ups, and can also ask the kid to do their own check again.
+- Results show "Since <date>: better / about the same / harder" per area (a change of 1 level or more) and a summary line. The kid's own answers are compared with their last answers on the same form.
+- SW cache hq-v79. Tests: tests/recheck-test.js (22); usage test updated for 1 new counter.
+
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
 - Tapping the globe or flat map also shows that spot's coordinates.
