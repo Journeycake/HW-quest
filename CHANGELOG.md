@@ -16,6 +16,7 @@
 - Batch 13: Murasaki Shikibu, Ethiopian Empire, Shoshone, Anawrahta, Kingdom of Kongo, Suryavarman II, Zulu Kingdom, Ibn Rushd, Moche and Trần Hưng Đạo.
 - Batch 14: Ute, Toltecs, Ulugh Beg, France, Ewuare, United States, Mehmed II, Kiowa, Dahomey and Ivan III.
 - Batch 15: Kanem-Bornu, Sunni Ali, Hausa states, Askia Muhammad, Arapaho, Sokoto Caliphate, Babur, Oyo Empire, Afonso I and Asante Empire.
+- Batch 16: Hayreddin Barbarossa, Caddo, Luba and Lunda, Lapulapu, Buganda, Atahualpa, Merina Kingdom, Francisco Pizarro, Mi'kmaq and Mutapa.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
