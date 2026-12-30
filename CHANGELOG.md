@@ -3,6 +3,7 @@
 ## Unreleased (Geography cards: Read more, batches 2 and on)
 - Longer stories for the remaining 349 cards, 10 at a time, same style and source rule as batch 1. Held for one review when all are written. SW cache hq-v79.
 - Batch 2: Ho Chi Minh, Sweden, Jomo Kenyatta, Denmark, Scythians, Patrice Lumumba, Poland, Emperor Meiji, Lithuania and Booker T. Washington.
+- Batch 3: Hungary, Khoisan peoples, W. E. B. Du Bois, Armenia, Elizabeth Cady Stanton, Georgia, Harriet Beecher Stowe, Serbia, Cheyenne and Andrew Jackson.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
