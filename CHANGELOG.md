@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased (Geography cards: Read more, batches 2 and on)
-- Longer stories for the remaining 349 cards, 10 at a time, same style and source rule as batch 1. Held for one review when all are written. SW cache hq-v79.
+- Longer stories for the remaining 349 cards, 10 at a time, same style and source rule as batch 1. Held for one review when all are written. SW cache hq-v90.
 - Batch 2: Ho Chi Minh, Sweden, Jomo Kenyatta, Denmark, Scythians, Patrice Lumumba, Poland, Emperor Meiji, Lithuania and Booker T. Washington.
 - Batch 3: Hungary, Khoisan peoples, W. E. B. Du Bois, Armenia, Elizabeth Cady Stanton, Georgia, Harriet Beecher Stowe, Serbia, Cheyenne and Andrew Jackson.
 - Batch 4: Scotland, Eleanor Roosevelt, Crown of Aragon, Marie Curie, Prussia, Comanche, Galileo, Germany, Jean-Jacques Dessalines and Italy.
@@ -19,6 +19,11 @@
 - Batch 16: Hayreddin Barbarossa, Caddo, Luba and Lunda, Lapulapu, Buganda, Atahualpa, Merina Kingdom, Francisco Pizarro, Mi'kmaq and Mutapa.
 - Batch 17: Shah Jahan, Funj Sultanate, Shah Abbas I, Mamluk Sultanate, Osei Tutu, Kwakwaka'wakw, Fatimid Caliphate, Shivaji, Almohad Caliphate and Usman dan Fodio.
 - Batch 18: Norte Chico (Caral), Ranjit Singh, Iñupiat, Chavín culture, Radama I, Nazca, Geronimo, Tiwanaku, Quanah Parker and Yup'ik and Cup'ik.
+
+## 2026-12-30 (Math scratch pad)
+- "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
+- Nothing on the pad is saved or synced; a new problem or another guide starts a clean pad. Open or hidden is remembered on the device.
+- Usage feature 'mathpad'. Tests: tests/math-pad-test.js. SW cache hq-v82.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
