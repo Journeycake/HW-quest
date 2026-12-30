@@ -2507,7 +2507,7 @@ function gcView(){const id=GC.stack[GC.stack.length-1],c=gcAll()[id];if(!c)retur
   return crumbs+nudge+head+hh+tip+bar+`<div class="gcBody" role="tabpanel">${body}</div>`+gcMoreH(id,c)+relH+tools+src}
 function gcPaint(){const el=$('#gcDlgIn');if(el)el.innerHTML=gcView()}
 function gcDlg(){let dl=$('#gcDlg');if(!dl){dl=document.createElement('dialog');dl.id='gcDlg';dl.setAttribute('aria-label','Place card');dl.innerHTML='<div id="gcDlgIn"></div>';document.body.appendChild(dl);
-  dl.addEventListener('close',()=>{GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}
+  dl.addEventListener('close',()=>{if(dl.open)return;GC.stack=[];GC.tip=null;try{speechSynthesis.cancel()}catch(e){}})}return dl}
 function gcOpen(id){cardsLoad(()=>{if(!gcAll()[id])return;GC.stack=[id];GC.tab=null;GC.tip=null;GC.more=false;GC.lvl=null;const dl=gcDlg();gcPaint();if(!dl.open)dl.showModal();$('#gcDlgIn')?.scrollIntoView?.();use('gcard');gcLog(id)})}
 function gcLog(id,more){const c=gcAll()[id];if(!(c?.hh||(more&&c?.mhh))||parent)return;const k=sKid();if(gcLocked(id,c))return;const d=dayOf(today());
   if((d.events||[]).some(e=>e.kind==='hh'&&e.card===id&&(e.kid||K0)===k))return;d.events.push({id:uid(),at:Date.now(),kind:'hh',label:c.n,pts:0,qid:null,kid:k,card:id});saveDay(d)}

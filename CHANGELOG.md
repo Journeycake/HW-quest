@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30 (Geography cards: Read more, batch 1)
+- 12 cards have a longer story of 5 to 7 short parts behind a **Read more** button, under the bullets: Khmer, Kush, Mali, Inca, Māori, Haudenosaunee, Ainu, King Sejong, Harriet Tubman, Ibn Battuta, Siachen and the Barbary slave trade. Two reading levels, Read aloud for each part, and tappable names and words.
+- Each part names at least two sources from different websites, listed with links at the end. `tools/build-cards.js` refuses a part without them.
+- Hard history: a story about slavery on a card that isn't tagged follows the kid's setting (show, note, or ask a parent first) for the story alone.
+- Closing a card and opening another straight away no longer loses the new card's place.
+- Written in `tools/cards-more/`, built to `geo/more.js`, loaded the first time Read more is tapped and saved for offline. Tests: tests/read-more-test.js. SW cache hq-v75.
+
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
 - Many cards at once: lines like "5 - 3 = 2" and "What time is 3:00? = three" split in the right place, and the first cards show before you save.
