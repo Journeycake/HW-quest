@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://tjzxrhsruhgssqzztpfk.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>School check-in for teachers</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1d2c);--ink:light-dark(#0f2233,#e9f1f8);--soft:light-dark(#eef4fa,#132b40);--line:light-dark(#d6e2ee,#24425c);--sea:#0f3b5c;--mute:light-dark(#4d6275,#a9bccd);--yes:light-dark(#1d7a3a,#5fd38a);--no:light-dark(#8a4b00,#ffb35c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,sans-serif}
+header{background:var(--sea);color:#fff;padding:14px 18px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+h2{margin:0 0 6px;font-size:20px}h3{margin:12px 0 4px;font-size:17px}
+.muted{color:var(--mute)}.small{font-size:14px}
+button,select,input,textarea{font:inherit}
+button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.go{background:var(--sea);color:#fff;border-color:var(--sea)}button.ghost{background:transparent}
+button.on.y{background:var(--yes);color:#fff;border-color:var(--yes)}button.on.n{background:var(--no);color:#fff;border-color:var(--no)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.g:first-of-type{border-top:0}
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.days button{min-width:74px;font-size:14px;line-height:1.2}.days button.sel{outline:3px solid var(--sea);outline-offset:1px}
+textarea,input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.st:first-of-type{border-top:0}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:12px;display:none;max-width:90vw}
+label.chk{display:flex;gap:8px;align-items:center}label.chk input{width:auto}
+</style>
+</head>
+<body>
+<header><h1>School check-in</h1><p>For teachers. Mark a student's daily goals for their family.</p></header>
+<main id="m"><p class="muted">Loading…</p></main>
+<div id="msg" role="status"></div>
+<script>
+'use strict';
+/* The teacher's page for HW-quest's school check-in.
+   A parent gives a teacher a link: teacher/#HWQT-<16-byte link id + 32-byte secret>. The page never sends the secret: it makes from it
+   the lock key (kept on this device) and the read and write passes the server checks. It sees only what the family put in this link's box:
+   the name the parent picked, the grade band and the goals. Marks and notes go in the link's other box, locked with the same key.
+   Saved links stay in this browser's storage (hqT1), or only until the tab closes when "Don't save on this device" is picked. */
+const SB_URL='https://tjzxrhsruhgssqzztpfk.supabase.co',SB_KEY='sb_publishable_l2LQy4mB5KnMiwp3nUcW7g_-QXirRqo';
+const BACK=6,KEEP=30,LS='hqT1',enc=new TextEncoder(),dec=new TextDecoder();
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64e=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async(...p)=>new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(p.flatMap(x=>[...(typeof x==='string'?enc.encode(x):x)]))));
+const pad=n=>String(n).padStart(2,'0'),dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,pkey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+let OFF=0;const now=()=>Date.now()+OFF;
+function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>m.style.display='none',2800)}
+async function rpc(fn,args){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);try{
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{signal:ac.signal,method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const dh=Date.parse(r.headers.get('date')||'');if(dh)OFF=dh-Date.now();const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}finally{clearTimeout(to)}}
+async function seal(k,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(obj)))),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64e(o)}
+async function gz(u){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function open_(k,s){const b=b64d(s);let u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));if(u[0]===31&&u[1]===139)u=await gz(u);return JSON.parse(dec.decode(u))}
+
+/* saved links: [{lid, s: secret (base64), nm, at}] */
+const store=()=>sessionStorage.getItem(LS)!==null?sessionStorage:localStorage;
+function load(){try{const a=JSON.parse(store().getItem(LS)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.lid==='string'&&typeof x.s==='string'):[]}catch(e){return[]}}
+function save(list){try{store().setItem(LS,JSON.stringify(list))}catch(e){}}
+const PINS={};try{Object.assign(PINS,JSON.parse(sessionStorage.getItem(LS+'p')||'{}'))}catch(e){}
+const keepPin=(lid,p)=>{PINS[lid]=p;try{sessionStorage.setItem(LS+'p',JSON.stringify(PINS))}catch(e){}};
+function parse(t){const m=/HWQT-([A-Za-z0-9_-]{64})/.exec(t||'');if(!m)return null;let b;try{b=b64d(m[1])}catch(e){return null}if(b.length!==48)return null;
+  const h=hex(b.slice(0,16));return{lid:`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`,s:b64e(b.slice(16))}}
+const KEYS={};
+async function keys(x){if(KEYS[x.lid])return KEYS[x.lid];const sec=b64d(x.s);
+  return KEYS[x.lid]={key:await crypto.subtle.importKey('raw',await sha('hwqt-key:',sec),'AES-GCM',false,['encrypt','decrypt']),read:hex(await sha('hwqt-read:',sec)),write:hex(await sha('hwqt-write:',sec))}}
+
+const V={list:load(),cur:null,data:null,up:{items:[]},upv:0,day:null,why:'',busy:false};
+const WHY={stopped:'This link no longer works. The family stopped sharing it or made a new link. Ask them for a new one.',ended:'This link has ended for the school year. The family can renew it.',
+  wait:'Too many wrong PINs. Try again in 15 minutes.','wrong pin':'That PIN is not right.',pin:'This link also needs the 4-digit PIN the family gave you.'};
+async function openStudent(x){V.cur=x;V.data=null;V.why='';V.busy=true;draw();const k=await keys(x);
+  try{const r=await rpc('hwq_link_teacher',{p_lid:x.lid,p_read:k.read,p_pin:PINS[x.lid]||null});
+    if(r?.why){V.why=r.why;if(r.why==='wrong pin')keepPin(x.lid,'');return}
+    V.data=r.down?await open_(k.key,r.down):null;V.up=r.up?await open_(k.key,r.up):{items:[]};V.upv=r.up_v||0;V.ends=r.ends;
+    if(V.data?.nm&&x.nm!==V.data.nm){x.nm=V.data.nm;save(V.list.map(y=>y.lid===x.lid?x:y))}}
+  catch(e){V.why='err';V.err=String(e?.message||e).slice(0,120)}finally{V.busy=false;draw()}}
+const days=()=>{const t=new Date(now());return Array.from({length:BACK+1},(_,i)=>dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)))};
+const items=()=>Array.isArray(V.up?.items)?V.up.items:[];
+const markOf=(day,g)=>items().find(i=>i.id===`m_${day}_${g}`);
+/* change one item, then send the whole box; when another device of this teacher sent first, merge by item and send again */
+async function put(it){const x=V.cur,k=await keys(x),old=dkey(new Date(now()-KEEP*864e5)),mergeIn=(a,b)=>{const m=new Map();for(const i of [...a,...b])if(i&&i.id&&(!m.has(i.id)||m.get(i.id).at<i.at))m.set(i.id,i);return[...m.values()].filter(i=>i.day>=old)};
+  V.up={v:1,items:mergeIn(items(),[it])};draw();
+  for(let t=0;t<4;t++){const r=await rpc('hwq_link_up',{p_lid:x.lid,p_write:k.write,p_pin:PINS[x.lid]||null,p_blob:await seal(k.key,V.up),p_version:V.upv});
+    if(r?.why){V.why=r.why;draw();throw new Error(WHY[r.why]||r.why)}if(r?.v>=0){V.upv=r.v;return}
+    const cur=await rpc('hwq_link_teacher',{p_lid:x.lid,p_read:k.read,p_pin:PINS[x.lid]||null});if(cur?.why){V.why=cur.why;draw();throw new Error(WHY[cur.why]||cur.why)}
+    const theirs=cur.up?await open_(k.key,cur.up):{items:[]};V.upv=cur.up_v||0;V.up={v:1,items:mergeIn(theirs.items||[],[it])}}
+  throw new Error('Could not save. Try again.')}
+const fmt=k=>pkey(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+
+function draw(){const m=$('#m');
+  if(!V.cur){m.innerHTML=`<div class="card"><h2>My students</h2>${V.list.length?V.list.map(x=>`<div class="st"><button class="go" data-a="open" data-l="${esc(x.lid)}">${esc(x.nm||'Student')}</button><button class="ghost small" data-a="forget" data-l="${esc(x.lid)}">Remove from this device</button></div>`).join(''):'<p class="muted">No students on this device yet. Open the link a family gave you.</p>'}
+    <h3>Add a student</h3><form id="addF" class="row"><input id="addL" autocomplete="off" placeholder="Paste a link that starts with HWQT- or has it in it" aria-label="Student link"><button class="go">Add</button></form>
+    <label class="chk small" style="margin-top:10px"><input type="checkbox" id="noSave" ${sessionStorage.getItem(LS)!==null?'checked':''}> Don't save on this device (for a shared computer). Links are forgotten when you close this tab.</label></div>
+    <p class="muted small">Families choose what you see: a name, a grade band and up to 3 goals. You don't see points, other children or anything else in their app. Only you and the family see your marks and notes.</p>`;return}
+  const x=V.cur,back=`<button class="ghost" data-a="home">← My students</button>`;
+  if(V.busy){m.innerHTML=`${back}<p class="muted">Opening…</p>`;return}
+  if(V.why){const pinAsk=V.why==='pin'||V.why==='wrong pin';
+    m.innerHTML=`${back}<div class="card"><p>${esc(V.why==='err'?'Could not reach the server: '+V.err:WHY[V.why]||V.why)}</p>${pinAsk?`<form id="pinF" class="row"><input id="pinI" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="PIN" style="max-width:140px"><button class="go">Open</button></form>`:''}
+      ${V.why==='err'?'<button data-a="retry">Try again</button>':''}</div>`;if(pinAsk)$('#pinI')?.focus();return}
+  const d=V.data;
+  if(!d){m.innerHTML=`${back}<div class="card"><h2>${esc(x.nm||'Student')}</h2><p>The family's app hasn't sent the goals yet. It sends them the next time it is open and online. Try again in a few minutes.</p><button data-a="retry">Try again</button></div>`;return}
+  const D=days();if(!D.includes(V.day))V.day=D[0];const day=V.day,goals=Array.isArray(d.goals)?d.goals:[];
+  const notes=items().filter(i=>i.k==='n'&&i.day===day&&i.txt);
+  const off=!d.on?'This report card is turned off for now.':d.by==='parent'?'The family marks this report card themselves for now.':'';
+  m.innerHTML=`${back}<div class="card"><h2>${esc(d.nm||x.nm)}</h2><p class="muted small" style="margin:0">${d.band?'Grade band: '+esc({K2:'K to 2',35:'3 to 5',68:'6 to 8',912:'9 to 12'}[d.band]||d.band)+' · ':''}Link works until ${esc(V.ends?fmt(V.ends):'the family stops it')}</p></div>
+   ${off?`<div class="card"><p>${off}</p></div>`:`<div class="card"><div class="days" role="group" aria-label="School day">${D.map(k=>`<button data-a="day" data-d="${k}" class="${k===day?'sel':''}">${k===D[0]?'Today<br>':''}${esc(fmt(k))}</button>`).join('')}</div>
+    ${goals.map(g=>{const mk=markOf(day,g.id)?.m;return `<div class="g"><span>${esc(g.t)}</span><span class="row"><button data-a="m" data-g="${esc(g.id)}" data-m="y" class="${mk==='y'?'on y':''}" aria-pressed="${mk==='y'}">Yes</button><button data-a="m" data-g="${esc(g.id)}" data-m="n" class="${mk==='n'?'on n':''}" aria-pressed="${mk==='n'}">Not today</button></span></div>`}).join('')||'<p class="muted">No goals yet.</p>'}
+    <p class="muted small" style="margin:6px 0 0">Tap a mark again to clear it. "Not today" never takes anything away. You can change marks for the last 7 days.</p></div>
+   <div class="card"><h3 style="margin-top:0">Notes for ${esc(fmt(day))}</h3>${notes.map(n=>`<div class="note"><span class="muted small">${n.to==='pk'?'For the family and '+esc(d.nm||'student'):'For the family only'}</span><br>${esc(n.txt)} <button class="ghost small" data-a="delN" data-n="${esc(n.id)}">Delete</button></div>`).join('')}
+    <form id="noteF"><textarea id="noteT" maxlength="300" rows="2" placeholder="A short note about the day (300 characters)"></textarea>
+    <div class="row" style="margin-top:6px"><select id="noteTo" style="max-width:320px" aria-label="Who sees the note"><option value="p">For the family only</option><option value="pk">For the family and ${esc(d.nm||'the student')}</option></select><button class="go">Send note</button></div></form></div>`}`}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='home'){V.cur=null;V.why='';draw();return}
+  if(a==='open'){const x=V.list.find(y=>y.lid===b.dataset.l);if(x)openStudent(x);return}
+  if(a==='forget'){V.list=V.list.filter(y=>y.lid!==b.dataset.l);save(V.list);draw();return}
+  if(a==='retry'){openStudent(V.cur);return}
+  if(a==='day'){V.day=b.dataset.d;draw();return}
+  if(a==='m'){const g=b.dataset.g,cur=markOf(V.day,g)?.m,m=cur===b.dataset.m?'':b.dataset.m;
+    try{await put({id:`m_${V.day}_${g}`,k:'m',day:V.day,g,...(m?{m}:{}),at:now()});toast(m?'Saved. The family sees it next time their app is open.':'Mark cleared.')}catch(x){toast(x.message);openStudent(V.cur)}return}
+  if(a==='delN'){const n=items().find(i=>i.id===b.dataset.n);if(!n)return;try{await put({...n,txt:'',at:now()});toast('Note deleted.')}catch(x){toast(x.message)}return}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='addF'){const x=parse($('#addL').value);if(!x)return toast('That is not a student link. It should have HWQT- in it.');add(x);return}
+  if(f.id==='pinF'){const p=$('#pinI').value.trim();if(!/^\d{4}$/.test(p))return toast('The PIN is 4 digits.');keepPin(V.cur.lid,p);openStudent(V.cur);return}
+  if(f.id==='noteF'){const t=$('#noteT').value.trim().slice(0,300);if(!t)return;try{await put({id:'n'+uid(),k:'n',day:V.day,txt:t,to:$('#noteTo').value==='pk'?'pk':'p',at:now()});toast('Note sent.')}catch(x){toast(x.message)}}});
+document.addEventListener('change',e=>{if(e.target.id!=='noSave')return;const list=V.list;
+  if(e.target.checked){try{localStorage.removeItem(LS)}catch(x){}sessionStorage.setItem(LS,'[]')}else{sessionStorage.removeItem(LS)}save(list);toast(e.target.checked?'Links on this device are forgotten when you close this tab.':'Links are saved on this device.')});
+function add(x){if(!V.list.some(y=>y.lid===x.lid)){V.list=[...V.list,{...x,nm:'',at:Date.now()}];save(V.list)}openStudent(V.list.find(y=>y.lid===x.lid))}
+/* a link opened from the family: take the code out of the address bar right away, so it isn't left in the history */
+const got=parse(location.hash);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(got)add(got);else draw();
+</script>
+</body>
+</html>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30 (School check-in: teacher links, part 1)
+- Parent > Kids & rewards > School check-in has a "Who marks it" choice: a parent (as before), teachers, or a parent or teachers.
+- With teachers, Add a teacher makes a private link for that teacher and that kid only. It comes with a QR code, Copy, Share and a printable card, and is shown only once. An optional 4-digit teacher PIN is given in person; the server allows 5 wrong tries, then waits 15 minutes.
+- The teacher page (teacher/) shows only the name the parent picked, the grade band and the goals. Teachers mark Yes or Not today for today and the 6 days before, and can send a note for the family only, or for the family and the kid. Each teacher sees only their own marks and notes. Links can be kept on the device, or forgotten when the tab closes on a shared computer.
+- When several people mark a goal, it pays the goal's points times the share of Yes marks, rounded. Not today never takes points away.
+- Each link works until the parent stops it, and ends July 1 unless renewed. New link replaces a lost one. Lost a device? also gives every link a new family pass.
+- Family devices keep only each link's lock key and their own pass, so a kid's device can read teacher marks but not make them. The server keeps only hashes of the passes; marks and notes are locked end to end.
+- Needs supabase/setup.sql run again in Supabase (adds the hwq_link table and functions; nothing else changes).
+- QR codes: qrcode-generator 1.4.4 by Kazuhiko Arase (MIT), in qr/. Tests: tests/teacher-link-test.js. SW cache hq-v80.
+
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
 - Tapping the globe or flat map also shows that spot's coordinates.
