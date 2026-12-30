@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 (Geography: search by coordinates)
+- Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
+- Tapping the globe or flat map also shows that spot's coordinates.
+- With a pin, the map zooms in to a few feet, with latitude and longitude lines and a scale bar.
+- The panel says how exact the pin is (from the digits typed) and how far off the map drawing can be, and warns within 3 miles of a coast or border. Measurements: docs/coordinates.md.
+- The pin stays when the year changes, so a spot can be followed through time. On phones the globe now sits above its panel.
+- Tests: tests/coordinates-test.js. SW cache hq-v73.
+
 ## 2026-12-29 (Far Flung: longer flights, height and speed gauges)
 - A stronger launch now also makes the boosters throw harder and raises the top speed, from about 100 up to about 400 miles an hour. With everything bought, flights go more than 4 times as far as before, for every bird. The plain catapult flies as it did, up to 7,900 feet; past that, boosters slowly get rarer.
 - In the air, a height gauge (feet) and a speed gauge (miles an hour). The results card shows the highest and fastest of each flight.
