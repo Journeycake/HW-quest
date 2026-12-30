@@ -8,6 +8,7 @@
 - Batch 5: Kamehameha I, Bulgaria, Apache, Cleopatra, Mossi kingdoms, Atlantic slave trade, Hannibal, Nepal, Attila and Bhutan.
 - Batch 6: Sámi, Saladin, Siam, Timur, Anuradhapura, Leif Erikson, Oman, Aboriginal Australians, Vasco da Gama and Burma.
 - Batch 7: Ferdinand Magellan, Mexico, Tokugawa Ieyasu, Haiti, Mapuche, Peter the Great, Canada, Catherine the Great, Western Sahara and Liberia.
+- Batch 8: Napoleon, Brazil, Muisca, Shaka, Philippines, Queen Nzinga, Netherlands, Simón Bolívar, the British Empire and Magyars.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
