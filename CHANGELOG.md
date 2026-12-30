@@ -11,6 +11,7 @@
 - Batch 8: Napoleon, Brazil, Muisca, Shaka, Philippines, Queen Nzinga, Netherlands, Simón Bolívar, the British Empire and Magyars.
 - Batch 9: Toussaint Louverture, the Portuguese Empire, Sitting Bull, Japan, Sequoyah, the Parthian Empire, Dorset culture, Tecumseh, the Sasanian Empire and Elizabeth I.
 - Batch 10: Safavid Empire, Khufu, Tibet, Crow, Piye, Champa, Ashurbanipal, Teotihuacan, Nebuchadnezzar II and Chimú.
+- Batch 11: Blackfoot, Darius I, Swahili coast, Chandragupta Maurya, New France, Vercingetorix, Delhi Sultanate, Pawnee, Kanishka and Srivijaya.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
