@@ -1373,8 +1373,17 @@ function mPaint(){if(MS.dlg){$('#mDlgIn').innerHTML=`<div class="row" style="jus
 function mOpen(id,from){const c=mCard(id);if(!c)return;MS.id=id;MS.meth=0;MS.ex=1;MS.exI=0;MS.exN=3;MS.exList=null;MS.tryN=0;MS.p=null;MS.seed=Math.floor(Math.random()*90000)+100;mRemember(id);use('mathguide');bump('mguide',['mcard',id]);mPaint()}
 function mOpenDlg(id){MS.dlg=true;const d=$('#mDlg');if(id)mOpen(id);else{MS.id=null;mPaint()}if(!d.open)d.showModal();use('mathsprint')}
 function mCloseDlg(){const d=$('#mDlg');if(d.open)d.close();MS.dlg=false;MS.id=null}
+/* Math symbols said in words for read-aloud, so "3/4" isn't read as a date and "−5" is "negative 5". */
+function spoken(t){return String(t)
+  .replace(/(\d+)\s+(\d+)\/(\d+)/g,'$1 and $2 over $3').replace(/(\d+)\/(\d+)/g,'$1 over $2').replace(/([a-z)])\/(\d+|[a-z(])/gi,'$1 over $2')
+  .replace(/\^\(?([−\-]?[\da-z]+)\)?/gi,(m,e)=>' to the power of '+e.replace(/[−\-]/,'negative ')+' ')
+  .replace(/(^|[\s(=,:[])−(?=[\d.a-z(])/gi,'$1negative ').replace(/−/g,' minus ')
+  .replace(/×|·/g,' times ').replace(/÷/g,' divided by ').replace(/±/g,' plus or minus ')
+  .replace(/²/g,' squared ').replace(/³/g,' cubed ')
+  .replace(/√\(?/g,' the square root of ').replace(/≤/g,' is less than or equal to ').replace(/≥/g,' is greater than or equal to ').replace(/≠/g,' is not equal to ')
+  .replace(/ < /g,' is less than ').replace(/ > /g,' is greater than ').replace(/π/g,' pi ').replace(/°(?= [a-z])/g,'-degree').replace(/°/g,' degrees ').replace(/\s{2,}/g,' ')}
 function mSay(c){try{speechSynthesis.cancel();const m=c.methods?c.methods[MS.meth]||c.methods[0]:null;const steps=m?m.steps:c.steps||[];
-  const u=new SpeechSynthesisUtterance([c.t+'.',...steps.map((s,i)=>`Step ${i+1}. ${s}`)].join(' ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
+  const u=new SpeechSynthesisUtterance(spoken([c.t+'.',...steps.map((s,i)=>`Step ${i+1}. ${s}`)].join(' ')));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
 function mCheck(v){const r=mRoot(),c=mCard(MS.id);if(!c||!MS.p)return;const res=MX.check(MS.p.a,v);MS.msg=res;if(res.ok&&!MS.p.ok){MS.p.ok=true;use('mathtry')}
   const f=r.querySelector('.mFb');if(f)f.innerHTML=mFb()}
 function tPaint(){const w=TS.w,lvs=MX.termLevels(w),i=lvs.indexOf(TS.lv),L=w.L[TS.lv],g=mCard(w.g);
@@ -1499,7 +1508,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!['sBulk','pdC','swC']
   const sp=t.id==='sBulk'?isSpell(deckOf(SD.edit)||{}):t.id==='pdC'&&!!t.form.querySelector('#pdSp')?.checked,ls=cardLines(t.value.slice(0,20000)),cs=(sp?parseWords:parseCards)(ls.slice(0,3).join('\n')),no=sp?null:ls.slice(0,100).find(l=>!splitCard(l));
   let p=t.parentNode.querySelector('.bulkPv');if(!p){p=document.createElement('p');p.className='bulkPv muted';p.setAttribute('aria-live','polite');p.style.margin='0';t.after(p)}
   p.innerHTML=(cs.length?`<b>${ls.length>3?'First cards':'Cards'}:</b><br>${cs.map(c=>`${esc(c.f)}${c.b?` <b>→</b> ${esc(c.b)}`:''}`).join('<br>')}`:'')+(no?`${cs.length?'<br>':''}Left out, because it has no = yet: ${esc(no.trim().slice(0,80))}`:'')});
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by '));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken(t));u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read aloud is not available here.')}}
 const sayBtn=(what,label)=>'speechSynthesis' in window?`<button class="ghost" data-s="say" data-w="${what}" style="flex:0 1 auto">${label||'Read it aloud'}</button>`:'';
 
 function startRound(id,all,sm){const d=deckOf(id);if(!d||!d.cards?.length)return;const t=today();

@@ -558,7 +558,7 @@ H['factor-diff-squares']=[
  {f:'Fourth power',gen(R){const k=R.pick([1,2,3]),K=k*k;
    return{q:`Factor completely: x⁴ − ${K*K}`,a:N('expr',`(x^2+${K})(x-${k})(x+${k})`,{form:'factored'}),src:`expr:x^4-${K*K}`,steps:[`x⁴ = (x²)² and ${K*K} = ${K}², so x⁴ − ${K*K} = (x² − ${K})(x² + ${K}).`,`x² − ${K} is again a difference of squares: (x − ${k})(x + ${k}).`,`x² + ${K} does not factor with real numbers.`,`(x² + ${K})(x − ${k})(x + ${k})`]}}}];
 H['quadratic-factoring']=[
- {f:'Move terms first',gen(R){const p=R.nz(-8,8),q=R.nz(-8,8);if(p===q)return null;const b=-(p+q),c=p*q;
+ {f:'Move terms first',gen(R){const p=R.nz(-8,8),q=R.nz(-8,8);if(p===q||p===-q)return null;const b=-(p+q),c=p*q;
    return{q:`Solve: x²${pmx(b)} = ${n(-c)}`,a:N('set',[p,q]),src:`set:x^2+(${b})*x=${-c}`,steps:[`Get 0 on one side: ${poly([1,b,c])} = 0.`,`Factor: (x${pm(-p)})(x${pm(-q)}) = 0.`,`x = ${n(p)} or x = ${n(q)}.`]}}},
  {f:'Leading number',gen(R){const a=R.pick([2,3]),p=R.nz(-7,7),q=R.nz(-6,6);if(gcd(a,Math.abs(p))>1)return null;const S=[a,a*q+p,p*q];if(-p/a===-q)return null;
    return{q:`Solve: ${poly(S)} = 0`,a:N('set',[-p/a,-q]),src:`set:${a}*x^2+(${S[1]})*x+(${S[2]})=0`,steps:[`Factor: (${a}x${pm(p)})(x${pm(q)}) = 0.`,`${a}x${pm(p)} = 0 gives x = ${fs(-p,a)}.`,`x${pm(q)} = 0 gives x = ${n(-q)}.`]}}}];
@@ -576,10 +576,10 @@ const neg2=v=>v.toFixed(2).replace('-','−');
 H['quadratic-formula']=[
  {f:'Bigger a',gen(R){const a=R.int(2,5),b=R.nz(-9,9),c=R.nz(-8,8),D=b*b-4*a*c;if(D<=0||Number.isInteger(Math.sqrt(D)))return null;const r=Math.sqrt(D),x1=(-b+r)/(2*a),x2=(-b-r)/(2*a);
    return{q:`Solve with the quadratic formula: ${poly([a,b,c])} = 0 (round to 2 decimal places)`,a:N('set',[x1,x2],{tol:0.006}),src:`set:${a}*x^2+(${b})*x+(${c})=0`,steps:[`a = ${a}, b = ${n(b)}, c = ${n(c)}.`,`b² − 4ac = ${b*b} − ${4*a*c<0?'('+n(4*a*c)+')':4*a*c} = ${D}.`,`x = (${n(-b)} ± √${D}) / ${2*a}. √${D} ≈ ${r.toFixed(3)}.`,`x ≈ ${neg2(x1)} or x ≈ ${neg2(x2)}.`]}}},
- {f:'Rearrange first',gen(R){const p=R.nz(-6,6),q=R.nz(-6,6),a=R.pick([1,2]),b=-a*(p+q),c=a*p*q,k=R.nz(-6,6);if(p===q)return null;
-   return{q:`Solve with the quadratic formula: ${a===1?'':a}x²${pmx(b)} = ${n(k)}${pm(k-c)===' + 0'?'':(k-c>0?' − '+(k-c):' + '+(c-k))}`.replace(' = '+n(k)+' − ',' = '+n(k)+' − '),a:N('set',[p,q]),src:`set:${a}*x^2+(${b})*x+(${c})=0`,steps:[`Get 0 on one side first: ${poly([a,b,c])} = 0.`,`a = ${a}, b = ${n(b)}, c = ${n(c)}. b² − 4ac = ${b*b-4*a*c}.`,`x = (${n(-b)} ± √${b*b-4*a*c}) / ${2*a}.`,`x = ${n(p)} or x = ${n(q)}.`]}}}];
+ {f:'Rearrange first',gen(R){const p=R.nz(-6,6),q=R.nz(-6,6),a=R.pick([1,2]),b=-a*(p+q),c=a*p*q;if(p===q||!b)return null;
+   return{q:`Solve with the quadratic formula: ${a===1?'':a}x²${pmx(b)} = ${n(-c)}`,a:N('set',[p,q]),src:`set:${a}*x^2+(${b})*x+(${c})=0`,steps:[`Get 0 on one side first: ${poly([a,b,c])} = 0.`,`a = ${a}, b = ${n(b)}, c = ${n(c)}. b² − 4ac = ${b*b-4*a*c}.`,`x = (${n(-b)} ± √${b*b-4*a*c}) / ${2*a}.`,`x = ${n(p)} or x = ${n(q)}.`]}}}];
 H['complex-numbers']=[
- {f:'Divide',gen(R){const z=[R.nz(-5,5),R.nz(-5,5)],w=[R.nz(-4,4),R.nz(-4,4)],num=[z[0]*w[0]-z[1]*w[1],z[0]*w[1]+z[1]*w[0]],t=(x,y)=>`${n(x)} ${y<0?'−':'+'} ${Math.abs(y)===1?'':Math.abs(y)}i`,m=w[0]*w[0]+w[1]*w[1];
+ {f:'Divide',gen(R){const z=[R.nz(-5,5),R.nz(-5,5)],w=[R.nz(-4,4),R.nz(-4,4)],num=[z[0]*w[0]-z[1]*w[1],z[0]*w[1]+z[1]*w[0]];if(!num[0]||!num[1])return null;const t=(x,y)=>`${n(x)} ${y<0?'−':'+'} ${Math.abs(y)===1?'':Math.abs(y)}i`,m=w[0]*w[0]+w[1]*w[1];
    return{q:`Divide: (${t(num[0],num[1])}) ÷ (${t(w[0],w[1])})`,a:N('cplx',z),src:`cplx:[((${num[0]})*(${w[0]})+(${num[1]})*(${w[1]}))/${m},((${num[1]})*(${w[0]})-(${num[0]})*(${w[1]}))/${m}]`,steps:[`Multiply top and bottom by the conjugate, ${t(w[0],-w[1])}.`,`Bottom: ${paren(w[0])}² + ${paren(w[1])}² = ${m}.`,`Top: (${t(num[0],num[1])})(${t(w[0],-w[1])}) = ${t(z[0]*m,z[1]*m)}.`,`Divide by ${m}: ${t(z[0],z[1])}`]}}},
  {f:'Powers of i',gen(R){const e=R.int(5,99),r=e%4,v=[[1,0],[0,1],[-1,0],[0,-1]][r],a=R.nz(-6,6);
    return{q:`Simplify: ${a}i^${e}`,a:N('cplx',[a*v[0],a*v[1]]),src:`cplx:[${a}*[1,0,-1,0][${e}%4],${a}*[0,1,0,-1][${e}%4]]`,steps:[`Powers of i repeat every 4: i, −1, −i, 1.`,`${e} ÷ 4 leaves remainder ${r}, so i^${e} = ${['1','i','−1','−i'][r]}.`,`${a} × ${['1','i','(−1)','(−i)'][r]} = ${v[0]?n(a*v[0]):(a*v[1]===1?'':a*v[1]===-1?'−':n(a*v[1]))+(v[0]?'':'i')}`]}}}];
@@ -596,7 +596,7 @@ H['rational-equations']=[
    // x²/(x − k) = k²/(x − k) + s·… use: (x² )/(x−k) = (k² )/(x−k) is x = −k (x = k fails)
    return{q:`Solve: x²/${px(k)} = ${k*k}/${px(k)}`,a:N('num',-k),src:`eq:x**2/(x-(${k}))=${k*k}/(x-(${k}))`,steps:[`Multiply both sides by ${px(k)}: x² = ${k*k}.`,`x = ${k} or x = ${n(-k)}.`,`Check: x = ${n(k)} makes ${px(k)} = 0, so it is not allowed.`,`The only answer is x = ${n(-k)}.`]}}}];
 H['radical-equations']=[
- {f:'Check for an extra answer',gen(R){const c=R.int(-3,3),r=R.int(Math.max(1,-c),6),s=R.int(-9,-c-1);if(r===s)return null;const a=r+s+2*c,b=c*c-r*s;if(a<1||a>12)return null;
+ {f:'Check for an extra answer',gen(R){const c=R.int(-3,3),r=R.int(Math.max(1,-c),6),s=R.int(-9,-c-1);if(r===s)return null;const a=r+s+2*c,b=c*c-r*s;if(a<1||a>12||!b)return null;
    return{q:`Solve: √(${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b}) = x${c?pm(c):''}`,a:N('num',r),src:`eq:Math.sqrt(${a}*x+(${b}))=x+(${c})`,steps:[`Square both sides: ${a===1?'':a}x ${b<0?'− '+(-b):'+ '+b} = (x${c?pm(c):''})².`,`Rearrange: ${poly([1,2*c-a,c*c-b])} = 0, so x = ${n(r)} or x = ${n(s)}.`,`Check x = ${n(s)}: the right side is ${n(s+c)}, which is negative, but a square root cannot be negative. It is an extra answer.`,`Check x = ${n(r)}: √${a*r+b} = ${r+c}. ✓ So x = ${n(r)}.`]}}}];
 H['exp-equations']=[
  {f:'Rewrite the bases',gen(R){const [B,m,nn]=R.pick([[2,2,3],[2,3,2],[3,2,3],[2,1,2],[2,2,4],[3,1,2]]),p=R.int(-3,4),q=R.int(-3,4),num0=nn*q-m*p,den=m-nn;if(num0%den)return null;const x=num0/den,b1=B**m,b2=B**nn,E=(k)=>`x${k?pm(k):''}`;
@@ -649,7 +649,7 @@ H['slope-intercept']=[
  {f:'Rewrite first',gen(R){const a=R.pick([2,3,4]),m=R.nz(-4,4),b=R.int(-6,6),A=-a*m,c=a*b;
    return{q:`Write ${co(A)} + ${a}y = ${n(c)} in y = mx + b form. What is the slope?`,a:N('num',m),src:`-(${A})/${a}`,steps:[`Move the x term: ${a}y = ${co(-A)}${pm(c)}.`,`Divide every term by ${a}: y = ${lin(m,b)}.`,`The slope is ${n(m)}.`]}}},
  {f:'Fraction slope',gen(R){const p=R.nz(-5,5),q=R.pick([2,3,4]),b=R.int(-6,6),x=q*R.nz(-4,4);if(gcd(Math.abs(p),q)>1)return null;const y=p*x/q+b;
-   return{q:`For y = (${fs(p,q)})x${pm(b)}, what is y when x = ${n(x)}?`.replace('(−','−('),a:N('num',y),src:`(${p}/${q})*(${x})+(${b})`,steps:[`(${fs(p,q)}) × ${paren(x)}: ${n(x)} ÷ ${q} = ${n(x/q)}, then × ${n(p)} = ${n(p*x/q)}.`,`${n(p*x/q)}${pm(b)} = ${n(y)}.`,`y = ${n(y)}`]}}}];
+   return{q:`For y = (${fs(p,q)})x${b?pm(b):''}, what is y when x = ${n(x)}?`.replace('(−','−('),a:N('num',y),src:`(${p}/${q})*(${x})+(${b})`,steps:[`(${fs(p,q)}) × ${paren(x)}: ${n(x)} ÷ ${q} = ${n(x/q)}, then × ${n(p)} = ${n(p*x/q)}.`,`${n(p*x/q)}${pm(b)} = ${n(y)}.`,`y = ${n(y)}`]}}}];
 H['write-line']=[
  {f:'Fraction slope',gen(R){const p=R.nz(-5,5),q=R.pick([2,3]),bb=R.int(-6,6),x1=q*R.int(-3,2),x2=x1+2*q,y1=p*x1/q+bb,y2=p*x2/q+bb;if(gcd(Math.abs(p),q)>1)return null;
    return{q:`Write the equation of the line through ${pt(x1,y1)} and ${pt(x2,y2)} in the form y = mx + b.`,a:N('line',`(${p}/${q})*x+(${bb})`),src:'',steps:[`m = (${n(y2)} − ${paren(y1)}) / (${n(x2)} − ${paren(x1)}) = ${n(y2-y1)}/${x2-x1} = ${fs(p,q)}.`,`Put in ${pt(x1,y1)}: ${n(y1)} = (${fs(p,q)})(${n(x1)}) + b = ${n(p*x1/q)} + b.`,`b = ${n(bb)}.`,`y = (${fs(p,q)})x${pm(bb)}`]}}},
@@ -671,7 +671,7 @@ H['functions']=[
  {f:'Solve f(x) = k',gen(R){const m=R.nz(-6,6),b=R.int(-9,9),x=R.int(-6,8),k=m*x+b;
    return{q:`f(x) = ${lin(m,b)}. For what x is f(x) = ${n(k)}?`,a:N('num',x),src:`eq:${m}*x+(${b})=${k}`,steps:[`Set ${lin(m,b)} = ${n(k)}.`,`${co(m)} = ${n(k-b)}.`,`x = ${n(x)}.`,`Check: f(${n(x)}) = ${n(k)}.`]}}}];
 H['systems-graphing']=[
- {f:'Lines in other forms',gen(R){const x=R.int(-4,4),y=R.int(-4,5),a=R.nz(-3,3),b=R.int(1,3),m2=R.nz(-3,3),c=a*x+b*y;if(-a/b===m2)return null;const b2=y-m2*x;
+ {f:'Lines in other forms',gen(R){const x=R.int(-4,4),y=R.int(-4,5),a=R.nz(-3,3),b=R.int(2,3),m2=R.nz(-3,3),c=a*x+b*y;if(-a/b===m2)return null;const b2=y-m2*x;
    return{q:`Where do ${co(a)}${pmx(b,'y')} = ${n(c)} and y = ${lin(m2,b2)} cross?`,a:N('pair',[x,y]),src:`sys:${a}*x+${b}*y=${c};y=${m2}*x+(${b2})`,steps:[`Rewrite the first: y = (${n(c)} ${a<0?'+ '+(-a):'− '+a}x)/${b}.`,`Graph both lines and find where they meet.`,`They cross at ${pt(x,y)}.`,`Check: ${n(a)}(${n(x)}) + ${b}(${n(y)}) = ${n(c)} and ${n(m2)}(${n(x)})${pm(b2)} = ${n(y)}.`]}}},
  {f:'How many solutions',gen(R){const m=R.nz(-4,4),b=R.int(-6,6),t=R.int(0,2),m2=t===2?R.nz(-4,4):m,b2=t===0?b+R.nz(-4,4):b;if(t===2&&m2===m)return null;const ans=['none','infinitely many','one'][t],k=R.int(2,3);
    return{q:`How many solutions do y = ${lin(m,b)} and ${k}y = ${lin(k*m2,k*b2)} have?`,a:N('choice',ans,{opts:['none','one','infinitely many']}),src:`choice:${m2}!==${m}?'one':(${b2}===${b}?'infinitely many':'none')`,steps:[`Divide the second by ${k}: y = ${lin(m2,b2)}.`,`Slopes: ${n(m)} and ${n(m2)}. Intercepts: ${n(b)} and ${n(b2)}.`,t===2?'Different slopes: the lines cross once.':t===1?'Same line: every point works.':'Same slope, different intercept: parallel, they never meet.']}}}];
@@ -982,4 +982,18 @@ M.hardProblem=(card,i,seed)=>{const fm=(H[card.id]||[])[i];if(!fm)return null;co
 M.hardExamples=(card,n,k=0)=>{const fs=H[card.id]||[],out=[],seen=new Set();if(!fs.length)return out;
   for(let t=0;out.length<n+k&&t<400;t++){const p=M.hardProblem(card,t%fs.length,9001+t*104729);if(p&&!seen.has(p.q)){seen.add(p.q);out.push(p)}}
   return out.slice(k,k+n)};
+
+/* ---------- tidy wording for every problem (usual, other forms and harder) ----------
+   Fixes small things the generators can print: "1x" for x, "a 8 m" for "an 8 m", a plain hyphen for a minus sign,
+   and "− −3" or "+ −3" without brackets. Only the words shown change; answers and their checks do not. */
+const tidy=t=>typeof t!=='string'?t:t
+  .replace(/(^|[^\d.\/,⁰-⁹])1([a-z])(?![a-z])/g,'$1$2')
+  .replace(/(^|[^\w])-(?=\d)/g,'$1−')
+  .replace(/([−+]) −(\d[\d.,]*)/g,'$1 (−$2)')
+  .replace(/\b([Aa]) (8\d{0,2}|11|18)(?!\d|,\d)/g,(m,a,d)=>`${a}n ${d}`)
+  .replace(/\b([Aa]) (?=(?:octagon|angle|acute|obtuse|equilateral|isosceles|even|odd|eighth|eleven|eight|hour|inch|oval|ellipse)\b)/g,'$1n ')
+  .replace(/\.\.(?=\s|$)/g,'.');
+const tidyP=p=>p&&{...p,q:tidy(p.q),steps:(p.steps||[]).map(tidy)};
+M.tidy=tidy;
+for(const k of ['problem','formProblem','hardProblem']){const f=M[k];if(typeof f==='function'&&!f.tidied){const g=(...a)=>tidyP(f(...a));g.tidied=true;M[k]=g}}
 })(typeof window!=='undefined'?window:globalThis);
