@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 (Math tab check)
+- Problem wording is tidied everywhere: "x" instead of "1x", "an 8 m wall", proper minus signs, brackets around negatives ("3 − (−4)"), no double periods, no "+ 0" in questions.
+- Search finds the right guide for more ways kids type: "8 x 7", "2/3 of 12", "gcf of 12 and 18", "average of 4 7 9", "is 51 prime", "how many cm in a meter", "2 hours after 10:30", "solve 3x - 7 = 11", "graph y=2x+1", "factor x^2+5x+6", "36 / 4", "square root of 81", "x/4 = 3".
+- Read aloud says math in words: "3 over 4" (not a date), "negative 7", "squared", "to the power of", "square root of", "less than or equal to".
+- Tests: tests/math-check-test.js, tests/math-layout-scan.js (every guide, both levels, iPad and iPhone). SW cache hq-v81.
+
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
 - Tapping the globe or flat map also shows that spot's coordinates.

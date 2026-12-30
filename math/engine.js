@@ -171,7 +171,30 @@ function check(spec,raw){const s=String(raw??'').trim();if(!s)return{ok:false,ms
 function simplestFrac(s){const m=norm(s).match(/(-?\d+)\s*(?:\/|:|to)\s*(\d+)$/i);return!m||gcd(+m[1],+m[2])===1}
 
 /* ---------- recognizing a typed problem ---------- */
-function recognize(raw){const r0=String(raw||'')
+function recognize(raw){
+  // Words a kid types before the problem ("solve", "factor", "graph", "solve for x") are not variables: keep them aside.
+  const cmdM=String(raw||'').match(/^\s*(?:please\s+)?(solve|simplify|evaluate|calculate|compute|work out|find|graph|factor|expand)\b(?:\s+for\s+[a-z]\b)?\s*:?\s*(?=\S*[\d(√|-])/i),cmd=cmdM?cmdM[1].toLowerCase():'';
+  const raw1=String(raw||'').slice(cmdM?cmdM[0].length:0).replace(/(\d)\s+x\s+(?=\d)/gi,'$1 × ');   // "8 x 7" means times
+  const kw=String(raw||'').toLowerCase();
+  { const o=[],ad=(id,why)=>{if(!o.some(q=>q.id===id))o.push({id,why})};
+    if(/\b(gcf|gcd|greatest common|lcm|least common)\b/.test(kw)&&/\d/.test(kw))ad('gcf-lcm','GCF or LCM');
+    else if(/\b(mean|median|mode|average)\b/.test(kw)&&/\d\D+\d/.test(kw))ad('mean-median-mode','mean, median or mode');
+    else if(/\bprime\b|\bfactors of \d|\bmultiples of \d/.test(kw))ad('factors-multiples','factors and primes');
+    else if(/\bsimplify\b/.test(kw)&&/^\s*simplify\s+\d+\s*\/\s*\d+\s*$/.test(kw))ad('simplify-fractions','simplify a fraction');
+    else if(/\d\s*\/\s*\d+\s+of\s+\d/.test(kw))ad('mult-fractions','fraction of a number');
+    else if(/\d.*\b(as|into|to) an? (fraction|decimal|percent)\b/.test(kw))ad('frac-dec-pct','change the form');
+    else if(/\b(hours?|minutes?|hrs?|mins?)\b.*\b(after|before|later|until|from)\b|\b(after|before|until)\b.*\d:\d\d|elapsed/.test(kw))ad('tell-time','elapsed time');
+    else if(/\b(inch|inches|feet|foot|yards?|miles?|cm|mm|meters?|metres?|km|grams?|kg|pounds?|ounces?|liters?|litres?|ml|cups?|quarts?|gallons?)\b.*\b(in|to|into) (an? |one )?(inch|inches|feet|foot|yards?|miles?|cm|mm|meters?|metres?|km|grams?|kg|pounds?|ounces?|liters?|litres?|ml|cups?|quarts?|gallons?)\b|\bhow many (inch|inches|feet|yards?|cm|mm|meters?|grams?|ounces?|cups?|ml)\b/.test(kw))ad('unit-conversion','change units');
+    else if(/\bsquare root\b/.test(kw)&&/\d/.test(kw))ad('square-roots','square root');
+    else if(/\babsolute value\b/.test(kw)&&/\d/.test(kw)&&!/[a-z]|=/.test(kw.replace(/absolute value( of)?/,'')))ad('absolute-value','absolute value');
+    else if(/\blog\b|\blogarithm/.test(kw)&&/\d/.test(kw))ad('logarithms','logarithm');
+    else if(/^\s*\d+\s+\/\s+\d+\s*$/.test(kw)){ad('long-div','divide');ad('div-meaning','divide');ad('simplify-fractions','a fraction')}
+    else if(/^\s*\d*\.\d+\s*\/\s*\d*\.?\d+\s*$/.test(kw))ad('div-decimals','divide decimals');
+    else if(/a\s*\^\s*2\s*\+\s*b\s*\^\s*2|a²\s*\+\s*b²/.test(kw))ad('pythagorean','Pythagorean theorem');
+    if(o.length)return o }
+  if(cmd==='graph'&&/^\s*y\s*=/.test(raw1)&&!/\^|²/.test(raw1))return[{id:'slope-intercept',why:'graph a line'},{id:'graph-linear',why:'graph a line'}].filter(o=>(M.CARDS||[]).some(c=>c.id===o.id));
+  if(cmd==='factor'&&/\^2|²/.test(raw1)&&/[+-]\s*\d+\s*[a-z]/.test(raw1))return[{id:'quadratic-factoring',why:'factor'},{id:'factor-trinomial',why:'factor'},{id:'factor-trinomial-a',why:'factor'}].filter(o=>(M.CARDS||[]).some(c=>c.id===o.id));
+  const r0=raw1
     .replace(/\bdivide\s+([\d\s\/.]*\d)\s+by\s+(?=\d)/gi,'$1 ÷ ').replace(/(\d)\s+divided\s+by\s+(?=\d)/gi,'$1 ÷ ')   // "divide 2 1/4 by 3/8", "2 1/4 divided by 3/8"
     .replace(/(\d\/\d+)\s+\/\s+(?=\d)|(\d)\s+\/\s+(?=(?:\d+\s+)?\d+\/\d)/g,'$1$2 ÷ ')   // 2 1/4 / 3/8: a slash with spaces around it divides
     .replace(/(\b\d+\s+\d+\/\d+|\b\d+\/\d+)\/(?=\d+\/\d+\b)/g,'$1 ÷ ');   // 2 1/4/3/8 or 3/4/2/5: a fraction, a slash, then another fraction
@@ -208,6 +231,7 @@ function recognize(raw){const r0=String(raw||'')
     const [L,R]=s.split('=');
     if(/^\d+\/[a-z]$|^[a-z]\/\d+$/.test(L)&&/^\d+\/[a-z]$|^[a-z]\/\d+$|^\d+\/\d+$/.test(R)||/^\d+\/\d+$/.test(L)&&/^[a-z]\/\d+$|^\d+\/[a-z]$/.test(R)){add('proportion-missing','proportion');add('one-step-mult','equation');return out}
     const letters=new Set(s.match(/[a-z]/g));if(letters.size>1&&!/^[a-z]=/.test(s)||/solvefor/.test(s)){add('literal-equations','formula');return out}
+    if(/^[a-z]\/\d+$/.test(L)&&/^-?\d+(\.\d+)?$/.test(R)||/^-?\d+(\.\d+)?$/.test(L)&&/^[a-z]\/\d+$/.test(R)){add('one-step-mult','one-step equation');add('evaluate-expressions','check your answer');return out}
     if(/\d\/\d|[a-z]\/\d|\)\/\d/.test(s)){add('fractions-in-equations','fractions in an equation');add('two-step','two-step equation')}
     if(/\(/.test(s))add('multi-step','brackets in an equation');
     if(/[a-z]/.test(L)&&/[a-z]/.test(R))add('vars-both-sides','x on both sides');
