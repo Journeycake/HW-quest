@@ -33,13 +33,14 @@ const by=new Map();for(const [id,c] of Object.entries(C))if(c.k!=='person')for(c
 for(const [n,ids] of by)if(ids.length>1)warns.push(`map name "${n}" is on ${ids.join(', ')}`);
 if(missing.size)warns.push('names with no card yet (shown as plain text): '+[...missing.keys()].sort().join(', '));
 /* Read more: longer paragraphs from tools/cards-more/*.js, written to geo/more.js. 2 to 10 parts per card, each at two reading levels and naming two sources from different sites. */
+const NOCOUNT=/wikipedia|wikiwand|kiddle|grokipedia|infogalactic|alchetron|fandom|newworldencyclopedia/;
 const M={},mdir=path.join(__dirname,'cards-more');let parts=0;
 for(const f of fs.readdirSync(mdir).filter(f=>f.endsWith('.js')).sort())for(const [id,m] of Object.entries(require(path.join(mdir,f)))){
   if(M[id])errs.push(`more ${id}: written twice`);M[id]=m;const c=C[id];if(!c){errs.push(`more ${id}: no such card`);continue}
   if(!Array.isArray(m.p)||m.p.length<2||m.p.length>10)errs.push(`more ${id}: needs 2 to 10 parts`);
   const host=i=>{try{return new URL(m.src[i][1]).hostname.toLowerCase().replace(/^(www|en)\./,'')}catch(e){errs.push(`more ${id}: source ${i} needs a title and a web address`);return ''}};
   m.src.forEach((s,i)=>{host(i);if(!m.p.some(x=>x.s.includes(i)))errs.push(`more ${id}: source ${i} is never used`)});
-  m.p.forEach((x,i)=>{if(!x.h)errs.push(`more ${id} ${i}: heading`);pair(id,`more ${i}`,x.t);if(new Set(x.s.map(host)).size<2)errs.push(`more ${id} ${i}: needs two sources from different sites`);
+  m.p.forEach((x,i)=>{if(!x.h)errs.push(`more ${id} ${i}: heading`);pair(id,`more ${i}`,x.t);if(new Set(x.s.map(host).filter(h=>!NOCOUNT.test(h))).size<2)errs.push(`more ${id} ${i}: needs two sources from different sites, not counting Wikipedia or its copies`);
     for(const t of x.t)for(const l of t.matchAll(/\[\[([\w-]+)/g))if(!C[l[1]])errs.push(`more ${id} ${i}: no card ${l[1]}`)});
   c.mo=m.p.length;if(m.hh){if(c.hh)errs.push(`more ${id}: the card is already tagged hard history`);c.mhh=m.hh}parts+=m.p.length;delete m.hh}
 const kinds={};for(const c of Object.values(C))kinds[c.k]=(kinds[c.k]||0)+1;
