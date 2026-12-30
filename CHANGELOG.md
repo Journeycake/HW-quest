@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30 (Grills and Bills, a restaurant game: part 1, test copy only)
+- New folder `grills/`: one playable day in a diner, in three steps. Plan how much food to make and what to charge, open for about 3 minutes, then see where the money went. HW-quest does not link to it yet, and it saves nothing.
+- Three food styles, six kinds of day, nine problems with two or three answers each. Flat cartoon pictures and sounds, all made in code.
+- Tests: tests/grills-sim-test.js, tests/grills-ui-test.js.
+
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
 - Tapping the globe or flat map also shows that spot's coordinates.
