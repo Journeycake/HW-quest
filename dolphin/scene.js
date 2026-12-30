@@ -1,7 +1,7 @@
 // The 3D view of Flip Tide: the lagoon, the sky, the dolphin and the camera behind him. It never changes how he swims.
 import * as T from '../game/lib/three.min.js';
 const {BED,AREA}=window.SWIM,V=(x,y,z)=>new T.Vector3(x,y,z),rnd=n=>{const s=Math.sin(n*127.1+3.3)*43758.5;return s-Math.floor(s)},TAU=Math.PI*2,FLOOR=BED-1.6;
-let gl,scene,cam,cv,W=1,H=1,calm=false,sun,dome,sea,hero,hoops=[],beams,fish,tails,drops,ring,dots,foam=[],dust,buoys,boats=[],time=0,cur=null;
+let goldM,whiteM,hoopM0,bandM0,gl,scene,cam,cv,W=1,H=1,calm=false,sun,dome,sea,hero,hoops=[],beams,fish,tails,drops,ring,dots,foam=[],dust,buoys,boats=[],time=0,cur=null;
 const std=o=>new T.MeshStandardMaterial({roughness:.7,...o}),flat=(c,o)=>new T.MeshBasicMaterial({color:c,fog:false,...o});
 const DRY=[new T.Plane(new T.Vector3(0,1,0),.4)],land=(c,o)=>flat(c,{clippingPlanes:DRY,...o}); // land and boats are only drawn above the water
 const WAVE='float wave(float x,float z,float t){return sin(x*.33+t*1.5)*.16+sin(x*.83-t*1.9+z*.3)*.09+sin(z*.5+t*1.2)*.12;}';
@@ -73,8 +73,8 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  drops=many(new T.SphereGeometry(1,7,5),new T.MeshBasicMaterial({fog:false}),260);drops.renderOrder=4;drops.count=0;
  dots=many(new T.SphereGeometry(.17,7,5),flat('#ffffff',{transparent:true,opacity:.8}),16);dots.renderOrder=4;dots.count=0;
  ring=new T.Mesh(new T.TorusGeometry(2.1,.19,8,36).rotateX(Math.PI/2),flat('#ffffff',{depthTest:false,transparent:true}));ring.renderOrder=3;ring.add(new T.Mesh(new T.CircleGeometry(1.8,30).rotateX(-Math.PI/2),flat('#ffdc7c',{transparent:true,opacity:.6,depthTest:false})));ring.children[0].renderOrder=3;ring.visible=false;scene.add(ring);
- const hoopG=new T.TorusGeometry(4,.34,10,40),bandG=new T.TorusGeometry(4,.38,10,6,TAU/14),hoopM=std({color:'#ffc93c',emissive:'#7a4b00',roughness:.35,fog:false}),bandM=std({color:'#ff6f59',fog:false});
- for(let i=0;i<16;i++){const g=new T.Group();g.add(new T.Mesh(hoopG,hoopM));for(let k=0;k<6;k++){const b=new T.Mesh(bandG,bandM);b.rotation.z=k*TAU/6;g.add(b)}scene.add(g);hoops.push(g)}
+ const hoopG=new T.TorusGeometry(4,.34,10,40),bandG=new T.TorusGeometry(4,.38,10,6,TAU/14),hoopM=std({color:'#ffc93c',emissive:'#7a4b00',roughness:.35,fog:false}),bandM=std({color:'#ff6f59',fog:false});goldM=std({color:'#ffd84a',emissive:'#c98a00',roughness:.2,fog:false});whiteM=std({color:'#ffffff',emissive:'#8a8a7a',fog:false});hoopM0=hoopM;bandM0=bandM;const haloG=new T.TorusGeometry(5,.16,8,40); // a golden hoop has white bands and a second ring around it
+ for(let i=0;i<16;i++){const g=new T.Group();g.add(new T.Mesh(hoopG,hoopM));for(let k=0;k<6;k++){const b=new T.Mesh(bandG,bandM);b.rotation.z=k*TAU/6;g.add(b)}g.add(new T.Mesh(haloG,goldM));scene.add(g);hoops.push(g)}
  // a pale beam of light hangs under each hoop, so that it can be found from below
  beams=many(new T.CylinderGeometry(1.1,2,1,14,1,true).translate(0,-.5,0),flat('#ffe9a0',{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}),16);beams.renderOrder=2;
  for(let i=0;i<6;i++){const m=new T.Mesh(new T.RingGeometry(.86,1,40).rotateX(-Math.PI/2),flat('#ffffff',{transparent:true,depthWrite:false,side:T.DoubleSide}));m.renderOrder=2;m.visible=false;scene.add(m);foam.push({m,t:9})}
@@ -96,7 +96,7 @@ export function splash(x,z,k){const f=foam.reduce((a,b)=>a.t>b.t?a:b);f.t=0;f.k=
 export function draw(s,dt){time+=dt;follow(s,dt);const e=cam.position,under=e.y<0;scene.fog.color.set(under?'#13698f':'#2a9db0');scene.fog.near=under?10:14;scene.fog.far=under?105:70;
  dome.position.copy(e);dome.material.uniforms.under.value=under?1:0;sea.position.set(e.x,0,e.z);sea.material.uniforms.t.value=time;sea.material.uniforms.eye.value.copy(e);
  hero.position.set(...s.p);hero.quaternion.setFromAxisAngle(Y,-s.yaw).multiply(q2.setFromAxisAngle(Z,s.a)).multiply(q2.setFromAxisAngle(X,s.roll));pose(s.beat,s.amp,s.curl);
- let n=0;hoops.forEach((g,i)=>{const h=s.hoops[i];g.visible=!!h;if(h){const y=h.y+Math.sin(time*1.4+i)*.2;g.position.set(h.x,y,h.z);g.scale.setScalar(h.pop?1+h.pop*.6:1);g.rotation.set(0,Math.atan2(e.x-h.x,e.z-h.z)+.35*Math.sin(h.yaw),0);if(!h.pop)inst(beams,n++,h.x,y-4,h.z,1,y-4-FLOOR,1)}});beams.count=n;beams.instanceMatrix.needsUpdate=true;
+ let n=0;hoops.forEach((g,i)=>{const h=s.hoops[i];g.visible=!!h;if(h){if(g.gold!==!!h.gold){g.gold=!!h.gold;g.children.forEach((m,k)=>{if(k===7)m.visible=g.gold;else m.material=k?(g.gold?whiteM:bandM0):g.gold?goldM:hoopM0})}const y=h.y+Math.sin(time*1.4+i)*.2;g.position.set(h.x,y,h.z);g.scale.setScalar(h.pop?1+h.pop*.6:1);g.rotation.set(0,Math.atan2(e.x-h.x,e.z-h.z)+.35*Math.sin(h.yaw),0);if(!h.pop)inst(beams,n++,h.x,y-4,h.z,1,y-4-FLOOR,1)}});beams.count=n;beams.instanceMatrix.needsUpdate=true;
  n=0;for(const f of s.fish){if(n>=70)break;const y=f.y+Math.sin(time*2+f.x)*.25,w=Math.sin(time*9+f.x*2)*.35,c=Math.cos(f.yaw),q=Math.sin(f.yaw);inst(fish,n,f.x,y,f.z,1,1,1,0,-f.yaw+w*.4,0);inst(tails,n++,f.x-c*.8,y,f.z-q*.8,1,1,1,0,-f.yaw+w,0)}fish.count=tails.count=n;fish.instanceMatrix.needsUpdate=tails.instanceMatrix.needsUpdate=true;
  // specks in the water drift past, which shows how fast he goes
  const box=(v,c)=>c+((v-c)%36+54)%36-18;dust.visible=under;if(under){for(let i=0;i<90;i++){const y=box(rnd(i+.4)*36,e.y);inst(dust,i,box(rnd(i)*36,e.x),Math.min(-.3,Math.max(FLOOR,y)),box(rnd(i+.8)*36,e.z),1,1,1)}dust.instanceMatrix.needsUpdate=true}

@@ -34,8 +34,16 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--butter);outlin
 #card h1{font-size:36px;line-height:1.05;margin:0 0 8px}#card p{margin:0 0 14px;font-size:18px;white-space:pre-line}
 #cardL{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}#cardL li{background:#dcecec;border-radius:12px;padding:8px 14px}
 #cardB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button{background:#d5e4e4;color:var(--ink)}#card button.main{background:var(--coral);font-weight:800;font-size:20px;padding:0 26px;min-height:54px}
+#shop{position:absolute;inset:0;display:grid;place-items:center;background:#0e355080;padding:12px}
+#shop>div{background:var(--cream);color:var(--ink);border-radius:26px 26px 26px 6px;width:100%;max-width:680px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 24px 20px}
+#shop header{position:sticky;top:0;z-index:1;background:var(--cream);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:14px 0 10px}#shop h1{font-size:34px;line-height:1;margin:0}#shopN{font-size:20px;background:var(--butter);border-radius:12px;padding:4px 12px;margin-right:auto}
+#shop p{margin:0 0 6px}#shop h2{font-size:22px;margin:14px 0 6px}
+#shop button{background:#d5e4e4;color:var(--ink)}#shop button.main{background:var(--coral);font-weight:800}#shop button:disabled{opacity:1;background:#e3eaea;color:#4f6573}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:2px solid #dbe5e2;padding:10px 0}.item>div:first-child{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.item b{font-size:20px;line-height:1.15}
+.item em{font-style:normal;font-weight:800}.buy{display:grid;justify-items:center;gap:2px}.buy button{min-width:112px}.buy small{font-size:14px}
+.steps{display:flex;flex-wrap:wrap;gap:5px;padding-top:3px}.steps i{width:22px;height:9px;border-radius:5px;background:#c5d6d6}.steps i.on{background:#2f8a86}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:700px){#score{gap:5px}#score>div{padding:4px 10px 6px;border-radius:14px}#score b{font-size:25px;min-width:34px}#score small{font-size:13px}#right{top:calc(var(--t) + 62px);max-width:calc(100% - 28px)}#snd,#time,#test,#exit,#level,#feel{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#pads button{width:92px;height:92px;font-size:15px}#pads svg{width:42px;height:42px}#pads #back{right:calc(var(--r) + 100px)}#stick{left:var(--l);bottom:var(--b);width:112px;height:112px}#knob{width:48px;height:48px;margin:-24px}#hint{bottom:calc(var(--b) + 126px);max-width:calc(100% - 28px);width:max-content;font-size:17px}#note{top:29%}#note b{font-size:25px}#note span{font-size:16px}#note{white-space:normal;width:max-content;max-width:calc(100% - 28px)}#card>div{padding:18px 20px}#card h1{font-size:30px}}
+@media(max-width:700px){#shop>div{padding:0 16px 16px}.steps i{width:16px}.buy button{min-width:96px;padding:0 8px}#score{gap:5px}#score>div{padding:4px 10px 6px;border-radius:14px}#score b{font-size:25px;min-width:34px}#score small{font-size:13px}#right{top:calc(var(--t) + 62px);max-width:calc(100% - 28px)}#snd,#time,#test,#exit,#level,#feel{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:150px}#pads button{width:92px;height:92px;font-size:15px}#pads svg{width:42px;height:42px}#pads #back{right:calc(var(--r) + 100px)}#stick{left:var(--l);bottom:var(--b);width:112px;height:112px}#knob{width:48px;height:48px;margin:-24px}#hint{bottom:calc(var(--b) + 126px);max-width:calc(100% - 28px);width:max-content;font-size:17px}#note{top:29%}#note b{font-size:25px}#note span{font-size:16px}#note{white-space:normal;width:max-content;max-width:calc(100% - 28px)}#card>div{padding:18px 20px}#card h1{font-size:30px}}
 @media(max-height:500px){#score b{font-size:25px}#score small{font-size:13px}#pads button{width:98px;height:86px;font-size:15px}#pads svg{width:40px;height:40px}#pads #back{right:calc(var(--r) + 106px)}#stick{width:108px;height:108px}#knob{width:46px;height:46px;margin:-23px}#hint{font-size:16px;bottom:var(--b)}#note{top:34%}#note b{font-size:25px}#note span{font-size:16px}#card>div{padding:12px 22px}#card h1{font-size:27px;margin-bottom:4px}#card p{font-size:16px;margin-bottom:8px;line-height:1.25}#cardL{margin-bottom:10px;grid-template-columns:1fr 1fr}#right{max-width:46%}#snd,#time,#test,#exit,#level,#feel{font-size:14px;padding-left:10px;padding-right:10px}#test{max-width:140px}}
 @media(max-width:360px){#pads button{width:80px;height:84px;font-size:14px}#pads #back{right:calc(var(--r) + 86px)}#stick{width:96px;height:96px}#note{top:34%}#test{max-width:110px}}
 </style>
@@ -43,16 +51,17 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--butter);outlin
 <body>
 <main id="stage">
   <canvas id="cv" tabindex="-1" aria-label="Game. Arrow keys steer: up and down to climb and dive, left and right to turn. In the air, hold Space for a back flip or F for a front flip."></canvas>
-  <div id="score"><div><small>Score</small><b id="pts">0</b></div><div id="chain"><small>Chain</small><b id="mult">x1</b></div><div id="clock"><small>Time</small><b id="secs">2:00</b></div></div>
+  <div id="score"><div><small>Score</small><b id="pts">0</b></div><div id="chain"><small>Streak</small><b id="mult">x1</b></div><div id="clock"><small>Time</small><b id="secs">2:00</b></div></div>
   <div id="right"><span id="time" hidden></span><select id="test" aria-label="Test: pretend homework" hidden></select><button id="level" hidden>Set level</button><button id="feel" hidden></button><button id="snd">Sound on</button><button id="exit" hidden>Leave game</button></div>
   <div id="pads" hidden><div id="stick" aria-hidden="true"><i id="knob"></i></div><button id="back"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 34A15 15 0 1 0 12 30"/><path d="M4 23l8 8 9-7"/></svg>Back flip</button><button id="front"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 34A15 15 0 1 1 36 30"/><path d="M44 23l-8 8-9-7"/></svg>Front flip</button></div>
   <p id="hint" hidden></p>
   <p id="note" hidden><b></b><span></span></p>
   <div id="spin" hidden></div>
   <div id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cardT"><div><h1 id="cardT"></h1><p id="cardP"></p><ul id="cardL" hidden></ul><div id="cardB"></div></div></div>
+  <div id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT"><div><header><h1 id="shopT">Shop</h1><b id="shopN"></b><button id="shopX">Done</button></header><p id="shopP"></p><div id="shopL"></div></div></div>
 </main>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="swim.js?v=2"></script><script src="tilt.js?v=1"></script><script src="../fling/limits.js?v=6"></script>
-<script type="module" src="main.js?v=2"></script>
+<script src="swim.js?v=3"></script><script src="tilt.js?v=1"></script><script src="../fling/limits.js?v=6"></script><script src="../fling/shop.js?v=7"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>

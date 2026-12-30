@@ -1,4 +1,4 @@
-// Far Flung's shop: what there is, what it costs, and what a kid owns. No page access in here, so HW-quest, the game and the tests all use it.
+// The shop of the Break games (Far Flung and Flip Tide), with one lot of credits for both: what there is, what it costs, and what a kid owns. No page access in here, so HW-quest, the game and the tests all use it.
 // Credits are not kept as a number. They are worked out from HW-quest's saved data, so two devices can never disagree for long:
 //   earned: q.conf.cr on each quest a parent confirmed. The amount is fixed when the parent confirms (setting 'cred', 1 to 8).
 //   spent: 'gbuy' events on the day: g = the thing, l = which step of it, c = what it cost. The same step bought on two devices counts, and costs, once.
@@ -24,6 +24,17 @@ quirk('zip','stronger static',n=>n?`Static ${Math.round(n*100/3)}% stronger`:'Pu
 quirk('pip','slipperier',n=>`Slow stuff catches ${25+7*n}% less of him`);
 quirk('boots','more kicks',n=>`Kicks away ${n+1} slow thing${n?'s':''} a flight`);
 quirk('major','stronger flaps',n=>`Flaps ${35+18*n}% harder, and one extra`);
+// Flip Tide, the dolphin game. The numbers are the ones in UP in dolphin/swim.js (dolphin-sim-test.js checks them)
+const dolphin=(k,name,cost,now)=>{ITEMS['d_'+k]={name,game:'dolphin',cost,now,next:now}};
+dolphin('speed','Swim speed',[2,4,6,8,10],n=>n?`Swims ${6*n}% faster`:'Normal swim speed');
+dolphin('leap','Leap power',[2,4,6,8,10],n=>n?`Leaps ${8*n}% higher`:'Normal leaps');
+dolphin('spin','Flip speed',[3,6,9,12],n=>n?`Flips ${10*n}% faster`:'Normal flips');
+dolphin('chain','Trick streak',[3,6,9,12,15],n=>`Streaks multiply up to x${5+n}`);
+dolphin('land','Smooth landing',[2,4,6,8],n=>n?`${4*n}° more room for error`:'Normal landings');
+dolphin('fish','Fish power',[2,4,6,8],n=>n?`Fish give ${15*n}% more speed`:'Fish give a little speed');
+dolphin('magnet','Fish magnet',[3,6,9],n=>n?`Fish drift in from ${[0,16,25,33][n]} ft away`:'Swim right up to the fish');
+dolphin('gold','Golden hoops',[4,8,12],n=>n?`${3*n} of 16 hoops are golden and count double`:'No golden hoops yet');
+dolphin('save','Streak saver',[8,16],n=>n?`Keeps your streak after ${n} bad landing${n>1?'s':''} a round`:'A bad landing ends your streak');
 const list=x=>Array.isArray(x)?x:[],kidOf=x=>x&&x.kid||'k0',whole=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
 // credits: what can be spent. own: {thing: steps bought}. captain: Level 6 reached
 function wallet(save,kid){let earned=0,xp=0;const steps=new Map();
@@ -43,7 +54,7 @@ const rigOf=(w,want)=>ITEMS[want]&&ITEMS[want].rig&&has(w,want)?want:'catapult';
 const rigs=w=>['catapult',...Object.keys(ITEMS).filter(g=>ITEMS[g].rig&&has(w,g))];
 const canFly=(w,b)=>FREE.includes(b)||(b===EARNED?w.captain:has(w,b)>0);
 // what goes in Today's log
-const label=(g,l)=>'Far Flung: '+(ITEMS[g].bird?ITEMS[g].name+' joined':ITEMS[g].name+(ITEMS[g].cost.length>1?' '+l:''));
+const label=(g,l)=>(ITEMS[g].game?'Flip Tide: ':'Far Flung: ')+(ITEMS[g].bird?ITEMS[g].name+' joined':ITEMS[g].name+(ITEMS[g].cost.length>1?' '+l:''));
 const api={ITEMS,FREE,EARNED,CREDITS,CAPTAIN,wallet,has,price,canBuy,canFly,rigOf,rigs,label};
 if(typeof module!=='undefined')module.exports=api;else root.SHOP=api;
 })(this);

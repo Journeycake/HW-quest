@@ -41,4 +41,6 @@ export function makeGate({field,round,card,hide,busy,rest,ready,halt,calm}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){calm();store()}else check()});addEventListener('storage',check);addEventListener('pageshow',check);
  if(HOST){$('#exit').hidden=false;$('#exit').onclick=home}
  if(TEST){const s=$('#test');s.hidden=false;s.append(...Object.entries(PRETEND).map(([k,[n]])=>{const o=document.createElement('option');o.value=k;o.textContent='Test: '+n;return o}));s.value=g.pretend;s.onchange=()=>{setPretend(s.value);s.blur()}}
- return Object.assign(g,{leave:HOST?[['Leave game',home]]:[],check,clock,over,last,best,setBest,store,home,setPretend,start(){setPretend(g.pretend)},fake(v){fake=v}})}
+ // the credits and purchases, which HW-quest keeps. Without the app they can be seen but not spent
+ const wallet=()=>HOST?HOST.shop():window.SHOP.wallet(read(NS+'hq1'),kid),buy=g=>!!HOST&&HOST.buy(g);
+ return Object.assign(g,{wallet,buy,canPay:!!HOST,leave:HOST?[['Leave game',home]]:[],check,clock,over,last,best,setBest,store,home,setPretend,start(){setPretend(g.pretend)},fake(v){fake=v}})}

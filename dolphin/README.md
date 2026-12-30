@@ -10,6 +10,7 @@ Open `dolphin/` through any web server (`npx serve`), or on a test copy at `/dol
 - `main.js`: rounds, controls, what is on screen. Each kind of control (keys, touch stick, tilt) is one entry in `SOURCE`, and the strongest counts.
 - `scene.js`: the lagoon, the dolphin and the camera, which follows behind him and never rolls.
 - `gate.js`: the homework limits, ready for other Break games. `fling/limits.js` makes the decisions. The minutes played are kept where Far Flung keeps them (`fling1`), so the daily limit is shared; the best score is `dolphin` in the same place.
+- `shop.js`: the shop window. What there is, the prices and the words are in `fling/shop.js` (things with `game:'dolphin'`, ids `d_…`), so both games share one lot of credits. What a step adds is in `UP` in `swim.js`; a test compares the two. On a test copy the credits are made up (250).
 - `noise.js`: sounds made in code. `cover.jpg`: the picture on the Break tab.
 
 HW-quest opens it through `GAMES` in the root `index.html`. When a file here changes, raise its `?v=` where it is loaded, `dolphin/index.html?v=` in `GAMES`, and the cache number in `sw.js`.
