@@ -5,6 +5,7 @@
 - Batch 2: Ho Chi Minh, Sweden, Jomo Kenyatta, Denmark, Scythians, Patrice Lumumba, Poland, Emperor Meiji, Lithuania and Booker T. Washington.
 - Batch 3: Hungary, Khoisan peoples, W. E. B. Du Bois, Armenia, Elizabeth Cady Stanton, Georgia, Harriet Beecher Stowe, Serbia, Cheyenne and Andrew Jackson.
 - Batch 4: Scotland, Eleanor Roosevelt, Crown of Aragon, Marie Curie, Prussia, Comanche, Galileo, Germany, Jean-Jacques Dessalines and Italy.
+- Batch 5: Kamehameha I, Bulgaria, Apache, Cleopatra, Mossi kingdoms, Atlantic slave trade, Hannibal, Nepal, Attila and Bhutan.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
