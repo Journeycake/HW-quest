@@ -19,6 +19,7 @@
 - Batch 16: Hayreddin Barbarossa, Caddo, Luba and Lunda, Lapulapu, Buganda, Atahualpa, Merina Kingdom, Francisco Pizarro, Mi'kmaq and Mutapa.
 - Batch 17: Shah Jahan, Funj Sultanate, Shah Abbas I, Mamluk Sultanate, Osei Tutu, Kwakwaka'wakw, Fatimid Caliphate, Shivaji, Almohad Caliphate and Usman dan Fodio.
 - Batch 18: Norte Chico (Caral), Ranjit Singh, Iñupiat, Chavín culture, Radama I, Nazca, Geronimo, Tiwanaku, Quanah Parker and Yup'ik and Cup'ik.
+- Batch 19: Wari Empire, Menelik II, Hopewell culture, Haile Selassie, Slavery today, Northern Cyprus, Hohokam, Olaudah Equiano, Zapotec and Beothuk.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
