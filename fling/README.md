@@ -13,7 +13,7 @@ Open `fling/` through any web server (`npx serve`), or the PR's test copy at `/f
 - `scene.js`: how it looks, and the camera. `noise.js`: booms and springs, made in code. `lines.js`: what the birds say. `main.js`: controls and turns.
 - From `game/` it borrows the bird models, voices, little acts and three.js. **A change to those files changes this game too.** Raise the `?v=` numbers here when they change.
 
-Each bird has one quirk (`PERK` in `run.js`): Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher, Dumpling rolls on, Duchess floats down until she dives (Dive button or down arrow), Zip is drawn sideways to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one slow-down away per flight, Major flaps harder and has one more flap. The shop's quirk steps are `MORE` in `run.js`; their texts in `shop.js` quote the same numbers. The rigs that launch him (catapult, trebuchet, cannon) are `RIGS` in `run.js`; which one is in use is kept as `rig` in `fling1`. Models, voices and acts come from `game/`; lines are in `lines.js`.
+Each bird has one quirk (`PERK` in `run.js`): Scrap stomps on twice after he stops, Noodle's neck reaches boosters he would just miss, Mop bounces higher, Dumpling rolls on, Duchess floats down until she dives (Dive button or down arrow), Zip is drawn sideways to boosters and pushed off slow-downs, Pip slips past slow-downs, Boots kicks one slow-down away per flight, Major flaps harder and has one more flap. The shop's quirk steps are `MORE` in `run.js`; their texts in `shop.js` quote the same numbers. The rigs that launch him (catapult, trebuchet, cannon) are `RIGS` in `run.js`; which one is in use is kept as `rig` in `fling1`. `AIR` in `run.js` is the top of the air: a bird falling back in from above it glows like a meteor and is slowed by drag (null takes it out, picture included). The glow is mostly air squeezed in front of him, and the drag slows him (cneos.jpl.nasa.gov, space.com). `BOUNCE` is how much of a hard fall a booster gives back to each bird. `LIFT` in `run.js` makes boosters throw harder, and raises his top speed, as launch power grows. Models, voices and acts come from `game/`; lines are in `lines.js`.
 
 ## Homework rules
 
@@ -44,6 +44,11 @@ It keeps each kid's best distance and today's playing time in its own `fling1` k
 | Golden Gate Bridge, whole length with approaches | 8,981 | goldengate.org, newworldencyclopedia.org |
 | Mount Fuji | 12,388 | worldatlas.com, mentalfloss.com |
 | Mount Kilimanjaro | 19,341 | altezzatravel.com, ebsco.com |
+| Mount Everest | 29,032 | npr.org, nationalgeographic.com |
+| Challenger Deep, the deepest spot in the ocean (estimates differ by about 200 feet) | 35,876 | rmg.co.uk, livescience.com |
+| Ten miles | 52,800 | exact |
+| Manhattan, 13.4 miles | 70,752 | worldatlas.com, kiddle.co |
+| Chesapeake Bay Bridge-Tunnel, shore to shore, 17.6 miles | 92,928 | cbbt.com, pbs.org |
 
 ## Tests
 
