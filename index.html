@@ -37,6 +37,8 @@ input,select{min-height:44px;border-radius:10px;border:2px solid var(--line);bac
 .wrap{max-width:1100px;margin:0 auto}
 .muted{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#tlPA,.tlCard{display:none}.tlQr svg{width:100%;height:auto;background:#fff}
+@media print{body.tlPrint>:not(#tlPA){display:none!important}body.tlPrint #tlPA{display:block;color:#000;background:#fff;padding:24px;font-family:system-ui,sans-serif}#tlPA svg{width:260px;height:auto}}
 </style>
 </head>
 <body>
@@ -326,6 +328,8 @@ body.trOn main{padding-bottom:60vh}
 </form></dialog>
 <dialog id="askDlg" aria-labelledby="askT"><h3 id="askT" style="margin:0"></h3><p id="askM" class="muted" style="margin:8px 0 12px"></p><div id="askB" style="display:grid;gap:8px"></div></dialog>
 <dialog id="recDlg" aria-label="Parent PIN help"><div id="recIn"></div></dialog>
+<dialog id="tlDlg" aria-label="Teacher link"><div id="tlIn"></div></dialog>
+<div id="tlPA" aria-hidden="true"></div>
 <dialog id="mDlg" aria-label="Math guide"><div id="mDlgIn" class="mathv"></div></dialog>
 <dialog id="sDlg" aria-label="Study cards"><div id="sDlgIn"></div></dialog>
 <dialog id="tDlg" aria-label="What this math word means"><div id="tDlgIn" class="mathv"></div></dialog>
@@ -359,7 +363,7 @@ const DEF={name:'',sprint:15,brk:4,goal:20,play:20,cred:3,pin:'1234',costCap:5,
   costs:[{label:'Refused to start after two reminders',pts:2},{label:'Hid or threw away an assignment',pts:3}],
   alarm:{sound:'bright',repeat:true,warn:true}};
 const STARTER=[['15 min extra screen time',15,'Small'],['Pick tonight\'s dessert',15,'Small'],['Choose dinner',40,'Medium'],['Stay up 20 min late',40,'Medium'],['Pick a weekend outing',120,'Big'],['Small toy or game purchase',150,'Big']];
-const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[],notes:{}};
+const S={settings:null,rewards:[],days:{},gone:[],usage:{},kids:[],decks:[],ef:[],notes:{},tl:[]};
 let TR=null; /* the running app tour, or null */
 let CK=null,mode='loading',db=null,parent=false,tab='quests',pend=false,lastCoins=null;
 
@@ -430,9 +434,80 @@ function rcfg(k){k=k||cid();const lk=liveKids(),s=S.settings||{},r=lk.length>1?(
   return{on:!!r?.on,goals:(Array.isArray(r?.goals)?r.goals:[]).filter(g=>g&&g.id&&String(g.t||'').trim()).slice(0,RCMAX).map(g=>({id:g.id,t:String(g.t).trim(),p:Math.max(0,Math.min(10,Math.round(Number(g.p))||0))}))}}
 const rcOn=k=>{const c=rcfg(k);return c.on&&c.goals.length>0};
 const rcMark=(d,k,g)=>evs(d,k).filter(e=>e.kind==='rc'&&e.g===g&&e.m).sort((a,b)=>b.at-a.at)[0]; // no m: the mark was cleared
-const rcNote=(d,k)=>evs(d,k).filter(e=>e.kind==='rcn').sort((a,b)=>b.at-a.at)[0];
+const rcNote=(d,k)=>evs(d,k).filter(e=>e.kind==='rcn'&&!e.by).sort((a,b)=>b.at-a.at)[0];
 const rcDays=()=>{const t=new Date();return Array.from({length:RCBACK+1},(_,i)=>dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-i)))};
 let RCD=null;const rcDay=()=>rcDays().includes(RCD)?RCD:today();
+/* who marks the report card: rc.by = 'parent' (default), 'teacher' or 'either' */
+const RCBY=[['parent','A parent'],['teacher','Teachers'],['either','A parent or teachers']];
+function rcBy(k){k=k||cid();const lk=liveKids(),s=S.settings||{},r=lk.length>1?(lk.find(x=>x.id===k)?.rc??(k===lk[0].id?s.rc:undefined)):s.rc;return RCBY.some(x=>x[0]===r?.by)?r.by:'parent'}
+/* ---------- teacher links (school check-in, part T1) ----------
+   S.tl: [{id, kid, t: the parent's label for the teacher, nm: the name the teacher sees, lid, k: lock key (base64), o: this family's pass (hex),
+   ends: 'YYYY-MM-DD', pin: true when the teacher also needs a PIN, c, u, ow: a new pass waiting to replace o}]. A stopped link goes to S.gone.
+   The teacher's link is HWQT- + 16 bytes (the link id) + a 32-byte secret. It is shown once when made and never kept: from the secret come the lock key
+   and the teacher's read and write passes. Family devices keep only the lock key and their own pass, so they can read teacher marks but not make them.
+   The server keeps two boxes per link (supabase/setup.sql, hwq_link): down (family writes: name, grade band, goals) and up (teacher writes: marks and notes).
+   With rc.by teacher or either, each mark is an 'rcm' event (pts 0; by = 'p' for a parent or the link's id), and one 'rc' event per kid, goal and day
+   pays the goal's points times the share of Yes marks, rounded (rcPay). A teacher's note is an 'rcn' event with by = link id and to = 'p' or 'pk'. */
+const TLBACK=7,TLS={},TLK={};let TLT=0,TLBUSY=false;
+const tlLive=k=>(S.tl||[]).filter(x=>x&&x.id&&!(S.gone||[]).includes(x.id)&&(!k||x.kid===k)&&kids().some(y=>y.id===x.kid));
+const tlName=id=>(S.tl||[]).find(x=>x.id===id)?.t||'a teacher';
+function tlEnds(){const t=new Date(),y=t.getFullYear(),j=new Date(y,6,1);return dkey((j-t)/864e5<30?new Date(y+1,6,1):j)}
+const tlUuid=b=>{const h=hex(b);return`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+const sha=async(...parts)=>new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array(parts.flatMap(x=>[...(typeof x==='string'?enc.encode(x):x)]))));
+async function tlDerive(sec){return{key:await sha('hwqt-key:',sec),read:hex(await sha('hwqt-read:',sec)),write:hex(await sha('hwqt-write:',sec))}}
+async function tlKey(r){return TLK[r.id]||(TLK[r.id]=await crypto.subtle.importKey('raw',b64d(r.k),'AES-GCM',false,['encrypt','decrypt']))}
+function saveTl(list){S.tl=list;keepLocal();render()}
+const tlUrl=code=>new URL('teacher/',location.href.split('#')[0]).href+'#'+code;
+/* what the teacher page shows: nothing else of the family's data leaves the family's box */
+function tlDownData(r){const c=rcfg(r.kid);return{v:1,nm:r.nm,band:efRecs(r.kid)[0]?.band||'',on:rcOn(r.kid),by:rcBy(r.kid),goals:c.goals.map(g=>({id:g.id,t:g.t}))}}
+async function tlMake(kid,t,nm,withPin){const lidB=crypto.getRandomValues(new Uint8Array(16)),sec=crypto.getRandomValues(new Uint8Array(32)),d=await tlDerive(sec),lid=tlUuid(lidB),o=hex(crypto.getRandomValues(new Uint8Array(32)));
+  const pin=withPin?String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0'):'',ends=tlEnds();
+  await rpc('hwq_link_make',{p_lid:lid,p_owner:o,p_read_hash:hex(await sha(d.read)),p_write_hash:hex(await sha(d.write)),p_pin_hash:pin?hex(await sha(lid+':'+pin)):null,p_ends:ends});
+  const r={id:'t'+uid(),kid,t,nm,lid,k:b64e(d.key),o,ends,pin:!!pin,c:Date.now(),u:stamp()};saveTl([...(S.tl||[]),r]);tlTick(true);
+  const all=new Uint8Array(48);all.set(lidB);all.set(sec,16);return{r,code:'HWQT-'+b64e(all),pin}}
+/* runs once a minute and after changes: keeps each teacher's box up to date and brings in marks and notes */
+async function tlTick(now){if(TLBUSY||!navigator.onLine||!tlLive().length)return;if(!now&&Date.now()-TLT<55000)return;TLBUSY=true;TLT=Date.now();let seen={};try{seen=JSON.parse(localStorage.getItem('hq1tl')||'{}')}catch(e){}
+  try{for(const r of tlLive()){try{
+    if(r.ow){if(await rpc('hwq_link_edit',{p_lid:r.lid,p_owner:r.o,p_new_owner:r.ow,p_pin_hash:null,p_ends:null}))saveTl((S.tl||[]).map(x=>x.id===r.id?{...x,o:r.ow,ow:undefined,u:stamp(x.u)}:x));
+      else{const t=await rpc('hwq_link_family',{p_lid:r.lid,p_owner:r.ow});if(t?.length)saveTl((S.tl||[]).map(x=>x.id===r.id?{...x,o:r.ow,ow:undefined,u:stamp(x.u)}:x))}continue}
+    const rows=await rpc('hwq_link_family',{p_lid:r.lid,p_owner:r.o});if(!rows?.length){TLS[r.id]={gone:1};continue}const w=rows[0];TLS[r.id]={seen:w.seen?Date.parse(w.seen):0,ends:w.ends};
+    if(w.ends&&w.ends!==r.ends)saveTl((S.tl||[]).map(x=>x.id===r.id?{...x,ends:w.ends,u:stamp(x.u)}:x));
+    const K=await tlKey(r),dd=tlDownData(r),h=stable(dd);if(seen['d'+r.lid]!==h){const v=await rpc('hwq_link_down',{p_lid:r.lid,p_owner:r.o,p_blob:await seal(K,dd),p_version:w.down_v});if(v>=0)seen['d'+r.lid]=h}
+    if(w.up&&seen['u'+r.lid]!==w.up_v){tlImport(r,await open_(K,w.up));seen['u'+r.lid]=w.up_v}}catch(e){TLS[r.id]={...(TLS[r.id]||{}),err:String(e?.message||e).slice(0,120)}}}}
+  finally{TLBUSY=false;try{localStorage.setItem('hq1tl',JSON.stringify(seen))}catch(e){}if(tab==='parent'&&parent)render()}}
+/* a teacher's marks and notes become events on that school day. A mark counts only up to TLBACK days after its school day. */
+function tlImport(r,data){const goals=rcfg(r.kid).goals,days=new Map(),get=k=>days.get(k)||(days.set(k,dayOf(k)),days.get(k)),pay=new Set(),old=dkey(new Date(Date.now()-31*864e5));
+  for(const it of Array.isArray(data?.items)?data.items:[]){if(!it||typeof it.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(it.day)||it.day<old||!Number.isFinite(it.at))continue;
+    if(it.k==='m'){const g=goals.find(x=>x.id===it.g);if(!g||it.day<dkey(new Date(it.at-TLBACK*864e5)))continue;const d=get(it.day),id=`rcm_${r.id}_${g.id}_${it.day}`,ex=d.events.find(e=>e.id===id);
+      if(ex&&ex.at>=it.at)continue;d.events=d.events.filter(e=>e.id!==id);d.events.push({id,at:it.at,kind:'rcm',label:'School: '+g.t,pts:0,qid:null,kid:r.kid,g:g.id,by:r.id,...(it.m==='y'||it.m==='n'?{m:it.m}:{})});pay.add(it.day+'|'+g.id)}
+    if(it.k==='n'&&typeof it.id==='string'){const d=get(it.day),id=`rcn_${r.id}_${it.id}`.slice(0,80),ex=d.events.find(e=>e.id===id),txt=String(it.txt||'').trim().slice(0,300);if(ex&&ex.at>=it.at)continue;
+      d.events=d.events.filter(e=>e.id!==id);if(txt)d.events.push({id,at:it.at,kind:'rcn',label:txt,pts:0,qid:null,kid:r.kid,by:r.id,to:it.to==='pk'?'pk':'p'});else if(ex)S.gone=[...(S.gone||[]),id]}}
+  for(const x of pay){const [k,g]=x.split('|');rcPay(get(k),r.kid,goals.find(y=>y.id===g))}
+  for(const d of days.values())if(stable(d)!==stable(S.days[d.key]||{key:d.key,quests:[],events:[]}))saveDay(d)}
+/* one pay event per kid, goal and day: the goal's points times the share of Yes marks, rounded. Only when teachers mark. */
+function rcPay(d,k,goal){if(!goal)return;const by=rcBy(k);if(by==='parent')return;const marks=evs(d,k).filter(e=>e.kind==='rcm'&&e.g===goal.id&&e.m&&(by==='either'||e.by!=='p'));
+  const id=`rc_${k}_${goal.id}_${d.key}`,ex=d.events.find(e=>e.id===id),yes=marks.filter(e=>e.m==='y').length,n=marks.length;
+  const nx=n?{kind:'rc',label:'School: '+goal.t,pts:Math.round(goal.p*yes/n),qid:null,kid:k,g:goal.id,m:yes?'y':'n',sh:[yes,n]}:{kind:'rc',label:'School: '+goal.t,pts:0,qid:null,kid:k,g:goal.id};
+  if(ex&&stable({...ex,id:0,at:0})===stable({...nx,id:0,at:0}))return;if(!ex&&!n)return;
+  d.events=d.events.filter(e=>e.id!==id);d.events.push({id,at:Math.max(0,...marks.map(e=>e.at),(ex?.at||0)+1),...nx})}
+function tlStop(r){S.gone=[...(S.gone||[]),r.id];saveTl((S.tl||[]).filter(x=>x.id!==r.id));rpc('hwq_link_drop',{p_lid:r.lid,p_owner:r.o}).catch(()=>{});if(r.ow)rpc('hwq_link_drop',{p_lid:r.lid,p_owner:r.ow}).catch(()=>{})}
+/* after "Lost a device?": each link gets a new family pass, so a lost device can no longer change or stop it */
+function tlRotate(){if(!(S.tl||[]).length)return;saveTl((S.tl||[]).map(r=>({...r,ow:r.ow||hex(crypto.getRandomValues(new Uint8Array(32))),u:stamp(r.u)})));tlTick(true)}
+let QRP=null;const qrLoad=()=>QRP||(QRP=new Promise((ok,no)=>{if(window.qrcode)return ok();const sc=document.createElement('script');sc.src='qr/qrcode.js';sc.onload=ok;sc.onerror=()=>{QRP=null;no()};document.head.appendChild(sc)}));
+async function tlShow(r,code,pin){const url=tlUrl(code),dl=$('#tlDlg');let svg='';try{await qrLoad();const q=qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){svg='<p class="muted">The QR code could not load. Use Copy or Share.</p>'}
+  $('#tlIn').innerHTML=`<h3 style="margin:0">Link for ${esc(r.t)}</h3><p class="muted" style="margin:6px 0">This link opens ${esc(r.nm)}'s report card for this teacher only. It is shown only now. If you lose it, make a new link.</p>
+   <div class="tlQr" style="max-width:240px;margin:8px auto">${svg}</div>${pin?`<p style="margin:6px 0"><b>Teacher PIN: ${esc(pin)}</b><br><span class="muted" style="font-size:14px">Give this to the teacher in person. It is not on the card or in the link, and it is shown only now.</span></p>`:''}
+   <div class="row" style="flex-wrap:wrap;gap:8px"><button class="go" data-tl="copy">Copy link</button>${navigator.share?'<button data-tl="share">Share</button>':''}<button data-tl="print">Print a card</button><button class="ghost" data-tl="done">Done</button></div>
+   <div id="tlCard" class="tlCard"><h2>Homework quest: school check-in</h2><p>For: <b>${esc(r.t)}</b><br>Student: <b>${esc(r.nm)}</b></p><div style="max-width:260px">${svg}</div><p style="font-size:13px;word-break:break-all">${esc(url)}</p>
+   <p style="font-size:13px">Open it on your phone or computer to mark this student's goals each school day. Keep it private: anyone with this link can mark these goals.${r.pin?' You also need the PIN the parent gives you.':''}</p></div>`;
+  dl.onclick=async e=>{const b=e.target.closest('button[data-tl]');if(!b)return;const v=b.dataset.tl;if(v==='copy')copyText(url,'Link copied. Send it only to this teacher.');
+    if(v==='share'){try{await navigator.share({title:'School check-in for '+r.nm,text:'Your private link to mark '+r.nm+"'s school goals:",url})}catch(e){}}
+    if(v==='print'){$('#tlPA').innerHTML=$('#tlCard').innerHTML;document.body.classList.add('tlPrint');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('tlPrint'),500)},50)}
+    if(v==='done'){if(await confirmIt('Close the link?','After this, the link and PIN are not shown again. You can always make a new link.'))dl.close()}};
+  dl.oncancel=e=>e.preventDefault();dl.showModal()}
+const confirmIt=(t,m)=>pick(t,m,[['y','Yes, close it']]).then(v=>v==='y');
+const rcTMarks=(d,k,g)=>evs(d,k).filter(e=>e.kind==='rcm'&&e.g===g&&e.m&&e.by!=='p');
+const rcTNotes=(d,k,kidView)=>evs(d,k).filter(e=>e.kind==='rcn'&&e.by&&(!kidView||e.to==='pk')).sort((a,b)=>a.at-b.at);
 function rcRetire(d,e){if(!e)return;S.gone=[...(S.gone||[]),e.id];d.events=d.events.filter(x=>x.id!==e.id)}
 /* id: a fixed event id for things two devices could both confirm, so they pay once */
 const add=(d,kind,label,pts,qid,kid,id)=>{if(id&&Object.values(S.days).some(x=>(x.events||[]).some(e=>e.id===id)))return;if(!kid&&qid){const q=d.quests.find(x=>x.id===qid);if(q)kid=kidOf(q)}d.events.push({id:id||uid(),at:Date.now(),kind,label,pts,qid:qid||null,kid:kid||cid()})};
@@ -701,7 +776,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
 const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['dolphin','Play Flip Tide'],['gpass','Parent lifts game limits'],['gbuy','Buy in a Break game shop'],['pack','Packed in bag'],
-  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
+  ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],['tladd','Add a teacher link'],['tlnew','Make a new teacher link'],['tlrenew','Renew a teacher link'],['tlstop','Stop sharing with a teacher'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
   ['help','Open Homework help'],['study','Open Study'],['deck','Make or change a study deck'],['round','Finish a study round'],['studysprint','Study cards during a sprint'],
@@ -743,7 +818,7 @@ function storeWarn(){const el=$('#warn');if(!el)return;let m='';
 const TM={srv:0,pn:0};
 const tmSet=ms=>{TM.srv=ms;TM.pn=performance.now()};
 const realNow=()=>TM.srv&&performance.now()-TM.pn<600000?TM.srv+performance.now()-TM.pn:0;
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')TM.srv=0;else netTime()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')TM.srv=0;else{netTime();setTimeout(()=>tlTick(true),1500)}});
 async function netTime(){if(!navigator.onLine)return 0;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
   try{const x=await fetch(`${location.pathname}?time=${uid()}`,{method:'HEAD',cache:'no-store',signal:ac.signal}),t=x.ok?Date.parse(x.headers.get('date')||''):0;if(!t)return 0;tmSet(t);return t}catch(e){return 0}finally{clearTimeout(to)}}
 /* change time for a saved record: always later than the copy it replaces, so the latest save wins on every device */
@@ -1041,7 +1116,7 @@ function vShop(){
 }
 
 /* ---------- progress ---------- */
-const logEv=e=>e.kind!=='hh'&&e.kind!=='rcn'&&!(e.kind==='rc'&&!(e.pts>0));
+const logEv=e=>e.kind!=='hh'&&e.kind!=='rcn'&&e.kind!=='rcm'&&!(e.kind==='rc'&&!(e.pts>0));
 function vProgress(){
   const s=st(),{xp}=totals(),L=level(xp),t=new Date(),rows=[];
   for(let i=13;i>=0;i--){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dkey(dt);rows.push({k,dt,e:earned(S.days[k]),n:myQ(S.days[k]).length})}
@@ -1139,8 +1214,10 @@ function vParent(){
 }
 
 /* report card views: parent marks (Today), parent setup (Kids & rewards), kid view (Progress) */
-function rcRow(d,k,g){const m=rcMark(d,k,g.id)?.m,lab=esc(g.t);
-  return `<div class="rw rcG"><span>${lab} <span class="muted">· +${g.p}</span></span><span class="rcB"><button class="${m==='y'?'go':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="y" aria-pressed="${m==='y'}" aria-label="${lab}: yes">Yes</button><button class="${m==='n'?'hot':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="n" aria-pressed="${m==='n'}" aria-label="${lab}: not today">Not today</button></span></div>`}
+function rcRow(d,k,g){const by=rcBy(k),pm=by==='either'?evs(d,k).find(e=>e.id===`rcm_p_${k}_${g.id}_${d.key}`)?.m:rcMark(d,k,g.id)?.m,m=pm,lab=esc(g.t);
+  const tm=by==='parent'?[]:rcTMarks(d,k,g.id),pay=by==='parent'?null:rcMark(d,k,g.id),tl=tm.length?`<br><span class="muted rcT" style="font-size:14px">${tm.map(e=>`${esc(tlName(e.by))}: ${e.m==='y'?'Yes':'Not today'}`).join(' · ')}${pay?` · pays +${pay.pts} of ${g.p}`:''}</span>`:by!=='parent'?'<br><span class="muted" style="font-size:14px">No teacher marks yet</span>':'';
+  if(by==='teacher')return `<div class="rw rcG"><span>${lab} <span class="muted">· +${g.p}</span>${tl}</span></div>`;
+  return `<div class="rw rcG"><span>${lab} <span class="muted">· +${g.p}</span>${tl}</span><span class="rcB"><button class="${m==='y'?'go':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="y" aria-pressed="${m==='y'}" aria-label="${lab}: yes">Yes</button><button class="${m==='n'?'hot':'ghost'}" data-a="rc" data-k="${esc(k)}" data-g="${esc(g.id)}" data-m="n" aria-pressed="${m==='n'}" aria-label="${lab}: not today">Not today</button></span></div>`}
 function vRcParent(){const ks=kids().filter(k=>rcOn(k.id));if(!ks.length)return'';const key=rcDay(),d=dayOf(key),multi=kids().length>1;
   const dl=k=>{const dt=pkey(k);return k===today()?'Today':dt.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};
   return `<div class="card rcCard"><h2 style="font-size:24px">School report card</h2><p class="muted" style="margin:4px 0">Mark each goal from what the teacher told you or wrote. "Not today" pays 0 and never takes points away. Tap a mark again to clear it.</p>
@@ -1148,6 +1225,7 @@ function vRcParent(){const ks=kids().filter(k=>rcOn(k.id));if(!ks.length)return'
    ${ks.map(k=>{const c=rcfg(k.id),n=rcNote(d,k.id),done=c.goals.filter(g=>rcMark(d,k.id,g.id)).length;
     return `${multi?`<p style="margin:10px 0 0;font-weight:800">${esc(kname(k))} <span class="muted" style="font-weight:600">· ${done} of ${c.goals.length} marked</span></p>`:`<p class="muted" style="margin:4px 0">${done} of ${c.goals.length} marked</p>`}
      ${c.goals.map(g=>rcRow(d,k.id,g)).join('')}
+     ${rcTNotes(d,k.id).map(e=>`<p class="rcTN" style="margin:6px 0"><b>Note from ${esc(tlName(e.by))}</b> <span class="muted" style="font-size:14px">(${e.to==='pk'?'for you and '+esc(kname(k)):'for you only'})</span><br>${esc(e.label)}</p>`).join('')}
      <form class="add rcNF" data-k="${esc(k.id)}" style="margin-top:6px"><div class="row"><input id="rcN_${esc(k.id)}" style="flex:1 1 220px" maxlength="120" value="${esc(n?.label||'')}" placeholder="Note from school (optional, one line)" aria-label="Note from school${multi?' for '+esc(kname(k)):''}"><button class="ghost" style="flex:0 0 auto">Save note</button></div></form>`}).join('')}</div>`}
 function vRcSetup(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),c=rcfg(),raw=(()=>{const lk=liveKids(),s=S.settings||{};return(lk.length>1?(lk.find(x=>x.id===cid())?.rc??(cid()===lk[0].id?s.rc:undefined)):s.rc)||{}})(),G=Array.isArray(raw.goals)?raw.goals:[];
   const ex=['Turned in all homework','Followed directions the first time','Stayed on task during work time'];
@@ -1155,13 +1233,24 @@ function vRcSetup(){const ks=kids(),multi=ks.length>1,who=esc(kname(curKid())),c
    <form id="rcF" class="add">
     <label class="chk"><input type="checkbox" id="rcOn" ${c.on?'checked':''}> Use a daily school report card${multi?' for '+who:''}</label>
     ${[0,1,2].map(i=>`<div class="row"><input id="rcT${i}" value="${esc(G[i]?.t||'')}" maxlength="60" placeholder="Goal ${i+1}, e.g. ${ex[i]}" aria-label="School goal ${i+1}"><input id="rcP${i}" type="number" min="0" max="10" value="${G[i]&&Number.isFinite(Number(G[i].p))?G[i].p:2}" style="flex:0 1 90px" aria-label="Points for goal ${i+1}"></div>`).join('')}
-    <p class="muted" style="font-size:14px;margin:0">Pick goals that are specific and stated as what to do, and start with ones your kid can meet most days. Who marks it: a parent. Teacher marking with a private code comes in a later update.</p>
-    <button class="go">Save school check-in${multi?' for '+who:''}</button></form></div>`}
+    <p class="muted" style="font-size:14px;margin:0">Pick goals that are specific and stated as what to do, and start with ones your kid can meet most days.</p>
+    <label>Who marks it<select id="rcBy">${RCBY.map(([v,l])=>`<option value="${v}" ${rcBy()===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <p class="muted" style="font-size:14px;margin:0">With teachers, each teacher gets a private link. When several people mark a goal, it pays its points times the share of Yes marks, rounded.</p>
+    <button class="go">Save school check-in${multi?' for '+who:''}</button></form>${c.on&&rcBy()!=='parent'?vTlList():''}</div>`}
+function vTlList(){const k=cid(),who=esc(kname(curKid())),L=tlLive(k),dt=s=>s?pkey(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+  const seen=t=>!t?'not opened yet':`last seen ${new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+  return `<div class="tlList" style="margin-top:14px"><p style="margin:0;font-weight:800">Teachers${kids().length>1?' for '+who:''}</p>
+   <p class="muted" style="font-size:14px;margin:2px 0 6px">Each teacher gets a private link to this report card only. They see the name you pick, the grade band and the goals. They never see points, other kids or anything else.</p>
+   ${L.map(r=>{const z=TLS[r.id]||{},end=z.ends||r.ends,soon=end&&(pkey(end)-new Date())/864e5<60;return `<div class="rw tlRow" data-t="${esc(r.id)}"><span><b>${esc(r.t)}</b> <span class="muted" style="font-size:14px">· sees "${esc(r.nm)}" · ${z.gone?'link not found on the server':esc(seen(z.seen))} · ends ${esc(dt(end))}${r.pin?' · PIN on':''}${z.err?' · '+esc(z.err):''}</span></span>
+     <span class="row" style="flex:none">${soon?`<button class="ghost" data-a="tlRenew" data-t="${esc(r.id)}">Renew</button>`:''}<button class="ghost" data-a="tlNew" data-t="${esc(r.id)}">New link</button><button class="hot" data-a="tlStop" data-t="${esc(r.id)}">Stop sharing</button></span></div>`}).join('')||'<p class="muted" style="margin:4px 0">No teachers yet.</p>'}
+   <form id="tlF" class="add" style="margin-top:8px"><div class="row"><input id="tlT" maxlength="40" required placeholder="Teacher, e.g. Ms. R, math" aria-label="Teacher's name for you"><input id="tlN" maxlength="30" required value="${esc(kname(curKid()))}" aria-label="Name the teacher sees"></div>
+    <label class="chk"><input type="checkbox" id="tlP"> Also ask for a 4-digit teacher PIN that you give in person</label>
+    <button class="go">Add a teacher</button></form></div>`}
 function vRcKid(){const k=cid();if(!rcOn(k))return'';const c=rcfg(k),rows=rcDays().map(key=>({key,d:S.days[key]})).filter(r=>r.key===today()||c.goals.some(g=>rcMark(r.d,k,g.id))),
   wk=rows.flatMap(r=>c.goals.map(g=>rcMark(r.d,k,g.id)).filter(Boolean)),yes=wk.filter(e=>e.m==='y').length,pts=wk.filter(e=>e.m==='y').reduce((a,e)=>a+(e.pts||0),0);
-  const cell=e=>e?.m==='y'?'<b class="plus">Yes</b>':e?.m==='n'?'<span class="muted">Not yet</span>':'<span class="muted">–</span>';
-  return `<div class="card rcKid"><h2 style="font-size:26px">School report card</h2><p class="muted" style="margin:4px 0 8px">${wk.length?`Goals met in the last week: ${yes} of ${wk.length} marked · +${pts} points`:'A parent marks these after school.'}</p>
-   ${rows.map(r=>{const n=rcNote(r.d,k);return `<p style="margin:8px 0 2px;font-weight:800">${r.key===today()?'Today':pkey(r.key).toLocaleDateString(undefined,{weekday:'long'})}</p>${c.goals.map(g=>`<div class="rw"><span>${esc(g.t)}</span><span style="flex:none">${cell(rcMark(r.d,k,g.id))}</span></div>`).join('')}${n?`<p class="muted" style="margin:2px 0">Note from school: ${esc(n.label)}</p>`:''}`}).join('')}</div>`}
+  const cell=e=>Array.isArray(e?.sh)&&e.sh[1]>1?`<b class="${e.sh[0]?'plus':'muted'}">${e.sh[0]} of ${e.sh[1]} Yes</b>`:e?.m==='y'?'<b class="plus">Yes</b>':e?.m==='n'?'<span class="muted">Not yet</span>':'<span class="muted">–</span>';
+  return `<div class="card rcKid"><h2 style="font-size:26px">School report card</h2><p class="muted" style="margin:4px 0 8px">${wk.length?`Goals met in the last week: ${yes} of ${wk.length} marked · +${pts} points${rcBy(k)==='parent'?'':'. Your teachers mark these at school.'}`:(rcBy(k)==='parent'?'A parent marks these after school.':'Your teachers mark these at school.')}</p>
+   ${rows.map(r=>{const n=rcNote(r.d,k);return `<p style="margin:8px 0 2px;font-weight:800">${r.key===today()?'Today':pkey(r.key).toLocaleDateString(undefined,{weekday:'long'})}</p>${c.goals.map(g=>`<div class="rw"><span>${esc(g.t)}</span><span style="flex:none">${cell(rcMark(r.d,k,g.id))}</span></div>`).join('')}${n?`<p class="muted" style="margin:2px 0">Note from school: ${esc(n.label)}</p>`:''}${rcTNotes(r.d,k,true).map(e=>`<p class="muted" style="margin:2px 0">Note from ${esc(tlName(e.by))}: ${esc(e.label)}</p>`).join('')}`}).join('')}</div>`}
 
 function vKidsAll(d){const t=new Date(),wk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-7));
   return `<div class="card"><h2 style="font-size:24px">All kids today</h2>${kids().map(k=>{const g=st(k.id).goal,e=earned(d,k.id),L=level(totals(k.id).xp),sc=Object.values(S.days).filter(x=>x.key<=today()&&x.key>=ckLo()).flatMap(x=>x.quests||[]).filter(q=>kidOf(q)===k.id).flatMap(q=>q.sprints||[]).filter(x=>!x.checked).length,
@@ -3013,10 +3102,14 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
   if(f.classList?.contains('rcNF')){if(!parent)return;const k=kids().find(x=>x.id===f.dataset.k)?.id;if(!k||!rcOn(k))return;const inp=f.querySelector('input'),v=inp.value.trim().slice(0,120);
     use('rc');pend=false;clearDrafts(f);document.activeElement.blur?.();const d=dayOf(rcDay()),old=rcNote(d,k);if((old?.label||'')===v)return;rcRetire(d,old);
     if(v)d.events.push({id:uid(),at:Date.now(),kind:'rcn',label:v,pts:0,qid:null,kid:k});saveDay(d);toast(v?'Note saved.':'Note removed.');return}
+  if(f.id==='tlF'){if(!parent)return;const t=$('#tlT').value.trim().slice(0,40),nm=$('#tlN').value.trim().slice(0,30),wp=$('#tlP').checked;if(!t||!nm)return;
+    if(!navigator.onLine)return toast('Connect to the internet to add a teacher.');if(tlLive(cid()).length>=8)return toast('Up to 8 teachers for each kid.');
+    use('tladd');pend=false;clearDrafts(f);document.activeElement.blur?.();toast('Making a private link…');
+    tlMake(cid(),t,nm,wp).then(({r,code,pin})=>tlShow(r,code,pin)).catch(e=>toast('The link could not be made: '+String(e?.message||e).slice(0,80)));return}
   if(f.id==='rcF'){if(!parent)return;const lk=liveKids(),s0=S.settings||{},me=cid(),old=(lk.length>1?(lk.find(x=>x.id===me)?.rc??(me===lk[0].id?s0.rc:undefined)):s0.rc)||{},og=Array.isArray(old.goals)?old.goals:[];
     const goals=[0,1,2].map(i=>{const t=$('#rcT'+i).value.trim().slice(0,60),p=Math.max(0,Math.min(10,Math.round(Number($('#rcP'+i).value))||0));return t?{id:og[i]?.id||('g'+uid()),t,p}:null}).filter(Boolean);
     const on=$('#rcOn').checked;if(on&&!goals.length)return toast('Add at least one goal to turn on the report card.');
-    use('rcset');pend=false;clearDrafts(f);document.activeElement.blur?.();const rc={on,goals};
+    use('rcset');pend=false;clearDrafts(f);document.activeElement.blur?.();const by=RCBY.some(x=>x[0]===$('#rcBy')?.value)?$('#rcBy').value:'parent',rc={on,goals,by};
     if(lk.length>1){saveKids(lk.map(k=>k.id===me?{...k,rc,updatedAt:stamp(k.updatedAt)}:k));toast(on?`School check-in on for ${kname(curKid())}.`:`School check-in saved (off) for ${kname(curKid())}.`)}
     else{saveSettings({...s0,rc});toast(on?'School check-in is on.':'School check-in saved (off).')}return}
   if(f.id==='hhF'){if(!parent)return;const num=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.round(Number(v));return Number.isFinite(x)?Math.min(hi,Math.max(lo,x)):null};
@@ -3092,7 +3185,7 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(a==='delr')delReward(b.dataset.r);
   if(a==='delKid'){const k=kids().find(x=>x.id===b.dataset.k);if(!k||kids().length<2)return;
     if(!(await ask('Remove '+kname(k),`Enter the PIN to remove ${kname(k)}. Their quests and points are hidden, not erased, and stay in backups.`)))return toast('Not removed.');
-    use('kids');let base=kidList().filter(x=>x.id!==k.id);const left=liveKids().filter(x=>x.id!==k.id);
+    use('kids');for(const r of tlLive(k.id))tlStop(r);let base=kidList().filter(x=>x.id!==k.id);const left=liveKids().filter(x=>x.id!==k.id);
     if(left.length===1){const o=left[0],s0={...(S.settings||{})},e=st(o.id),rc=o.rc??(o.id===liveKids()[0].id?s0.rc:undefined); // one kid left: that kid's own choices become the family settings
       const own={...Object.fromEntries(KSET.map(f=>[f,e[f]])),alarm:e.alarm,tools:tcfg(o.id),hide:hidden(o.id),hh:hhMode(o.id),pts:{...(s0.pts||{}),...(o.pts||{})},...(ghOf(o.id).length?{gh:ghOf(o.id)}:{})};delete s0.rc;
       S.settings=stampRec({...s0,...own,...(rc?{rc}:{})},S.settings);
@@ -3115,7 +3208,17 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[d
     const same=od.key===today(),d=same?od:dayOf(today());if(!same)saveDay(od);if(a==='agree')add(d,'check',`${q.subject}: self-check matched`,s.vals.check,q.id,kidOf(q),`chk_${q.id}_${sp.at}`);if(same||a==='agree')commit(d,null,kidOf(q))}
   if(a==='tin'||a==='tno'){const od=dayOf(b.dataset.k),q=od.quests.find(x=>x.id===b.dataset.q);if(!q)return;use('turnin');q.turned=a==='tin'?'yes':'no';
     if(a==='tin'&&b.dataset.k!==today()){saveDay(od);const d=dayOf(today());add(d,'turnin',`${q.subject}: turned in`,s.vals.turnin,q.id,kidOf(q),'tin_'+q.id);commit(d,'Turned in. Points added.',kidOf(q))}else saveDay(od)}
+  if(a==='tlStop'||a==='tlNew'||a==='tlRenew'){if(!parent)return;const r=tlLive().find(x=>x.id===b.dataset.t);if(!r)return;
+    if(a==='tlStop'){if(!(await confirmIt('Stop sharing with '+r.t+'?','The link stops working right away. Marks already sent stay on the report card.')))return;use('tlstop');tlStop(r);return toast('Stopped. That link no longer works.')}
+    if(!navigator.onLine)return toast('Connect to the internet first.');
+    if(a==='tlRenew'){use('tlrenew');const cur=(TLS[r.id]?.ends||r.ends||tlEnds()),ends=(Number(cur.slice(0,4))+1)+'-07-01';
+      try{if(!(await rpc('hwq_link_edit',{p_lid:r.lid,p_owner:r.o,p_new_owner:null,p_pin_hash:null,p_ends:ends})))throw new Error('not found');saveTl((S.tl||[]).map(x=>x.id===r.id?{...x,ends,u:stamp(x.u)}:x));toast('Renewed until July 1, '+(ends.slice(0,4))+'.')}catch(e){toast('Could not renew: '+String(e?.message||e).slice(0,80))}return}
+    if(!(await confirmIt('Make a new link for '+r.t+'?','The old link stops working. You give the teacher the new one. Their marks so far stay.')))return;use('tlnew');
+    try{const nw=await tlMake(r.kid,r.t,r.nm,r.pin);tlStop(r);tlShow(nw.r,nw.code,nw.pin)}catch(e){toast('The link could not be made: '+String(e?.message||e).slice(0,80))}return}
   if(a==='rc'){if(!parent)return;const k=kids().find(x=>x.id===b.dataset.k)?.id,m=b.dataset.m;if(!k||!['y','n'].includes(m))return;const goal=rcfg(k).goals.find(x=>x.id===b.dataset.g);if(!rcOn(k)||!goal)return;
+    if(rcBy(k)==='teacher')return;
+    if(rcBy(k)==='either'){use('rc');const d=dayOf(rcDay()),id=`rcm_p_${k}_${goal.id}_${d.key}`,ex=d.events.find(x=>x.id===id),clr=ex?.m===m;d.events=d.events.filter(x=>x.id!==id);
+      d.events.push({id,at:stamp(ex?.at),kind:'rcm',label:'School: '+goal.t,pts:0,qid:null,kid:k,g:goal.id,by:'p',...(clr?{}:{m})});rcPay(d,k,goal);commit(d,clr?'Mark cleared.':'Marked. The goal pays by the share of Yes marks.',k);return}
     use('rc');const d=dayOf(rcDay()),old=rcMark(d,k,goal.id),id=`rc_${k}_${goal.id}_${d.key}`,was=d.events.find(x=>x.id===id),at=stamp(was?.at,old?.at); // one id per kid, goal and day, so two devices can't both pay; the newest mark wins
     if(old&&old.id!==id)rcRetire(d,old);d.events=d.events.filter(x=>x.id!==id);
     if(old&&old.m===m){d.events.push({id,at,kind:'rc',label:'School: '+goal.t,pts:0,qid:null,kid:k,g:goal.id});saveDay(d);toast('Mark cleared.');return}
@@ -3167,9 +3270,10 @@ function tDayOf(d,k){if(!isO(d)){TD.n++;return null}d.key=k;d.quests=tList(d.que
 function tDays(x){const o={};for(const [k,d] of Object.entries(isO(x)?x:{})){const v=/^\d{4}-\d\d-\d\d$/.test(k)?tDayOf(d,k):(TD.n++,null);if(v)o[k]=v}return o}
 const tDecks=x=>tList(x,d=>{if(!tId(d.id))return false;tStr(d,'name','kid','by','kind');tNum(d,'c',0,TMAX);tTime(d,'u');
   d.cards=tList(d.cards,c=>{if(!tId(c.id))return false;tStr(c,'f','b');tNum(c,'c',0,TMAX);tTime(c,'u');if(c.r!==undefined&&!isO(c.r))delete c.r;if(c.r){tNum(c.r,'box',0,5);tNum(c.r,'n',0,1e6);tTime(c.r,'at');tStr(c.r,'due','mday')}})});
+const tTl=x=>tList(x,r=>{if(!tId(r.id)||typeof r.lid!=='string'||!/^[0-9a-f-]{36}$/.test(r.lid)||typeof r.k!=='string'||typeof r.o!=='string')return false;tStr(r,'kid','t','nm','ends','ow');tTime(r,'c','u');r.pin=!!r.pin});
 const tEf=x=>tList(x,r=>{if(!tId(r.id))return false;tStr(r,'kid','who','band','form','flag');tTime(r,'at','u');if(!isO(r.a))r.a={};for(const f of Object.keys(r.a))tNum(r.a,f,-1,3);for(const f of ['fu','pick'])if(r[f]!==undefined)r[f]=Array.isArray(r[f])?tStrs(r[f]):[]});
 function tidy(x){TD.n=0;x=isO(x)?x:{};const settings=tSettings(x.settings);
-  return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef),notes:tNotes(x.notes)}}
+  return{settings,rewards:tRewards(x.rewards),days:tDays(x.days),gone:Array.isArray(x.gone)?tStrs(x.gone):[],usage:mu(isO(x.usage)?x.usage:{},{},uEp(settings)),kids:tKids(x.kids),decks:tDecks(x.decks),ef:tEf(x.ef),notes:tNotes(x.notes),tl:tTl(x.tl)}}
 /* the data a restore replaced, kept on this device for one Undo */
 let UNDO=null;
 function pick(title,msg,opts){if($('#askDlg').open)return Promise.resolve('');return new Promise(res=>{const dl=$('#askDlg');$('#askT').textContent=title;$('#askM').textContent=msg;
@@ -3246,7 +3350,7 @@ async function rpcGo(fn,args,signal){const r=await fetch(`${SB_URL}/rest/v1/rpc/
   const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}throw new Error(m||('HTTP '+r.status))}return t?JSON.parse(t):null}
 async function pull(K){const rows=await rpc('hwq_get',{p_fid:K.fid,p_token:K.token});if(!rows||!rows.length)return null;SYS.size=rows[0].blob.length;return{data:tidy(await open_(K.key,rows[0].blob)),version:rows[0].version}}
 async function push(K,data,v){const p_blob=await seal(K.key,data);SYS.size=p_blob.length;return rpc('hwq_put',{p_fid:K.fid,p_token:K.token,p_blob,p_version:v})}
-const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,notes:S.notes});
+const snap=()=>({settings:S.settings,rewards:S.rewards,days:S.days,gone:S.gone,usage:S.usage,kids:S.kids,decks:S.decks,ef:S.ef,notes:S.notes,tl:S.tl});
 function stable(o){if(Array.isArray(o))return'['+o.map(stable).join(',')+']';if(o&&typeof o==='object')return'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(o[k])).join(',')+'}';return JSON.stringify(o??null)}
 /* steps: the later tick or untick wins, step by step (u = when it changed) */
 function msteps(a,b){if(!Array.isArray(a)||!Array.isArray(b))return Array.isArray(a)?a:Array.isArray(b)?b:undefined;
@@ -3280,7 +3384,8 @@ function merge(a,b){
   const km=new Map();for(const k of [...(a.kids||[]),...(b.kids||[]),...(a.settings?.kids||[]),...(b.settings?.kids||[])]){if(!k||!k.id||G.has(k.id))continue;const o=km.get(k.id);km.set(k.id,o?mergeRec(o,k):k)}
   const dm=new Map();for(const d of [...(a.decks||[]),...(b.decks||[])]){if(!d||!d.id||G.has(d.id))continue;const o=dm.get(d.id);dm.set(d.id,o?mdeck(o,d,G):{...d,cards:(d.cards||[]).filter(c=>c&&c.id&&!G.has(c.id))})}
   const fm=new Map();for(const r of [...(a.ef||[]),...(b.ef||[])]){if(!r||!r.id||G.has(r.id))continue;const o=fm.get(r.id);fm.set(r.id,o?newer(o,r,'u'):r)}
-  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1),notes:mNotes(a.notes,b.notes)}}
+  const tm=new Map();for(const r of [...(a.tl||[]),...(b.tl||[])]){if(!r||!r.id||G.has(r.id))continue;const o=tm.get(r.id);tm.set(r.id,o?newer(o,r,'u'):r)}
+  return{settings,rewards:[...rw.values()].sort((p,q)=>p.id<q.id?-1:1),days,gone,usage:mu(a.usage,b.usage,uEp(settings)),kids:[...km.values()].sort((p,q)=>p.id<q.id?-1:1),decks:[...dm.values()].sort((p,q)=>p.id<q.id?-1:1),ef:[...fm.values()].sort((p,q)=>p.id<q.id?-1:1),notes:mNotes(a.notes,b.notes),tl:[...tm.values()].sort((p,q)=>p.id<q.id?-1:1)}}
 /* a parent-settings reset survives any settings merge until it is canceled or finished (its id then sits in resetGone on every device) */
 function mreset(w,sa,sb){const rg=[...new Set([...(sa?.resetGone||[]),...(sb?.resetGone||[])])].sort().slice(-20);
   const rs=[sa?.reset,sb?.reset].filter(r=>r&&r.id&&!rg.includes(r.id)).sort((x,y)=>(y.srv?1:0)-(x.srv?1:0)||x.at-y.at);
@@ -3290,7 +3395,7 @@ function mdeck(a,b,G){const top=(b.u||0)>(a.u||0)||((b.u||0)===(a.u||0)&&String(
   for(const c of [...(a.cards||[]),...(b.cards||[])]){if(!c||!c.id||G.has(c.id))continue;const o=cm.get(c.id);if(!o){cm.set(c.id,c);continue}
     const t=(c.u||0)>(o.u||0)?c:o,r=(c.r?.at||0)>(o.r?.at||0)?c.r:o.r;cm.set(c.id,{...t,...(r?{r}:{})})}
   return{...top,cards:[...cm.values()].sort((p,q)=>(p.c||0)-(q.c||0)||(p.id<q.id?-1:1))}}
-function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;S.ef=mm.ef;S.notes=mm.notes;
+function adopt(m){const cur=snap(),mm=merge(cur,m);if(stable(mm)===stable(merge(cur,cur)))return;S.settings=mm.settings;S.rewards=mm.rewards;S.days=mm.days;S.gone=mm.gone;S.usage=mm.usage;S.kids=mm.kids;S.decks=mm.decks;S.ef=mm.ef;S.notes=mm.notes;S.tl=mm.tl;
   saveAll();render()}
 function syncLine(){const el=$('#sync');if(!el||mode==='loading')return;
   if(!SY){el.textContent='Saved on this device. Turn on family sync in the Parent tab.';return}
@@ -3337,12 +3442,12 @@ async function syncAction(a){
     const idle=async()=>{for(let i=0;SYS.busy&&i<400;i++)await new Promise(r=>setTimeout(r,250))};await idle();SYS.last=0;await sync();await idle();if(SYS.err||!SYS.last||SY?.code!==old)return no();
     SY={code:newCode(),joined:false,old};saveSY();await sync();await idle();
     if(!SY?.joined){SY={code:old,joined:true};saveSY();render();return no()}
-    undoOut();SYS.show=true;render();syncLine();toast(SY.old?'New family code made. The old copy will be deleted when the server answers.':'New family code made. Join your other devices with it, and change the parent PIN.');return}
+    tlRotate();undoOut();SYS.show=true;render();syncLine();toast(SY.old?'New family code made. The old copy will be deleted when the server answers.':'New family code made. Join your other devices with it, and change the parent PIN.');return}
   if(a==='syncNew'){SY={code:newCode(),joined:false};saveSY();SYS.show=true;SYS.err='';await sync();if(SYS.err){toast('Could not reach the sync server: '+SYS.err)}else toast('Family sync is on. Copy the family code for the other devices.');render()}
   if(a==='syncNow'){wkPublish();await sync()}
   if(a==='syncShow'){SYS.show=!SYS.show;render()}
   if(a==='syncCopy'){try{await navigator.clipboard.writeText(SY.code);toast('Family code copied.')}catch(e){SYS.show=true;render();toast('Copy blocked. Select the code and copy it.')}}
-  if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  if(a==='syncExport'){const blob=new Blob([JSON.stringify({v:1,exported:new Date().toISOString(),...snap(),settings:noPin(S.settings),tl:(S.tl||[]).map(({k,o,ow,...r})=>r)},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='homework-quest-family-data.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
   if(a==='syncLeave'){SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('This device stopped syncing. Its data stays here.')}
   if(a==='syncWipe'){if(!(await ask('Delete from server','Enter the PIN to permanently delete this family\'s data from the sync server. Data on each device stays.')))return toast('Not deleted.');
     try{const K=await keys(SY);await rpc('hwq_delete',{p_fid:K.fid,p_token:K.token});SY=null;saveSY();undoOut();SYS.last=0;SYS.err='';render();syncLine();toast('Deleted from the server. Other devices will show a sync problem until they stop syncing.')}catch(e){toast('Could not delete: '+syErr(e))}}
@@ -3352,7 +3457,7 @@ async function joinFamily(code){const p=parseCode(code);if(!p)return toast('That
   catch(e){toast('Could not join: '+syErr(e))}}
 addEventListener('pagehide',saveAll);addEventListener('online',()=>schedSync(300));addEventListener('offline',syncLine);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hidAt&&Date.now()-hidAt>=10*60000)bump('opens');hidAt=0;schedSync(300);clockCheck()}else{hidAt=Date.now();saveAll()}});
-setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();if(!realNow())netTime();clockCheck()}syncLine()},60000);
+setInterval(()=>{if(document.visibilityState==='visible'){bump('mins');sync();tlTick();if(!realNow())netTime();clockCheck()}syncLine()},60000);
 
 /* ---------- app tour ----------
    Try-it tours for students and parents, each in 3 short parts that can be stopped or replayed one at a time.
