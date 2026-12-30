@@ -31,10 +31,12 @@ const isPrime=n=>n>1&&factors(n).length===2;
 function sqfree(n){let o=1,r=n;for(let k=2;k*k<=r;k++)while(r%(k*k)===0){o*=k;r/=k*k}return[o,r]}  // n = o^2 * r
 
 /* ---------- reading what the student typed ---------- */
-function norm(s){return String(s??'').replace(/[−‒–—]/g,'-').replace(/[×·⋅]/g,'*').replace(/÷/g,'/')
-  .replace(/²/g,'^2').replace(/³/g,'^3').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/\s+/g,' ').trim()}
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function norm(s){return String(s??'').replace(/[−‒–—]/g,'-').replace(/[×·⋅]/g,'*').replace(/[÷⁄∕]/g,'/').replace(/°/g,' ')
+  .replace(/⁻?[⁰¹²³⁴-⁹]+/g,x=>'^'+[...x].map(c=>c==='⁻'?'-':SUPS.indexOf(c)).join('')).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/\s+/g,' ').trim()}
 /* a plain number: 12, -3.5, 3/4, 1 1/2, 25%, $4.50, 1,250, "x = 5", "12 miles" */
-function parseNum(raw){let s=norm(raw).replace(/^[a-z]\s*=\s*/i,'').replace(/^\$\s*/,'').replace(/\s*\$$/,'');
+function parseNum(raw){let s=norm(raw).replace(/^[a-z]\s*=\s*/i,'').replace(/^(-?)\s*\$\s*/,'$1').replace(/\s*\$$/,'')
+  .replace(/\s*\b(?:mm|cm|dm|km|m|in|ft|yd|mi|inches|feet|yards|miles|meters|metres|units?)\.?\s*\^[23]$/i,'').replace(/(\d)(?:mm|cm|dm|km|m|in|ft|yd|mi|inches|feet|yards|miles|meters|metres|units?)\.?\s*\^[23]$/i,'$1');
   s=s.replace(/^(-?\s*\$?\s*[\d.,\/ ]+?)\s*[a-z][a-z .]*$/i,'$1').trim();   // drop a trailing unit word
   let pct=false;if(/%$/.test(s)){pct=true;s=s.slice(0,-1).trim()}
   s=s.replace(/^\$/,'').replace(/(\d),(?=\d{3}(\D|$))/g,'$1').replace(/^-\s+/,'-');
@@ -89,7 +91,7 @@ function sqrtArgs(n,out=[]){if(n[0]==='sqrt')out.push(n[1]);for(const x of n.sli
 
 /* ---------- checking an answer against a problem's answer spec ----------
    kinds: num, choice, expr (form: factored|expanded|terms|mono|radical), pair, set, ineq, rem, sci, line */
-function parseVals(raw){const s=norm(raw).toLowerCase().replace(/\band\b|\bor\b|;/g,',').replace(/(^|,)\s*[a-z]\s*=\s*/g,'$1');
+function parseVals(raw){const s=norm(raw).toLowerCase().replace(/^(?:[a-z]\s*=\s*)?\{([^{}]*)\}$/,'$1').replace(/\band\b|\bor\b|;/g,',').replace(/(^|,)\s*[a-z]\s*=\s*/g,'$1');
   return s.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const p=parseNum(x);if(p)return p;try{const a=parseExpr(x);if(varsOf(a).size)return null;const v=evalAst(a,{});return Number.isFinite(v)?{v}:null}catch(e){return null}})}
 function parseCplx(raw){const s=norm(raw).toLowerCase().replace(/\s/g,'').replace(/^z=/,'');if(!s||/[^0-9.\/i+-]/.test(s))return null;
   const terms=s.match(/[+-]?[^+-]+/g);if(!terms||terms.join('')!==s.replace(/^\+/,'')&&terms.join('')!==s)return null;let re=0,im=0;
@@ -101,7 +103,10 @@ function parsePair(raw){const s=norm(raw).toLowerCase();let m;const xs=s.match(/
   if(xs&&ys){const x=parseNum(xs[1]),y=parseNum(ys[1]);return x&&y?[x.v,y.v]:null}
   if((m=s.replace(/[()\s]/g,'').split(',')).length===2){const x=parseNum(m[0]),y=parseNum(m[1]);return x&&y?[x.v,y.v]:null}return null}
 const OPS={'<':[0,0],'<=':[0,1],'>':[1,0],'>=':[1,1]};
-function parseIneq(raw){const s=norm(raw).toLowerCase().replace(/\s+/g,'').replace(/=</,'<=').replace(/=>/,'>=');let m;
+function parseIneq(raw){const two=norm(raw).toLowerCase().split(/\band\b|&/);
+  if(two.length===2){const [a,b]=two.map(parseIneq),v=t=>(t.match(/[a-z]/)||[])[0];if(!a||!b||v(two[0])!==v(two[1]))return null; // both must hold: x > -2 and x <= 4
+    const lo=a.lo>b.lo||a.lo===b.lo&&!a.loInc?a:b,hi=a.hi<b.hi||a.hi===b.hi&&!a.hiInc?a:b;return lo.lo<hi.hi?{lo:lo.lo,loInc:lo.loInc,hi:hi.hi,hiInc:hi.hiInc}:null}
+  const s=norm(raw).toLowerCase().replace(/\s+/g,'').replace(/=</,'<=').replace(/=>/,'>=');let m;
   const N='(-?\\d*\\.?\\d+(?:/\\d+)?)',O='(<=|>=|<|>)';
   if((m=s.match(new RegExp('^'+N+O+'([a-z])'+O+N+'$')))){const a=parseNum(m[1]),b=parseNum(m[5]);if(!a||!b)return null;
     if(m[2][0]==='<'&&m[4][0]==='<')return{lo:a.v,loInc:m[2]==='<=',hi:b.v,hiInc:m[4]==='<='};
@@ -155,7 +160,7 @@ function check(spec,raw){const s=String(raw??'').trim();if(!s)return{ok:false,ms
     if(Number.isFinite(spec.v.lo)!==Number.isFinite(spec.v.hi)&&sameIv(p,flip))return{ok:false,msg:'Right number, but the sign points the wrong way. Did you divide by a negative?'};
     if((close(p.lo,spec.v.lo)||p.lo===spec.v.lo)&&(close(p.hi,spec.v.hi)||p.hi===spec.v.hi))return{ok:false,msg:'Check < versus ≤ (is the end point included?).'};
     return{ok:false,msg:'Not quite. Check each step, and test a number in the original.'}}
-  case'rem':{const m=norm(s).toLowerCase().match(/^(\d+)\s*(?:r|rem|remainder)\s*(\d+)$/)||norm(s).match(/^(\d+)$/);if(!m)return{ok:false,msg:'Write it like 12 R 3.'};
+  case'rem':{const m=norm(s).toLowerCase().match(/^(\d+)\s*,?\s*(?:r\.?|rem\.?|remainder)\s*(\d+)$/)||norm(s).match(/^(\d+)$/);if(!m)return{ok:false,msg:'Write it like 12 R 3.'};
     const q=+m[1],r=m[2]===undefined?0:+m[2];if(q===spec.q&&r===spec.r)return{ok:true};if(r>=spec.d)return{ok:false,msg:'The remainder must be smaller than the number you divide by.'};
     return{ok:false,msg:q===spec.q?'Quotient is right. Check the remainder.':'Not quite. Check each divide, multiply, subtract step.'}}
   case'sci':{const t=norm(s).toLowerCase().replace(/\s/g,'').replace(/x10/,'*10');const m=t.match(/^(-?\d*\.?\d+)(?:\*10\^\(?(-?\d+)\)?|e(-?\d+))$/);if(!m)return{ok:false,msg:'Write it like 3.2 × 10^5.'};
@@ -264,7 +269,7 @@ function buildIndex(cards){IDX=cards.map(c=>{const f={};const put=(txt,w)=>{for(
   put(c.t,3);(c.aka||[]).forEach(a=>put(a,2.5));(c.ask||[]).forEach(a=>put(a,1.2));(c.see||[]).forEach(a=>put(a,1.5));(c.words||[]).forEach(w=>put(w[0],1.5));
   (c.steps||[]).forEach(a=>put(a,.6));(c.methods||[]).forEach(m=>{put(m.n,1.5);m.steps.forEach(a=>put(a,.6))});(c.mistakes||[]).forEach(a=>put(a,.4));put(M.STRANDS[c.s]?.n||'',1);
   return{c,f,keys:Object.keys(f)}});return IDX}
-function search(q,opt={}){const cards=M.CARDS;if(!IDX||IDX.length!==cards.length)buildIndex(cards);
+function search(q,opt={}){q=String(q??'').slice(0,200);const cards=M.CARDS;if(!IDX||IDX.length!==cards.length)buildIndex(cards);
   const qt=words(q).filter(w=>!STOP.has(w));const out=new Map();
   const phrase=words(q).join(' ');
   const rec=recognize(q);rec.forEach((r,i)=>{const c=cards.find(x=>x.id===r.id);if(c)out.set(c.id,{c,score:100-i,why:'Looks like: '+r.why})});

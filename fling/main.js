@@ -15,7 +15,7 @@ const TEST=!HOST&&(!!NS||/^(localhost|127\.0\.0\.1|[\w-]+\.hwquest-test\.pages\.
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 let mine=read(KEEP);if(!mine||typeof mine!=='object'||Array.isArray(mine))mine={};
 let kid='k0';const me=()=>{const m=mine[kid]=mine[kid]&&typeof mine[kid]==='object'?mine[kid]:{};return m},store=()=>{const m=me();m.day=dayKey(Date.now());m.played=Math.round(G.played);try{localStorage.setItem(KEEP,JSON.stringify(mine))}catch(e){}};
-const bestOf=()=>me().best||0;
+const bestOf=()=>kept(mine,kid,Date.now()).best;
 
 /* ---- the homework gate: limits.js decides, this shows it ---- */
 // On test copies only: made-up homework, so every rule can be tried without doing any
