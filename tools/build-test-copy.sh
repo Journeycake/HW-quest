@@ -13,6 +13,7 @@ git archive "$sha" | tar -x -C "$out"
 page "Page not found" "This test copy has no such page." > "$out/404.html"
 # this host answers folder/index.html with a redirect to folder/, which the offline cache can't replay: open the game by its folder
 sed -i "s#'fling/index.html?v=#'fling/?v=#" "$out/index.html"
+sed -i "s#'dolphin/index.html?v=#'dolphin/?v=#" "$out/index.html"
 name=$(printf '%s' "$branch" | tr -cd 'A-Za-z0-9/_.-' | cut -c1-60)
 sed -i 's/"name": *"[^"]*"/"name": "HW-quest test copy"/; s/"short_name": *"[^"]*"/"short_name": "HW test"/' "$out/manifest.webmanifest"
 sed -i 's|<title>[^<]*</title>|<title>HW-quest test copy</title>|; s|name="apple-mobile-web-app-title" content="[^"]*"|name="apple-mobile-web-app-title" content="HW test"|' "$out/index.html"
