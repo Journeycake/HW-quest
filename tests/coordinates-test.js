@@ -75,6 +75,25 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
  const tp=await info(A);check('tapping shows the place and its coordinates',/France/.test(tp)&&/You tapped/.test(tp)&&/46\.\d° N, 2\.\d° E/.test(tp),tp);
  check('a far-out tap says it is only right to miles',/right to about \d+ miles\. Zoom in/.test(tp),tp);
  for(let i=0;i<60;i++)await A.click('[data-gbx=in]');check('with a pin, + zooms to where a dot is under a foot',await G(A,()=>20902231/__geo.gbProj().scale()<1));
+ /* pinch: real touch-like moves. The pin must stay between the fingers' path without jumping, and each picture must be quick */
+ const pinch=(p,o)=>G(p,async o=>{const g=__geo.GB,c=document.querySelector('#gbOver'),r=c.getBoundingClientRect(),W=c.clientWidth,H=c.clientHeight;const ev=(t,id,x,y)=>(t==='pointerdown'?c:document).dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:r.left+x,clientY:r.top+y,bubbles:true,pointerType:'touch'}));
+   const at=[W*o.at[0],H*o.at[1]],pinAt=()=>g.pin?__geo.gbProj()([g.pin.lon,g.pin.lat]):null,mark=__geo.gbProj().invert(at),p0=pinAt(),k0=g.k;let drift=0,jump=0,last=k0;
+   ev('pointerdown',11,at[0]-o.a,at[1]);ev('pointerdown',12,at[0]+o.a,at[1]);
+   for(let i=1;i<=30;i++){const d=o.a+(o.b-o.a)*i/30;ev('pointermove',11,at[0]-d,at[1]);ev('pointermove',12,at[0]+d,at[1]);const q=g.pin?pinAt():__geo.gbProj()(mark),w=g.pin?p0:at;drift=Math.max(drift,Math.hypot(q[0]-w[0],q[1]-w[1]));jump=Math.max(jump,Math.abs(Math.log(g.k/last)));last=g.k;await new Promise(requestAnimationFrame)}
+   const end=[g.k,...g.rot,g.tx,g.ty];ev('pointerup',11,at[0]-o.b,at[1]);ev('pointermove',12,at[0]+o.b+5,at[1]+4);const same=JSON.stringify(end)===JSON.stringify([g.k,...g.rot,g.tx,g.ty]);ev('pointerup',12,at[0]+o.b+5,at[1]+4);
+   return {drift,jump,ratio:g.k/k0,same,pin:g.pin&&g.pin.typed}},o);
+ for(const flat of [false,true]){const nm=flat?'flat map':'globe';if(flat){await A.click('[data-gbx=flat]');await w(A,200)}
+  await go(A,'38.8895','N','77.0353','W');await A.evaluate(()=>{const g=__geo.GB,c=document.querySelector('#gbOver');g.k=3;__geo.gbSeePin();if(g.flat){g.tx+=c.clientWidth*.2}else g.rot=[g.rot[0]+12,g.rot[1]-6]});
+  let z=await pinch(A,{at:[.4,.6],a:30,b:150});check(`${nm}: pinching keeps the pin where it is on the screen`,z.drift<1&&Math.abs(z.ratio-5)<.05,z);
+  check(`${nm}: zoom follows the fingers evenly`,z.jump<.2,z);check(`${nm}: lifting one finger first doesn't jerk the map, and a pinch isn't a tap`,z.same&&z.pin===true,z);
+  z=await pinch(A,{at:[.4,.6],a:150,b:30});check(`${nm}: pinching back out keeps it there too`,z.drift<1&&Math.abs(z.ratio-.2)<.01,z);
+  await A.click('[data-coo=z][data-f="500"]');z=await pinch(A,{at:[.7,.3],a:30,b:150});check(`${nm}: the same close in`,z.drift<1&&Math.abs(z.ratio-5)<.05,z);
+  await A.click('[data-coo=x]');await G(A,()=>{const g=__geo.GB;g.k=3;g.tx=g.ty=0;g.rot=[-10,-25]});z=await pinch(A,{at:[.6,.4],a:40,b:160});check(`${nm}: with no pin, the spot between the fingers stays between them`,z.drift<1.5&&Math.abs(z.ratio-4)<.05,z);
+  await w(A,400);check(`${nm}: the full picture comes back when the fingers rest`,await G(A,()=>__geo.GB.busy===false))}
+ await A.click('[data-gbx=flat]');await w(A,200);
+ await G(A,()=>{const s=document.querySelector('#gbSlider');s.value=String(__geo.gT(1720));s.dispatchEvent(new Event('input',{bubbles:true}))});await w(A,1200);check('the 1715 map is loaded for the next check',await G(A,()=>!!__geo.GB.data[1715]));
+ check('simpler moving outlines never cover the globe',await G(A,()=>Object.values(__geo.GB.data).every(fs=>fs.every(f=>[0,1,2,3,4].every(l=>__geo.gbLod(f,l).every(q=>d3.geoArea({type:'Polygon',coordinates:q.c})<2*Math.PI))))));
+ await A.click('[data-gbera="9999"]');await w(A,600);
  /* the search box */
  await A.fill('[data-gs=q]','29.979, 31.134');await w(A,300);check('coordinates in the search box offer a Go to button',/Go to 29.979° N, 31.134° E/.test(await A.textContent('.gSearch')),await A.textContent('.gSearch'));
  await A.click('[data-gt=gword]');await w(A);await A.click('[data-coo=q]');await w(A,900);check('it opens the globe at that spot from another section',/Egypt/.test(await info(A))&&await G(A,()=>__geo.GB.pin.lat===29.979),await info(A));

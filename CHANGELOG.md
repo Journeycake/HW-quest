@@ -6,7 +6,8 @@
 - With a pin, the map zooms in to a few feet, with latitude and longitude lines and a scale bar.
 - The panel says how exact the pin is (from the digits typed) and how far off the map drawing can be, and warns within 3 miles of a coast or border. Measurements: docs/coordinates.md.
 - The pin stays when the year changes, so a spot can be followed through time. On phones the globe now sits above its panel.
-- Tests: tests/coordinates-test.js. SW cache hq-v73.
+- Smoother pinch zoom on the globe and flat map: the pin stays put on the screen while zooming (with no pin, the spot between the fingers does), two fingers can also move the map, and lifting one finger first no longer jerks it. While the map moves it draws simpler outlines and only what is in view, then the full picture when it rests.
+- Tests: tests/coordinates-test.js. SW cache hq-v74.
 
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
