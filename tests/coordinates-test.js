@@ -90,6 +90,23 @@ const BASE={settings:{name:'Alex',updatedAt:1},rewards:[],gone:[],usage:{},days:
   await A.click('[data-coo=z][data-f="500"]');z=await pinch(A,{at:[.7,.3],a:30,b:150});check(`${nm}: the same close in`,z.drift<1&&Math.abs(z.ratio-5)<.05,z);
   await A.click('[data-coo=x]');await G(A,()=>{const g=__geo.GB;g.k=3;g.tx=g.ty=0;g.rot=[-10,-25]});z=await pinch(A,{at:[.6,.4],a:40,b:160});check(`${nm}: with no pin, the spot between the fingers stays between them`,z.drift<1.5&&Math.abs(z.ratio-4)<.05,z);
   await w(A,400);check(`${nm}: the full picture comes back when the fingers rest`,await G(A,()=>__geo.GB.busy===false))}
+ /* a Mac: mouse, trackpad and Safari's gesture events (made by hand here, since Chrome has none) */
+ const M=await b.newContext({viewport:{width:1440,height:900}});await M.route('https://**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));await M.addInitScript(sd=>{Object.defineProperty(navigator,'standalone',{get:()=>true});if(!localStorage.getItem('hq1'))localStorage.setItem('hq1',JSON.stringify(sd))},BASE);const m=await M.newPage();m.errs=[];m.on('pageerror',e=>m.errs.push(e.message));pages.push(m);await m.goto(`http://localhost:${PORT}/`);await w(m,800);await geo(m);
+ await m.evaluate(()=>document.querySelector('.gbBoard').scrollIntoView({block:'center'}));const mb=await m.$eval('#gbOver',e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}}),mx=mb.x+mb.w*.4,my=mb.y+mb.h*.45;
+ const S=()=>m.evaluate(()=>{const g=__geo.GB,q=g.pin&&__geo.gbProj()([g.pin.lon,g.pin.lat]);return {k:g.k,v:JSON.stringify([g.k,g.rot,g.tx,g.ty]),pin:g.pin&&[g.pin.lat,g.pin.lon].join(),q,y:Math.round(scrollY),n:__geo.GBG.pts.size}});
+ await m.mouse.move(mx,my);const y0=await S();for(let i=0;i<5;i++){await m.mouse.wheel(0,30);await w(m,30)}await w(m,400);const y1=await S();check('Mac: scrolling down over the whole world moves the page, not the map',y1.k===1&&y1.y>y0.y,[y0,y1]);
+ await m.evaluate(y=>scrollTo(0,y),y0.y);await w(m,300);
+ for(const flat of [false,true]){const nm=`Mac, ${flat?'flat map':'globe'}`;if(flat)await m.click('[data-gbx=flat]');await m.evaluate(y=>scrollTo(0,y),y0.y);await w(m,250);
+  await m.mouse.move(mx,my);await m.mouse.wheel(0,-120);await w(m,500);let z=await S();check(`${nm}: one mouse wheel click zooms a little`,z.k>1.1&&z.k<1.4,z);
+  const k0=z.k;for(let i=0;i<40;i++){await m.mouse.wheel(0,-6);await w(m,8)}await w(m,500);z=await S();check(`${nm}: a trackpad swipe zooms evenly, not wildly`,z.k/k0>1.3&&z.k/k0<2.2,[k0,z]);
+  await m.mouse.click(mx,my);await w(m,400);const p0=await S();check(`${nm}: a click drops a pin`,!!p0.pin,p0);
+  await m.keyboard.down('Control');for(let i=0;i<20;i++){await m.mouse.wheel(0,-5);await w(m,10)}await m.keyboard.up('Control');await w(m,300);let p1=await S();check(`${nm}: Chrome's trackpad pinch zooms and holds the pin`,p1.k/p0.k>2&&Math.hypot(p1.q[0]-p0.q[0],p1.q[1]-p0.q[1])<1,[p0,p1]);
+  const pd=await m.evaluate(async([x,y])=>{const c=document.querySelector('#gbOver'),ev=(t,s)=>{const e=new Event(t,{bubbles:true,cancelable:true});Object.assign(e,{scale:s,clientX:x,clientY:y});c.dispatchEvent(e);return e.defaultPrevented};const a=ev('gesturestart',1);for(let i=1;i<=20;i++){ev('gesturechange',1+i/20);await new Promise(requestAnimationFrame)}ev('gestureend',2);return a},[mx,my]);const p2=await S();
+  check(`${nm}: Safari's trackpad pinch zooms and holds the pin`,pd&&Math.abs(p2.k/p1.k-2)<.01&&Math.hypot(p2.q[0]-p1.q[0],p2.q[1]-p1.q[1])<1,[p1,p2]);
+  await m.mouse.move(mx,my);await m.mouse.down();await m.mouse.move(mx+60,my+20,{steps:4});const d1=await S();await m.mouse.move(5,890,{steps:3});await m.mouse.up();const d2=await S();await m.mouse.move(mx,my,{steps:4});const d3=await S();
+  check(`${nm}: dragging moves the map and it lets go outside the map`,d1.v!==p2.v&&d2.v===d3.v&&!d3.n&&d3.pin===p0.pin,[d1,d2,d3]);
+  await m.mouse.click(mx,my,{button:'right'});await m.mouse.move(mx+80,my+40,{steps:3});const d4=await S();check(`${nm}: a right-click doesn't grab the map or move the pin`,d4.v===d3.v&&d4.pin===d3.pin,[d3,d4]);
+  await m.click('[data-coo=x]');await m.click('[data-gbx=reset]');await w(m,300)}
  await A.click('[data-gbx=flat]');await w(A,200);
  await G(A,()=>{const s=document.querySelector('#gbSlider');s.value=String(__geo.gT(1720));s.dispatchEvent(new Event('input',{bubbles:true}))});await w(A,1200);check('the 1715 map is loaded for the next check',await G(A,()=>!!__geo.GB.data[1715]));
  check('simpler moving outlines never cover the globe',await G(A,()=>Object.values(__geo.GB.data).every(fs=>fs.every(f=>[0,1,2,3,4].every(l=>__geo.gbLod(f,l).every(q=>d3.geoArea({type:'Polygon',coordinates:q.c})<2*Math.PI))))));

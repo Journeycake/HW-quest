@@ -7,7 +7,17 @@
 - The panel says how exact the pin is (from the digits typed) and how far off the map drawing can be, and warns within 3 miles of a coast or border. Measurements: docs/coordinates.md.
 - The pin stays when the year changes, so a spot can be followed through time. On phones the globe now sits above its panel.
 - Smoother pinch zoom on the globe and flat map: the pin stays put on the screen while zooming (with no pin, the spot between the fingers does), two fingers can also move the map, and lifting one finger first no longer jerks it. While the map moves it draws simpler outlines and only what is in view, then the full picture when it rests.
-- Tests: tests/coordinates-test.js. SW cache hq-v74.
+- On a computer: pinching on a Mac trackpad works in Safari too, scrolling zooms evenly instead of racing, scrolling down over the whole-world map moves the page, and letting go of the mouse outside the map (or a right-click) no longer leaves the map stuck to the pointer.
+- Tests: tests/coordinates-test.js. SW cache hq-v78.
+
+## 2026-12-30 (Flip Tide, a dolphin tricks game on the Break tab)
+- A second Break game in `dolphin/`: dive, leap out of the sea, flip and land nose first, in rounds of two minutes. Clean landings with a trick build a chain, up to x5. Hoops give points, fish give speed. Full 3D in one lagoon, with the camera behind him. Steer by tilting the iPad or phone (it asks first, "Set level" and three strengths), with a finger as a stick, or with the arrow keys. Two buttons flip him in the air.
+- New tricks, bought in three steps: barrel roll (Roll button or R), tail spin (T), and corkscrew (Roll and a flip together). Four looks to buy, just for show: Sunset, Orca, Tiger and Galaxy.
+- A shop with nine upgrades, bought in steps: swim speed, leap power, flip speed, trick streak, smooth landing, fish power, fish magnet, golden hoops and streak saver. Both games spend from the same credits.
+- It follows the same homework rules as Far Flung, and both games share one daily playing time. A parent's PIN override opens both.
+- `dolphin/gate.js` holds the homework limits in a form that later Break games can use too.
+- The Break tab shows both games, and the break screen has a button for each.
+- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v74.
 
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.

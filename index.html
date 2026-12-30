@@ -198,7 +198,7 @@ label.chk input{width:22px;min-height:22px;flex:none}
 .gWrap{display:grid;grid-template-columns:minmax(240px,1fr) 2.2fr;gap:12px;align-items:start}@media (max-width:820px){.gWrap{grid-template-columns:1fr}.gBoard{order:-1}}
 .gBoard{position:relative;background:#cfe6f5;border-radius:16px;padding:4px;overflow:hidden}.gMap{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .gbTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;flex-wrap:wrap}.gbYear{font-size:22px}
-.gbBoard{position:relative;width:100%;aspect-ratio:4/3;max-height:72vh;background:#050b18;border-radius:16px;overflow:hidden}.gbBoard canvas{position:absolute;inset:0;width:100%;height:100%}#gbOver{touch-action:none;cursor:grab}
+.gbBoard{position:relative;width:100%;aspect-ratio:4/3;max-height:72vh;background:#050b18;border-radius:16px;overflow:hidden}.gbBoard canvas{position:absolute;inset:0;width:100%;height:100%}.gbBoard,.gBoard{user-select:none;-webkit-user-select:none}#gbOver{touch-action:none;cursor:grab}#gbOver:active{cursor:grabbing}
 .gbWrap{margin-bottom:12px}.gbTime input[type=range]{width:100%;height:44px;accent-color:#ffc83d}.gbTicks{display:flex;justify-content:space-between;font-size:12px;color:#5b6b7a;margin-top:2px}
 .gZoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.gZoom button{width:48px;height:48px;min-height:48px;padding:0;font-size:24px;line-height:1;background:#fff;border:2px solid var(--line);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .cooForm{margin:0 0 12px}.cooRow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.cooRow label{flex:1 1 260px;font-weight:700}.cooIn{display:flex;gap:6px;margin-top:4px}.cooIn input{flex:1 1 auto;min-width:0;width:100%}.cooIn select{flex:0 0 auto;width:auto}
@@ -337,7 +337,7 @@ body.trOn main{padding-bottom:60vh}
 <script src="math/examples.js"></script>
 <script src="math/semantic.js"></script>
 <script src="ef/bank.js"></script>
-<script src="fling/limits.js?v=5"></script><script src="fling/shop.js?v=6"></script>
+<script src="fling/limits.js?v=7"></script><script src="fling/shop.js?v=8"></script>
 
 <script>
 {
@@ -696,7 +696,7 @@ function bump(f,sub){if(mode==='loading'||st().track===false||TR&&f!=='mins'&&f!
   if(sub){const m=u[sub[0]]=u[sub[0]]||{};m[sub[1]]=(m[sub[1]]||0)+1}
   clearTimeout(uT);uT=setTimeout(saveAll,3000)}
 let hidAt=0;
-const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['gpass','Parent lifts game limits'],['gbuy','Buy in the Far Flung shop'],['pack','Packed in bag'],
+const FEATS=[['quest','Add a quest'],['tour','Take the app tour'],['sprint','Start a sprint'],['more','5 more minutes'],['pause','Pause a sprint'],['break','Take a break'],['skip','Skip a break'],['fling','Play Far Flung'],['dolphin','Play Flip Tide'],['gpass','Parent lifts game limits'],['gbuy','Buy in a Break game shop'],['pack','Packed in bag'],
   ['shop','Open the shop'],['trade','Trade for a reward'],['progress','Open progress'],['parent','Unlock parent panel'],['selfcheck','Review self-checks'],['qcheck','Confirm a quest'],['qtake','Take back quest points'],['turnin','Confirm turned in'],['rc','Mark the school report card'],['rcset','Set up the school report card'],
   ['cost','Point cost'],['reward','Add or remove rewards'],['settings','Save settings'],['alarm','Test the alarm'],['sync','Family sync controls'],['backup','Backup or restore'],
   ['math','Open Math help'],['mathguide','Open a math guide'],['mathtry','Solve a practice problem'],['mathsprint','Math guide during a sprint'],['mathstuck','Use "I\'m stuck"'],['mathsmart','Turn on smart search'],['mathword','Tap a math word'],['mathmore','Show another example'],['kid','Switch kid'],['efstart','Start a skills check'],['efdone','Finish a skills check'],['ttool','Turn a support tool on or off'],['tfirst','Pick a tiny first step'],['tphone','Phone away before a sprint'],['tstill','Answer "Still on it?"'],['tguess','Guess how long a quest takes'],['tcalm','Use the calm-down button'],['tcheck','Finish the check-my-work list'],['tstep','Tick a step'],['tbag','Add the weekly bag clean-out'],['efask','Ask a kid for their own check'],['kcstart','Kid starts their own check'],['kcdone','Kid finishes their own check'],['kids','Add or change kids'],
@@ -1000,17 +1000,18 @@ function vQuests(){
 /* ---------- shop ---------- */
 /* ---------- Break tab: the game, open only when fling/limits.js says so ----------
    The game runs in a frame on top of the app, so the break timer underneath keeps going. HQGAME is all it can see of the app. */
-const GAMEV='fling/index.html?v=16',gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}return LIMITS.kept(x,cid(),Date.now())};
+const GAMES={fling:{name:'Far Flung',at:'fling/index.html?v=20'},dolphin:{name:'Flip Tide',at:'dolphin/index.html?v=5'}},gKept=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(LIMITS.spot(location.pathname)+'fling1')||'null')}catch(e){}const m=x&&typeof x==='object'&&Object.prototype.hasOwnProperty.call(x,cid())&&x[cid()]||{};return {...LIMITS.kept(x,cid(),Date.now()),dolphin:typeof m.dolphin==='number'&&m.dolphin>0&&m.dolphin<1e9?Math.round(m.dolphin):0}}; // both games share one playing time
 const brkEnd=()=>T&&T.kind==='break'?T.end:0,gState=()=>LIMITS.status(S,cid(),Date.now(),gKept().played,brkEnd(),realNow());
 const gameOn=()=>!$('#gameBox').hidden;
 function vBreak(){const o=gState(),gs=gameShop(),b=gKept().best,[h,p]=LIMITS.say(o),min=x=>Math.max(1,Math.ceil(x/60000)),l=LIMITS.todo(o);
   const time=o.pass?'A parent lifted the limits for today.':o.until&&o.until-Date.now()<o.left?`Your break has about ${min(o.until-Date.now())} min left.`:`You have ${min(o.left)} min of play left today.`;
-  return `<div class="card brk" id="brkCard" data-k="${gKey2(o)}"><img src="fling/cover.jpg?v=1" alt="A pigeon flying down a long course toward a cannon, a spring and an arch" width="900" height="560"><div><h2 style="font-size:28px">Far Flung</h2>${o.open?`<p>Launch a pigeon as far as you can.</p><p><b>${time}</b></p>`:`<h3 style="font-size:22px;margin:6px 0">${h}</h3><p>${p}</p>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}<p id="gCred"><b>${gs.credits} credit${gs.credits===1?'':'s'}</b> for the game's shop${gs.wait?`. ${gs.wait} finished quest${gs.wait>1?'s are':' is'} waiting for a grown-up to check`:''}.</p>${b?`<p class="muted">Best flight: ${b.toLocaleString('en-US')} ft</p>`:''}${o.open?'<button class="go" data-a="play">Play Far Flung</button>':o.why==='off'?'':'<button class="go" data-a="toQuests">Go to my quests</button>'}<p style="margin:14px 0 0"><button class="ghost" data-a="${o.pass?'unpass':'pass'}" style="font-size:15px">${o.pass?"Parent: put the limits back":"Parent: lift today's limits"}</button></p></div></div>`}
+  return `<div class="card brk" id="brkCard" data-k="${gKey2(o)}"><img src="fling/cover.jpg?v=1" alt="A pigeon flying down a long course toward a cannon, a spring and an arch" width="900" height="560"><div><h2 style="font-size:28px">Far Flung</h2>${o.open?`<p>Launch a pigeon as far as you can.</p><p><b>${time}</b></p>`:`<h3 style="font-size:22px;margin:6px 0">${h}</h3><p>${p}</p>${l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}<p id="gCred"><b>${gs.credits} credit${gs.credits===1?'':'s'}</b> for the shops in both games${gs.wait?`. ${gs.wait} finished quest${gs.wait>1?'s are':' is'} waiting for a grown-up to check`:''}.</p>${b?`<p class="muted">Best flight: ${b.toLocaleString('en-US')} ft</p>`:''}${o.open?'<button class="go" data-a="play">Play Far Flung</button>':o.why==='off'?'':'<button class="go" data-a="toQuests">Go to my quests</button>'}<p style="margin:14px 0 0"><button class="ghost" data-a="${o.pass?'unpass':'pass'}" style="font-size:15px">${o.pass?"Parent: put the limits back":"Parent: lift today's limits"}</button></p></div></div>
+  <div class="card brk" id="dolCard"><img src="dolphin/cover.jpg?v=2" alt="A dolphin leaping out of the sea toward a striped hoop" width="900" height="560"><div><h2 style="font-size:28px">Flip Tide</h2><p>Leap out of the sea, flip and dive back in. A round takes 2 minutes.</p>${gKept().dolphin?`<p class="muted">Best score: ${gKept().dolphin.toLocaleString('en-US')}</p>`:''}${o.open?`<p class="muted">Both games share the same play time.</p><button class="go" data-a="play" data-g="dolphin">Play Flip Tide</button>`:`<p><b>${o.why==='off'?h:'Opens together with Far Flung'}.</b></p>`}</div></div>`}
 /* A parent's override: the Parent PIN lifts every game limit for the kid on screen until midnight (rule 5 in fling/limits.js). It is an event on the day, so it syncs and shows in Today's log. */
 const gPasses=(d,k)=>(d.events||[]).filter(e=>e.kind==='gpass'&&(!k||kidOf(e)===k));
 function gUnpass(d,k){const x=gPasses(d,k);if(x.length){S.gone=[...(S.gone||[]),...x.map(e=>e.id)];d.events=d.events.filter(e=>!x.includes(e))}return x.length}
 async function gamePass(on){if(TR)return false;const k=cid(),n=kids().length>1?` for ${kname(curKid())}`:'';
-  if(!await ask(on?"Lift today's limits":'Put the limits back',on?`The parent PIN opens Far Flung${n} with no limits until midnight, even before homework.`:`The parent PIN turns Far Flung's homework limits back on${n}.`))return false;
+  if(!await ask(on?"Lift today's limits":'Put the limits back',on?`The parent PIN opens the Break games${n} with no limits until midnight, even before homework.`:`The parent PIN turns the homework limits for the Break games back on${n}.`))return false;
   const d=dayOf(today());gUnpass(d,k);
   if(on){add(d,'gpass','A parent lifted the game limits for today',0,null,k);d.events[d.events.length-1].end=LIMITS.passEnd(realNow()||Date.now());use('gpass')}
   saveDay(d);toast(on?`No game limits${n} until midnight.`:'The game limits are back on.');if(gameOn())$('#gameBox iframe')?.contentWindow?.focus();return true}
@@ -1018,8 +1019,8 @@ const gKey2=o=>[o.open,o.why,o.todo.length,o.open?Math.ceil(Math.min(o.left,o.un
 setInterval(()=>{const c=$('#brkCard');if(tab==='break'&&c&&!gameOn()&&c.dataset.k!==gKey2(gState()))render()},3000);
 /* nothing behind the game can be reached, only the PIN box over it. Behind the timer screen, only what opens on top of it */
 function wall(){const g=gameOn(),o=$('#ov').classList.contains('on');for(const e of document.body.children)if(!/SCRIPT|STYLE/.test(e.tagName))e.inert=g?!/^(gameBox|pinDlg|recDlg)$/.test(e.id):o&&e.tagName!=='DIALOG'&&!/^(ov|toast|gameBox)$/.test(e.id)}
-function gameOpen(){if(TR||gameOn())return;if(!gState().open){render();return}
-  use('fling');lockNow();const f=document.createElement('iframe');f.title='Far Flung';f.src=GAMEV;$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;wall();f.onload=()=>f.contentWindow?.focus()}
+function gameOpen(k){const g=Object.hasOwn(GAMES,k)?k:'fling';if(TR||gameOn())return;if(!gState().open){render();return}
+  use(g);lockNow();const f=document.createElement('iframe');f.title=GAMES[g].name;f.allow='accelerometer; gyroscope; magnetometer';f.src=GAMES[g].at;$('#gameBox').setAttribute('aria-label',GAMES[g].name);$('#gameBox').replaceChildren(f);$('#gameBox').hidden=false;wall();f.onload=()=>f.contentWindow?.focus()}
 function gameClose(){const f=$('#gameBox iframe');try{f?.contentWindow?.GAME?.end()}catch(e){}$('#gameBox').replaceChildren();$('#gameBox').hidden=true;wall();lockNow();
   if(!T&&!gState().open)tab='quests';render();($('#ov.on button')||$('#tabs [aria-selected=true]'))?.focus?.({preventScroll:true})}
 /* The game's shop: fling/shop.js works out credits and what is owned from the saved days. A purchase is a 'gbuy' event on the day, so it syncs. */
@@ -2209,6 +2210,15 @@ document.addEventListener('click',e=>{if(mode==='loading')return;
   if(a==='cards'){const pool=gPool(GG.set,'cap');if(pool.length<2)return;const name=GG.set.startsWith('us')?(GG.set==='us-all'?'State capitals':`State capitals: the ${GG.set.slice(3)}`):`Capitals: ${GG.set==='w-all'?'every country':CTN[GG.set.slice(2)]}`;
     const cs=pool.map(p=>({f:`What is the capital of ${p.n}?`,b:p.cap+(p.cn?` (${p.cn})`:'')}));use('gcards');const d=newDeck(name,sKid(),'kid',cs.slice(0,CMAX));saveDeck({...deckOf(d.id),subj:'Geography'});toast(`${Math.min(cs.length,CMAX)} study cards made. Find them in Study.`);return}
 });
+/* ---- mouse and trackpad: right-click and Control-click don't drag; a button let go where the page couldn't see it ends the drag.
+   Zoom per wheel event follows how far it scrolled: a trackpad sends dozens of small ones, a mouse a few big ones. Chrome reports a trackpad pinch as a wheel
+   with ctrlKey; Safari on a Mac sends gesture events instead, which gesZoom handles (on an iPad fingers are already followed, so it stays out of the way) */
+const notLeft=e=>e.pointerType==='mouse'&&(e.button>0||e.ctrlKey),letGo=e=>e.pointerType==='mouse'&&e.isTrusted&&!(e.buttons&1);
+function whLog(e){let d=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?200:1);return e.ctrlKey?-Math.max(-40,Math.min(40,d))*.01:-Math.max(-90,Math.min(90,d))*.002}
+function gesZoom(sel,busy,zoom){let last=0,el=null;
+  document.addEventListener('gesturestart',e=>{el=e.target.closest?.(sel);last=0;if(!el)return;e.preventDefault();if(!busy())last=e.scale||1},{passive:false});
+  document.addEventListener('gesturechange',e=>{if(!el)return;e.preventDefault();if(!last||busy()||!(e.scale>0)){last=0;return}zoom(el,e.scale/last,e);last=e.scale},{passive:false});
+  document.addEventListener('gestureend',e=>{if(!el)return;e.preventDefault();el=null},{passive:false})}
 /* ---- map zoom and pan: pinch or + / − to zoom, drag to move; a drag never counts as a tap ---- */
 const GZ={pts:new Map(),drag:false,start:null};
 const gZoomBtns='<div class="gZoom" role="group" aria-label="Zoom the map"><button data-gz="in" aria-label="Zoom in">+</button><button data-gz="out" aria-label="Zoom out">−</button><button data-gz="reset" aria-label="Show the whole map">⤢</button></div>';
@@ -2222,9 +2232,9 @@ function vbSet(svg,v){const b=svg.dataset.vb0.split(' ').map(Number);let [x,y,w,
 const svgPt=(svg,cx,cy)=>{const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse())};
 function vbZoom(svg,f,cx,cy){const v=vbGet(svg),r=svg.getBoundingClientRect();const p=cx==null?{x:v[0]+v[2]/2,y:v[1]+v[3]/2}:svgPt(svg,cx,cy);
   const w=v[2]/f,h=v[3]/f;vbSet(svg,[p.x-(p.x-v[0])/f,p.y-(p.y-v[1])/f,w,h])}
-document.addEventListener('pointerdown',e=>{const svg=e.target.closest('.gMap');if(!svg)return;GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest('.gMap');if(!svg||notLeft(e))return;GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   GZ.svg=svg;GZ.drag=false;GZ.start={vb:vbGet(svg),pts:new Map([...GZ.pts].map(([k,p])=>[k,{...p}]))}});
-document.addEventListener('pointermove',e=>{if(!GZ.pts.has(e.pointerId)||!GZ.svg)return;GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+document.addEventListener('pointermove',e=>{if(!GZ.pts.has(e.pointerId)||!GZ.svg)return;if(letGo(e))return gzEnd(e);GZ.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const svg=GZ.svg,s=GZ.start,ps=[...GZ.pts.values()],ss=[...s.pts.values()];if(!ss.length)return;
   const r=svg.getBoundingClientRect(),k=s.vb[2]/r.width;
   if(ps.length===1&&ss.length===1){const dx=ps[0].x-ss[0].x,dy=ps[0].y-ss[0].y;if(!GZ.drag&&Math.hypot(dx,dy)<8)return;GZ.drag=true;
@@ -2233,11 +2243,11 @@ document.addEventListener('pointermove',e=>{if(!GZ.pts.has(e.pointerId)||!GZ.svg
     const m0={x:(ss[0].x+ss[1].x)/2,y:(ss[0].y+ss[1].y)/2},m1={x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2};
     const ax=s.vb[0]+(m0.x-r.left)*k,ay=s.vb[1]+(m0.y-r.top)*k,w=s.vb[2]/f,h=s.vb[3]/f;vbSet(svg,[ax-(m1.x-r.left)*k/f,ay-(m1.y-r.top)*k/f,w,h]);e.preventDefault()}},{passive:false});
 const gzEnd=e=>{if(!GZ.pts.has(e.pointerId))return;GZ.pts.delete(e.pointerId);GZ.ly=null;if(GZ.svg)GZ.start={vb:vbGet(GZ.svg),pts:new Map([...GZ.pts].map(([k,p])=>[k,{...p}]))};if(!GZ.pts.size){GZ.svg=null;setTimeout(()=>{GZ.drag=false},0)}};
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('.gMap'))e.preventDefault()},{passive:false}));
+gesZoom('.gMap',()=>GZ.pts.size>0,(svg,f,e)=>vbZoom(svg,f,e.clientX,e.clientY));
 document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.gMap'))e.preventDefault()},{passive:false});
 document.addEventListener('pointerup',gzEnd);document.addEventListener('pointercancel',gzEnd);
 document.addEventListener('click',e=>{if(GZ.drag&&e.target.closest('.gMap')){e.stopPropagation();e.preventDefault();GZ.drag=false}},true);
-document.addEventListener('wheel',e=>{const svg=e.target.closest('.gMap');if(!svg)return;e.preventDefault();vbZoom(svg,e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+document.addEventListener('wheel',e=>{const svg=e.target.closest('.gMap');if(!svg)return;e.preventDefault();vbZoom(svg,Math.exp(whLog(e)),e.clientX,e.clientY)},{passive:false});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;const svg=b.closest('.gBoard')?.querySelector('.gMap');if(!svg)return;
   const a=b.dataset.gz;if(a==='reset')vbSet(svg,svg.dataset.vb0.split(' ').map(Number));else vbZoom(svg,a==='in'?1.6:1/1.6)});
 /* ---------- Geography G2: Globe with a border timeline ----------
@@ -2318,7 +2328,8 @@ function gbPaint(){const ov=$('#gbOver'),sat=$('#gbSat');if(!ov||!window.d3)retu
   /* labels: biggest areas first, skip overlaps */
   /* while a finger moves the map, the names of the last full picture move along instead of being worked out again */
   const boxes=[];x.font='600 12px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
-  if(!fast||GB.labS!==GB.snap){GB.labS=GB.snap;GB.labs=fs.map(f=>({f,a:path.area(cut(f))})).filter(o=>o.a>2200).sort((a,b)=>b.a-a.a).slice(0,80).map(({f,a})=>{const c=a>w*h*.8&&GB.k>20?[w/2,20]:path.centroid(cut(f)),n=today?gbTodayShape(f)?.n:f.properties.n;return isFinite(c[0])&&n?{c,n,tw:x.measureText(n).width+8,ll:P.invert(c)}:null}).filter(Boolean)}
+  if(!fast||GB.labS!==GB.snap){GB.labS=GB.snap;const lz=GB.k>20?-1:gbLvl(P.scale()),sh=f=>lz<0?cut(f):{type:'MultiPolygon',coordinates:gbLod(f,lz).map(q=>q.c)}; /* where names go doesn't need full detail */
+    GB.labs=fs.map(f=>({f,a:path.area(sh(f))})).filter(o=>o.a>2200).sort((a,b)=>b.a-a.a).slice(0,80).map(({f,a})=>{const c=a>w*h*.8&&GB.k>20?[w/2,20]:path.centroid(sh(f)),n=today?gbTodayShape(f)?.n:f.properties.n;return isFinite(c[0])&&n?{c,n,tw:x.measureText(n).width+8,ll:P.invert(c)}:null}).filter(Boolean)}
   for(const {c:c0,n,tw,ll} of GB.labs){let c=c0;if(fast){if(!ll||!isFinite(ll[0])||(!GB.flat&&d3.geoDistance(ll,[-GB.rot[0],-GB.rot[1]])>1.5))continue;c=P(ll)}
     const bx=[c[0]-tw/2,c[1]-9,tw,18];if(boxes.some(b=>bx[0]<b[0]+b[2]&&b[0]<bx[0]+bx[2]&&bx[1]<b[1]+b[3]&&b[1]<bx[1]+bx[3]))continue;boxes.push(bx);
     x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.strokeText(n,c[0],c[1]);x.fillStyle='#fff';x.fillText(n,c[0],c[1])}
@@ -2490,8 +2501,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-coo]');if(
 });
 /* gestures on the globe: drag turns (or moves the flat map), pinch / wheel / buttons zoom, a tap picks a place */
 const GBG={pts:new Map(),moved:false,s:null};
-document.addEventListener('pointerdown',e=>{if(e.target.id!=='gbOver')return;GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});GBG.moved=GBG.pts.size>1;GBG.z=null;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};gbStop()});
-document.addEventListener('pointermove',e=>{if(!GBG.pts.has(e.pointerId))return;GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=GBG.s,ps=[...GBG.pts.values()],ss=[...s.pts.values()];
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='gbOver'||notLeft(e))return;if(e.pointerType==='mouse'){GBG.pts.clear();try{e.target.setPointerCapture(e.pointerId)}catch(x){}} /* a mouse let go outside the map still counts */
+  GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});GBG.moved=GBG.pts.size>1;GBG.z=null;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};gbStop()});
+document.addEventListener('pointermove',e=>{if(!GBG.pts.has(e.pointerId))return;if(letGo(e))return gbEnd(e);GBG.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=GBG.s,ps=[...GBG.pts.values()],ss=[...s.pts.values()];
   if(ps.length===1&&ss.length===1){let dx=ps[0].x-ss[0].x,dy=ps[0].y-ss[0].y;if(!GBG.moved&&Math.hypot(dx,dy)<6)return;GBG.moved=true;
     if(GBG.after){if(Math.hypot(dx,dy)<14)return;GBG.after=false;s.pts.set(e.pointerId,{...ps[0]});return} /* one finger left over from a pinch: don't let its last wobble move the map */
     if(GB.flat){GB.tx=s.tx+dx;GB.ty=s.ty+dy}else{const P=gbProj(),d=180/Math.PI/P.scale();GB.rot=[s.rot[0]+dx*d/(GB.k>6?Math.max(.1,Math.cos(s.rot[1]*Math.PI/180)):1),Math.max(-90,Math.min(90,s.rot[1]-dy*d))]}gbMove()}
@@ -2501,8 +2513,15 @@ document.addEventListener('pointermove',e=>{if(!GBG.pts.has(e.pointerId))return;
 const gbEnd=e=>{if(!GBG.pts.has(e.pointerId))return;GBG.pts.delete(e.pointerId);GBG.z=null;if(!GBG.pts.size)GBG.after=false;GBG.s={pts:new Map([...GBG.pts].map(([k,p])=>[k,{...p}])),rot:[...GB.rot],k:GB.k,tx:GB.tx,ty:GB.ty};
   if(!GBG.pts.size&&!GBG.moved&&e.type==='pointerup')gbTap(e.clientX,e.clientY)};
 document.addEventListener('pointerup',gbEnd);document.addEventListener('pointercancel',gbEnd);
-document.addEventListener('wheel',e=>{if(e.target.id!=='gbOver')return;e.preventDefault();const r=e.target.getBoundingClientRect();gbZoomAt(GB.k*Math.exp(-Math.max(-60,Math.min(60,e.deltaMode?e.deltaY*20:e.deltaY))*(e.ctrlKey?.01:.003)),[e.clientX-r.left,e.clientY-r.top]);gbMove()},{passive:false});
-['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(e.target.id==='gbOver')e.preventDefault()},{passive:false}));
+/* wheel and trackpad scroll glide to the new zoom; a scroll down that starts at the whole world is left to the page */
+const GBW={left:0,at:null,raf:0,t:0,page:false};
+function gbGlide(){GBW.raf=0;if(!$('#gbOver')||GBG.pts.size){GBW.left=0;return}const s=Math.abs(GBW.left)<.004?GBW.left:GBW.left*.35;GBW.left-=s;gbZoomAt(GB.k*Math.exp(s),GBW.at);gbMove();if(GBW.left)GBW.raf=requestAnimationFrame(gbGlide)}
+document.addEventListener('wheel',e=>{if(e.target.id!=='gbOver')return;const r=e.target.getBoundingClientRect(),at=[e.clientX-r.left,e.clientY-r.top],now=performance.now(),first=now-GBW.t>200;GBW.t=now;
+  if(first)GBW.page=!e.ctrlKey&&GB.k<=1&&e.deltaY>0;if(GBW.page&&!e.ctrlKey)return;e.preventDefault();
+  if(e.ctrlKey){GBW.left=0;gbZoomAt(GB.k*Math.exp(whLog(e)),at);return gbMove()}
+  let d=whLog(e);if(first&&d&&Math.abs(d)<.05)d=.05*Math.sign(d); /* one slow click of a wheel should still show */
+  GBW.left=Math.max(-1.5,Math.min(1.5,(GBW.left*d<0?0:GBW.left)+d));GBW.at=at;if(!GBW.raf)GBW.raf=requestAnimationFrame(gbGlide)},{passive:false});
+gesZoom('#gbOver',()=>GBG.pts.size>0,(c,f,e)=>{const r=c.getBoundingClientRect();gbZoomAt(GB.k*f,[e.clientX-r.left,e.clientY-r.top]);gbMove()});
 document.addEventListener('touchmove',e=>{if(e.target.id==='gbOver')e.preventDefault()},{passive:false});
 function gbStop(){if(GB.play){clearInterval(GB.play);GB.play=null;const b=document.querySelector('[data-gbx=play]');if(b){b.textContent='Play';b.setAttribute('aria-pressed','false')}}}
 document.addEventListener('input',e=>{if(e.target.id!=='gbSlider')return;gbStop();GB.t=Number(e.target.value);gbSetYear(gYear(GB.t),true)});
@@ -2885,7 +2904,7 @@ function startTimer(kind,qid,mins,carry){
 function timerScreen(){const kind=T.kind,q=tQ();
   const title=kind==='work'?`${esc(q?.subject||'')}: sprint ${q?q.done+1:''} of ${q?.chunks||''}`:'Break time';
   const sub=kind==='work'?esc(q?.task||''):gState().open?'Stand up, stretch and get water first. Then you can play until the timer ends.':'Stand up, stretch, get water. No screens.';
-  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&!/^history$/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':'')+(/histor/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='history')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="thist">History help</button>':''):(gState().open&&!TR?'<button class="go" id="tplay">Play Far Flung</button>':'')+'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
+  ov(`<h2>${title}</h2><p>${sub}</p>${ring(1)}<div class="t" id="tt">${fmt(T.len)}</div>${kind==='work'&&T.first?`<p class="tfirst">First step: ${esc(T.first)}</p>`:''}${kind==='work'?`<div id="tstp">${stepLine(q)}</div>`:''}<div id="tsw"></div>${kind==='work'&&tOn('calm',q?kidOf(q):undefined)?`<div id="tcw">${calmBtn()}</div>`:''}<div class="acts">${kind==='work'?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tp">Pause</button><button class="go" id="td">I finished this chunk</button>'+(MX&&(q?.guide&&mCard(q.guide)||/math|algebra|arith|pre-?alg/i.test(q?.subject||''))?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tguide">Math guide</button>':'')+(myDecks(q?kidOf(q):cid()).length?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tstudy">Study cards</button>':'')+(ENGRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='english')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tenglish">English help</button>':'')+(SCIRE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='science')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tscience">Science help</button>':'')+(SSRE.test(q?.subject||'')&&!/^history$/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='social')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tsocial">Social studies help</button>':'')+(GEORE.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='geography')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tgeo">Geography help</button>':'')+(/histor/i.test(q?.subject||'')&&subjs(q?kidOf(q):cid()).some(x=>x[0]==='history')?'<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="thist">History help</button>':''):(gState().open&&!TR?'<button class="go" id="tplay">Play Far Flung</button><button class="go" id="tplay2">Play Flip Tide</button>':'')+'<button class="go" id="tskip">Skip break</button>'}<button class="ghost" style="color:#fff;border-color:#bfe0f7" id="tx">${kind==='work'?'Stop':'Back to quests'}</button></div><p id="tw" class="tw" aria-live="assertive"></p><p id="wl" style="font-size:14px"></p>`);
   if(T.left!==null){const tp=$('#tp'),a=$('#arc');if(tp)tp.textContent='Resume';$('#tt').textContent=fmt(T.left);if(a)a.setAttribute('stroke-dashoffset',2*Math.PI*120*(1-T.left/T.len))}
   clearInterval(T.iv);tick();if(T&&(T.left!==null||T.end>Date.now()))T.iv=setInterval(tick,500);tSave();wakeOn().then(wakeNote);
 }
@@ -2917,7 +2936,7 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
     const want=/spell|vocab|word|phonics/i.test(sub)?'spell':/writ|essay|journal|composition/i.test(sub)?'write':'read';sOpenDlg(k,'english',v.includes(want)?want:v[0]);return}
   if(b.id==='tstudy'){const q=tQ();sOpenDlg(q?kidOf(q):cid());return}
   if(b.id==='tguide'){const q=tQ();mOpenDlg(q?.guide&&mCard(q.guide)?q.guide:null);return}
-  if(b.id==='tplay')return gameOpen();
+  if(b.id==='tplay')return gameOpen();if(b.id==='tplay2')return gameOpen('dolphin');
   if(b.id!=='tp')stopAlarm();
   if(b.id==='tp'){if(T.left===null){T.left=T.end-Date.now();b.textContent='Resume';bump('pauses');use('pause')}else{T.end=Date.now()+T.left;T.left=null;b.textContent='Pause'}tSave()}
   else if(b.id==='td'){clearInterval(T.iv);if(T.kind==='work'&&!T.extra){const lf=T.left!==null?T.left:T.end-Date.now();if(lf>Math.max(60000,T.len*.1))T.early=lf}const q=tQ();if(q&&q.done+1>=q.chunks&&tOn('check',kidOf(q)))askCheck();else askRate()}
@@ -2991,7 +3010,7 @@ $('#main').addEventListener('submit',e=>{e.preventDefault();if(mode==='loading')
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.sub button[data-p]');if(!b||b.dataset.p===ptab)return;ptab=b.dataset.p;bump('views',['ptab',ptab]);for(const k in EYE)EYE[k]=false;document.activeElement.blur?.();pend=false;render();$('.sub').scrollIntoView({block:'nearest'})});
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.hm [data-tip]'),tp=$('#hmTip');if(!c||!tp)return;tp.textContent=c.dataset.tip;document.querySelectorAll('.hm .sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||mode==='loading')return;const a=b.dataset.a,s=st();
-  if(a==='play')return gameOpen();
+  if(a==='play')return gameOpen(b.dataset.g);
   if(a==='pass'||a==='unpass'){gamePass(a==='pass');return}
   if(a==='toQuests'){tab='quests';render();return}
   if(a==='sprint'){audio();bump('starts',['hr',new Date().getHours()]);use('sprint');goSprint(b.dataset.q)}
@@ -3343,7 +3362,7 @@ const TOURS={
     {h:'Your level',x:()=>'Every point you earn fills this bar. Fill it up to reach the next level. Trading points for rewards never lowers your level.',sel:()=>$('#lvl')?.closest('.stat')},
     {h:'Your streak',x:()=>`Reach your daily goal to grow your streak. Every 5 days in a row pays ${st().vals.streak} bonus points.`,sel:()=>$('#streak')?.closest('.stat')},
     {h:'Your points',x:()=>'These are the points you can spend.',sel:'#coins'},
-    {h:'Break',x:()=>st().play>0?'Tap Break. Far Flung is a pigeon game that opens after you finish a quest or a study round.':'Tap Break. This is where a game can go. A parent has turned games off for now.',sel:'#tabs [data-t=break]',done:()=>tab==='break'},
+    {h:'Break',x:()=>st().play>0?'Tap Break. Its two games, Far Flung and Flip Tide, open after you finish a quest or a study round.':'Tap Break. This is where a game can go. A parent has turned games off for now.',sel:'#tabs [data-t=break]',done:()=>tab==='break'},
     {h:'Reward shop',x:()=>'Tap Reward shop. Pick a reward you have enough points for. A parent types the PIN to say yes.',why:'Tell your parent which rewards you want. It is more fun to work for something you picked.',sel:'#tabs [data-t=shop]',done:()=>tab==='shop'},
     {h:'See how you are doing',x:()=>'Tap Progress. It shows your points for each day and how much of your work got turned in.',sel:'#tabs [data-t=progress]',done:()=>tab==='progress'}],
     end:()=>'Now you know the whole app. You are ready for your first real quest!'},
