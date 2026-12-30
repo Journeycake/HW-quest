@@ -2,7 +2,7 @@
 
 ## 2026-12-30 (Grills and Bills, a restaurant game: part 1, test copy only)
 - New folder `grills/`: one playable day in a diner, in three steps. Plan how much food to make and what to charge, open for about 3 minutes, then see where the money went. HW-quest does not link to it yet, and it saves nothing.
-- Three food styles, six kinds of day, nine problems with two or three answers each. Flat cartoon pictures and sounds, all made in code.
+- Three food styles, six kinds of day, nine problems with two or three answers each. Pictures and sounds are all made in code: a flat view from inside the diner, with natural proportions, shaded food and materials, and soft light.
 - Tests: tests/grills-sim-test.js, tests/grills-ui-test.js.
 
 ## 2026-12-30 (Math scratch pad)

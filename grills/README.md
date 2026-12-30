@@ -13,8 +13,8 @@ A day has three steps, about 5 minutes in all:
 Files:
 
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Money is game money: food, staff and rent are set so that a well-run day keeps about $20 of every $100, which is kinder than real life (Easy).
-- `art.js`: every picture, as flat shapes in code, and the three screen layouts (`LAYOUT`). A customer's look comes from one number.
-- `view.js`: moves people and plates to match the rules. It never changes the day.
+- `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
+- `view.js`: moves people and plates to match the rules. It never changes the day. The room is a picture of its own (`#back`), drawn once, so only what moves is redrawn.
 - `main.js`: the four screens, taps, and the test menu. `sound.js`: small sounds made in code.
 
 When a file here changes, raise its `?v=` where it is loaded.
