@@ -14,6 +14,7 @@
 - Batch 11: Blackfoot, Darius I, Swahili coast, Chandragupta Maurya, New France, Vercingetorix, Delhi Sultanate, Pawnee, Kanishka and Srivijaya.
 - Batch 12: Ezana, Chola Empire, Wu Zetian, Korea, trans-Saharan slave trade, Osage, al-Khwarizmi, Russian Empire, Ibn Sina and Venice.
 - Batch 13: Murasaki Shikibu, Ethiopian Empire, Shoshone, Anawrahta, Kingdom of Kongo, Suryavarman II, Zulu Kingdom, Ibn Rushd, Moche and Trần Hưng Đạo.
+- Batch 14: Ute, Toltecs, Ulugh Beg, France, Ewuare, United States, Mehmed II, Kiowa, Dahomey and Ivan III.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
