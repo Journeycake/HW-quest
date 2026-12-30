@@ -18,6 +18,7 @@
 - Batch 15: Kanem-Bornu, Sunni Ali, Hausa states, Askia Muhammad, Arapaho, Sokoto Caliphate, Babur, Oyo Empire, Afonso I and Asante Empire.
 - Batch 16: Hayreddin Barbarossa, Caddo, Luba and Lunda, Lapulapu, Buganda, Atahualpa, Merina Kingdom, Francisco Pizarro, Mi'kmaq and Mutapa.
 - Batch 17: Shah Jahan, Funj Sultanate, Shah Abbas I, Mamluk Sultanate, Osei Tutu, Kwakwaka'wakw, Fatimid Caliphate, Shivaji, Almohad Caliphate and Usman dan Fodio.
+- Batch 18: Norte Chico (Caral), Ranjit Singh, Iñupiat, Chavín culture, Radama I, Nazca, Geronimo, Tiwanaku, Quanah Parker and Yup'ik and Cup'ik.
 
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
