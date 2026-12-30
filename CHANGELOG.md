@@ -8,7 +8,17 @@
 - "Ask a parent first" cards and lessons open for one kid at a time, and the lesson list shows no question for them.
 - The sprint timer scrolls and shrinks on short screens, and the keyboard stays inside it. Tab keeps its place when a page is drawn again. Long links wrap.
 - Far Flung ignores play data that isn't a sensible number. Only the app's own files are saved for offline use. The family data download says what it holds.
-- Tests: tests/forms-focus-files-test.js. SW cache hq-v64.
+- Tests: tests/forms-focus-files-test.js. SW cache hq-v69.
+
+## 2026-12-29 (Far Flung: longer flights, height and speed gauges)
+- A stronger launch now also makes the boosters throw harder and raises the top speed, from about 100 up to about 400 miles an hour. With everything bought, flights go more than 4 times as far as before, for every bird. The plain catapult flies as it did, up to 7,900 feet; past that, boosters slowly get rarer.
+- In the air, a height gauge (feet) and a speed gauge (miles an hour). The results card shows the highest and fastest of each flight.
+- High flights keep their colours: the haze used to cover everything above about 700 feet. The country now goes on to the horizon with fields, lakes and rivers, there are clouds to fly past, and the sky darkens to stars as he climbs.
+- Fireball: a strong launch goes above the top of the air (230 feet). Falling back in, the bird glows like a meteor, and the air really slows him: twice as fast means four times the braking. The results card says by how much. It is `AIR` in `fling/run.js`.
+- Bounciness (`BOUNCE`): after a hard fall, a spring, trampoline or explosion gives part of it back, according to the bird. Mop, Zip and Pip often go back above the air for another fireball. Gentle falls, and so the plain catapult, are unchanged.
+- Five farther landmarks: Mount Everest, the deepest spot in the ocean, ten miles, Manhattan and the Chesapeake Bay Bridge-Tunnel.
+- The camera keeps up at high speed, the course is drawn farther ahead, and signs past 10,000 feet stand every 500 feet.
+- Tests: fling-shop-test and fling-ui-test extended. SW cache hq-v68.
 
 ## 2026-12-28 (Far Flung trebuchet and cannon)
 - The shop sells a trebuchet (30 credits), which throws 3 times as far as the catapult, and a cannon (75 credits), which shoots 6 times as far. That is the first throw, before any booster. Each is bought once and works for every bird. A button beside the angle dial, or the shop, changes which one launches; the choice is kept on the device.

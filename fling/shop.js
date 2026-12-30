@@ -7,11 +7,11 @@ const CREDITS=3,CAPTAIN=750; // credits for a quest unless a parent sets another
 const FREE=['scrap','noodle','mop'],EARNED='major';
 // cost: the price of each step, so its length is how often it can be bought
 const ITEMS={
- power:{name:'Stronger catapult',cost:[2,4,6,8,10],now:n=>n?`Launch power +${n*25}%`:'Normal launch power',next:n=>`+${n*25}% launch power`},
+ power:{name:'Stronger catapult',cost:[2,4,6,8,10],now:n=>n?`Launch power +${n*25}%, and boosters throw harder`:'Normal launch power',next:n=>`+${n*25}% launch power, harder boosters`},
  angle:{name:'Wider angles',cost:[1,2,3,4,5,6,7],now:n=>`Angles from ${20-n}° to ${65+n}°`,next:n=>`${20-n}° to ${65+n}°`},
  flaps:{name:'More flaps',cost:[3,6,9,12],now:n=>`${3+n} flaps in each flight`,next:n=>`${3+n} flaps in each flight`},
  boosts:{name:'More boosters',cost:[4,8,12],now:n=>n?`${n*10}% more boosters on the course`:'Normal number of boosters',next:n=>`${n*10}% more boosters`},
- trebuchet:{name:'Trebuchet',rig:true,cost:[30],now:()=>'Throws 3 times as far as the catapult'},cannon:{name:'Cannon',rig:true,cost:[75],now:()=>'Shoots 6 times as far as the catapult'},
+ trebuchet:{name:'Trebuchet',rig:true,cost:[30],now:()=>'Throws 3 times as far as the catapult. Boosters throw harder too'},cannon:{name:'Cannon',rig:true,cost:[75],now:()=>'Shoots 6 times as far as the catapult. Boosters throw hardest'},
  zip:{name:'Zip',bird:true,cost:[6]},pip:{name:'Pip',bird:true,cost:[9]},boots:{name:'Boots',bird:true,cost:[12]},dumpling:{name:'Dumpling',bird:true,cost:[15]},duchess:{name:'Duchess',bird:true,cost:[18]}};
 // each bird's own quirk, sold once he is his. The numbers in the texts are the ones in MORE in run.js (fling-shop-test.js checks them)
 const QCOST=[1,2,4,8,16],quirk=(b,name,now)=>{ITEMS['q_'+b]={name:b[0].toUpperCase()+b.slice(1)+': '+name,for:b,cost:QCOST,now,next:now}};
