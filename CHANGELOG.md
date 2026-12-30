@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30 (Geography: search by coordinates)
+- Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
+- Tapping the globe or flat map also shows that spot's coordinates.
+- With a pin, the map zooms in to a few feet, with latitude and longitude lines and a scale bar.
+- The panel says how exact the pin is (from the digits typed) and how far off the map drawing can be, and warns within 3 miles of a coast or border. Measurements: docs/coordinates.md.
+- The pin stays when the year changes, so a spot can be followed through time. On phones the globe now sits above its panel.
+- Smoother pinch zoom on the globe and flat map: the pin stays put on the screen while zooming (with no pin, the spot between the fingers does), two fingers can also move the map, and lifting one finger first no longer jerks it. While the map moves it draws simpler outlines and only what is in view, then the full picture when it rests.
+- On a computer: pinching on a Mac trackpad works in Safari too, scrolling zooms evenly instead of racing, scrolling down over the whole-world map moves the page, and letting go of the mouse outside the map (or a right-click) no longer leaves the map stuck to the pointer.
+- Tests: tests/coordinates-test.js. SW cache hq-v78.
+
 ## 2026-12-30 (Harder math problems)
 - Math help: every one of the 183 guides has a Harder level, picked with a Usual / Harder switch in Worked examples and Try one. Usual stays the default; the choice is remembered on the device.
 - 355 harder problem types (math/harder.js): more steps, mixed numbers, less friendly numbers, negatives, decimals and longer word problems, always inside the guide's own topic.
