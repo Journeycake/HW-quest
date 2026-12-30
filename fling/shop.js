@@ -28,12 +28,17 @@ quirk('major','stronger flaps',n=>`Flaps ${35+18*n}% harder, and one extra`);
 const dolphin=(k,name,cost,now)=>{ITEMS['d_'+k]={name,game:'dolphin',cost,now,next:now}};
 dolphin('speed','Swim speed',[2,4,6,8,10],n=>n?`Swims ${6*n}% faster`:'Normal swim speed');
 dolphin('leap','Leap power',[2,4,6,8,10],n=>n?`Leaps ${8*n}% higher`:'Normal leaps');
-dolphin('spin','Flip speed',[3,6,9,12],n=>n?`Flips ${10*n}% faster`:'Normal flips');
+dolphin('spin','Flip speed',[3,6,9,12],n=>n?`Flips and spins ${10*n}% faster`:'Normal flips');
 dolphin('chain','Trick streak',[3,6,9,12,15],n=>`Streaks multiply up to x${5+n}`);
 dolphin('land','Smooth landing',[2,4,6,8],n=>n?`${4*n}° more room for error`:'Normal landings');
 dolphin('fish','Fish power',[2,4,6,8],n=>n?`Fish give ${15*n}% more speed`:'Fish give a little speed');
 dolphin('magnet','Fish magnet',[3,6,9],n=>n?`Fish drift in from ${[0,16,25,33][n]} ft away`:'Swim right up to the fish');
 dolphin('gold','Golden hoops',[4,8,12],n=>n?`${3*n} of 16 hoops are golden and count double`:'No golden hoops yet');
+dolphin('tricks','New tricks',[6,12,18],n=>['Flips only','Barrel roll','Barrel roll and tail spin','Barrel roll, tail spin and corkscrew'][n]);
+ITEMS.d_tricks.next=n=>['','Barrel roll','Tail spin','Corkscrew: hold Roll and a flip together'][n];
+// how he looks, only for show. The colors are in COATS in dolphin/scene.js
+const look=(k,name,text)=>{ITEMS['d_look_'+k]={name,game:'dolphin',look:k,cost:[5],now:()=>text,next:()=>text}};
+look('sunset','Sunset','Warm orange, fading to gold');look('orca','Orca','Black and white patches');look('tiger','Tiger','Orange with dark stripes');look('galaxy','Galaxy','Deep purple, full of stars');
 dolphin('save','Streak saver',[8,16],n=>n?`Keeps your streak after ${n} bad landing${n>1?'s':''} a round`:'A bad landing ends your streak');
 const list=x=>Array.isArray(x)?x:[],kidOf=x=>x&&x.kid||'k0',whole=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
 // credits: what can be spent. own: {thing: steps bought}. captain: Level 6 reached
@@ -53,8 +58,10 @@ const canBuy=(w,g)=>{const p=price(w,g);return p!==null&&w.credits>=p&&(!ITEMS[g
 const rigOf=(w,want)=>ITEMS[want]&&ITEMS[want].rig&&has(w,want)?want:'catapult';
 const rigs=w=>['catapult',...Object.keys(ITEMS).filter(g=>ITEMS[g].rig&&has(w,g))];
 const canFly=(w,b)=>FREE.includes(b)||(b===EARNED?w.captain:has(w,b)>0);
+// the look he wears: the one he picked, if it is his
+const lookOf=(w,want)=>typeof want==='string'&&Object.hasOwn(ITEMS,'d_look_'+want)&&has(w,'d_look_'+want)?want:'ocean';
 // what goes in Today's log
 const label=(g,l)=>(ITEMS[g].game?'Flip Tide: ':'Far Flung: ')+(ITEMS[g].bird?ITEMS[g].name+' joined':ITEMS[g].name+(ITEMS[g].cost.length>1?' '+l:''));
-const api={ITEMS,FREE,EARNED,CREDITS,CAPTAIN,wallet,has,price,canBuy,canFly,rigOf,rigs,label};
+const api={ITEMS,FREE,EARNED,CREDITS,CAPTAIN,wallet,has,price,canBuy,canFly,rigOf,rigs,lookOf,label};
 if(typeof module!=='undefined')module.exports=api;else root.SHOP=api;
 })(this);

@@ -10,15 +10,23 @@ const put=(m,x,y,z)=>{m.position.set(x,y,z);return m},ball=(r,c,x,y,z,sx=1,sy=1,
 /* ---- the dolphin: one smooth body that bends, with fins. He faces +x, his back is +y ---- */
 // from the tip of his beak to his tail: how far along (0 to 1), half height, half width, middle
 const LINE=[[0,.02,.02,-.13],[.03,.075,.08,-.13],[.1,.1,.105,-.12],[.135,.15,.15,-.09],[.17,.27,.25,-.02],[.23,.36,.33,.02],[.33,.44,.4,.02],[.45,.46,.41,.01],[.58,.39,.34,.02],[.7,.28,.23,.05],[.81,.17,.13,.07],[.9,.1,.075,.08],[.97,.07,.05,.08],[1,.02,.02,.08]],LONG=3.7,NOSE=1.75,RIM=18;
-let body,rest,flukes,fins;
-function dolphin(){const g=new T.Group(),n=LINE.length,sub=3,rows=(n-1)*sub+1,pos=[],col=[],idx=[],up=new T.Color('#3b82ab'),side=new T.Color('#6fb3cf'),low=new T.Color('#f6f1e4'),c=new T.Color();
+let body,rest,flukes,fins,skin,coat='ocean',along=[];
+// his looks. up, side, low: back, sides and belly. fin: his fins. mark(along, height, angle): another color for some places, or nothing
+const COATS={ocean:{up:'#3b82ab',side:'#6fb3cf',low:'#f6f1e4'},sunset:{up:'#e2513c',side:'#ffa64f',low:'#fff0b8'},
+ orca:{up:'#1a222d',side:'#1f2936',low:'#ffffff',mark:(x,h)=>x>.27&&x<.4&&h>-.05&&h<.42?'#ffffff':x>.56&&x<.66&&h>.45&&h<.92?'#9fb0bd':0},
+ tiger:{up:'#f08a24',side:'#ffb650',low:'#fff3da',fin:'#d97413',mark:(x,h)=>x>.3&&h>-.25&&Math.sin(x*62+h*1.6)>.45?'#40230f':0},
+ galaxy:{up:'#33226e',side:'#7b4cc4',low:'#f0c8ff',mark:(x,h,q)=>h>-.2&&rnd(Math.round(x*90)*7.3+Math.round(q*6)*3.1)>.86?'#ffffff':0}};
+export function wear(k){coat=COATS[k]?k:'ocean';if(!body)return;const o=COATS[coat],up=new T.Color(o.up),side=new T.Color(o.side),low=new T.Color(o.low),c=new T.Color(),A=body.geometry.attributes.color;
+ along.forEach(([x,h,q],i)=>{const m=o.mark&&o.mark(x,h,q);if(m)c.set(m);else if(h<-.35)c.copy(low);else if(h<.25)c.copy(low).lerp(side,Math.min(1,(h+.35)/.22));else c.copy(side).lerp(up,Math.min(1,(h-.25)/.3));c.toArray(A.array,i*3)});A.needsUpdate=true;skin.color.set(o.fin||o.up)}
+export const worn=()=>coat;
+function dolphin(){const g=new T.Group(),n=LINE.length,sub=5,rows=(n-1)*sub+1,pos=[],col=[],idx=[];along=[];
  for(let i=0;i<rows;i++){const k=Math.min(n-2,Math.floor(i/sub)),f=i/sub-k,a=LINE[k],b=LINE[k+1],e=f*f*(3-2*f),L=[a[0]+(b[0]-a[0])*f,...[1,2,3].map(j=>a[j]+(b[j]-a[j])*e)];
   for(let j=0;j<=RIM;j++){const q=j/RIM*TAU,s=Math.sin(q);pos.push(NOSE-L[0]*LONG,L[3]+s*L[1],Math.cos(q)*L[2]);
-   const h=s+(L[0]<.14?.15:0)-(L[0]>.6?(L[0]-.6)*1.8:0);if(h<-.35)c.copy(low);else if(h<.25)c.copy(low).lerp(side,Math.min(1,(h+.35)/.22));else c.copy(side).lerp(up,Math.min(1,(h-.25)/.3));c.toArray(col,col.length)}}
+   const h=s+(L[0]<.14?.15:0)-(L[0]>.6?(L[0]-.6)*1.8:0);along.push([L[0],h,q]);col.push(1,1,1)}}
  for(let i=0;i<rows-1;i++)for(let j=0;j<RIM;j++){const a=i*(RIM+1)+j,b=a+RIM+1;idx.push(a,b,a+1,b,b+1,a+1)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();rest=Float32Array.from(pos);
  body=new T.Mesh(geo,std({vertexColors:true,roughness:.35,side:T.DoubleSide}));body.frustumCulled=false;g.add(body);
- const skin=std({color:'#3b82ab',roughness:.4,side:T.DoubleSide}),dark='#16303f',fin=(pts,thick)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)s.quadraticCurveTo(...pts[i],...pts[i+1]);const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:thick,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1,curveSegments:6}),skin);m.geometry.translate(0,0,-thick/2);return m};
+ skin=std({roughness:.4,side:T.DoubleSide});const dark='#16303f',fin=(pts,thick)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)s.quadraticCurveTo(...pts[i],...pts[i+1]);const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:thick,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:1,curveSegments:6}),skin);m.geometry.translate(0,0,-thick/2);return m};
  const top=fin([[.38,0],[.12,.45],[-.42,.68],[-.3,.3],[-.32,0]],.05);top.position.set(-.05,.4,0);g.add(top);
  fins=[1,-1].map(s=>{const p=new T.Group(),m=fin([[.2,0],[.12,-.4],[-.38,-.78],[-.32,-.3],[-.16,0]],.04);p.position.set(.55,-.24,s*.3);p.rotation.x=-s*.7;p.add(m);g.add(p);return p});
  flukes=new T.Group();for(const s of [1,-1]){const m=fin([[.12,0],[.05,.4],[-.42,.78],[-.3,.35],[-.22,0]],.04);m.rotation.x=s*Math.PI/2;flukes.add(m)}g.add(flukes);
@@ -78,7 +86,7 @@ export function init(canvas,reduced){cv=canvas;calm=reduced;
  // a pale beam of light hangs under each hoop, so that it can be found from below
  beams=many(new T.CylinderGeometry(1.1,2,1,14,1,true).translate(0,-.5,0),flat('#ffe9a0',{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}),16);beams.renderOrder=2;
  for(let i=0;i<6;i++){const m=new T.Mesh(new T.RingGeometry(.86,1,40).rotateX(-Math.PI/2),flat('#ffffff',{transparent:true,depthWrite:false,side:T.DoubleSide}));m.renderOrder=2;m.visible=false;scene.add(m);foam.push({m,t:9})}
- hero=dolphin();hero.scale.setScalar(1.2);scene.add(hero);cut()}
+ hero=dolphin();hero.scale.setScalar(1.2);wear(coat);scene.add(hero);cut()}
 
 /* ---- the camera, behind him. It turns with his course but never rolls or tumbles, which is easier on the stomach ---- */
 let zoom=0;export const near=d=>{zoom=d}; // for pictures taken close up
@@ -95,7 +103,7 @@ export function splash(x,z,k){const f=foam.reduce((a,b)=>a.t>b.t?a:b);f.t=0;f.k=
 /* s: the picture to draw. p, v, a, yaw: the dolphin. beat, amp, curl, roll: how he bends and banks. hoops, fish: what is there. bits: drops and bubbles. ring, dots: where he will land */
 export function draw(s,dt){time+=dt;follow(s,dt);const e=cam.position,under=e.y<0;scene.fog.color.set(under?'#13698f':'#2a9db0');scene.fog.near=under?10:14;scene.fog.far=under?105:70;
  dome.position.copy(e);dome.material.uniforms.under.value=under?1:0;sea.position.set(e.x,0,e.z);sea.material.uniforms.t.value=time;sea.material.uniforms.eye.value.copy(e);
- hero.position.set(...s.p);hero.quaternion.setFromAxisAngle(Y,-s.yaw).multiply(q2.setFromAxisAngle(Z,s.a)).multiply(q2.setFromAxisAngle(X,s.roll));pose(s.beat,s.amp,s.curl);
+ hero.position.set(...s.p);hero.quaternion.setFromAxisAngle(Y,-s.yaw+(s.turn||0)).multiply(q2.setFromAxisAngle(Z,s.a)).multiply(q2.setFromAxisAngle(X,s.roll));pose(s.beat,s.amp,s.curl);
  let n=0;hoops.forEach((g,i)=>{const h=s.hoops[i];g.visible=!!h;if(h){if(g.gold!==!!h.gold){g.gold=!!h.gold;g.children.forEach((m,k)=>{if(k===7)m.visible=g.gold;else m.material=k?(g.gold?whiteM:bandM0):g.gold?goldM:hoopM0})}const y=h.y+Math.sin(time*1.4+i)*.2;g.position.set(h.x,y,h.z);g.scale.setScalar(h.pop?1+h.pop*.6:1);g.rotation.set(0,Math.atan2(e.x-h.x,e.z-h.z)+.35*Math.sin(h.yaw),0);if(!h.pop)inst(beams,n++,h.x,y-4,h.z,1,y-4-FLOOR,1)}});beams.count=n;beams.instanceMatrix.needsUpdate=true;
  n=0;for(const f of s.fish){if(n>=70)break;const y=f.y+Math.sin(time*2+f.x)*.25,w=Math.sin(time*9+f.x*2)*.35,c=Math.cos(f.yaw),q=Math.sin(f.yaw);inst(fish,n,f.x,y,f.z,1,1,1,0,-f.yaw+w*.4,0);inst(tails,n++,f.x-c*.8,y,f.z-q*.8,1,1,1,0,-f.yaw+w,0)}fish.count=tails.count=n;fish.instanceMatrix.needsUpdate=tails.instanceMatrix.needsUpdate=true;
  // specks in the water drift past, which shows how fast he goes

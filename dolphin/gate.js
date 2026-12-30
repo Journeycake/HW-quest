@@ -15,7 +15,8 @@ export function makeGate({field,round,card,hide,busy,rest,ready,halt,calm}){
  const all=()=>{const x=read(KEEP);return x&&typeof x==='object'&&!Array.isArray(x)?x:{}},mine=x=>Object.prototype.hasOwnProperty.call(x,kid)&&x[kid]&&typeof x[kid]==='object'?x[kid]:{};
  // read again before every save, so that nothing another game wrote is lost. The time played today never goes down
  const store=more=>{if(fake)return;const x=all(),m=mine(x),was=kept(x,kid,Date.now()).played;x[kid]={...m,...more,day:dayKey(Date.now()),played:Math.max(was,Math.round(g.played))};g.played=x[kid].played;try{localStorage.setItem(KEEP,JSON.stringify(x))}catch(e){}};
- let fakeBest=0;const best=()=>{if(fake)return fakeBest;const b=mine(all())[field];return typeof b==='number'&&b>=0&&b<1e9?b:0},setBest=n=>{if(fake)fakeBest=n;else store({[field]:n})};
+ let fakeBest=0,fakeM={};const get=k=>(fake?fakeM:mine(all()))[k],put=(k,v)=>{if(fake)fakeM[k]=v;else store({[k]:v})}; // small choices, such as the dolphin's look
+ const best=()=>{if(fake)return fakeBest;const b=mine(all())[field];return typeof b==='number'&&b>=0&&b<1e9?b:0},setBest=n=>{if(fake)fakeBest=n;else store({[field]:n})};
  const key=()=>g.now.why+g.now.todo.map(q=>q.subject+q.left);
  const home=()=>{store();if(HOST)HOST.close();else location.href='../'};
  const lift=back=>HOST&&HOST.pass?[['Parent: lift today\'s limits',async()=>{const ok=await HOST.pass();if(ok)check();else if(!g.now.open)back()}]]:[];
@@ -37,10 +38,10 @@ export function makeGate({field,round,card,hide,busy,rest,ready,halt,calm}){
  const last=()=>{g.state='shut';g.pause=g.lastOne=false;shown=key();const [h,p]=say(g.now);return {text:`${h}. ${p}`,buttons:[['Go to my quests',home],...lift(shut)],list:todo(g.now)}};
  // playing time counts while the page is showing and the game isn't stopped
  function clock(s){if(!g.pause&&g.state!=='shut')g.played+=s*1000;if((wait-=s)<=0){wait=1;check()}if((save+=s)>5){save=0;store()}}
- function setPretend(k){g.pretend=k;const n=Date.now(),f=PRETEND[k][1];halt();fake=null;fakeBest=0;if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};g.played=played||0}else g.played=kept(all(),kid,n).played;g.lastOne=g.pause=opened=told=false;g.state='open';shown=null;hide();check();if(g.state==='open'&&!g.pause)ready()}
+ function setPretend(k){g.pretend=k;const n=Date.now(),f=PRETEND[k][1];halt();fake=null;fakeBest=0;fakeM={};if(f){const [quests,isFirst,played]=f(n);fake={settings:{brk:4},days:{[dayKey(n)]:{quests,events:[]},...(isFirst?{}:{'2000-01-01':{quests:[q('Old',1,1,1)]}})}};g.played=played||0}else g.played=kept(all(),kid,n).played;g.lastOne=g.pause=opened=told=false;g.state='open';shown=null;hide();check();if(g.state==='open'&&!g.pause)ready()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){calm();store()}else check()});addEventListener('storage',check);addEventListener('pageshow',check);
  if(HOST){$('#exit').hidden=false;$('#exit').onclick=home}
  if(TEST){const s=$('#test');s.hidden=false;s.append(...Object.entries(PRETEND).map(([k,[n]])=>{const o=document.createElement('option');o.value=k;o.textContent='Test: '+n;return o}));s.value=g.pretend;s.onchange=()=>{setPretend(s.value);s.blur()}}
  // the credits and purchases, which HW-quest keeps. Without the app they can be seen but not spent
  const wallet=()=>HOST?HOST.shop():window.SHOP.wallet(read(NS+'hq1'),kid),buy=g=>!!HOST&&HOST.buy(g);
- return Object.assign(g,{wallet,buy,canPay:!!HOST,leave:HOST?[['Leave game',home]]:[],check,clock,over,last,best,setBest,store,home,setPretend,start(){setPretend(g.pretend)},fake(v){fake=v}})}
+ return Object.assign(g,{get,put,wallet,buy,canPay:!!HOST,leave:HOST?[['Leave game',home]]:[],check,clock,over,last,best,setBest,store,home,setPretend,start(){setPretend(g.pretend)},fake(v){fake=v}})}
