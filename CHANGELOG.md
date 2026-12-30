@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 (Harder math problems)
+- Math help: every one of the 183 guides has a Harder level, picked with a Usual / Harder switch in Worked examples and Try one. Usual stays the default; the choice is remembered on the device.
+- 355 harder problem types (math/harder.js): more steps, mixed numbers, less friendly numbers, negatives, decimals and longer word problems, always inside the guide's own topic.
+- Divide fractions: a first step changes mixed and whole numbers to fractions, plus a matching "Watch out for" line.
+- Search finds Divide fractions for "2 1/4 / 3/8", "2 1/4/3/8", "divide 2 1/4 by 3/8" and "2 1/4 divided by 3/8".
+- Tests: tests/math-hard-test.js (every harder answer recomputed independently) and tests/math-hard-ui-test.js. SW cache hq-v76.
 ## 2026-12-30 (Geography cards: Read more, batch 1)
 - 12 cards have a longer story of 5 to 7 short parts behind a **Read more** button, under the bullets: Khmer, Kush, Mali, Inca, Māori, Haudenosaunee, Ainu, King Sejong, Harriet Tubman, Ibn Battuta, Siachen and the Barbary slave trade. Two reading levels, Read aloud for each part, and tappable names and words.
 - Each part names at least two sources from different websites, listed with links at the end. Wikipedia and its copies don't count. `tools/build-cards.js` refuses a part without them.

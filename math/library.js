@@ -347,9 +347,9 @@ card({id:'mult-fractions',s:'F',t:'Multiply fractions',g:[4,6],pre:['simplify-fr
   gen(R){const b=R.int(2,9),a=R.int(1,b-1);if(R()<.4){const w=b*R.int(1,5);return{q:`${a}/${b} × ${w} = ?`,a:N('num',a*w/b),src:`${a}/${b}*${w}`,steps:[`${w} = ${w}/1.`,`${a} × ${w} = ${a*w} and ${b} × 1 = ${b}.`,`${a*w}/${b} = ${mixed(a*w,b)}`]}}
     const d=R.int(2,9),c=R.int(1,d-1);return{q:`${a}/${b} × ${c}/${d} = ?`,a:N('num',a*c/(b*d),{simplest:true}),src:`${a}/${b}*${c}/${d}`,steps:[`Tops: ${a} × ${c} = ${a*c}.`,`Bottoms: ${b} × ${d} = ${b*d}.`,gcd(a*c,b*d)===1?`${a*c}/${b*d} is already in simplest form.`:`${a*c}/${b*d} = ${fs(a*c,b*d)}`]}}});
 card({id:'div-fractions',s:'F',t:'Divide fractions (keep, change, flip)',g:[6,6],pre:['mult-fractions'],cc:['5.NF.B.7','6.NS.A.1'],
-  aka:['dividing fractions','keep change flip','kcf','reciprocal','invert and multiply','fraction divided by fraction'],see:['3/4 ÷ 2/5','6 ÷ 2/3','2/3 ÷ 4'],
-  steps:['Keep the first fraction.','Change ÷ to ×.','Flip the second fraction (use its reciprocal).','Multiply and simplify.'],
-  mistakes:['Flipping the first fraction instead of the second.','Forgetting to change ÷ to ×.'],
+  aka:['dividing fractions','keep change flip','kcf','reciprocal','invert and multiply','fraction divided by fraction'],see:['3/4 ÷ 2/5','6 ÷ 2/3','2/3 ÷ 4','2 1/4 ÷ 3/8'],
+  steps:['If there is a mixed number or a whole number, change it to a fraction first (2 1/4 = 9/4, 6 = 6/1).','Keep the first fraction.','Change ÷ to ×.','Flip the second fraction (use its reciprocal).','Multiply and simplify. Change an improper answer back to a mixed number if asked.'],
+  mistakes:['Flipping the first fraction instead of the second.','Forgetting to change ÷ to ×.','Flipping a mixed number without changing it to an improper fraction first.'],
   words:[['reciprocal','a fraction flipped: the reciprocal of 2/5 is 5/2']],
   gen(R){const b=R.int(2,9),a=R.int(1,b-1),d=R.int(2,9),c=R.int(1,d-1);return{q:`${a}/${b} ÷ ${c}/${d} = ?`,a:N('num',a*d/(b*c),{simplest:true}),src:`(${a}/${b})/(${c}/${d})`,
     steps:[`Keep ${a}/${b}, change ÷ to ×, flip ${c}/${d} to ${d}/${c}.`,`${a}/${b} × ${d}/${c} = ${a*d}/${b*c}.`,`= ${mixed(a*d,b*c)}`]}}});
