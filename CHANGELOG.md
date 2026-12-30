@@ -2,10 +2,19 @@
 
 ## 2026-12-30 (Geography cards: Read more, batch 1)
 - 12 cards have a longer story of 5 to 7 short parts behind a **Read more** button, under the bullets: Khmer, Kush, Mali, Inca, Māori, Haudenosaunee, Ainu, King Sejong, Harriet Tubman, Ibn Battuta, Siachen and the Barbary slave trade. Two reading levels, Read aloud for each part, and tappable names and words.
-- Each part names at least two sources from different websites, listed with links at the end. `tools/build-cards.js` refuses a part without them.
+- Each part names at least two sources from different websites, listed with links at the end. Wikipedia and its copies don't count. `tools/build-cards.js` refuses a part without them.
 - Hard history: a story about slavery on a card that isn't tagged follows the kid's setting (show, note, or ask a parent first) for the story alone.
 - Closing a card and opening another straight away no longer loses the new card's place.
 - Written in `tools/cards-more/`, built to `geo/more.js`, loaded the first time Read more is tapped and saved for offline. Tests: tests/read-more-test.js. SW cache hq-v75.
+
+## 2026-12-30 (Flip Tide, a dolphin tricks game on the Break tab)
+- A second Break game in `dolphin/`: dive, leap out of the sea, flip and land nose first, in rounds of two minutes. Clean landings with a trick build a chain, up to x5. Hoops give points, fish give speed. Full 3D in one lagoon, with the camera behind him. Steer by tilting the iPad or phone (it asks first, "Set level" and three strengths), with a finger as a stick, or with the arrow keys. Two buttons flip him in the air.
+- New tricks, bought in three steps: barrel roll (Roll button or R), tail spin (T), and corkscrew (Roll and a flip together). Four looks to buy, just for show: Sunset, Orca, Tiger and Galaxy.
+- A shop with nine upgrades, bought in steps: swim speed, leap power, flip speed, trick streak, smooth landing, fish power, fish magnet, golden hoops and streak saver. Both games spend from the same credits.
+- It follows the same homework rules as Far Flung, and both games share one daily playing time. A parent's PIN override opens both.
+- `dolphin/gate.js` holds the homework limits in a form that later Break games can use too.
+- The Break tab shows both games, and the break screen has a button for each.
+- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v74.
 
 ## 2026-12-29 (Reliability fixes, part 6)
 - Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
