@@ -6,7 +6,17 @@
 - It follows the same homework rules as Far Flung, and both games share one daily playing time. A parent's PIN override opens both.
 - `dolphin/gate.js` holds the homework limits in a form that later Break games can use too.
 - The Break tab shows both games, and the break screen has a button for each.
-- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v72.
+- Tests: tests/dolphin-sim-test.js, tests/dolphin-ui-test.js. SW cache hq-v73.
+
+## 2026-12-29 (Reliability fixes, part 6)
+- Settings: saving changes only the boxes you changed, so changes from another device stay. A blank box keeps the value it had.
+- Many cards at once: lines like "5 - 3 = 2" and "What time is 3:00? = three" split in the right place, and the first cards show before you save.
+- Dictionary: finds words typed with accents, and 30 common short forms like "don't".
+- Math practice: reads °, cm², raised digits, -$11, {1, 2, 3}, "x > -2 and x <= 4" and "15 R. 2". Very long searches are cut at 200 characters.
+- "Ask a parent first" cards and lessons open for one kid at a time, and the lesson list shows no question for them.
+- The sprint timer scrolls and shrinks on short screens, and the keyboard stays inside it. Tab keeps its place when a page is drawn again. Long links wrap.
+- Far Flung ignores play data that isn't a sensible number. Only the app's own files are saved for offline use. The family data download says what it holds.
+- Tests: tests/forms-focus-files-test.js. SW cache hq-v69.
 
 ## 2026-12-29 (Far Flung: longer flights, height and speed gauges)
 - A stronger launch now also makes the boosters throw harder and raises the top speed, from about 100 up to about 400 miles an hour. With everything bought, flights go more than 4 times as far as before, for every bird. The plain catapult flies as it did, up to 7,900 feet; past that, boosters slowly get rarer.
