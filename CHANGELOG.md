@@ -5,6 +5,11 @@
 - Three food styles, six kinds of day, nine problems with two or three answers each. Flat cartoon pictures and sounds, all made in code.
 - Tests: tests/grills-sim-test.js, tests/grills-ui-test.js.
 
+## 2026-12-30 (Math scratch pad)
+- "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
+- Nothing on the pad is saved or synced; a new problem or another guide starts a clean pad. Open or hidden is remembered on the device.
+- Usage feature 'mathpad'. Tests: tests/math-pad-test.js. SW cache hq-v82.
+
 ## 2026-12-30 (Geography: search by coordinates)
 - Geography > Globe has a Coordinates button: type a latitude and longitude (decimals, or degrees, minutes, seconds) and a pin goes there, on the globe or the flat map. The Geography search box takes coordinates too. Works offline; nothing is sent anywhere.
 - Tapping the globe or flat map also shows that spot's coordinates.
