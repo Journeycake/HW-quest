@@ -29,6 +29,7 @@
 - Batch 26: Rosa Parks, Alwa, Thurgood Marshall, Austronesians, Indian Ocean slave trade, Tuʻi Tonga Empire, Metacom, Aceh Sultanate, Bartolomé de las Casas and Arakan.
 - Batch 27: William Wilberforce, Curonians, Darfur Sultanate, Kwame Nkrumah, Wadai Sultanate, Mustafa Kemal Atatürk, Papal States, Sun Yat-sen, Innu and Swiss Confederacy.
 - Batch 28: Benito Juárez, Ancient Egypt, John Brown, Babylonia, Crazy Horse, Cherokee, Assyria, Malcolm X, Indus Valley Civilization and Franklin D. Roosevelt.
+- Batch 29: Minoan civilization, Winston Churchill, Navajo (Diné), Hittite Empire, Anne Frank, Olmec, Adolf Hitler, Ancient Greece, Joseph Stalin and Pueblo peoples.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
