@@ -1,18 +1,19 @@
 // Grills and Bills: the rules of one restaurant day. No page access, so it is tested in Node. The same seed and the same choices always give the same day.
 (function(root){
-const {more}=typeof module!=='undefined'&&module.exports?require('./events.js'):root.EVENTS;
+const {more,WAIT}=typeof module!=='undefined'&&module.exports?require('./events.js'):root.EVENTS;
 const OPEN=170,DT=1/30,SEATS=8,PARTY=4,PACK=20,STEP=.5,BURNERS=6; // seconds the doors are open, tables, people at a table (each person drawn stands for a table of four), food comes in packs, prices move in half dollars
-const START=1500,SHIFT=8,BILLS=200,REP=60,LOW=500; // cash on day 1, hours in a shift, rent and power for a day, how well liked the diner is (0 to 100), and when Gus steps in
+const START=2000,SHIFT=8,BILLS=440,REP=60,LOW=500; // cash on day 1, hours in a shift, rent, power, insurance and card fees for a day, how well liked the diner is (0 to 100), and when Gus steps in
 // who works if nothing else is said, and how fast each skill level is
 const PAIR=[{id:1,name:'Rosa',role:'cook',skill:2,wage:18,mood:72},{id:2,name:'Ben',role:'server',skill:2,wage:16,mood:72}],SPEED=[.86,1,1.18],quick=c=>SPEED[c.skill-1]*(c.mood<35?.8:c.mood<55?.9:c.mood>=75?1.06:1);
 const FINE={stove:100,fridge:100,dish:100,clean:100};
 const HOURS=[11,20]; // what the clock on the wall shows
-// Three food styles. Same slots, so none is harder: a main dish, a middle one and a small one. cost: food for one. fair: the price most people expect
-const dish=(id,name,many,cost,fair,cook)=>({id,name,many,cost,fair,cook});
+// Three food styles: a main dish, a middle one and a small one. cost: food for one. fair: what US diners charged in 2026. min: minutes to make one. Sources are in README.md
+// hot: made on the stove, and it can get cold. draw: a diner with lower prices gets more people. The time on screen is shorter, but slow dishes stay slower than quick ones
+const dish=(id,name,many,cost,fair,min,hot)=>({id,name,many,cost,fair,min,hot,cook:1.6+.42*min});
 const STYLES={
- burgers:{name:'Burgers and shakes',dishes:[dish('burger','Burger','burgers',2.75,9,4.6),dish('fries','Loaded fries','loaded fries',2.25,7.5,3.8),dish('shake','Milkshake','milkshakes',1.5,5.5,2.8)]},
- breakfast:{name:'All-day breakfast',dishes:[dish('pancakes','Pancakes','pancakes',2.75,9,4.6),dish('eggs','Eggs and toast','eggs and toast',2.25,7.5,3.8),dish('fruit','Fruit cup','fruit cups',1.5,5.5,2.8)]},
- soups:{name:'Soup and sandwiches',dishes:[dish('sandwich','Grilled cheese','grilled cheeses',2.75,9,4.6),dish('soup','Tomato soup','tomato soups',2.25,7.5,3.8),dish('pie','Apple pie','apple pies',1.5,5.5,2.8)]}};
+ burgers:{name:'Burgers and shakes',draw:.9,dishes:[dish('burger','Burger','burgers',4,13,8,1),dish('fries','Loaded fries','loaded fries',2.75,9.5,5,1),dish('shake','Milkshake','milkshakes',2.25,7.5,3,0)]},
+ breakfast:{name:'All-day breakfast',draw:1.12,dishes:[dish('pancakes','Pancakes','pancakes',2,10,5,1),dish('eggs','Eggs and toast','eggs and toast',2,8,4,1),dish('fruit','Fruit cup','fruit cups',1.5,5,1,0)]},
+ soups:{name:'Soup and sandwiches',draw:1.22,dishes:[dish('sandwich','Grilled cheese','grilled cheeses',2.25,10,7,1),dish('soup','Tomato soup','bowls of tomato soup',1.25,6,2,1),dish('pie','Apple pie','slices of apple pie',1.5,5.5,1,0)]}};
 // what kind of day it is. n: about how many people come. want: how the orders split over the three dishes
 const DAYS={
  sunny:{name:'Sunny day',say:'A normal, busy day.',n:42,want:[.45,.3,.25]},
@@ -25,7 +26,7 @@ const WEEK=['sunny','rainy','quiet','hot','school','game','sunny']; // Monday to
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cash=n=>{const a=Math.round(Math.abs(n)*100)/100;return (n<0?'-':'')+'$'+(a%1?a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):a.toLocaleString('en-US'))},pack=n=>Math.max(0,Math.round(n/PACK)*PACK);
 // perks: prizes from good weeks (week.js)
-const crowd=(kind,rep,perks=[])=>Math.round(DAYS[kind].n*1.35*(.52+.8*rep/100)*(perks.includes('sign')?1.05:1));
+const crowd=(kind,rep,perks=[],style='burgers')=>Math.round(DAYS[kind].n*STYLES[style].draw*1.35*(.52+.8*rep/100)*(perks.includes('sign')?1.05:1));
 const foodCost=(style,make)=>STYLES[style].dishes.reduce((a,d,i)=>a+d.cost*make[i],0);
 // how a price looks to customers: 0 a bargain, 1 fair, 2 a bit high, 3 too high
 const feel=(d,p)=>p<d.fair*.9?0:p<=d.fair*1.09?1:p<=d.fair*1.25?2:3;
@@ -34,9 +35,9 @@ const pickOne=(ws,r)=>{let t=ws.reduce((a,b)=>a+b,0)*r;for(let i=0;i<ws.length;i
 
 class Day{
  constructor({style='burgers',kind='sunny',plan,rep=REP,seed=1,crew=PAIR,building=FINE,perks=[],recent=[]}){
-  Object.assign(this,{perks:[...perks],style,kind,rep,seed,plan:{make:[...plan.make],price:[...plan.price]},t:0,left:[...plan.make],price:[...plan.price],special:-1,people:[],line:[],seats:Array(SEATS).fill(null),cook:[],tickets:[],ready:[],servers:[],slots:[],dirty:Array(SEATS).fill(0),crew:crew.map(c=>({...c})),building:{...building},broken:{},feel:{},calls:0,mine:0,problem:null,events:[],log:[],took:0,extra:0,bonus:0,stay:1,recent:[...recent],togo:null,rush:1,done:false});
+  Object.assign(this,{perks:[...perks],style,kind,rep,seed,plan:{make:[...plan.make],price:[...plan.price]},t:0,left:[...plan.make],price:[...plan.price],special:-1,people:[],line:[],seats:Array(SEATS).fill(null),cook:[],tickets:[],ready:[],servers:[],slots:[],dirty:Array(SEATS).fill(0),crew:crew.map(c=>({...c})),building:{...building},broken:{},feel:{},calls:0,mine:0,problem:null,alert:null,events:[],log:[],took:0,extra:0,bonus:0,stay:1,recent:[...recent],togo:null,rush:1,done:false});
   this.dishes=STYLES[style].dishes;this.food=foodCost(style,plan.make);this.pay=crew.reduce((a,c)=>a+c.wage*SHIFT,0);this.team();this.made=[...plan.make];this.sold=[0,0,0];this.missed=[0,0,0];this.gone={out:0,dear:0,wait:0};this.R=rng(seed*7919+13);
-  const n=crowd(kind,rep,perks),r=rng(seed*104729+7);this.due=[];
+  const n=crowd(kind,rep,perks,style),r=rng(seed*104729+7);this.due=[];
   // two rushes, lunch and dinner
   const curve=x=>.55+Math.exp(-((x-.28)**2)/.012)*1.15+Math.exp(-((x-.72)**2)/.014)*1.25,N=200,cum=[0];for(let i=0;i<N;i++)cum.push(cum[i]+curve((i+.5)/N));
   for(let k=0;k<n;k++){const g=(k+.15+.7*r())/n*cum[N];let i=0;while(cum[i+1]<g)i++;this.due.push(1+(i+(g-cum[i])/(cum[i+1]-cum[i]))/N*(OPEN-8))}
@@ -76,10 +77,12 @@ class Day{
  earn(n){this.took+=n;this.emit('earn',{n})}
  step(){if(this.done||this.problem)return;this.t+=DT;const t=this.t;
   while(this.due.length&&this.due[0]<=t){this.due.shift();this.arrive()}
-  if(this.ill&&t>.8){const p=this.sick(this.ill);this.ill=null;this.problem=p;this.emit('problem',{p});return}
-  if(this.busts.length&&t>=this.busts[0].t){const p=this.bust(this.busts.shift().k);this.problem=p;this.emit('problem',{p});return}
-  if(this.marks.length&&t>=this.marks[0]&&t<OPEN){this.marks.shift();const p=this.trouble();if(p&&!this.calls&&this.has('lead')&&['line','cold','nuts','spill','dog','seats','loud'].includes(p.id)){this.calls++;const c=this.crew.find(c=>c.role==='lead');this.log.push([p.id,0]);this.emit('handled',{c,said:p.choices[0].go(),title:p.title})}else if(p){this.problem=p;this.emit('problem',{p});return}}
-  for(const c of [...this.people]){const age=t-c.since;
+  if(this.alert&&t>=this.alert.end)this.late();
+  if(!this.alert&&this.ill&&t>.8){const c=this.ill;this.ill=null;this.raise(this.sick(c))}
+  if(!this.alert&&this.busts.length&&t>=this.busts[0].t)this.raise(this.bust(this.busts.shift().k));
+  if(!this.alert&&this.marks.length&&t>=this.marks[0]&&t<OPEN){this.marks.shift();const p=this.trouble();if(p&&!this.calls&&this.has('lead')&&['line','cold','nuts','spill','dog','seats','loud'].includes(p.id)){this.calls++;const c=this.crew.find(c=>c.role==='lead');this.log.push([p.id,0]);this.emit('handled',{c,said:p.choices[0].go(),title:p.title})}else if(p)this.raise(p)}
+  const held=this.alert&&this.alert.p.c; // whoever an event is about stays until it is over
+  for(const c of [...this.people]){const age=t-c.since;if(c===held&&(c.at==='eat'||c.at==='wait')){if(c.at==='wait')c.wait+=DT;continue}
    if(c.at==='line'){if(age>c.wait)this.leave(c,'wait')}
    else if(c.at==='sit'){if(age>2.6)this.order(c)}
    else if(c.at==='wait'){if(age>c.wait&&!this.ready.some(p=>p.c===c)&&!(this.servers.some(v=>v.c===c))){const k=this.tickets.findIndex(x=>x.c===c);if(k>=0){this.tickets.splice(k,1);this.left[c.wish]+=PARTY}else this.cook=this.cook.filter(x=>x.c!==c);this.leave(c,'wait')}}
@@ -92,9 +95,14 @@ class Day{
   for(const k of [...this.ready])if(t-k.t>14){this.ready.splice(this.ready.indexOf(k),1);k.c.joy-=.8;this.serve(k.c,false)}
   for(const v of [...this.servers]){if(v.c&&t>=v.end){this.serve(v.c,false);v.c=null;v.end=t+2.1/v.quick}else if(!v.c&&t>=v.end){if(!this.crew.some(c=>c.id===v.id&&!c.away)){this.servers.splice(this.servers.indexOf(v),1);continue}if(this.ready.length&&t-this.ready[0].t>.5&&!(v.rest>t)){const p=this.ready.shift();Object.assign(v,{c:p.c,i:p.i,t0:t,end:t+3.4/v.quick})}}}
   for(const k of [...this.cook])if(k.stop&&t<k.stop)k.end+=DT;
-  if(t>=OPEN){while(this.line.length&&t<OPEN+.1)this.leave(this.line[0],'wait');if(!this.people.length&&!this.togo){this.done=true;this.emit('done',{})}}}
+  if(t>=OPEN){while(this.line.length&&t<OPEN+.1)this.leave(this.line[0],'wait');if(!this.people.length&&!this.togo&&!this.alert){this.done=true;this.emit('done',{})}}}
+ /* ---- an event waits behind a button while the day goes on. It stops the clock only once it is opened, and passes by itself when its time is up ---- */
+ raise(p){const [secs,name]=WAIT[p.id];this.alert={p,name,secs,end:this.t+secs};this.emit('alert',{a:this.alert})}
+ // opened: the clock stops. The card is made again, so its numbers are right
+ look(){const a=this.alert;if(!a||this.problem)return null;const p=a.p.again?a.p.again():a.p;this.alert=null;this.problem=p;this.emit('problem',{p});return p}
+ late(){const {p}=this.alert;this.alert=null;const said=WAIT[p.id][2](this,p);this.log.push([p.id,-1]);this.emit('late',{p,said})}
  /* ---- problems. Each has two or three answers and none is a trick: every answer says what it costs ---- */
- trouble(){const D=this.dishes,name=i=>D[i].many,low=[0,1,2].filter(i=>this.left[i]<=16).sort((a,b)=>this.left[a]-this.left[b])[0],most=this.left.indexOf(Math.max(...this.left)),most2=this.left[most],dear=[0,1,2].find(i=>feel(D[i],this.now(i))>=2),table=this.people.find(c=>c.at==='eat')||this.people.find(c=>c.at==='wait'),late=this.t/OPEN>.7,L=[];
+ trouble(){const D=this.dishes,name=i=>D[i].many,Any=Math.floor(this.R()*3),low=[0,1,2].filter(i=>this.left[i]<=16).sort((a,b)=>this.left[a]-this.left[b])[0],most=this.left.indexOf(Math.max(...this.left)),most2=this.left[most],dear=[0,1,2].find(i=>feel(D[i],this.now(i))>=2),table=this.people.find(c=>c.at==='eat')||this.people.find(c=>c.at==='wait'),warm=this.people.filter(c=>c.at==='eat'&&D[c.wish].hot).sort((a,b)=>b.slow-a.slow)[0],asks=this.people.find(c=>c.at==='wait'),late=this.t/OPEN>.7,L=[];
   // one of these at random. What the day itself asks for (food running out, a long line, a high price) is more likely, and what came up in the last days is held back
   const add=(id,ok,w,make)=>{if(ok&&!this.used.has(id))L.push([w,id,make])};
   add('low',low>=0&&!late,6,()=>{const c=Math.round(D[low].cost*1.6*40);return {who:'cook',title:this.left[low]?`Only ${this.left[low]} ${name(low)} left`:`Out of ${name(low)}`,text:'And more people are on the way.',choices:[
@@ -108,23 +116,23 @@ class Day{
   add('dear',dear>=0,3,()=>({who:'guest',title:`"${cash(this.now(dear))} for ${name(dear)}?"`,text:'A customer thinks that is a lot.',choices:[
    {t:'Take $1 off for the rest of the day',sub:'You earn less on each one. Fewer people leave.',go:()=>{this.price[dear]-=1;return `${D[dear].name} now costs ${cash(this.now(dear))}.`}},
    {t:'Keep the price and explain it',sub:'Same money. Some people will still say no.',go:()=>{this.bonus+=.05;return '"Fresh food, cooked for you." They nod.'}}]}));
-  add('cold',!!table,1,()=>({who:'guest',c:table,title:'"My food is cold"',text:'It sat on the counter too long.',choices:[
-   {t:'Make a fresh one',sub:`Uses ${cash(D[table.wish].cost*PARTY)} of food.`,go:()=>{this.spend(D[table.wish].cost*PARTY);table.joy+=1;return 'Hot this time. They thank you.'}},
-   {t:'Take half off',sub:`You get ${cash(table.pay/2)} less.`,go:()=>{table.pay-=table.pay/2;table.joy+=.3;return 'That seems fair to them.'}},
-   {t:'Just say sorry',sub:'Free, and they stay a bit unhappy.',go:()=>{table.joy-=1.2;return 'They eat it, but they will not rave about it.'}}]}));
+  add('cold',!!warm,1,()=>({who:'guest',c:warm,title:`"My ${D[warm.wish].name.toLowerCase()} ${warm.wish===1&&this.style!=='soups'||D[warm.wish].id==='pancakes'?'are':'is'} cold"`,text:'The food sat on the counter too long.',choices:[
+   {t:'Make a fresh one',sub:`Uses ${cash(D[warm.wish].cost*PARTY)} of food.`,go:()=>{this.spend(D[warm.wish].cost*PARTY);warm.joy+=1;return 'Hot this time. They thank you.'}},
+   {t:'Take half off',sub:`You get ${cash(warm.pay/2)} less.`,go:()=>{warm.pay-=warm.pay/2;warm.joy+=.3;return 'That seems fair to them.'}},
+   {t:'Just say sorry',sub:'Free, and they stay a bit unhappy.',go:()=>{warm.joy-=1.2;return 'They eat it, but they will not rave about it.'}}]}));
   add('team',this.t/OPEN<.75&&this.left[0]+this.left[1]+this.left[2]>=56,1,()=>({who:'team',title:'A team of 20 wants to eat',text:'They ask for $1 off each.',choices:[
    {t:'Yes, $1 off each',sub:'5 more tables. It gets busy.',go:()=>{for(let i=0;i<5;i++)this.arrive({off:1,joy:4.4});return 'In they come, all at once!'}},
    {t:'Yes, at the normal price',sub:'Only some of them will stay.',go:()=>{for(let i=0;i<3;i++)this.arrive();return '3 tables come in. The rest go home to eat.'}},
    {t:'Too busy today',sub:'Nothing changes.',go:()=>'They say they will try another day.'}]}));
-  add('phone',most2>=24&&!late,1,()=>{const n=4,pay=n*PARTY*this.now(most);return {who:'phone',title:`Phone order: ${n*PARTY} ${name(most)} to go`,text:'The cook has to make them along with everything else.',choices:[
-   {t:'Take the order',sub:`${cash(pay)} when it is ready. Tables wait longer.`,go:()=>{this.left[most]-=n*PARTY;this.togo={n,all:n,pay};for(let i=0;i<n;i++)this.tickets.push({c:null,i:most});return 'The cook gets started.'}},
+  add('phone',most2>=40&&!late,1,()=>{const n=Math.max(1,Math.min(4,Math.floor(this.left[most]/PARTY))),pay=n*PARTY*this.now(most);return {who:'phone',title:`Phone order: ${n*PARTY} ${name(most)} to go`,text:'The cook has to make them along with everything else.',choices:[
+   {t:'Take the order',sub:`${cash(pay)} when it is ready. Tables wait longer.`,go:()=>{this.left[most]=Math.max(0,this.left[most]-n*PARTY);this.togo={n,all:n,pay};for(let i=0;i<n;i++)this.tickets.push({c:null,i:most});return 'The cook gets started.'}},
    {t:'Say no, thank you',sub:'The kitchen stays free for your tables.',go:()=>'The people at the tables come first today.'}]}});
-  add('farmer',!late,1,()=>{const i=low>=0?low:Math.floor(this.R()*3),c=D[i].cost*20;return {who:'farmer',title:'A supplier has extra food',text:`Enough for 40 ${name(i)}, at half price.`,choices:[
+  add('farmer',!late,1,()=>{const i=low>=0?low:Any,c=D[i].cost*20;return {who:'farmer',title:'A supplier has extra food',text:`Enough for 40 ${name(i)}, at half price.`,choices:[
    {t:`Buy it for ${cash(c)}`,sub:`You have ${this.left[i]} left now. What you don't sell is thrown out.`,go:()=>{this.spend(c);this.left[i]+=40;this.made[i]+=40;return `40 more ${name(i)}, at half price.`}},
    {t:'No, thank you',sub:'You keep the money.',go:()=>'Maybe next time.'}]}});
-  add('nuts',!!table,1,()=>({who:'guest',c:table,title:'"Are there nuts in this?"',text:'The customer has an allergy.',choices:[
-   {t:'Check the labels',sub:'The kitchen stops for a few seconds.',go:()=>{for(const k of this.cook)k.end+=5;table.joy+=1;return 'No nuts. The customer trusts you.'}},
-   {t:"Say you're not sure",sub:'Quick and honest. They may leave.',go:()=>{table.joy-=.4;return 'They thank you for being honest, and only have water.'}}]}));
+  add('nuts',!!asks,1,()=>({who:'guest',c:asks,title:`"Are there nuts in the ${D[asks.wish].name.toLowerCase()}?"`,text:'The customer has an allergy, and the food is on its way.',choices:[
+   {t:'Check the labels',sub:'The kitchen stops for a few seconds.',go:()=>{for(const k of this.cook)k.end+=5;asks.joy+=1;return 'No nuts, and it was made with clean tools. The customer trusts you.'}},
+   {t:"Say you're not sure",sub:'Quick and honest. They pick something they know is safe, and are a bit let down.',go:()=>{asks.joy-=.5;return 'They thank you for being honest.'}}]}));
   add('spill',!!table,1,()=>({who:'kid',c:table,title:'A drink goes all over the floor',text:'A little kid starts to cry.',choices:[
    {t:'Mop it up and bring a new one',sub:'$8.',go:()=>{this.spend(8);for(const c of this.people)c.joy+=.25;return 'The whole room smiles.'}},
    {t:'Mop it up',sub:'Free.',go:()=>'All clean. The kid calms down.'}]}));
@@ -137,18 +145,18 @@ class Day{
    {t:'Tell the whole team',sub:'Free. It makes them proud.',go:()=>{this.mind(star,5);return `${star.name} is beaming.`}},
    {t:'Add a $20 thank-you',sub:'$20. It means a lot.',go:()=>{this.spend(20);this.mind(star,9);return `${star.name} will remember this.`}}]}));
   for(const [id,w,make] of more(this,cash))add(id,true,w,make);
-  if(!L.length)return null;const urgent=['low','line','dear'],w=L.map(([w,id])=>this.recent.includes(id)?urgent.includes(id)?w*.3:0:w),[,id,make]=L[pickOne(w.some(x=>x)?w:L.map(x=>x[0]),this.R())];this.used.add(id);const p=make();p.id=id;p.choices=p.choices.filter(c=>!c.no);return p}
+  if(!L.length)return null;const urgent=['low','line','dear'],w=L.map(([w,id])=>this.recent.includes(id)?urgent.includes(id)?w*.3:0:w),[,id,make]=L[pickOne(w.some(x=>x)?w:L.map(x=>x[0]),this.R())];this.used.add(id);const card=()=>{const p=make();p.id=id;p.choices=p.choices.filter(c=>!c.no);p.again=card;return p};return card()}
  mind(c,n){this.feel[c.id]=(this.feel[c.id]||0)+n}
  // one person stops for some seconds
  rest(c,s){if(c.role==='server'){const v=this.servers.find(v=>v.id===c.id);if(v)v.rest=this.t+s}else if(c.role==='cook')for(const k of this.cook)k.stop=this.t+s*.6}
- sick(c){const spare=(this.spare||[]).find(x=>x.role===c.role),temp=Math.round(30*SHIFT),R=c.role,gone=()=>{c.away=true;this.team()},step=(x,w)=>{c.away=true;this.crew.push({...x,on:true});this.pay+=w;this.team()};
+ sick(c){c.away=true;this.team();const spare=(this.spare||[]).find(x=>x.role===c.role),temp=Math.round(30*SHIFT),R=c.role,gone=()=>{c.away=true;this.team()},step=(x,w)=>{c.away=true;this.crew.push({...x,on:true});this.pay+=w;this.team()};
   return {id:'sick',who:'crew',crew:c,title:`${c.name} is sick today`,text:'They stay home. You still pay them for the day.',choices:[
    ...(spare?[{t:`Ask ${spare.name} to come in`,sub:`${cash(spare.wage*1.5*SHIFT)}, extra pay for a day off.`,go:()=>{step(spare,spare.wage*1.5*SHIFT);this.mind(spare,-3);return `${spare.name} is on the way.`}}]:[]),
    {t:'Call a helper for the day',sub:`${cash(temp)}. They don't know the place, so they are slower.`,go:()=>{step({id:-1,name:'The helper',role:R,skill:1,wage:0,mood:60,look:3|1<<6|5<<12},temp);return 'A helper starts right away.'}},
    {t:'Do without',sub:R==='cook'?'You cook yourself, slowly.':R==='server'?'You carry more plates yourself.':'Free. It will be harder today.',go:()=>{gone();return 'You all work a bit harder today.'}}]}}
- bust(k){const G={stove:['The stove stops working','One burner is out, so food cooks slower.',260],fridge:['The fridge is getting warm','Food will spoil if nobody fixes it.',240],dish:['The dish machine stops','Dirty plates are piling up.',200]}[k];
+ bust(k){this.broken[k]=true;this.team();const G={stove:['The stove stops working','One burner is out, so food cooks slower.',260],fridge:['The fridge is getting warm','Food will spoil if nobody fixes it.',240],dish:['The dish machine stops','Dirty plates are piling up.',200]}[k];
   return {id:'bust-'+k,who:k,title:G[0],text:G[1]+' Its light was red this morning.',choices:[
-   {t:'Call for a repair now',sub:`${cash(G[2])}. A repair in a hurry costs more.`,go:()=>{this.spend(G[2]);this.building[k]=90;return 'Fixed! It works like new.'}},
+   {t:'Call for a repair now',sub:`${cash(G[2])}. A repair in a hurry costs more.`,go:()=>{this.spend(G[2]);this.building[k]=90;this.broken[k]=false;this.team();return 'Fixed! It works like new.'}},
    {t:'Work without it today',sub:k==='fridge'?'Free. A third of the food is lost.':k==='stove'?'Free. The kitchen is slower.':'Free. Tables take longer to clear.',go:()=>{this.broken[k]=true;this.building[k]=0;if(k==='fridge')this.left=this.left.map(n=>Math.max(0,n-Math.round(n/3/PARTY)*PARTY));this.team();return 'You get through the day without it. It still needs fixing.'}}]}}
  answer(i){const p=this.problem;if(!p||!p.choices[i])return '';const said=p.choices[i].go();this.problem=null;this.log.push([p.id,i]);this.emit('answered',{id:p.id,i,said});return said}
  /* ---- closing ---- */
@@ -160,7 +168,7 @@ class Day{
   const f=all.filter(c=>c.why==='fed').sort((a,b)=>b.joy-a.joy)[0];if(f)q.push({look:f.look,joy:f.joy,n:0,say:f.hand?'You brought my food yourself. Nice touch!':f.joy>=4.4?'Fast, friendly and a fair price. See you soon!':`The ${D[f.wish].name.toLowerCase()} was good.`});return q}
 }
 /* Gus's one tip for the next plan: the biggest gap between the plan and what the day needs, and only then a price */
-function tip({style,kind,rep,plan,last,perks}){const D=STYLES[style].dishes,n=crowd(kind,rep,perks)*PARTY,w=DAYS[kind].want,seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.04);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
+function tip({style,kind,rep,plan,last,perks}){const D=STYLES[style].dishes,n=crowd(kind,rep,perks,style)*PARTY,w=DAYS[kind].want,seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.04);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
  const set=(k,i,v)=>{const p={make:[...plan.make],price:[...plan.price]};p[k][i]=v;return p};
  const high=D.findIndex((d,i)=>feel(d,plan.price[i])>=2);
  if(seen&&seen.dear>=3&&high>=0)return {say:`${seen.dear*PARTY} people left because of a price. Try ${D[high].many} at ${cash(D[high].fair)}.`,plan:set('price',high,D[high].fair)};

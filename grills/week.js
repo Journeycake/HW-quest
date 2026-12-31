@@ -4,11 +4,11 @@ const node=typeof module!=='undefined'&&module.exports,D=node?require('./day.js'
 const DAYS=7,HAPPY=62,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),to=(n,s)=>Math.round(n/s)*s,sum=(a,k)=>a.reduce((x,d)=>x+d[k],0);
 /* ---- goals. target: from last week, so that each is a small step up, but never more than steady, fair play reaches (see the week test). now: how far along. lost: it can no longer work out this week ---- */
 const GOALS={
- save:{pair:0,name:g=>`Keep ${cash(g.target)}`,say:'After every bill is paid.',target:w=>clamp(to(w.kept*1.05,50),500,1800),now:w=>sum(w.days,'kept'),show:n=>cash(Math.round(n))+' so far'},
- serve:{pair:0,name:g=>`Feed ${g.target.toLocaleString('en-US')} people`,say:'All week together.',target:w=>clamp(to(w.fed*1.05,50),800,1400),now:w=>sum(w.days,'fed'),show:n=>n.toLocaleString('en-US')+' so far'},
- stars:{pair:1,name:g=>`Get 4 stars on ${g.target} days`,say:'Fast, friendly, clean and fair.',target:w=>clamp(w.good+1,2,4),now:w=>w.days.filter(d=>d.stars>=3.75).length,lost:(g,w,n)=>n+DAYS-w.days.length<g.target,show:n=>n+(n===1?' day':' days')+' so far'},
+ save:{pair:0,name:g=>`Keep ${cash(g.target)}`,say:'After every bill is paid.',target:w=>clamp(to(w.kept*1.05,50),500,2300),now:w=>sum(w.days,'kept'),show:n=>cash(Math.round(n))+' so far'},
+ serve:{pair:0,name:g=>`Feed ${g.target.toLocaleString('en-US')} people`,say:'All week together.',target:w=>clamp(to(w.fed*1.05,50),800,1350),now:w=>sum(w.days,'fed'),show:n=>n.toLocaleString('en-US')+' so far'},
+ stars:{pair:1,name:g=>`Get 4 stars on ${g.target} days`,say:'Fast, friendly, clean and fair.',target:w=>clamp(w.good+1,2,5),now:w=>w.days.filter(d=>d.stars>=3.75).length,lost:(g,w,n)=>n+DAYS-w.days.length<g.target,show:n=>n+(n===1?' day':' days')+' so far'},
  happy:{pair:1,name:()=>'Everyone on the team is happy',say:'Green on Sunday night, and nobody quits.',target:()=>1,now:(w,crew)=>crew.length?crew.filter(c=>c.mood>=HAPPY).length/crew.length:0,lost:(g,w)=>sum(w.days,'quits')>0,end:1,show:(n,crew)=>`${crew.filter(c=>c.mood>=HAPPY).length} of ${crew.length} happy`},
- waste:{pair:2,name:g=>`Throw out less than ${cash(g.target)} of food`,say:'Make about what people will eat.',target:w=>clamp(to(w.waste*.9,50),850,1100),now:w=>sum(w.days,'waste'),lost:(g,w,n)=>n>=g.target,under:1,end:1,show:n=>`${cash(Math.round(n))} so far`},
+ waste:{pair:2,name:g=>`Throw out less than ${cash(g.target)} of food`,say:'Make about what people will eat.',target:w=>clamp(to(w.waste*.9,50),1000,1300),now:w=>sum(w.days,'waste'),lost:(g,w,n)=>n>=g.target,under:1,end:1,show:n=>`${cash(Math.round(n))} so far`},
  fix:{pair:2,name:()=>'No machine breaks down',say:'Fix things before the light turns red.',target:()=>1,now:w=>sum(w.days,'bust'),lost:(g,w,n)=>n>0,under:1,end:1,show:n=>n?`${n} broke down`:'All working'}};
 const start=goal=>({goal,days:[],prize:''}),first=()=>start({id:'save',target:600});
 // one line about a day, kept until the week is over
@@ -18,7 +18,7 @@ function progress(w,crew){const g=w.goal,G=GOALS[g.id],n=G.now(w,crew),over=w.da
  return {name:G.name(g),say:G.say,show:G.show(n,crew),part:G.under?(lost?0:w.days.length/DAYS):clamp(n/g.target,0,1),lost:lost||over&&!hit,done:hit&&(over||!G.end&&g.id!=='save')}}
 const totals=w=>({kept:sum(w.days,'kept'),fed:sum(w.days,'fed'),waste:sum(w.days,'waste'),quits:sum(w.days,'quits'),bust:sum(w.days,'bust'),good:w.days.filter(d=>d.stars>=3.75).length,stars:sum(w.days,'stars')/Math.max(1,w.days.length)});
 // three goals to pick from, one of each pair, and the one Gus would take: whatever went worst
-function offers(w,crew,seed,n){const t=totals(w),R=rng(seed*31+n*7),worst=t.bust?'fix':t.quits||crew.some(c=>c.mood<HAPPY)?'happy':t.good<4?'stars':t.waste>1000?'waste':'save',L=[0,1,2].map(p=>{const k=Object.keys(GOALS).filter(k=>GOALS[k].pair===p),i=Math.floor(R()*2);return k.includes(worst)?worst:k[i]});
+function offers(w,crew,seed,n){const t=totals(w),R=rng(seed*31+n*7),worst=t.bust?'fix':t.quits||crew.some(c=>c.mood<HAPPY)?'happy':t.good<4?'stars':t.waste>1200?'waste':'save',L=[0,1,2].map(p=>{const k=Object.keys(GOALS).filter(k=>GOALS[k].pair===p),i=Math.floor(R()*2);return k.includes(worst)?worst:k[i]});
  return L.map(id=>({id,target:GOALS[id].target(t),gus:id===worst}))}
 /* ---- prizes: one after each goal that is met. They stay ---- */
 const PRIZES={
@@ -31,15 +31,16 @@ const PRIZES={
 function prizes(have,seed,n){const R=rng(seed*17+n*5),L=Object.keys(PRIZES).filter(k=>!have.includes(k)),o=[];while(L.length&&o.length<3)o.push(L.splice(Math.floor(R()*L.length),1)[0]);return o}
 /* ---- keeping it. Anything odd in a saved game means it is not used, so a broken one can never stop the game ---- */
 const FIELDS=['style','n','seed','page','cash','rep','plan','last','crew','build','gone','took','spent','job','thanks','week','perks','recent','all'];
-const pack=G=>{const o={v:1};for(const k of FIELDS)o[k]=G[k];return o};
+const pack=G=>{const o={v:2};for(const k of FIELDS)o[k]=G[k];return o};
 function unpack(o){const num=(x,a=-1e7,b=1e7)=>typeof x==='number'&&x>=a&&x<=b,arr=(x,f)=>Array.isArray(x)&&x.every(f);
- try{if(!o||o.v!==1||!Object.hasOwn(D.STYLES,o.style)||!Number.isInteger(o.n)||o.n<1||!num(o.seed)||!['plan','close'].includes(o.page)||!num(o.cash)||!num(o.rep,0,100)||!num(o.spent))return null;
+ try{if(!o||![1,2].includes(o.v)||!Object.hasOwn(D.STYLES,o.style)||!Number.isInteger(o.n)||o.n<1||!num(o.seed)||!['plan','close'].includes(o.page)||!num(o.cash)||!num(o.rep,0,100)||!num(o.spent))return null;
   if(!arr(o.plan.make,x=>num(x,0,1000))||o.plan.make.length!==3||!arr(o.plan.price,x=>num(x,0,100))||o.plan.price.length!==3||!arr(o.took,x=>num(x))||!arr(o.gone,x=>num(x))||!arr(o.thanks,x=>num(x)))return null;
   if(!arr(o.crew,c=>num(c.id)&&/^[A-Z][a-z]+$/.test(c.name)&&Object.hasOwn(C.ROLES,c.role)&&[1,2,3].includes(c.skill)&&num(c.wage,0,200)&&num(c.mood,0,100)&&num(c.look,0,1e9)&&num(c.off,0,6)&&/^[a-z ]+$/.test(c.why)&&num(c.streak)&&num(c.idle)&&num(c.days)))return null;
   if(!['stove','fridge','dish','clean'].every(k=>num(o.build[k],0,100))||!['','stove','fridge','dish','clean'].includes(o.job)||!arr(o.perks,k=>Object.hasOwn(PRIZES,k)))return null;
   if(o.last!==null&&!(num(o.last.stars)&&num(o.last.people)&&['out','dear','wait'].every(k=>num(o.last.gone[k]))))return null;
   const w=o.week;if(!Object.hasOwn(GOALS,w.goal.id)||!num(w.goal.target,0)||typeof w.prize!=='string'||!arr(w.days,d=>['kept','fed','stars','waste','bust','quits'].every(k=>num(d[k])))||w.days.length>DAYS)return null;
-  const r={};for(const k of FIELDS)r[k]=o[k];r.all=!!o.all;r.recent=arr(o.recent,x=>typeof x==='string'&&/^[a-z-]{2,12}$/.test(x))?o.recent.slice(0,20):[];return r}catch(e){return null}}
+  const r={};for(const k of FIELDS)r[k]=o[k];r.all=!!o.all;if(o.v===1)r.plan={make:[...o.plan.make],price:D.STYLES[o.style].dishes.map(d=>d.fair)}; // prices were lower before
+  r.recent=arr(o.recent,x=>typeof x==='string'&&/^[a-z-]{2,12}$/.test(x))?o.recent.slice(0,20):[];return r}catch(e){return null}}
 const api={DAYS,HAPPY,GOALS,PRIZES,BONUS,start,first,entry,progress,totals,offers,prizes,pack,unpack};
 if(node)module.exports=api;else root.WEEKS=api;
 })(typeof window!=='undefined'?window:globalThis);

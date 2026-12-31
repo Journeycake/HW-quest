@@ -47,6 +47,8 @@ button.go{background:var(--tom);color:#fff;font-weight:800;font-size:21px;min-he
 #scene{flex:1;min-height:0;position:relative;background:#c9c5ba;overflow:hidden}#scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font:500 18px "Figtree",system-ui,sans-serif}
 #scene svg:first-child{pointer-events:none}.sit,.seated .up{display:none}.seated .sit{display:inline}.seated .torso{transform:translateY(22px)}#room [data-id]{cursor:pointer}.money{font-size:27px;font-weight:800;fill:#22613f;stroke:#fff;stroke-width:6px;paint-order:stroke}.bye{font-size:24px;font-weight:800;fill:#3b4e46;stroke:#fff;stroke-width:6px;paint-order:stroke}
 #bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px var(--r) var(--b) var(--l)}#bar button{background:#fff;color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left;padding:6px 12px;line-height:1.12;min-height:74px;border:3px solid #fdfcf8;border-radius:8px}#bar button[aria-pressed=true]{background:var(--must);border-color:var(--ink)}#bar b{font-size:20px;font-weight:800;display:block}#bar .n{font-variant-numeric:tabular-nums}#bar .none{color:#9c2c1a}#bar small{display:block;font-size:16px;color:var(--soft)}#bar [aria-pressed=true] small{color:var(--ink)}#bar svg{flex:none}
+#hud #alert{background:#f2bd45;color:#231a08;display:grid;gap:3px;min-width:172px;padding:6px 14px;border:2px solid #fff;font-size:19px;line-height:1.1;margin-left:auto}#hud #alert[hidden]{display:none}#alert span{height:7px;border-radius:4px;background:#0003;overflow:hidden;display:block}#alert i{display:block;height:100%;background:#231a08}#hud #alert.soon{background:#b8382a;color:#fff}#alert.soon i{background:#fff}.rings #fast,.rings #snd{display:none}@media(prefers-reduced-motion:no-preference){#alert{animation:ring .5s 3}@keyframes ring{50%{transform:scale(1.06)}}}
+@media(max-width:374px){.rings #pause{display:none}}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:9px 20px;font-size:20px;width:max-content;max-width:calc(100% - 28px);text-align:center;pointer-events:none}
 #ask,#desk{position:absolute;inset:0;display:grid;place-items:center;background:#10161880;padding:12px var(--r) 12px var(--l);overflow:auto}
 /* a problem arrives as a kitchen ticket */
@@ -97,10 +99,10 @@ button.hot{background:var(--must);font-weight:800}
 @media(min-width:761px) and (min-height:700px){.page{font-size:20px}.row{padding:18px 0}.gus,.top{margin-bottom:18px}.quote{margin-top:14px}td{padding:9px 0}.foot{margin-top:20px}}
 @media(max-width:760px){.step{min-width:0}.row{grid-template-columns:54px 1fr;gap:4px 12px}.row .ic svg{width:54px;height:54px}.row .steps{grid-column:1/-1}#close .cols,#week .cols{grid-template-columns:1fr}.picks{grid-template-columns:1fr;gap:10px}.pick{grid-template-columns:96px 1fr;justify-items:start;text-align:left;padding:8px 14px;align-items:center;align-content:center}.pick .pic{grid-row:1/3;display:grid;justify-items:center}.pick .pic.trio{display:flex;justify-content:center}.pick .trio svg{width:46px}.pick .trio svg+svg{margin-left:-20px}.pick b{align-self:end}.pick span{align-self:start}.pad{padding:4px 14px}#bar{gap:6px}#bar button{flex-direction:column;gap:0;text-align:center;padding:4px;min-height:92px}#bar svg{width:40px;height:40px}#bar b{font-size:17px}#hud{gap:6px;flex-wrap:wrap}#hud button{padding:0 10px}#goal{order:9;flex-basis:100%;max-width:none}.top .cash b{font-size:25px}.top p{font-size:17px}.gus{flex-wrap:wrap}.gus p{flex:1 1 190px}.gus button{flex:1 1 auto}}
 .steps{display:flex;gap:10px 22px;justify-content:space-between}
-@media(max-width:760px){.aim{flex-wrap:wrap;gap:4px 12px}.aim span{flex-basis:100%}.guide .show{gap:6px;padding:10px 4px}.guide .show .mug{width:76px;height:82px}.guide .show>svg{width:62px;height:62px}.guide .show b{font-size:20px}.roles{grid-template-columns:1fr}.gear{grid-template-columns:54px 1fr}.gear .mug{width:54px;height:58px}.gear button{grid-column:1/-1}.crew{grid-template-columns:1fr}.tabs i{top:3px;right:3px}.tabs button{padding:0 6px}}
+@media(max-width:760px){#hud #alert{flex:1 1 90px;min-width:0;padding:4px 10px;font-size:17px}.rings #clock{flex:none}.aim{flex-wrap:wrap;gap:4px 12px}.aim span{flex-basis:100%}.guide .show{gap:6px;padding:10px 4px}.guide .show .mug{width:76px;height:82px}.guide .show>svg{width:62px;height:62px}.guide .show b{font-size:20px}.roles{grid-template-columns:1fr}.gear{grid-template-columns:54px 1fr}.gear .mug{width:54px;height:58px}.gear button{grid-column:1/-1}.crew{grid-template-columns:1fr}.tabs i{top:3px;right:3px}.tabs button{padding:0 6px}}
 @media(max-width:420px){.step button{width:46px}.step b{min-width:58px;font-size:23px}.steps{gap:6px}}
 @media(max-width:350px){.step>div{gap:0}.step b{min-width:52px;font-size:20px}.step button{width:44px;min-width:44px}.pad{padding:4px 8px}.steps{gap:2px}}
-@media(max-height:460px){.guide{padding:8px 16px;gap:8px}.guide .show{min-height:0;padding:4px}.guide .show .mug{width:64px;height:70px}.guide p{font-size:18px}#how{margin-top:8px}#desk .card{width:min(800px,100%);padding:8px 16px;gap:8px 16px}#desk .card:has(.offer){grid-template-columns:1fr 1fr}#desk .card:has(.offer) .who{order:1}#desk .offer{order:2}.card:has(.offer) .says{order:3;font-size:18px}#desk .slide{order:4}#desk .perks{order:5;align-content:start}#desk .perks button{padding:0 8px}#desk .share{order:6}#desk .deal{order:7}#desk .shut{order:8}.offer>button{height:48px}.sign{font-size:38px;margin-top:4px}.lead{margin:12px 0 8px;font-size:18px}#hud{padding-bottom:4px}#hud button{min-height:44px}#bar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}#bar button{min-height:52px;padding:2px 10px;border-width:3px}#bar svg{width:40px;height:40px}#bar b{font-size:17px}.ticket{width:min(780px,100%);padding:12px 18px 20px}.ticket .who{margin-bottom:8px}.ticket .who>span{width:58px;height:62px}.ticket .ans{grid-auto-flow:column;grid-auto-columns:1fr}.ticket h2{font-size:23px}}
+@media(max-height:460px){.guide{padding:8px 16px;gap:8px}.guide .show{min-height:0;padding:4px}.guide .show .mug{width:64px;height:70px}.guide p{font-size:18px}#how{margin-top:8px}#desk .card{width:min(800px,100%);padding:8px 16px;gap:8px 16px}#desk .card:has(.offer){grid-template-columns:1fr 1fr}#desk .card:has(.offer) .who{order:1}#desk .offer{order:2}.card:has(.offer) .says{order:3;font-size:18px}#desk .slide{order:4}#desk .perks{order:5;align-content:start}#desk .perks button{padding:0 8px}#desk .share{order:6}#desk .deal{order:7}#desk .shut{order:8}.offer>button{height:48px}.sign{font-size:38px;margin-top:4px}.lead{margin:12px 0 8px;font-size:18px}#hud{padding-bottom:4px}#hud button{min-height:44px}#hud #alert{padding:3px 12px;gap:2px;font-size:17px;height:44px}#bar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}#bar button{min-height:52px;padding:2px 10px;border-width:3px}#bar svg{width:40px;height:40px}#bar b{font-size:17px}.ticket{width:min(780px,100%);padding:12px 18px 20px}.ticket .who{margin-bottom:8px}.ticket .who>span{width:58px;height:62px}.ticket .ans{grid-auto-flow:column;grid-auto-columns:1fr}.ticket h2{font-size:23px}}
 </style>
 </head>
 <body>
@@ -109,7 +111,7 @@ button.hot{background:var(--must);font-weight:800}
  <section class="page" id="start"></section>
  <section class="page" id="plan" hidden></section>
  <section id="open" hidden>
-  <div id="hud"><div id="clock"><span id="dayN"></span><b id="hour"></b></div><div id="goal"><span id="goalT"></span><div><i id="goalI"></i></div></div><button id="pause">Pause</button><button id="fast" aria-pressed="false">Faster</button><button id="snd">Sound on</button></div>
+  <div id="hud"><div id="clock"><span id="dayN"></span><b id="hour"></b></div><div id="goal"><span id="goalT"></span><div><i id="goalI"></i></div></div><button id="pause">Pause</button><button id="fast" aria-pressed="false">Faster</button><button id="snd">Sound on</button><button id="alert" hidden><b></b><span><i></i></span></button></div>
   <div id="scene"><svg id="back" aria-hidden="true"></svg><svg id="room" role="group" aria-label="The diner"></svg><p id="toast" hidden></p></div>
   <div id="bar" role="group" aria-label="Pick today's special"></div>
   <div id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT"></div>
@@ -120,10 +122,10 @@ button.hot{background:var(--must);font-weight:800}
 </main>
 <div id="strip" hidden><span>Test copy. Saved on this device only.</span><select id="test" aria-label="Test menu"></select></div>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="events.js?v=1"></script>
-<script src="day.js?v=4"></script>
-<script src="crew.js?v=3"></script>
-<script src="week.js?v=2"></script>
-<script type="module" src="main.js?v=6"></script>
+<script src="events.js?v=2"></script>
+<script src="day.js?v=5"></script>
+<script src="crew.js?v=4"></script>
+<script src="week.js?v=3"></script>
+<script type="module" src="main.js?v=7"></script>
 </body>
 </html>

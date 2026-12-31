@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 (Grills and Bills: event button, names and accuracy, test copy only)
+- Events no longer pop up over the diner. A yellow button shows at the top right while the day goes on, with 15 to 30 seconds to respond. The clock stops once it is opened. A double tap can't pick an answer.
+- Every employee's picture suits their name, also under a cook's hat.
+- Prices, food costs and cooking times are checked against real menus and recipes (sources in grills/README.md). Slow dishes take longer. Only hot food can get cold, and cold dishes are made on a board, not in a pan. Several events are corrected: tips, broken plates, the health inspector, allergies, fans and mats.
+- Money is rebalanced for the new prices. A saved diner keeps going, with its prices set to the new fair ones once.
+
 ## 2026-12-31 (Grills and Bills: 27 more events, test copy only)
 - 42 events in all, up from 15. Which ones come up, and when, is random each day, and recent ones are held back. Before, about 3 of 4 events had also come up the day before.
 - Tests: every event and every answer is tried, repeats are measured, and each new card is checked at three screen sizes.

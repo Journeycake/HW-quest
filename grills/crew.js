@@ -4,14 +4,15 @@ const D=typeof module!=='undefined'&&module.exports?require('./day.js'):root.DAY
 const HOURS=8,LIMIT=6,TALKS=3,FLOOR=7.25,SHARE=45,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on Easy, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
 // usual pay an hour, close to real US pay in 2025 (sources in README.md; the ones for shift leader disagree)
 const ROLES={
- cook:{name:'Cook',many:'cooks',pay:18,does:'Two more dishes cooking at once'},
+ cook:{name:'Cook',many:'cooks',pay:18,does:'Two more orders made at once'},
  server:{name:'Server',many:'servers',pay:16,does:'One more person carrying food'},
- prep:{name:'Prep cook',many:'prep cooks',pay:17,does:'Food cooks faster, and half the leftovers are saved'},
+ prep:{name:'Prep cook',many:'prep cooks',pay:17,does:'Food is ready faster, and half the leftovers are saved'},
  dish:{name:'Dishwasher',many:'dishwashers',pay:16.5,does:'Tables are ready again sooner, and the place stays clean'},
  host:{name:'Host',many:'hosts',pay:15,does:'People wait longer without getting upset'},
  lead:{name:'Shift leader',many:'shift leaders',pay:20,does:'Solves one problem a day for you. The team is faster and happier'}};
-const NAMES=['Emma','Mike','Ashley','Tyler','Sarah','Jake','Megan','Chris','Hannah','Josh','Grace','Marcus','Katie','Ryan','Olivia','Sam','Maria','Carlos','Emily','Andre','Abby','Luke','Leila','Nick'];
-const SCARF=['Leila'],BEARD=['Mike','Tyler','Jake','Chris','Josh','Marcus','Ryan','Carlos','Andre','Luke','Nick'];
+const NAMES=['Emma','Mike','Ashley','Tyler','Sarah','Jake','Megan','Eric','Hannah','Josh','Grace','Marcus','Katie','Ryan','Olivia','Kevin','Maria','Carlos','Emily','Andre','Abby','Luke','Leila','Nick'];
+// the picture has to suit the name. w: drawn as a woman, m: as a man
+const WOMEN=['Emma','Ashley','Sarah','Megan','Hannah','Grace','Katie','Olivia','Maria','Emily','Abby','Leila','Rosa'],drawn=name=>WOMEN.includes(name)?'w':'m',SCARF=['Leila'];
 const WHY=['has a class','coaches a team','looks after a grandparent','has band practice','volunteers','takes care of the kids'],PAST=[['New to this, and learns fast','Just finished school'],['Three years at a cafe','Two years in a hotel kitchen'],['Ten years of experience','Ran a busy place before']];
 const quarter=n=>Math.round(n*4)/4,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dow=n=>(n-1)%7;
 const usual=(role,skill)=>quarter(ROLES[role].pay*[.9,1,1.14][skill-1]);
@@ -22,8 +23,7 @@ const light=v=>v<25?0:v<50?1:2; // red, amber, green
 /* ---- who applies today for a job. The same day always brings the same people ---- */
 function applicants(role,seed,n,gone=[],crew=[]){const R=rng(seed*613+n*97+Object.keys(ROLES).indexOf(role)*31),out=[],used=new Set(crew.map(c=>c.name));
  for(let i=0;i<3;i++){const skill=i===0?1+Math.floor(R()*2):i===1?2:2+Math.floor(R()*2),u=usual(role,skill);let k=Math.floor(R()*NAMES.length);while(used.has(NAMES[k]))k=(k+1)%NAMES.length;used.add(NAMES[k]);const keen=R();
-  // the picture should suit the name: head scarves and beards only where they fit
-  let hair=[0,1,2,3,5,6,7][Math.floor(R()*7)];if(hair===6&&!SCARF.includes(NAMES[k])||hair===5&&!BEARD.includes(NAMES[k]))hair=BEARD.includes(NAMES[k])?0:7;
+  const hair=drawn(NAMES[k])==='w'?[1,2,3,7,SCARF.includes(NAMES[k])?6:1][Math.floor(R()*5)]:[0,0,5][Math.floor(R()*3)];
   out.push({id:n*100+Object.keys(ROLES).indexOf(role)*10+i+10,name:NAMES[k],role,skill,ask:quarter(u*(1.05+R()*.1)),low:quarter(u*(.9+keen*.09)),keen,look:(Math.floor(R()*5)|Math.floor(R()*6)<<3|hair<<6|Math.floor(R()*1024)<<9)&~(63<<12)|5<<12,off:Math.floor(R()*7),why:WHY[Math.floor(R()*WHY.length)],past:PAST[skill-1][Math.floor(R()*2)]})}
  return out.filter(a=>!gone.includes(a.id))}
 /* ---- one talk about pay. p: who (role, skill, ask, low). perks each take a little off what they need ---- */
@@ -85,6 +85,6 @@ function advice(crew,n,{last,sales,money}){const on=crew.filter(c=>c.on),have=k=
 function checkup(b,job){if(job)return {say:job==='clean'?'Spotless. People notice that.':`Good. The ${GEAR[job].name.toLowerCase()} works like new.`};const k=Object.keys(GEAR).sort((x,y)=>b[x]-b[y])[0],g=GEAR[k];
  if(b[k]<50&&!(b[k]>=25&&b.clean<40))return {say:b[k]<=0?`The ${g.name.toLowerCase()} is broken. Fix it first.`:b[k]<25?`The ${g.name.toLowerCase()} may stop today. Fixing it now is ${cash(g.fix)}. In a hurry it is ${cash(g.bust)}.`:`The ${g.name.toLowerCase()} is getting worn. A small fix now saves a big one later.`,act:'fix',k};
  if(b.clean<60)return {say:'The floor and the kitchen need a good clean.',act:'fix',k:'clean'};return {say:'Everything works. Save your money today.'}}
-const api={advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
+const api={drawn,advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CREW=api;
 })(typeof window!=='undefined'?window:globalThis);

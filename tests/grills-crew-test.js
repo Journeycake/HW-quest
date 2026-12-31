@@ -26,9 +26,9 @@ function nights(c,n,f){let crew=[c];const out=[];for(let i=1;i<=n&&crew.length;i
 {const crew=[cook(),cook({id:5,off:4}),C.day1()[1],{...C.day1()[1],id:6,off:5}],bad=[];for(let n=1;n<=21;n++){C.fairWeek(crew,n);if(!crew.some(c=>c.on&&c.role==='cook')||crew.some(c=>c.on&&c.off===C.dow(n)))bad.push(n);for(const c of crew)c.streak=c.on?c.streak+1:0}check('with two of each, nobody has to work on their day off',!bad.length,bad)}
 /* the building */
 {let b=C.building(),n=0;while(C.light(b.stove)&&n++<30)b=C.overnight(C.day1(),b,calm,1).building;check('a machine takes at least five days to turn red',n>=5&&n<15,n)}
-{const d=new D.Day({kind:'sunny',plan:D.first('burgers'),building:{stove:10,fridge:90,dish:90,clean:90},seed:3});let hit=0,n=0;while(!d.done&&n++<20000){d.step();if(d.problem){if(d.problem.id==='bust-stove'){hit++;d.answer(1)}else d.answer(0)}}check('a machine with a red light stops during the day, and stays broken until it is fixed',hit===1&&d.result().building.stove===0&&d.slots.length===1)}
+{const d=new D.Day({kind:'sunny',plan:D.first('burgers'),building:{stove:10,fridge:90,dish:90,clean:90},seed:3});let hit=0,n=0;while(!d.done&&n++<20000){d.step();d.look();if(d.problem){if(d.problem.id==='bust-stove'){hit++;d.answer(1)}else d.answer(0)}}check('a machine with a red light stops during the day, and stays broken until it is fixed',hit===1&&d.result().building.stove===0&&d.slots.length===1)}
 check('fixing early is much cheaper than in a hurry',Object.values(C.GEAR).every(g=>g.bust>=g.fix*3));
-{const d=new D.Day({kind:'sunny',plan:D.first('burgers'),crew:[C.day1()[0]],seed:3});let n=0;while(!d.done&&n++<20000){d.step();if(d.problem)d.answer(0)}check('a day with no server and no help still ends',d.done&&d.t<250,d.t)}
+{const d=new D.Day({kind:'sunny',plan:D.first('burgers'),crew:[C.day1()[0]],seed:3});let n=0;while(!d.done&&n++<20000){d.step();d.look();if(d.problem)d.answer(0)}check('a day with no server and no help still ends',d.done&&d.t<250,d.t)}
 /* Gus */
 {const day=o=>C.advice(C.day1().map(c=>({...c,...o})),1,{last:null,sales:1600,money:1500}),T=[day({on:false}),day({raise:true}),day({})];check('Gus speaks about the biggest thing first',T[0].act==='rest'&&T[1].act==='talk'&&T[2].act==='hire'&&T[2].role==='cook',T)}
 {const b=(stove,clean)=>C.checkup({stove,fridge:80,dish:80,clean},'');check('and about the building',b(10,80).k==='stove'&&b(90,30).k==='clean'&&!b(90,90).act)}
@@ -41,7 +41,7 @@ function weeks(b,seed){let rep=D.REP,cash=D.START,plan=D.first('burgers'),last=n
   if(b.grind)crew.forEach(c=>{c.on=true});else C.fairWeek(crew,n);
   if(!crew.some(c=>c.role==='cook')){cash-=D.BILLS;o.push({took:0,kept:-D.BILLS,stars:1});continue}
   const d=new D.Day({kind,plan,rep,seed:seed*100+n,crew:crew.filter(c=>c.on),building:n>2?B:D.FINE});d.spare=crew.filter(c=>!c.on);let g=0;
-  while(!d.done&&g++<20000){d.step();if(d.problem)d.answer(Math.min(b.ans||0,d.problem.choices.length-1));if(g%100===0){const r=d.ready[0]?.c||d.people.find(c=>!c.hi&&(c.at==='line'||c.at==='wait'));if(r)d.tap(r.id)}}
+  while(!d.done&&g++<20000){d.step();d.look();if(d.problem)d.answer(Math.min(b.ans||0,d.problem.choices.length-1));if(g%100===0){const r=d.ready[0]?.c||d.people.find(c=>!c.hi&&(c.at==='line'||c.at==='wait'));if(r)d.tap(r.id)}}
   const r=d.result();rep=r.rep;cash+=r.kept;last=r;r.kept-=spent;o.push(r);const x=C.overnight(crew,B,r,n);quits+=crew.length-x.crew.length;crew=x.crew;if(n>2)B=x.building}
  return {o,cash,quits}}
 const small=['cook','cook','server','server'],full=[...small,'prep','dish'],R={};
@@ -54,4 +54,5 @@ check('a full team gives the best service',six.stars>best.stars+.1);
 check('low pay ends with less money than fair pay',R['low pay'].cash<six.cash-400);check('so does giving no days off',R['no days off'].cash<best.cash-400);
 check('by week 3, skipping every repair loses money every day',R['no repairs'].late<-50&&R['no repairs'].cash<best.cash/2);check('so many people and only one cook earns less than half',R['too many, one cook'].cash<best.cash/2);
 check('people quit over low pay and no days off',R['low pay'].quits>.7&&R['no days off'].quits>2,[R['low pay'].quits,R['no days off'].quits]);
+{const bad=[],n=new Set();for(let s=1;s<=60;s++)for(let d=1;d<=5;d++)for(const role of Object.keys(C.ROLES))for(const a of C.applicants(role,s,d)){n.add(a.name);const hair=(a.look>>6)%8,w=C.drawn(a.name)==='w';if(w!==[1,2,3,6,7].includes(hair))bad.push([a.name,hair])}check('everyone who applies looks the way their name suggests',!bad.length&&n.size===24&&C.drawn('Rosa')==='w'&&C.drawn('Ben')==='m',bad.slice(0,5))}
 console.log(`${pass} passed, ${fail} failed`);process.exit(fail?1:0);
