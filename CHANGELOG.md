@@ -31,6 +31,7 @@
 - Batch 28: Benito Juárez, Ancient Egypt, John Brown, Babylonia, Crazy Horse, Cherokee, Assyria, Malcolm X, Indus Valley Civilization and Franklin D. Roosevelt.
 - Batch 29: Minoan civilization, Winston Churchill, Navajo (Diné), Hittite Empire, Anne Frank, Olmec, Adolf Hitler, Ancient Greece, Joseph Stalin and Pueblo peoples.
 - Batch 30: Persian Empire, Mao Zedong, Empire of Alexander, Emiliano Zapata, Roman Empire, Giuseppe Garibaldi, Lakota, Carthage, Otto von Bismarck and Byzantine Empire.
+- Batch 31: Hammurabi, Somaliland, Qin dynasty, Hatshepsut, Taíno, Han dynasty, Ramesses II, Tang dynasty, Cyrus the Great and Song dynasty.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
