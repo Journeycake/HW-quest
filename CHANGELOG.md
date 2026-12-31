@@ -22,6 +22,7 @@
 - Batch 19: Wari Empire, Menelik II, Hopewell culture, Haile Selassie, Slavery today, Northern Cyprus, Hohokam, Olaudah Equiano, Zapotec and Beothuk.
 - Batch 20: Frederick Douglass, Mixtec, Sacagawea, Vijayanagara Empire, Liliʻuokalani, Maratha Confederacy, Arawak peoples, Túpac Amaru II, Sikh Empire and José Rizal.
 - Batch 21: Ayutthaya Kingdom, Mohandas Gandhi, Pagan Kingdom, Shuar, Nelson Mandela, Đại Việt, Yaa Asantewaa, Malacca Sultanate, Samori Touré and Liao dynasty.
+- Batch 22: Tohono O'odham, Emir Abdelkader, Western Xia, George Washington, Khazar Khaganate, Thomas Jefferson, Uyghur Khaganate, Guanches, Abraham Lincoln and Samanid Empire.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
