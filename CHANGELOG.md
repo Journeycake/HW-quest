@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 (Grills and Bills part 2: team and building, test copy only)
+- Day 2 adds the team: hire up to 6 people for six jobs, talk about hourly pay in up to three offers, pick who works, and see how each person feels. Day 3 adds the building: fix one machine or clean each morning. Staff show up at work in the diner.
+- Money now follows real hourly pay: each person drawn stands for a table of four. If nobody brings a plate, people fetch it, so a day without a server still ends.
+- Tests: tests/grills-crew-test.js is new; the other two are updated.
+
 ## 2026-12-30 (Grills and Bills, a restaurant game: part 1, test copy only)
 - New folder `grills/`: one playable day in a diner, in three steps. Plan how much food to make and what to charge, open for about 3 minutes, then see where the money went. HW-quest does not link to it yet, and it saves nothing.
 - Three food styles, six kinds of day, nine problems with two or three answers each. Pictures and sounds are all made in code: a flat view from inside the diner, with natural proportions, shaded food and materials, and soft light.

@@ -1,24 +1,42 @@
 # Grills and Bills
 
-A restaurant game for HW-quest's Break tab, being built in six parts. **Part 1 (this one) is one playable day in the diner. It is for test copies only: HW-quest does not link to it, it saves nothing, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
+A restaurant game for HW-quest's Break tab, being built in six parts. **Parts 1 and 2 are built: a playable day in the diner, then the team and the building, all on Easy. It is for test copies only: HW-quest does not link to it, it saves nothing, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
 
-Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, or start short of money.
+Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, open the Team and Building tabs at once, have someone ask for more pay, or start short of money.
 
 A day has three steps, about 5 minutes in all:
 
-1. **Plan.** How much of three dishes to make, and what each costs. It opens on yesterday's plan, and Gus suggests one change.
-2. **Open.** About 3 minutes. Customers come in, order, wait, eat and pay. Three or four problems stop the clock and offer two or three answers. Tap someone who is waiting to say hi, tap a yellow bubble to carry the plate, tap a dish at the bottom to make it the special.
+1. **Plan.** How much of three dishes to make, and what each costs. It opens on yesterday's plan, and Gus suggests one change. From day 2 there is a Team tab, and from day 3 a Building tab (below).
+2. **Open.** About 3 minutes. Customers come in, order, wait, eat and pay. Three to five problems stop the clock and offer two or three answers. Tap someone who is waiting to say hi, tap a yellow bubble to carry the plate, tap a dish at the bottom to make it the special.
 3. **Close.** A receipt of where the money went, what people said, and one idea for tomorrow. If money runs very low, Gus gives the day back with a better plan.
+
+**Team (day 2).** Who works today, how each person feels and why, one thank-you a day, letting someone go, and hiring: cook, server, prep cook, dishwasher, host, shift leader, up to 6 people on Easy. Three people apply for each job every day. A pay talk has three offers; the other side accepts, meets you part of the way, or walks away. Keeping their day off free, or training, lowers what they need. A hire is stopped, with the reason, if pay would pass $45 of every $100 in sales or the bank can't cover three days of it. Low pay, work on a promised day off and a sixth day in a row make people unhappy; they warn you a day before they leave. After about a week people ask for a raise.
+
+**Building (day 3).** Stove, fridge, dish machine and cleaning, each with a green, amber or red light, and time for one job a morning. A red machine stops during the day: a rushed repair costs about three times as much, or you work without it.
+
+Each person drawn stands for a table of four, so real hourly pay fits the sales.
+
+| Job | In the game, an hour | Sources |
+|---|---|---|
+| Cook | $18 | [BLS](https://www.bls.gov/OOH/food-preparation-and-serving/cooks.htm) $17.98, May 2025; [7shifts](https://www.7shifts.com/blog/dishwasher-salary/) $16 to $25 |
+| Server | $16 | [BLS](https://www.bls.gov/ooh/food-preparation-and-serving/waiters-and-waitresses.htm) $16.94 with tips; 7shifts $15 |
+| Prep cook | $17 | [BLS](https://www.bls.gov/ooh/food-preparation-and-serving/food-preparation-workers.htm) $16.98; 7shifts $14 to $22 |
+| Dishwasher | $16.50 | [O*NET](https://www.onetonline.org/link/localwages/35-9021.00) $16.73; 7shifts $14 to $16 |
+| Host | $15 | [O*NET](https://www.onetonline.org/link/localwages/35-9031.00) $15.00; [7shifts](https://www.7shifts.com/blog/host-salary/) $14.06 |
+| Shift leader | $20 | [O*NET](https://www.onetonline.org/link/localwages/35-1012.00) $21.19 for first-line supervisors. **No second source agrees yet** |
+
+New people earn 10% less and very experienced ones 14% more: that spread is a game choice. So are the repair prices.
 
 Files:
 
-- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Money is game money: food, staff and rent are set so that a well-run day keeps about $20 of every $100, which is kinder than real life (Easy).
+- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $25 of every $100, which is kinder than real life (Easy).
+- `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
 - `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
 - `view.js`: moves people and plates to match the rules. It never changes the day. The room is a picture of its own (`#back`), drawn once, so only what moves is redrawn.
 - `main.js`: the four screens, taps, and the test menu. `sound.js`: small sounds made in code.
 
 When a file here changes, raise its `?v=` where it is loaded.
 
-Later parts: staff, schedules, cleaning and repairs; then weeks, saving, homework limits and read-aloud (Easy goes live); Medium; Hard; the credit shop. The food truck and the pizza place come after the diner.
+Later parts: weeks, saving, homework limits and read-aloud (Easy goes live); Medium; Hard; the credit shop. The food truck and the pizza place come after the diner.
 
-Tests: `node tests/grills-sim-test.js` (also runs 2,160 days with computer players), `node tests/grills-ui-test.js`.
+Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-ui-test.js`.
