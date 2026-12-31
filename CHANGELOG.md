@@ -27,6 +27,7 @@
 - Batch 24: Gojoseon, Lozi (Barotseland), Joan of Arc, Elam, Martin Luther, Barbary states, Isabella I of Castile, Morocco (sultanate), Blemmyes and Queen Victoria.
 - Batch 25: Silla, Benjamin Franklin, Goguryeo, Sojourner Truth, Baekje, Nat Turner, Papuan peoples, Saba (Sheba), Susan B. Anthony and Makuria.
 - Batch 26: Rosa Parks, Alwa, Thurgood Marshall, Austronesians, Indian Ocean slave trade, Tuʻi Tonga Empire, Metacom, Aceh Sultanate, Bartolomé de las Casas and Arakan.
+- Batch 27: William Wilberforce, Curonians, Darfur Sultanate, Kwame Nkrumah, Wadai Sultanate, Mustafa Kemal Atatürk, Papal States, Sun Yat-sen, Innu and Swiss Confederacy.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
