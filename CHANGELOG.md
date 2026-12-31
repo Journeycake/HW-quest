@@ -35,6 +35,7 @@
 - Batch 32: Alexander the Great, Polynesians, Ming dynasty, Ashoka, Qing dynasty, Confucius, Maurya Empire, Qin Shi Huang, Celts and Gupta Empire.
 - Batch 33: Julius Caesar, Mughal Empire, Augustus, Crimean slave raids, Mongol Empire, Constantine, Huns, Aksum, Justinian and Ghana Empire.
 - Batch 34: Charlemagne, Songhai Empire, Sundiata Keita, Xiongnu, Great Zimbabwe, Mansa Musa, Kingdom of Benin, Genghis Khan, Maya and Kublai Khan.
+- Batch 35: Norse, Aztec Empire, Marco Polo, Umayyad Caliphate, Zheng He, Abbasid Caliphate, Pachacuti, Inuit ancestors, Ottoman Empire and Moctezuma II.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
