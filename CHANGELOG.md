@@ -24,6 +24,7 @@
 - Batch 21: Ayutthaya Kingdom, Mohandas Gandhi, Pagan Kingdom, Shuar, Nelson Mandela, Đại Việt, Yaa Asantewaa, Malacca Sultanate, Samori Touré and Liao dynasty.
 - Batch 22: Tohono O'odham, Emir Abdelkader, Western Xia, George Washington, Khazar Khaganate, Thomas Jefferson, Uyghur Khaganate, Guanches, Abraham Lincoln and Samanid Empire.
 - Batch 23: Martin Luther King Jr., Seljuk Empire, Pocahontas, Ghaznavid Empire, Oromo, Chief Joseph, Timurid Empire, Ida B. Wells, Kushan Empire and Nanny of the Maroons.
+- Batch 24: Gojoseon, Lozi (Barotseland), Joan of Arc, Elam, Martin Luther, Barbary states, Isabella I of Castile, Morocco (sultanate), Blemmyes and Queen Victoria.
 
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
