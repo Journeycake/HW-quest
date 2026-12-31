@@ -32,13 +32,13 @@ for(const [w,v] of Object.entries(W))if(!Array.isArray(v)||v.length<2||!v[0]||!v
 const by=new Map();for(const [id,c] of Object.entries(C))if(c.k!=='person')for(const n of c.m||[])(by.get(n)||by.set(n,[]).get(n)).push(id);
 for(const [n,ids] of by)if(ids.length>1)warns.push(`map name "${n}" is on ${ids.join(', ')}`);
 if(missing.size)warns.push('names with no card yet (shown as plain text): '+[...missing.keys()].sort().join(', '));
-/* Read more: longer paragraphs from tools/cards-more/*.js, written to geo/more.js. 2 to 10 parts per card, each at two reading levels and naming two sources from different sites. */
+/* Read more: longer paragraphs from tools/cards-more/*.js, written to geo/more.js. 2 to 10 parts per card, each at two reading levels and naming two sources from different sites. nationsencyclopedia.com counts as encyclopedia.com, because their country pages share one text. */
 const NOCOUNT=/wikipedia|wikiwand|kiddle|grokipedia|infogalactic|alchetron|fandom|newworldencyclopedia/;
 const M={},mdir=path.join(__dirname,'cards-more');let parts=0;
 for(const f of fs.readdirSync(mdir).filter(f=>f.endsWith('.js')).sort())for(const [id,m] of Object.entries(require(path.join(mdir,f)))){
   if(M[id])errs.push(`more ${id}: written twice`);M[id]=m;const c=C[id];if(!c){errs.push(`more ${id}: no such card`);continue}
   if(!Array.isArray(m.p)||m.p.length<2||m.p.length>10)errs.push(`more ${id}: needs 2 to 10 parts`);
-  const host=i=>{try{return new URL(m.src[i][1]).hostname.toLowerCase().replace(/^(www|en)\./,'')}catch(e){errs.push(`more ${id}: source ${i} needs a title and a web address`);return ''}};
+  const host=i=>{try{return new URL(m.src[i][1]).hostname.toLowerCase().replace(/^(www|en)\./,'').replace(/^nationsencyclopedia\.com$/,'encyclopedia.com')}catch(e){errs.push(`more ${id}: source ${i} needs a title and a web address`);return ''}};
   m.src.forEach((s,i)=>{host(i);if(!m.p.some(x=>x.s.includes(i)))errs.push(`more ${id}: source ${i} is never used`)});
   m.p.forEach((x,i)=>{if(!x.h)errs.push(`more ${id} ${i}: heading`);pair(id,`more ${i}`,x.t);if(new Set(x.s.map(host).filter(h=>!NOCOUNT.test(h))).size<2)errs.push(`more ${id} ${i}: needs two sources from different sites, not counting Wikipedia or its copies`);
     for(const t of x.t)for(const l of t.matchAll(/\[\[([\w-]+)/g))if(!C[l[1]])errs.push(`more ${id} ${i}: no card ${l[1]}`)});

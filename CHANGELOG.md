@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased (Geography cards: Read more, batches 2 and on)
+- Longer stories for the remaining 349 cards, 10 at a time, same style and source rule as batch 1. Held for one review when all are written. SW cache hq-v90.
+- Batch 2: Ho Chi Minh, Sweden, Jomo Kenyatta, Denmark, Scythians, Patrice Lumumba, Poland, Emperor Meiji, Lithuania and Booker T. Washington.
+- Batch 3: Hungary, Khoisan peoples, W. E. B. Du Bois, Armenia, Elizabeth Cady Stanton, Georgia, Harriet Beecher Stowe, Serbia, Cheyenne and Andrew Jackson.
+- Batch 4: Scotland, Eleanor Roosevelt, Crown of Aragon, Marie Curie, Prussia, Comanche, Galileo, Germany, Jean-Jacques Dessalines and Italy.
+- Batch 5: Kamehameha I, Bulgaria, Apache, Cleopatra, Mossi kingdoms, Atlantic slave trade, Hannibal, Nepal, Attila and Bhutan.
+- Batch 6: Sámi, Saladin, Siam, Timur, Anuradhapura, Leif Erikson, Oman, Aboriginal Australians, Vasco da Gama and Burma.
+- Batch 7: Ferdinand Magellan, Mexico, Tokugawa Ieyasu, Haiti, Mapuche, Peter the Great, Canada, Catherine the Great, Western Sahara and Liberia.
+- Batch 8: Napoleon, Brazil, Muisca, Shaka, Philippines, Queen Nzinga, Netherlands, Simón Bolívar, the British Empire and Magyars.
+- Batch 9: Toussaint Louverture, the Portuguese Empire, Sitting Bull, Japan, Sequoyah, the Parthian Empire, Dorset culture, Tecumseh, the Sasanian Empire and Elizabeth I.
+- Batch 10: Safavid Empire, Khufu, Tibet, Crow, Piye, Champa, Ashurbanipal, Teotihuacan, Nebuchadnezzar II and Chimú.
+- Batch 11: Blackfoot, Darius I, Swahili coast, Chandragupta Maurya, New France, Vercingetorix, Delhi Sultanate, Pawnee, Kanishka and Srivijaya.
+- Batch 12: Ezana, Chola Empire, Wu Zetian, Korea, trans-Saharan slave trade, Osage, al-Khwarizmi, Russian Empire, Ibn Sina and Venice.
+- Batch 13: Murasaki Shikibu, Ethiopian Empire, Shoshone, Anawrahta, Kingdom of Kongo, Suryavarman II, Zulu Kingdom, Ibn Rushd, Moche and Trần Hưng Đạo.
+- Batch 14: Ute, Toltecs, Ulugh Beg, France, Ewuare, United States, Mehmed II, Kiowa, Dahomey and Ivan III.
+- Batch 15: Kanem-Bornu, Sunni Ali, Hausa states, Askia Muhammad, Arapaho, Sokoto Caliphate, Babur, Oyo Empire, Afonso I and Asante Empire.
+- Batch 16: Hayreddin Barbarossa, Caddo, Luba and Lunda, Lapulapu, Buganda, Atahualpa, Merina Kingdom, Francisco Pizarro, Mi'kmaq and Mutapa.
+- Batch 17: Shah Jahan, Funj Sultanate, Shah Abbas I, Mamluk Sultanate, Osei Tutu, Kwakwaka'wakw, Fatimid Caliphate, Shivaji, Almohad Caliphate and Usman dan Fodio.
+- Batch 18: Norte Chico (Caral), Ranjit Singh, Iñupiat, Chavín culture, Radama I, Nazca, Geronimo, Tiwanaku, Quanah Parker and Yup'ik and Cup'ik.
+- Batch 19: Wari Empire, Menelik II, Hopewell culture, Haile Selassie, Slavery today, Northern Cyprus, Hohokam, Olaudah Equiano, Zapotec and Beothuk.
+- Batch 20: Frederick Douglass, Mixtec, Sacagawea, Vijayanagara Empire, Liliʻuokalani, Maratha Confederacy, Arawak peoples, Túpac Amaru II, Sikh Empire and José Rizal.
+- Batch 21: Ayutthaya Kingdom, Mohandas Gandhi, Pagan Kingdom, Shuar, Nelson Mandela, Đại Việt, Yaa Asantewaa, Malacca Sultanate, Samori Touré and Liao dynasty.
+- Batch 22: Tohono O'odham, Emir Abdelkader, Western Xia, George Washington, Khazar Khaganate, Thomas Jefferson, Uyghur Khaganate, Guanches, Abraham Lincoln and Samanid Empire.
+- Batch 23: Martin Luther King Jr., Seljuk Empire, Pocahontas, Ghaznavid Empire, Oromo, Chief Joseph, Timurid Empire, Ida B. Wells, Kushan Empire and Nanny of the Maroons.
+- Batch 24: Gojoseon, Lozi (Barotseland), Joan of Arc, Elam, Martin Luther, Barbary states, Isabella I of Castile, Morocco (sultanate), Blemmyes and Queen Victoria.
+- Batch 25: Silla, Benjamin Franklin, Goguryeo, Sojourner Truth, Baekje, Nat Turner, Papuan peoples, Saba (Sheba), Susan B. Anthony and Makuria.
+- Batch 26: Rosa Parks, Alwa, Thurgood Marshall, Austronesians, Indian Ocean slave trade, Tuʻi Tonga Empire, Metacom, Aceh Sultanate, Bartolomé de las Casas and Arakan.
+- Batch 27: William Wilberforce, Curonians, Darfur Sultanate, Kwame Nkrumah, Wadai Sultanate, Mustafa Kemal Atatürk, Papal States, Sun Yat-sen, Innu and Swiss Confederacy.
+- Batch 28: Benito Juárez, Ancient Egypt, John Brown, Babylonia, Crazy Horse, Cherokee, Assyria, Malcolm X, Indus Valley Civilization and Franklin D. Roosevelt.
+- Batch 29: Minoan civilization, Winston Churchill, Navajo (Diné), Hittite Empire, Anne Frank, Olmec, Adolf Hitler, Ancient Greece, Joseph Stalin and Pueblo peoples.
+- Batch 30: Persian Empire, Mao Zedong, Empire of Alexander, Emiliano Zapata, Roman Empire, Giuseppe Garibaldi, Lakota, Carthage, Otto von Bismarck and Byzantine Empire.
+- Batch 31: Hammurabi, Somaliland, Qin dynasty, Hatshepsut, Taíno, Han dynasty, Ramesses II, Tang dynasty, Cyrus the Great and Song dynasty.
+- Batch 32: Alexander the Great, Polynesians, Ming dynasty, Ashoka, Qing dynasty, Confucius, Maurya Empire, Qin Shi Huang, Celts and Gupta Empire.
+- Batch 33: Julius Caesar, Mughal Empire, Augustus, Crimean slave raids, Mongol Empire, Constantine, Huns, Aksum, Justinian and Ghana Empire.
+- Batch 34: Charlemagne, Songhai Empire, Sundiata Keita, Xiongnu, Great Zimbabwe, Mansa Musa, Kingdom of Benin, Genghis Khan, Maya and Kublai Khan.
+- Batch 35: Norse, Aztec Empire, Marco Polo, Umayyad Caliphate, Zheng He, Abbasid Caliphate, Pachacuti, Inuit ancestors, Ottoman Empire and Moctezuma II.
+- Batch 36: Carolingians, Hernán Cortés, Holy Roman Empire, Christopher Columbus, Bantu migrations, Kyivan Rus, Suleiman the Magnificent, Spanish Empire and Akbar.
+
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
 - Nothing on the pad is saved or synced; a new problem or another guide starts a clean pad. Open or hidden is remembered on the device.
