@@ -64,6 +64,12 @@ export const bust=(look,q)=>`<svg viewBox="-29 ${q&&q.role==='cook'?-200:-186} 5
 
 export const COOK=2|1<<3|5<<12,SERVER=1|7<<6|5<<12|1<<3,GUS=0|4<<3|5<<6|1<<9|5<<12;
 
+// prizes. Each stands on 0,0
+const SIGN=o(0,0,26,5,u('floor'))+p('M-20 0L-15 -62H15L20 0H14L12 -10H-12L-14 0Z',u('wood'))+r(-13,-57,26,42,'#252b2a',1)+`<text y="-42" text-anchor="middle" font-size="10" font-weight="700" fill="#f0d48a">Good</text><text y="-30" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">food</text>`+line('M-8 -22H8','#cfd8d2',1.4),
+ BENCH=o(0,0,44,5,u('floor'))+[-34,34].map(x=>r(x-2,-22,4,22,'#2b3032')).join('')+r(-40,-26,80,7,u('wood'),2)+r(-40,-46,80,6,u('wood'),2)+r(-40,-36,80,6,u('wood'),2)+[-34,34].map(x=>r(x-1.5,-48,3,24,'#2b3032')).join(''),
+ RADIO=r(-22,-26,44,26,'#7a3a33',4)+r(-22,-26,44,26,u('drop'),4)+c(-10,-13,8,'#2b2622')+c(-10,-13,6,'#5c5148')+r(3,-20,14,6,'#f6e3a8',1)+c(7,-6,2.4,'#e9e6dc')+c(14,-6,2.4,'#e9e6dc')+line('M12 -26L20 -42','#b9c0c2',1.6),
+ FLOWERS=p('M-7 0L-9 -20H9L7 0Z',u('bowl'))+line('M-3 -20Q-6 -32 -9 -36M0 -20V-40M3 -20Q6 -30 10 -34','#4f7a30',1.8)+[[-10,-38,'#b8402c'],[0,-43,'#e6b04a'],[11,-37,'#a8708f']].map(([x,y,f])=>c(x,y,6,f)+c(x,y,6,u('face'))+c(x,y,2,'#5a3619')).join('');
+
 /* ---- the diner, cut open. Three shapes: wide for a tablet on its side, tall for anything held upright, and one long row of tables for a phone on its side ---- */
 export const LAYOUT={
  strip:{w:1710,h:425,wall:290,seat:[0,1,2,3,4,5,6,7].map(i=>[430+i*115,408]),door:[1625,300],line:i=>[1335+i*84,404],homes:[[318,404],[245,404],[380,404],[210,404]],dish:[90,404],lead:[160,404],host:[1283,378],pass:i=>[62+i*62,222],board:[408,40],clock:[640,92],win:[735,46,150,130],lamp:[460,690,920,1150]},
@@ -72,7 +78,7 @@ export const LAYOUT={
 const SKY={sunny:['#7fb0d3','#dcebf2',1],rainy:['#6d7a84','#a9b3b8',0],game:['#6fa6cf','#e3eef2',1],hot:['#e0a45c','#f9e3b6',1],school:['#7fb0d3','#eaeef0',1],quiet:['#93a5af','#cfd7d9',0]};
 export function weather(kind,s=64){const [a,b,sun]=SKY[kind],id='wk'+kind;return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><defs>${lin(id,[[0,a],[1,b]])}<clipPath id="c${id}"><rect width="64" height="64" rx="8"/></clipPath></defs><g clip-path="url(#c${id})">${r(0,0,64,64,u(id))}${sun?c(44,20,26,u('pool'))+c(44,20,kind==='hot'?11:8,'#fff6d8'):''}${kind==='rainy'?o(20,20,18,10,'#8a969d')+o(40,17,20,12,'#99a4aa')+o(30,25,24,8,'#7f8b92')+line('M12 36l-4 12M24 34l-4 14M36 36l-4 12M48 34l-4 14M58 38l-3 10','#e3ebee',1.6,'opacity=".8"'):kind==='hot'?'':o(17,22,14,5,'#fff','opacity=".75"')+o(25,18,10,5,'#fff','opacity=".75"')}${p('M0 50Q16 42 32 48T64 46V64H0Z',kind==='hot'?'#a58a4c':'#5d7348')}${kind==='game'?wob(30,45,10,'#efeade')+line('M23 39q5 6 0 13M37 39q-5 6 0 13','#a63a2a',1.4):kind==='school'?r(10,32,44,20,'#d9a02f',3)+r(10,32,44,20,u('drop'),3)+[14,24,34].map(x=>r(x,35,8,7,'#2f3c44',1)).join('')+r(44,35,7,12,'#2f3c44',1)+line('M10 45h34','#22282b',1.4)+c(20,53,4.500,INK)+c(44,53,4.500,INK):''}</g></svg>`}
 // everything that never moves. It sits in a picture of its own, so the moving parts are quick to redraw
-export function room(L,kind,dirty){const {w,h,wall}=L,kw=L.win?330:290,[bx,by]=L.board,bw=L.win?160:132,[cx,cy]=L.clock,[dx]=L.door;let s=r(-900,-900,w+1800,wall+900,u('wall'));
+export function room(L,kind,dirty,perks=[]){const {w,h,wall}=L,kw=L.win?330:290,[bx,by]=L.board,bw=L.win?160:132,[cx,cy]=L.clock,[dx]=L.door;let s=r(-900,-900,w+1800,wall+900,u('wall'));
  // tiled lower wall with a wood rail, then a floor that runs away from you
  s+=r(-900,196,w+1800,wall-196,'#b9bdb5');for(let y=204,i=0;y<wall-12;y+=19,i++)for(let x=-450+(i%2)*-22;x<w+450;x+=44)s+=r(x+.7,y+.7,42.600,17.600,(x*7+i*13)%5===0?'#eceee8':'#f5f5f0',1);
  s+=r(-900,196,w+1800,wall-196,u('drop'))+r(-900,190,w+1800,9,u('wood'))+r(-900,199,w+1800,3,'#000',0,'opacity=".22"')+r(-900,wall-12,w+1800,13,'#3a3230')+r(-900,wall-12,w+1800,2,'#fff',0,'opacity=".14"');
@@ -93,11 +99,12 @@ export function room(L,kind,dirty){const {w,h,wall}=L,kw=L.win?330:290,[bx,by]=L
  // hanging lamps and the light they throw
  for(const x of L.lamp)s+=r(x-1,-900,2,900+22,'#1e2322')+p(`M${x-5} 20H${x+5}L${x+22} 40H${x-22}Z`,'#26302c')+p(`M${x-5} 20H${x+5}L${x+22} 40H${x-22}Z`,u('vol'))+o(x,41,15,3.500,'#fff1c9')+c(x,56,78,u('pool'));
  for(const [x,y] of L.seat)s+=o(x,y-2,96,30,u('pool'),'opacity=".55"');
+ if(perks.includes('radio'))s+=`<g transform="translate(${kw-62} 98) scale(.62)">${RADIO}</g>`;if(perks.includes('bench'))s+=`<g transform="translate(${dx-122} ${wall+16})">${BENCH}</g>`;if(perks.includes('sign'))s+=`<g transform="translate(${dx-66} ${wall+26}) scale(.9)">${SIGN}</g>`;
  if(dirty)for(let i=0;i<13;i++){const x=(i*397+60)%w,y=wall+40+(i*151)%(h-wall-50);s+=o(x,y,16+i*7%22,4+i%4,'#4a3421','opacity=".32"')+o(x+14,y+5,7,2.5,'#4a3421','opacity=".28"')+(i%3?'':p(`M${x-8} ${y-6}l9 -4l6 5l-8 4Z`,'#e8e4d8'))}
  return s+r(-900,-900,w+1800,h+1800,'#0c1214',0,'opacity=".03"')}
 // a chair goes behind whoever sits there, the table in front
 export const chair=(x,y)=>`<g transform="translate(${x} ${y})">${o(0,-22,34,8,u('floor'),'opacity=".6"')}${line('M-19 -24V-96M19 -24V-96','#3a2415',5)}${sh('M-22 -98Q0 -106 22 -98V-80Q0 -87 -22 -80Z','#5d3a21','drop')}${sh('M-20 -74Q0 -80 20 -74V-66Q0 -72 -20 -66Z','#4f301b','drop')}${o(0,-46,25,7,'#7a2e25')}</g>`;
-export const table=(x,y)=>`<g transform="translate(${x} ${y})">${o(0,-1,44,9,u('floor'))}${r(-3.500,-50,7,46,u('steelH'))}${o(0,-4,20,4.500,'#6c7577')}${o(0,-5.500,19,4,u('steelH'))}${o(0,-49,51,13.500,'#3f2412')}${o(0,-53,51,13.500,u('top'))}${line('M-38 -56Q-10 -61 30 -58M-44 -52Q0 -56 42 -53M-36 -47Q4 -51 38 -48','#5a3619',.8,'opacity=".5"')}${o(-14,-58,20,3.500,'#fff','opacity=".13"')}${r(31,-68,6,11,'#e9e6dc',1)}${r(31,-68,6,3,u('steelH'),1)}${r(38,-66,5,9,'#8f2f22',1)}</g>`;
+export const table=(x,y,flowers)=>`<g transform="translate(${x} ${y})">${o(0,-1,44,9,u('floor'))}${r(-3.500,-50,7,46,u('steelH'))}${o(0,-4,20,4.500,'#6c7577')}${o(0,-5.500,19,4,u('steelH'))}${o(0,-49,51,13.500,'#3f2412')}${o(0,-53,51,13.500,u('top'))}${line('M-38 -56Q-10 -61 30 -58M-44 -52Q0 -56 42 -53M-36 -47Q4 -51 38 -48','#5a3619',.8,'opacity=".5"')}${o(-14,-58,20,3.500,'#fff','opacity=".13"')}${r(31,-68,6,11,'#e9e6dc',1)}${r(31,-68,6,3,u('steelH'),1)}${r(38,-66,5,9,'#8f2f22',1)}${flowers?`<g transform="translate(-37 -55) scale(.5)">${FLOWERS}</g>`:''}</g>`;
 
 // the stove top: one pan for each dish that can cook at the same time
 export const panAt=(L,i,n)=>{const w=(L.win?292:252)/n;return {x:28+w*(i+.5),y:176,k:Math.min(1,w/104)}};
@@ -110,3 +117,7 @@ export const GEARS={
  fridge:box(o(32,63,24,4,u('floor'))+r(11,4,42,58,u('steel'),3)+r(11,24,42,1.600,'#5c6567')+r(16,10,3,11,'#4c5557',1.500)+r(16,29,3,20,'#4c5557',1.500)+r(34,9,13,7,'#1d2a2c',1)+`<text x="40.500" y="14.700" text-anchor="middle" font-size="5.500" fill="#9fe0d0">38°F</text>`+r(14,58,36,2,'#4c5557')),
  dish:box(o(32,62,27,4,u('floor'))+r(9,34,46,27,u('steel'),2)+r(13,8,38,22,u('steelH'),3)+r(6,30,52,5,u('steelH'),1)+line('M54 12v14','#22282b',3)+[19,26,33,40].map(x=>o(x,25,2.600,8,'#f6f5f0','stroke="#b9c0c2" stroke-width=".7"')).join('')+c(17,42,2.300,'#22282b')+r(24,40,24,3,'#5c6567',1)),
  clean:box(o(32,62,26,4,u('floor'))+line('M46 4L33 44','#a8743f',3.200)+p('M24 42L40 45L44 58Q32 62 18 57Z','#e6e1d3')+line('M27 45L23 57M32 46L30 59M37 47L38 58','#b3ab98',1.200)+p('M6 38H28L25 60H9Z','#8f2f22')+p('M6 38H28L25 60H9Z',u('vol'))+o(17,38,11,3,'#5a7d88')+line('M7 38Q17 24 27 38','#6c7577',1.600))};
+const stand=(x,q,y=60)=>box(o(32,62,26,4,u('floor'))+`<g transform="translate(32 ${y}) scale(${q})">${x}</g>`);
+export const PRIZE={sign:stand(SIGN,.85),bench:stand(BENCH,.68),flowers:stand(FLOWERS,1.2),radio:stand(RADIO,1.15,56),
+ parts:box(o(32,60,24,4,u('floor'))+`<path d="M32 10l5 1 1 6 5 2 5-4 5 5-3 6 2 5 6 1v7l-6 1-2 5 3 6-5 5-5-4-5 2-1 6h-7l-1-6-5-2-5 4-5-5 3-6-2-5-6-1v-7l6-1 2-5-3-6 5-5 5 4 5-2 1-6Z" fill="url(#steel)" stroke="#5c6567"/>`+c(32,35,8,'#c3cbc0')+c(32,35,8,'none','stroke="#5c6567" stroke-width="1.5"')),
+ freezer:box(o(32,62,28,4,u('floor'))+r(6,28,52,32,u('steel'),3)+r(4,20,56,10,u('steelH'),3)+r(26,23,12,4,'#4c5557',2)+line('M32 36v16M25 40l14 8M39 40l-14 8','#5a8fa8',2.4))};

@@ -1,8 +1,8 @@
 # Grills and Bills
 
-A restaurant game for HW-quest's Break tab, being built in six parts. **Parts 1 and 2 are built: a playable day in the diner, then the team and the building, all on Easy. It is for test copies only: HW-quest does not link to it, it saves nothing except that the opening guide was seen, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
+A restaurant game for HW-quest's Break tab, being built in six parts. **Built so far, all on Easy: a playable day in the diner, the team and the building, and weeks with goals and saving. It is for test copies only: HW-quest does not link to it, it saves on the device only, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
 
-Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, open the Team and Building tabs at once, have someone ask for more pay, or start short of money.
+Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, skip to the end of the week, open the Team and Building tabs at once, have someone ask for more pay, or start short of money.
 
 The first visit opens with a guide of five short cards. "How to play" on the first screen shows it again.
 
@@ -15,6 +15,10 @@ A day has three steps, about 5 minutes in all:
 **Team (day 2).** Who works today, how each person feels and why, one thank-you a day, letting someone go, and hiring: cook, server, prep cook, dishwasher, host, shift leader, up to 6 people on Easy. Three people apply for each job every day. A pay talk has three offers; the other side accepts, meets you part of the way, or walks away. Keeping their day off free, or training, lowers what they need. A hire is stopped, with the reason, if pay would pass $45 of every $100 in sales or the bank can't cover three days of it. Low pay, work on a promised day off and a sixth day in a row make people unhappy; they warn you a day before they leave. After about a week people ask for a raise.
 
 **Building (day 3).** Stove, fridge, dish machine and cleaning, each with a green, amber or red light, and time for one job a morning. A red machine stops during the day: a rushed repair costs about three times as much, or you work without it.
+
+**Weeks.** Every seven days there is a goal, then a review: what each day kept, people fed, stars and food thrown out. A goal that is met gives one prize to keep (sign, bench, flowers, radio, better parts, freezer), each a small help in the rules. Then the kid picks one of three goals for the next week, and Gus points at the one that fits what went worst. Missing a goal costs nothing on Easy. Targets step up a little from last week, but stop at what steady, fair play reaches.
+
+**Saving.** The game is kept in `localStorage` under `grills1`, one per kid on this device, not synced. It is saved on the plan, after closing and at the review. A day that is closed halfway starts again from its morning. A damaged save is ignored. Starting a new diner replaces the old one, after a question.
 
 Each person drawn stands for a table of four, so real hourly pay fits the sales.
 
@@ -33,12 +37,13 @@ Files:
 
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $25 of every $100, which is kinder than real life (Easy).
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
+- `week.js`: goals, prizes, and packing and checking a saved game. Also without page access.
 - `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
 - `view.js`: moves people and plates to match the rules. It never changes the day. The room is a picture of its own (`#back`), drawn once, so only what moves is redrawn.
-- `main.js`: the four screens, taps, and the test menu. `sound.js`: small sounds made in code.
+- `main.js`: the screens, saving, taps, and the test menu. `sound.js`: small sounds made in code.
 
 When a file here changes, raise its `?v=` where it is loaded.
 
-Later parts: weeks, saving, homework limits and read-aloud (Easy goes live); Medium; Hard; the credit shop. The food truck and the pizza place come after the diner.
+Later parts: homework limits and read-aloud (Easy goes live); Medium; Hard; the credit shop. The food truck and the pizza place come after the diner.
 
-Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-ui-test.js`.
+Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-ui-test.js`.

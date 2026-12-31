@@ -1,5 +1,5 @@
 // Draws the diner while it is open: moves people, plates and signs to match the rules in day.js. It never changes the day.
-import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,PLATES} from './art.js?v=4';
+import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,PLATES} from './art.js?v=5';
 const NS='http://www.w3.org/2000/svg',{cash,HOURS}=window.DAY,LOST={out:'Sold out',dear:'Too pricey',wait:'Too slow'};
 const g=(html,cls)=>{const e=document.createElementNS(NS,'g');if(cls)e.setAttribute('class',cls);e.innerHTML=html;return e},put=(e,x,y,s=1)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})${s!==1?` scale(${s})`:''}`);
 export class View{
@@ -7,10 +7,10 @@ export class View{
   svg.addEventListener('click',e=>{const x=e.target.closest('[data-id]');if(x)onTap(+x.dataset.id)});svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-id]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onTap(+x.dataset.id)}})}
  fit(){const b=this.svg.parentNode.getBoundingClientRect(),q=b.width/b.height,L=q>2.6?LAYOUT.strip:q>1.18?LAYOUT.wide:LAYOUT.tall;if(L!==this.L){this.L=L;if(this.day)this.build()}}
  show(day){this.day=day;this.L=null;this.fit()}
- build(){const L=this.L,d=this.day;this.svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.who.clear();this.pops=[];this.bg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.bg.innerHTML=room(L,d.kind,d.building.clean<40);const [bx,by]=L.board,kw=L.win?330:290;
+ build(){const L=this.L,d=this.day;this.svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.who.clear();this.pops=[];this.bg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.bg.innerHTML=room(L,d.kind,d.building.clean<40,d.perks);const [bx,by]=L.board,kw=L.win?330:290;
   this.svg.innerHTML=`<clipPath id="kc"><rect x="28" y="20" width="${kw-38}" height="152"/></clipPath><g clip-path="url(#kc)"><g id="chef"></g></g><g id="pans"></g><g id="tags"></g><g id="spec" transform="translate(${bx+(L.win?80:66)} ${by+52})"></g><path id="hh" d="M0 4V-14" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/><path id="mh" d="M0 5V-22" stroke="#8f2f22" stroke-width="2" stroke-linecap="round"/>`;
   const add=n=>{const e=g('',n);this.svg.append(e);return e};this.queue=add();const c1=add();this.back=add();const t1=add(),c2=add();this.front=add();const t2=add();this.walk=add();c1.innerHTML=L.seat.slice(0,4).map(s=>chair(...s)).join('');c2.innerHTML=L.seat.slice(4).map(s=>chair(...s)).join('');this.marks=add('marks');this.fly=add();
-  t1.innerHTML=L.seat.slice(0,4).map(s=>table(...s)).join('');t2.innerHTML=L.seat.slice(4).map(s=>table(...s)).join('');
+  const fl=d.perks.includes('flowers');t1.innerHTML=L.seat.slice(0,4).map(s=>table(...s,fl)).join('');t2.innerHTML=L.seat.slice(4).map(s=>table(...s,fl)).join('');
   this.food=L.seat.map((s,i)=>{const e=g('');put(e,s[0]-2,s[1]-69,.86);(i<4?t1:t2).append(e);return e});
   this.pass=g('');this.walk.before(this.pass);this.kitchen=this.svg.querySelector('#chef');this.staff=new Map();this.back.before(this.crewBack=add());this.crewBack.style.pointerEvents='none';
   this.pans=this.svg.querySelector('#pans');this.board(d.special);this.draw(0)}

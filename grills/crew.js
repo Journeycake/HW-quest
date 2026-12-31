@@ -51,9 +51,9 @@ function afford(crew,wage,sales,money){const share=Math.round((crew.reduce((a,c)
 /* ---- one thing a worker would tell you, shown on their card. Worst first ---- */
 function word(c,n){if(c.quit)return 'Is leaving tonight.';if(c.mood<30)return 'Is thinking about leaving.';if(c.raise)return 'Wants to talk about pay.';if(c.on&&c.off===dow(n))return `${c.why[0].toUpperCase()+c.why.slice(1)} today.`;if(c.on&&c.streak>=5)return `Has worked ${c.streak} days in a row.`;if(!c.on&&c.idle>=2)return 'Would like more days.';if(c.wage<usual(c.role,c.skill)*.95)return 'Knows other places pay more.';return c.mood>=75?'Likes working here.':'Doing fine.'}
 /* ---- the night after a day. Returns what changed, in words ---- */
-function overnight(crew,b,r,n){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
+function overnight(crew,b,r,n,perks=[]){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
  for(const c0 of crew){const c={...c0},u=usual(c.role,c.skill),was=c.mood;let m=0;
-  if(c.on){c.days++;c.streak++;c.idle=0;m+=c.wage>=u*1.04?2:c.wage>=u*.96?0:-3-Math.round((u*.96-c.wage)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=3;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;
+  if(c.on){c.days++;c.streak++;c.idle=0;m+=c.wage>=u*1.04?2:c.wage>=u*.96?0:-3-Math.round((u*.96-c.wage)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=3;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;if(perks.includes('radio'))m+=1;
    if(c.train&&!--c.train&&c.skill<3){c.skill++;news.push(`${c.name} finished training and got better at the job.`)}}
   else{c.streak=0;c.idle++;m+=c.idle<=2?5:-5}
   m+=(r.feel||{})[c.id]||0;if(c.kind){m+=6;c.kind=false}
@@ -62,7 +62,7 @@ function overnight(crew,b,r,n){const news=[],lead=crew.some(c=>c.on&&c.role==='l
   if(c.mood<18){c.quit=true;news.push(`${c.name} is very unhappy and will leave after tomorrow, unless things get better.`)}else if(c.mood<30&&was>=30)news.push(`${c.name} is thinking about leaving.`);
   if(!c.raise&&c.on&&(c.days===6||c.days>6&&c.days%9===0)&&c.wage<usual(c.role,c.skill)*1.05)c.raise=true;
   out.push(c)}
- const w=crew.filter(c=>c.on),wash=w.some(c=>c.role==='dish'),nb={...b,...(r.building||{})};for(const k in GEAR)nb[k]=clamp(nb[k]-(k==='stove'?9:k==='fridge'?7:11),0,100);nb.clean=clamp(nb.clean-(wash?6:15),0,100);
+ const w=crew.filter(c=>c.on),wash=w.some(c=>c.role==='dish'),nb={...b,...(r.building||{})};for(const k in GEAR)nb[k]=clamp(nb[k]-(k==='stove'?9:k==='fridge'?7:11)*(perks.includes('parts')?.7:1),0,100);nb.clean=clamp(nb.clean-(wash?6:15),0,100);
  return {crew:out,building:nb,news}}
 // a kind word or a break: once a day each
 const thank=c=>{c.kind=true;c.mood=clamp(c.mood+3,0,100);if(c.quit&&c.mood>=18)c.quit=false};

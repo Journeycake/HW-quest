@@ -23,7 +23,8 @@ const DAYS={
 const WEEK=['sunny','rainy','quiet','hot','school','game','sunny']; // Monday to Sunday
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cash=n=>{const a=Math.round(Math.abs(n)*100)/100;return (n<0?'-':'')+'$'+(a%1?a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):a.toLocaleString('en-US'))},pack=n=>Math.max(0,Math.round(n/PACK)*PACK);
-const crowd=(kind,rep)=>Math.round(DAYS[kind].n*1.35*(.52+.8*rep/100));
+// perks: prizes from good weeks (week.js)
+const crowd=(kind,rep,perks=[])=>Math.round(DAYS[kind].n*1.35*(.52+.8*rep/100)*(perks.includes('sign')?1.05:1));
 const foodCost=(style,make)=>STYLES[style].dishes.reduce((a,d,i)=>a+d.cost*make[i],0);
 // how a price looks to customers: 0 a bargain, 1 fair, 2 a bit high, 3 too high
 const feel=(d,p)=>p<d.fair*.9?0:p<=d.fair*1.09?1:p<=d.fair*1.25?2:3;
@@ -31,10 +32,10 @@ const first=style=>({make:[80,60,60],price:STYLES[style].dishes.map(d=>d.fair)})
 const pickOne=(ws,r)=>{let t=ws.reduce((a,b)=>a+b,0)*r;for(let i=0;i<ws.length;i++)if((t-=ws[i])<0)return i;return ws.length-1};
 
 class Day{
- constructor({style='burgers',kind='sunny',plan,rep=REP,seed=1,crew=PAIR,building=FINE}){
-  Object.assign(this,{style,kind,rep,seed,plan:{make:[...plan.make],price:[...plan.price]},t:0,left:[...plan.make],price:[...plan.price],special:-1,people:[],line:[],seats:Array(SEATS).fill(null),cook:[],tickets:[],ready:[],servers:[],slots:[],dirty:Array(SEATS).fill(0),crew:crew.map(c=>({...c})),building:{...building},broken:{},feel:{},calls:0,mine:0,problem:null,events:[],log:[],took:0,extra:0,bonus:0,togo:null,rush:1,done:false});
+ constructor({style='burgers',kind='sunny',plan,rep=REP,seed=1,crew=PAIR,building=FINE,perks=[]}){
+  Object.assign(this,{perks:[...perks],style,kind,rep,seed,plan:{make:[...plan.make],price:[...plan.price]},t:0,left:[...plan.make],price:[...plan.price],special:-1,people:[],line:[],seats:Array(SEATS).fill(null),cook:[],tickets:[],ready:[],servers:[],slots:[],dirty:Array(SEATS).fill(0),crew:crew.map(c=>({...c})),building:{...building},broken:{},feel:{},calls:0,mine:0,problem:null,events:[],log:[],took:0,extra:0,bonus:0,togo:null,rush:1,done:false});
   this.dishes=STYLES[style].dishes;this.food=foodCost(style,plan.make);this.pay=crew.reduce((a,c)=>a+c.wage*SHIFT,0);this.team();this.made=[...plan.make];this.sold=[0,0,0];this.missed=[0,0,0];this.gone={out:0,dear:0,wait:0};this.R=rng(seed*7919+13);
-  const n=crowd(kind,rep),r=rng(seed*104729+7);this.due=[];
+  const n=crowd(kind,rep,perks),r=rng(seed*104729+7);this.due=[];
   // two rushes, lunch and dinner
   const curve=x=>.55+Math.exp(-((x-.28)**2)/.012)*1.15+Math.exp(-((x-.72)**2)/.014)*1.25,N=200,cum=[0];for(let i=0;i<N;i++)cum.push(cum[i]+curve((i+.5)/N));
   for(let k=0;k<n;k++){const g=(k+.15+.7*r())/n*cum[N];let i=0;while(cum[i+1]<g)i++;this.due.push(1+(i+(g-cum[i])/(cum[i+1]-cum[i]))/N*(OPEN-8))}
@@ -47,7 +48,7 @@ class Day{
  // what the people at work can do
  team(){const on=this.crew.filter(c=>!c.away),of=k=>on.filter(c=>c.role===k);const up=of('lead').length?1.1:1;this.slots=of('cook').flatMap(c=>[quick(c)*up,quick(c)*up]);this.slots=this.slots.slice(0,BURNERS);if(!this.slots.length)this.slots=[.6];if(this.broken.stove&&this.slots.length>1)this.slots.pop();this.prep=of('prep').length?.8/Math.max(.9,quick(of('prep')[0])):1;
   const now=of('server');this.servers=[...this.servers.filter(v=>v.c||now.some(c=>c.id===v.id)),...now.filter(c=>!this.servers.some(v=>v.id===c.id)).map(c=>({id:c.id,c:null,end:0,quick:quick(c)*up}))];
-  this.wipe=this.broken.dish?9:of('dish').length?1.5:5;this.calm=of('host').length?1.6:1}
+  this.wipe=this.broken.dish?9:of('dish').length?1.5:5;this.calm=(of('host').length?1.6:1)*(this.perks.includes('bench')?1.2:1)}
  get clock(){return Math.min(1,this.t/OPEN)}
  get cost(){return this.food+this.extra+this.pay+BILLS}
  get kept(){return this.took-this.cost}
@@ -63,7 +64,7 @@ class Day{
   if(why){c.joy-=.8;c.sad=why;c.want=want;const o=w.map((x,j)=>j!==want&&ok(j)&&this.left[j]>=PARTY?x:0);if(!o.some(x=>x)||c.r[1]>.55)return this.leave(c,why);i=pickOne(o,c.r[2])}
   c.wish=i;this.left[i]-=PARTY;c.each=Math.max(.5,this.now(i)-(c.off||0));c.pay=c.each*PARTY;if(this.left[i]<PARTY)this.emit('soldout',{i});
   c.at='wait';c.since=this.t;c.wait=(19+c.r[3]*8)*(1+(this.calm-1)/2);this.tickets.push({c,i});this.emit('order',{c,i})}
- serve(c,byHand){c.at='eat';c.since=this.t;const slow=1-Math.max(0,1-(this.t-c.since0)/45);c.slow=slow;c.joy+=byHand?.5:0;const v=c.each/this.dishes[c.wish].fair;if(this.building.clean<40){c.joy-=.6;c.mess=1}c.joy+=(slow<.35?.5:slow>.8?-.6:0)+(v<.93?.4:v>1.15?-.6:0);c.eat=4+c.r[1]*3;this.emit('served',{c,byHand})}
+ serve(c,byHand){c.at='eat';c.since=this.t;const slow=1-Math.max(0,1-(this.t-c.since0)/45);c.slow=slow;c.joy+=byHand?.5:0;const v=c.each/this.dishes[c.wish].fair;if(this.building.clean<40){c.joy-=.6;c.mess=1}if(this.perks.includes('flowers'))c.joy+=.15;c.joy+=(slow<.35?.5:slow>.8?-.6:0)+(v<.93?.4:v>1.15?-.6:0);c.eat=4+c.r[1]*3;this.emit('served',{c,byHand})}
  // the kid carries a plate that is ready, or says hello to someone waiting
  tap(id){const c=this.people.find(p=>p.id===id);if(!c||this.problem)return '';
   const k=this.ready.findIndex(p=>p.c===c);if(k>=0){if(this.t<this.mine)return 'busy';this.ready.splice(k,1);this.mine=this.t+1.5;c.hand=1;this.serve(c,true);return 'carried'}
@@ -147,15 +148,15 @@ class Day{
    {t:'Work without it today',sub:k==='fridge'?'Free. A third of the food is lost.':k==='stove'?'Free. The kitchen is slower.':'Free. Tables take longer to clear.',go:()=>{this.broken[k]=true;this.building[k]=0;if(k==='fridge')this.left=this.left.map(n=>Math.max(0,n-Math.round(n/3/PARTY)*PARTY));this.team();return 'You get through the day without it. It still needs fixing.'}}]}}
  answer(i){const p=this.problem;if(!p||!p.choices[i])return '';const said=p.choices[i].go();this.problem=null;this.log.push([p.id,i]);this.emit('answered',{id:p.id,i,said});return said}
  /* ---- closing ---- */
- result(){const all=this.past||[],stars=all.length?all.reduce((a,c)=>a+Math.max(1,Math.min(5,c.joy)),0)/all.length+this.bonus:3,saves=this.crew.some(c=>c.role==='prep'&&!c.away)&&!this.broken.fridge?.5:0,over=this.left.reduce((a,n,i)=>a+n*this.dishes[i].cost,0),waste=over*(1-saves),served=all.filter(c=>c.why==='fed').length;
-  return {took:this.took,food:this.food-over*saves,saved:over*saves,extra:this.extra,staff:this.pay,bills:BILLS,kept:this.kept+over*saves,waste,feel:{...this.feel},building:{...this.building},left:[...this.left],sold:[...this.sold],made:[...this.made],missed:[...this.missed],gone:{...this.gone},stars:Math.min(5,stars),served,came:all.length,people:PARTY,rep:Math.max(10,Math.min(100,this.rep+(stars*20-this.rep)*.35)),kind:this.kind,price:[...this.price],said:this.quotes(all)}}
+ result(){const all=this.past||[],stars=all.length?all.reduce((a,c)=>a+Math.max(1,Math.min(5,c.joy)),0)/all.length+this.bonus:3,saves=this.broken.fridge?0:(this.crew.some(c=>c.role==='prep'&&!c.away)?.5:0)+(this.perks.includes('freezer')?.25:0),over=this.left.reduce((a,n,i)=>a+n*this.dishes[i].cost,0),waste=over*(1-saves),served=all.filter(c=>c.why==='fed').length;
+  return {took:this.took,food:this.food-over*saves,saved:over*saves,extra:this.extra,staff:this.pay,bills:BILLS,kept:this.kept+over*saves,waste,feel:{...this.feel},building:{...this.building},left:[...this.left],sold:[...this.sold],made:[...this.made],missed:[...this.missed],gone:{...this.gone},log:[...this.log],stars:Math.min(5,stars),served,came:all.length,people:PARTY,rep:Math.max(10,Math.min(100,this.rep+(stars*20-this.rep)*.35)),kind:this.kind,price:[...this.price],said:this.quotes(all)}}
  // up to three things customers said: the most common complaint first, then something good
  quotes(all){const D=this.dishes,q=[],g=this.gone,m=this.missed.indexOf(Math.max(...this.missed)),mess=all.filter(c=>c.mess).length,bad=[['out',g.out],['dear',g.dear],['wait',g.wait],['mess',mess/3]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   for(const [k,n] of bad.slice(0,2)){const c=all.find(c=>k==='mess'?c.mess:c.why===k);q.push({look:c.look,joy:k==='mess'?2:c.joy,n:k==='mess'?0:n*PARTY,say:k==='out'?`I wanted ${D[c.want??m].many}, and you had none left.`:k==='dear'?`${D[c.want??0].name} cost more than I had in mind.`:k==='mess'?'The food was fine, but the place was dirty.':'I waited too long, so I left.'})}
   const f=all.filter(c=>c.why==='fed').sort((a,b)=>b.joy-a.joy)[0];if(f)q.push({look:f.look,joy:f.joy,n:0,say:f.hand?'You brought my food yourself. Nice touch!':f.joy>=4.4?'Fast, friendly and a fair price. See you soon!':`The ${D[f.wish].name.toLowerCase()} was good.`});return q}
 }
 /* Gus's one tip for the next plan: the biggest gap between the plan and what the day needs, and only then a price */
-function tip({style,kind,rep,plan,last}){const D=STYLES[style].dishes,n=crowd(kind,rep)*PARTY,w=DAYS[kind].want,seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.04);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
+function tip({style,kind,rep,plan,last,perks}){const D=STYLES[style].dishes,n=crowd(kind,rep,perks)*PARTY,w=DAYS[kind].want,seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.04);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
  const set=(k,i,v)=>{const p={make:[...plan.make],price:[...plan.price]};p[k][i]=v;return p};
  const high=D.findIndex((d,i)=>feel(d,plan.price[i])>=2);
  if(seen&&seen.dear>=3&&high>=0)return {say:`${seen.dear*PARTY} people left because of a price. Try ${D[high].many} at ${cash(D[high].fair)}.`,plan:set('price',high,D[high].fair)};

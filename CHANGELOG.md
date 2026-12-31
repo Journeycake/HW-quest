@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-31 (Grills and Bills: saving and weekly goals, test copy only)
+- The restaurant is kept on the device, one per kid, and "Keep going" on the first screen opens it. A day closed halfway starts again from its morning. Starting over asks first.
+- Every seven days ends in a review with a chart of the week. A goal that is met gives a prize that stays in the diner, then the kid picks one of three goals for the next week.
+- Tests: tests/grills-week-test.js is new; the screen test also closes and reopens the game.
+
 ## 2026-12-31 (Grills and Bills part 2: team and building, test copy only)
 - Day 2 adds the team: hire up to 6 people for six jobs, talk about hourly pay in up to three offers, pick who works, and see how each person feels. Day 3 adds the building: fix one machine or clean each morning. Staff show up at work in the diner.
 - Money now follows real hourly pay: each person drawn stands for a table of four. If nobody brings a plate, people fetch it, so a day without a server still ends.

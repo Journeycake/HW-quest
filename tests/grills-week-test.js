@@ -1,0 +1,33 @@
+// Grills and Bills: goals, prizes and saving, and computer players who play eight weeks each. Run: node tests/grills-week-test.js
+const D=require('../grills/day.js'),C=require('../grills/crew.js'),W=require('../grills/week.js');let pass=0,fail=0;const check=(n,ok,i)=>{console.log((ok?'PASS ':'FAIL ')+n+(ok?'':'  -> '+JSON.stringify(i)));ok?pass++:fail++};
+const d=o=>({kept:300,fed:200,stars:4,waste:40,bust:0,quits:0,...o}),wk=(goal,days)=>({goal,days,prize:''}),crew=m=>m.map(mood=>({mood})),P=(g,days,c=crew([80,80]))=>W.progress(wk(g,days),c),seven=o=>Array.from({length:7},()=>d(o));
+check('money: counts up, and is only done on Sunday',P({id:'save',target:2000},seven().slice(0,3)).part===.45&&!P({id:'save',target:500},seven().slice(0,3)).done&&P({id:'save',target:2000},seven()).done&&P({id:'save',target:2200},seven()).lost);
+check('people fed and star days are done as soon as they are reached',P({id:'serve',target:600},seven().slice(0,3)).done&&P({id:'stars',target:3},seven().slice(0,3)).done);
+check('star days: says so when it can not work out any more',P({id:'stars',target:5},[...seven({stars:3}).slice(0,3)]).lost);
+check('a happy team: everyone green on Sunday, and nobody quit',P({id:'happy',target:1},seven()).done&&!P({id:'happy',target:1},seven(),crew([80,40])).done&&!P({id:'happy',target:1},[...seven().slice(1),d({quits:1})]).done&&!P({id:'happy',target:1},seven().slice(1)).done);
+check('waste and breakdowns: lost when it goes wrong, done on Sunday',P({id:'waste',target:200},seven().slice(0,5)).lost&&P({id:'waste',target:400},seven()).done&&P({id:'fix',target:1},[d({bust:1})]).lost&&P({id:'fix',target:1},seven()).done&&!P({id:'fix',target:1},seven().slice(1)).done);
+{const bad=[];for(let s=1;s<200;s++){const o=W.offers(wk({id:'save',target:1},seven({bust:s%3?0:1,stars:s%2?3:4.4,waste:s%5*30})),crew([80,s%4?80:30]),s,1+s%6);if(o.length!==3||new Set(o.map(g=>g.id)).size!==3||o.filter(g=>g.gus).length!==1||o.some(g=>!(g.target>0)))bad.push(o)}check('always three different goals, and Gus points at one',!bad.length,bad[0])}
+{const p=W.prizes(['sign'],3,1);check('three prizes to pick from, never one he already has',p.length===3&&!p.includes('sign')&&W.prizes(Object.keys(W.PRIZES),3,1).length===0,p)}
+/* saving */
+const G={style:'soups',n:9,seed:5,page:'plan',cash:2210.5,rep:71.2,plan:D.first('soups'),last:null,crew:C.day1(),build:C.building(),gone:[],took:[1500],spent:0,job:'',thanks:[],week:W.first(),perks:['sign'],all:false},copy=f=>{const x=JSON.parse(JSON.stringify(W.pack(G)));f(x);return W.unpack(x)};
+check('a saved restaurant comes back the same',JSON.stringify(W.pack(copy(()=>{})))===JSON.stringify(W.pack(G)));
+{const f=[x=>x.v=2,x=>x.style='__proto__',x=>x.cash='9',x=>x.cash=NaN,x=>x.n=0,x=>x.crew[0].name='<b>',x=>x.crew[0].role='boss',x=>x.crew=null,x=>x.build.stove=900,x=>x.perks=['gold'],x=>x.week.goal.id='x',x=>x.week.days=[{}],x=>x.plan.make=[1],x=>x.last={},x=>delete x.week,x=>x.job='roof'],bad=f.map((g,i)=>copy(g)&&i).filter(x=>x!==null&&x!==false);check('a damaged one is refused, whatever is wrong with it',!bad.length&&W.unpack(null)===null&&W.unpack('x')===null,bad)}
+/* eight weeks. A fair player takes a goal each week and gets a prize when it is met */
+function play(b,seed){let rep=D.REP,money=D.START,plan=D.first('burgers'),last=null,crew=C.day1(),B=C.building(),week=W.first(),perks=[...(b.perks||[])];const o=[],met=[];
+ for(let n=1;n<=(b.weeks||8)*7;n++){const kind=D.WEEK[(n-1)%7];for(let j=0;j<4;j++){const t=D.tip({style:'burgers',kind,rep,plan,last:j?null:last,perks});if(!t.plan)break;plan=t.plan}
+  let spent=0;const x=n>2&&!b.lazy&&C.checkup(B,'');if(x&&x.act){B[x.k]=100;spent=x.k==='clean'?C.CLEAN:C.GEAR[x.k].fix;money-=spent}
+  if(n>1&&!b.lazy){for(const c of crew)if(c.raise){const t=C.raiseTalk(c);t.agree();C.endRaise(c,t)}for(const role of ['cook','server'])if(crew.filter(c=>c.role===role).length<2){const t=new C.Talk(C.applicants(role,seed,n,[],crew)[1]);t.offer(t.usual);if(t.state==='open')t.agree();crew.push(C.join(t,n))}
+   const sad=crew.slice().sort((a,b)=>a.mood-b.mood)[0];C.thank(sad)}C.fairWeek(crew,n);
+  if(!crew.some(c=>c.role==='cook')){crew.push({...C.day1()[0],id:n})}
+  const day=new D.Day({kind,plan,rep,seed:seed*100+n,crew:crew.filter(c=>c.on),building:n>2?B:D.FINE,perks});day.spare=crew.filter(c=>!c.on);let g=0;while(!day.done&&g++<20000){day.step();if(day.problem)day.answer(b.lazy?9:0)||day.answer(1);if(!b.lazy&&g%100===0){const r=day.ready[0]?.c||day.people.find(c=>!c.hi&&(c.at==='line'||c.at==='wait'));if(r)day.tap(r.id)}}
+  const r=day.result(),z=C.overnight(crew,B,r,n,perks);rep=r.rep;money+=r.kept;last=r;week.days.push(W.entry(r,spent,crew.length-z.crew.length));crew=z.crew;if(n>2)B=z.building;o.push({...week.days[week.days.length-1],came:r.came});
+  if(week.days.length===7){const p=W.progress(week,crew);met.push([week.goal.id,p.done]);if(p.done&&!b.perks){const k=W.prizes(perks,seed,n/7);if(k[0])perks.push(k[0])}const of=W.offers(week,crew,seed,n/7),t=b.pick==='gus'?of.find(g=>g.gus):of[(seed+n)%3];week=W.start({id:t.id,target:t.target})}}
+ return {o,met,money,perks}}
+const avg=(a,f)=>a.reduce((x,r)=>x+f(r),0)/a.length,rate=(A,id)=>{const m=A.flatMap(a=>a.met).filter(x=>!id||x[0]===id);return m.length?m.filter(x=>x[1]).length/m.length:null};
+const seeds=[1,2,3,4,5,6,7,8],gus=seeds.map(s=>play({pick:'gus'},s)),any=seeds.map(s=>play({},s)),lazy=seeds.map(s=>play({lazy:1},s));
+const show=A=>Object.keys(W.GOALS).map(k=>`${k} ${rate(A,k)===null?'-':Math.round(rate(A,k)*100)+'%'}`).join(', ');for(const [n,A] of [["fair, Gus's goal",gus],['fair, any goal',any],['careless',lazy]])console.log(`     ${n.padEnd(17)} meets ${Math.round(rate(A)*100)}% of goals (${show(A)}), keeps $${avg(A.flatMap(a=>a.o),r=>r.kept).toFixed(0)} a day, ends with $${avg(A,a=>a.money).toFixed(0)}`);
+check('fair play meets most goals, but not all',[...gus,...any].length&&rate([...gus,...any])>=.55&&rate([...gus,...any])<=.92,rate([...gus,...any]));
+check('no goal is out of reach for fair play',Object.keys(W.GOALS).every(k=>{const r=rate([...gus,...any],k);return r===null||r>=.3}),show([...gus,...any]));
+check('careless play meets far fewer',rate(lazy)<rate(any)-.25,rate(lazy));
+{const base=seeds.map(s=>play({perks:[],weeks:3},s)),all=seeds.map(s=>play({perks:Object.keys(W.PRIZES),weeks:3},s)),k=A=>avg(A.flatMap(a=>a.o),r=>r.kept),s=A=>avg(A.flatMap(a=>a.o),r=>r.stars);console.log(`     all six prizes: $${k(base).toFixed(0)} a day becomes $${k(all).toFixed(0)}, ${s(base).toFixed(1)} stars become ${s(all).toFixed(1)}`);check('prizes help, without making the game play itself',k(all)>k(base)*1.05&&k(all)<k(base)*1.7,[k(base),k(all)])}
+console.log(`${pass} passed, ${fail} failed`);process.exit(fail?1:0);
