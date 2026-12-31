@@ -23,7 +23,7 @@ Each person drawn stands for a table of four, so real hourly pay fits the sales.
 | Prep cook | $17 | [BLS](https://www.bls.gov/ooh/food-preparation-and-serving/food-preparation-workers.htm) $16.98; 7shifts $14 to $22 |
 | Dishwasher | $16.50 | [O*NET](https://www.onetonline.org/link/localwages/35-9021.00) $16.73; 7shifts $14 to $16 |
 | Host | $15 | [O*NET](https://www.onetonline.org/link/localwages/35-9031.00) $15.00; [7shifts](https://www.7shifts.com/blog/host-salary/) $14.06 |
-| Shift leader | $20 | [O*NET](https://www.onetonline.org/link/localwages/35-1012.00) $21.19 for first-line supervisors. **No second source agrees yet** |
+| Shift leader | $20 | [O*NET](https://www.onetonline.org/link/localwages/35-1012.00) $21.19 for first-line supervisors; [ZipRecruiter](https://www.ziprecruiter.com/Jobs/Restaurant-Shift-Leader) $15.17, December 2026. **These disagree**, so $20 is a judgment call |
 
 New people earn 10% less and very experienced ones 14% more: that spread is a game choice. So are the repair prices.
 

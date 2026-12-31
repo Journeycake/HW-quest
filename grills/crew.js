@@ -2,7 +2,7 @@
 (function(root){
 const D=typeof module!=='undefined'&&module.exports?require('./day.js'):root.DAY,{cash,rng}=D;
 const HOURS=8,LIMIT=6,TALKS=3,FLOOR=7.25,SHARE=45,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on Easy, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
-// usual pay an hour, close to real US pay in 2025 (two sources each, in README.md)
+// usual pay an hour, close to real US pay in 2025 (sources in README.md; the ones for shift leader disagree)
 const ROLES={
  cook:{name:'Cook',many:'cooks',pay:18,does:'Two more dishes cooking at once'},
  server:{name:'Server',many:'servers',pay:16,does:'One more person carrying food'},
