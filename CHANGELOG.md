@@ -3,6 +3,7 @@
 ## 2026-12-31 (Grills and Bills part 2: team and building, test copy only)
 - Day 2 adds the team: hire up to 6 people for six jobs, talk about hourly pay in up to three offers, pick who works, and see how each person feels. Day 3 adds the building: fix one machine or clean each morning. Staff show up at work in the diner.
 - Money now follows real hourly pay: each person drawn stands for a table of four. If nobody brings a plate, people fetch it, so a day without a server still ends.
+- A short opening guide on the first visit, and under "How to play". Crew names are ones common in the US, and head coverings are occasional among customers.
 - Tests: tests/grills-crew-test.js is new; the other two are updated.
 
 ## 2026-12-30 (Grills and Bills, a restaurant game: part 1, test copy only)

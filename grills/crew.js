@@ -10,8 +10,8 @@ const ROLES={
  dish:{name:'Dishwasher',many:'dishwashers',pay:16.5,does:'Tables are ready again sooner, and the place stays clean'},
  host:{name:'Host',many:'hosts',pay:15,does:'People wait longer without getting upset'},
  lead:{name:'Shift leader',many:'shift leaders',pay:20,does:'Solves one problem a day for you. The team is faster and happier'}};
-const NAMES=['Ana','Marcus','Priya','Tom','Leila','Diego','Grace','Omar','Nina','Sam','Yuki','Carlos','Fatima','Jack','Amara','Luis','Hannah','Kofi','Mei','Andre','Sofia','Eli','Zara','Pete'];
-const SCARF=['Leila','Fatima','Amara','Zara'],BEARD=['Marcus','Tom','Diego','Omar','Carlos','Jack','Luis','Kofi','Andre','Eli','Pete'];
+const NAMES=['Emma','Mike','Ashley','Tyler','Sarah','Jake','Megan','Chris','Hannah','Josh','Grace','Marcus','Katie','Ryan','Olivia','Sam','Maria','Carlos','Emily','Andre','Abby','Luke','Leila','Nick'];
+const SCARF=['Leila'],BEARD=['Mike','Tyler','Jake','Chris','Josh','Marcus','Ryan','Carlos','Andre','Luke','Nick'];
 const WHY=['has a class','coaches a team','looks after a grandparent','has band practice','volunteers','takes care of the kids'],PAST=[['New to this, and learns fast','Just finished school'],['Three years at a cafe','Two years in a hotel kitchen'],['Ten years of experience','Ran a busy place before']];
 const quarter=n=>Math.round(n*4)/4,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dow=n=>(n-1)%7;
 const usual=(role,skill)=>quarter(ROLES[role].pay*[.9,1,1.14][skill-1]);

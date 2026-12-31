@@ -15,6 +15,7 @@ check('a talk ends after three offers at most, and nobody works for less than th
 check('a day off that is kept free lowers what they need',apps.every(a=>{const t=new C.Talk(a),w=t.low;t.perk('off');return t.low<w}));
 check('a low wage starts them off unhappy',C.startMood(16,'cook',2)<C.startMood(18,'cook',2)-15);
 {const big=Array.from({length:5},()=>({wage:20})),a=C.afford(big,20,1200,9000),b=C.afford(C.day1(),18,1600,100),c=C.afford(C.day1(),18,1600,1500);check('a hire the restaurant can not carry is stopped, with the reason',!a.ok&&/\$100/.test(a.why)&&!b.ok&&/bank/.test(b.why)&&c.ok,[a,b,c])}
+{const n=new Set(apps.map(a=>a.name)),scarf=apps.filter(a=>(a.look>>6)%8===6).length/apps.length;check('many different names apply, and head scarves are rare',n.size>=20&&scarf<.03,[n.size,scarf])}
 /* how staff feel */
 const calm={gone:{wait:0},stars:4},cook=o=>({...C.day1()[0],...o});
 function nights(c,n,f){let crew=[c];const out=[];for(let i=1;i<=n&&crew.length;i++){f(crew[0],i);const x=C.overnight(crew,{...C.building(),clean:90},calm,i);crew=x.crew;out.push(...x.news)}return {c:crew[0],out}}

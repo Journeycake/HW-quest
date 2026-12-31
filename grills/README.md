@@ -1,8 +1,10 @@
 # Grills and Bills
 
-A restaurant game for HW-quest's Break tab, being built in six parts. **Parts 1 and 2 are built: a playable day in the diner, then the team and the building, all on Easy. It is for test copies only: HW-quest does not link to it, it saves nothing, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
+A restaurant game for HW-quest's Break tab, being built in six parts. **Parts 1 and 2 are built: a playable day in the diner, then the team and the building, all on Easy. It is for test copies only: HW-quest does not link to it, it saves nothing except that the opening guide was seen, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
 
 Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, open the Team and Building tabs at once, have someone ask for more pay, or start short of money.
+
+The first visit opens with a guide of five short cards. "How to play" on the first screen shows it again.
 
 A day has three steps, about 5 minutes in all:
 

@@ -1,5 +1,5 @@
 // Draws the diner while it is open: moves people, plates and signs to match the rules in day.js. It never changes the day.
-import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,PLATES} from './art.js?v=3';
+import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,PLATES} from './art.js?v=4';
 const NS='http://www.w3.org/2000/svg',{cash,HOURS}=window.DAY,LOST={out:'Sold out',dear:'Too pricey',wait:'Too slow'};
 const g=(html,cls)=>{const e=document.createElementNS(NS,'g');if(cls)e.setAttribute('class',cls);e.innerHTML=html;return e},put=(e,x,y,s=1)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})${s!==1?` scale(${s})`:''}`);
 export class View{
