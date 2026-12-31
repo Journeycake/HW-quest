@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 (Grills and Bills: 27 more events, test copy only)
+- 42 events in all, up from 15. Which ones come up, and when, is random each day, and recent ones are held back. Before, about 3 of 4 events had also come up the day before.
+- Tests: every event and every answer is tried, repeats are measured, and each new card is checked at three screen sizes.
+
 ## 2026-12-31 (Grills and Bills: saving and weekly goals, test copy only)
 - The restaurant is kept on the device, one per kid, and "Keep going" on the first screen opens it. A day closed halfway starts again from its morning. Starting over asks first.
 - Every seven days ends in a review with a chart of the week. A goal that is met gives a prize that stays in the diner, then the kid picks one of three goals for the next week.

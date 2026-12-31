@@ -30,7 +30,7 @@ const PRIZES={
  freezer:{name:'Big freezer',say:'Some leftovers can be sold tomorrow.'}},BONUS=200;
 function prizes(have,seed,n){const R=rng(seed*17+n*5),L=Object.keys(PRIZES).filter(k=>!have.includes(k)),o=[];while(L.length&&o.length<3)o.push(L.splice(Math.floor(R()*L.length),1)[0]);return o}
 /* ---- keeping it. Anything odd in a saved game means it is not used, so a broken one can never stop the game ---- */
-const FIELDS=['style','n','seed','page','cash','rep','plan','last','crew','build','gone','took','spent','job','thanks','week','perks','all'];
+const FIELDS=['style','n','seed','page','cash','rep','plan','last','crew','build','gone','took','spent','job','thanks','week','perks','recent','all'];
 const pack=G=>{const o={v:1};for(const k of FIELDS)o[k]=G[k];return o};
 function unpack(o){const num=(x,a=-1e7,b=1e7)=>typeof x==='number'&&x>=a&&x<=b,arr=(x,f)=>Array.isArray(x)&&x.every(f);
  try{if(!o||o.v!==1||!Object.hasOwn(D.STYLES,o.style)||!Number.isInteger(o.n)||o.n<1||!num(o.seed)||!['plan','close'].includes(o.page)||!num(o.cash)||!num(o.rep,0,100)||!num(o.spent))return null;
@@ -39,7 +39,7 @@ function unpack(o){const num=(x,a=-1e7,b=1e7)=>typeof x==='number'&&x>=a&&x<=b,a
   if(!['stove','fridge','dish','clean'].every(k=>num(o.build[k],0,100))||!['','stove','fridge','dish','clean'].includes(o.job)||!arr(o.perks,k=>Object.hasOwn(PRIZES,k)))return null;
   if(o.last!==null&&!(num(o.last.stars)&&num(o.last.people)&&['out','dear','wait'].every(k=>num(o.last.gone[k]))))return null;
   const w=o.week;if(!Object.hasOwn(GOALS,w.goal.id)||!num(w.goal.target,0)||typeof w.prize!=='string'||!arr(w.days,d=>['kept','fed','stars','waste','bust','quits'].every(k=>num(d[k])))||w.days.length>DAYS)return null;
-  const r={};for(const k of FIELDS)r[k]=o[k];r.all=!!o.all;return r}catch(e){return null}}
+  const r={};for(const k of FIELDS)r[k]=o[k];r.all=!!o.all;r.recent=arr(o.recent,x=>typeof x==='string'&&/^[a-z-]{2,12}$/.test(x))?o.recent.slice(0,20):[];return r}catch(e){return null}}
 const api={DAYS,HAPPY,GOALS,PRIZES,BONUS,start,first,entry,progress,totals,offers,prizes,pack,unpack};
 if(node)module.exports=api;else root.WEEKS=api;
 })(typeof window!=='undefined'?window:globalThis);

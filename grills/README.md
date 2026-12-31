@@ -9,7 +9,7 @@ The first visit opens with a guide of five short cards. "How to play" on the fir
 A day has three steps, about 5 minutes in all:
 
 1. **Plan.** How much of three dishes to make, and what each costs. It opens on yesterday's plan, and Gus suggests one change. From day 2 there is a Team tab, and from day 3 a Building tab (below).
-2. **Open.** About 3 minutes. Customers come in, order, wait, eat and pay. Three to five problems stop the clock and offer two or three answers. Tap someone who is waiting to say hi, tap a yellow bubble to carry the plate, tap a dish at the bottom to make it the special.
+2. **Open.** About 3 minutes. Customers come in, order, wait, eat and pay. Three to five events stop the clock and offer two or three answers. There are 42: 38 that can come up on any fitting day (four of them only on hot, rainy, game or school days), and 4 with their own cause (someone is sick, or one of three machines breaks). Which ones and when is random, and the last 12 are held back; a long line, food running low and a high price may come back sooner. Tap someone who is waiting to say hi, tap a yellow bubble to carry the plate, tap a dish at the bottom to make it the special.
 3. **Close.** A receipt of where the money went, what people said, and one idea for tomorrow. If money runs very low, Gus gives the day back with a better plan.
 
 **Team (day 2).** Who works today, how each person feels and why, one thank-you a day, letting someone go, and hiring: cook, server, prep cook, dishwasher, host, shift leader, up to 6 people on Easy. Three people apply for each job every day. A pay talk has three offers; the other side accepts, meets you part of the way, or walks away. Keeping their day off free, or training, lowers what they need. A hire is stopped, with the reason, if pay would pass $45 of every $100 in sales or the bank can't cover three days of it. Low pay, work on a promised day off and a sixth day in a row make people unhappy; they warn you a day before they leave. After about a week people ask for a raise.
@@ -36,6 +36,7 @@ New people earn 10% less and very experienced ones 14% more: that spread is a ga
 Files:
 
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $25 of every $100, which is kinder than real life (Easy).
+- `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
 - `week.js`: goals, prizes, and packing and checking a saved game. Also without page access.
 - `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
