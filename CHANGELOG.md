@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: Medium, test copy only)
+- New level, Medium: 12 tables, 6 dishes, up to 12 staff, work planned three days at a time, one new hard choice each week, three ways to repair a machine, and bills due every Sunday with their own deadlines, one loan, and a restaurant that can close. Easy and Medium are saved side by side.
+- Stars now count in every job, and people earn them by working.
+- Easy is a bit more real: most leftovers keep a day, bills are shown by name, and the diner opens with two servers.
+- On phones the buttons at the top fit in one row, so the diner is bigger.
+- Tests: computer players run Medium nine ways for eight weeks each.
+
 ## 2026-12-31 (Grills and Bills: event button, names and accuracy, test copy only)
 - Events no longer pop up over the diner. A yellow button shows at the top right while the day goes on, with 15 to 30 seconds to respond. The clock stops once it is opened. A double tap can't pick an answer.
 - Every employee's picture suits their name, also under a cook's hat.

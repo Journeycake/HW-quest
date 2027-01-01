@@ -1,12 +1,12 @@
 // Grills and Bills: the people who work there and the building. Hiring, talking about pay, who works, how they feel, cleaning and repairs. No page access, so it is tested in Node.
 (function(root){
 const D=typeof module!=='undefined'&&module.exports?require('./day.js'):root.DAY,{cash,rng}=D;
-const HOURS=8,LIMIT=6,TALKS=3,FLOOR=7.25,SHARE=45,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on Easy, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
+const HOURS=8,LIMITS={easy:6,medium:12},LIMIT=LIMITS.easy,TALKS=3,FLOOR=7.25,SHARES={easy:45,medium:42},SHARE=SHARES.easy,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on each level, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
 // usual pay an hour, close to real US pay in 2025 (sources in README.md; the ones for shift leader disagree)
 const ROLES={
  cook:{name:'Cook',many:'cooks',pay:18,does:'Two more orders made at once'},
  server:{name:'Server',many:'servers',pay:16,does:'One more person carrying food'},
- prep:{name:'Prep cook',many:'prep cooks',pay:17,does:'Food is ready faster, and half the leftovers are saved'},
+ prep:{name:'Prep cook',many:'prep cooks',pay:17,does:'Food is ready faster, and less of it goes bad'},
  dish:{name:'Dishwasher',many:'dishwashers',pay:16.5,does:'Tables are ready again sooner, and the place stays clean'},
  host:{name:'Host',many:'hosts',pay:15,does:'People wait longer without getting upset'},
  lead:{name:'Shift leader',many:'shift leaders',pay:20,does:'Solves one problem a day for you. The team is faster and happier'}};
@@ -16,7 +16,7 @@ const WOMEN=['Emma','Ashley','Sarah','Megan','Hannah','Grace','Katie','Olivia','
 const WHY=['has a class','coaches a team','looks after a grandparent','has band practice','volunteers','takes care of the kids'],PAST=[['New to this, and learns fast','Just finished school'],['Three years at a cafe','Two years in a hotel kitchen'],['Ten years of experience','Ran a busy place before']];
 const quarter=n=>Math.round(n*4)/4,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dow=n=>(n-1)%7;
 const usual=(role,skill)=>quarter(ROLES[role].pay*[.9,1,1.14][skill-1]);
-const day1=()=>[{id:1,name:'Rosa',role:'cook',skill:2,wage:18,mood:72,look:2|1<<3|5<<12,off:2,why:'has a class',on:true,streak:0,idle:0,days:0},{id:2,name:'Ben',role:'server',skill:2,wage:16,mood:72,look:1|1<<3|7<<6|5<<12,off:3,why:'coaches a team',on:true,streak:0,idle:0,days:0}];
+const day1=()=>[{id:1,name:'Rosa',role:'cook',skill:2,wage:18,mood:72,look:2|1<<3|5<<12,off:2,why:'has a class',on:true,streak:0,idle:0,days:0},{id:2,name:'Ben',role:'server',skill:2,wage:16,mood:72,look:1|1<<3|7<<6|5<<12,off:3,why:'coaches a team',on:true,streak:0,idle:0,days:0},{id:3,name:'Hannah',role:'server',skill:2,wage:16,mood:72,look:1|2<<3|3<<6|2<<9|5<<12,off:6,why:'volunteers',on:true,streak:0,idle:0,days:0}];
 const building=()=>({stove:78,fridge:86,dish:70,clean:82});
 const GEAR={stove:{name:'Stove',fix:80,bust:260,bad:'One burner goes out, so the cooks are slower.'},fridge:{name:'Fridge',fix:70,bust:240,bad:'It gets warm, and some food has to be thrown out.'},dish:{name:'Dish machine',fix:60,bust:200,bad:'Plates pile up, so tables take longer to clear.'}},CLEAN=25;
 const light=v=>v<25?0:v<50?1:2; // red, amber, green
@@ -44,17 +44,21 @@ class Talk{
 // how someone feels on their first day, from the pay they settled for
 const startMood=(w,role,skill)=>clamp(Math.round(66+(w/usual(role,skill)-1)*220),25,92);
 const join=(t,n)=>({id:t.p.id,name:t.p.name,role:t.p.role,skill:t.p.skill,wage:t.wage,mood:startMood(t.wage,t.p.role,t.p.skill)+(t.perks.size?5:0),look:t.p.look,off:t.p.off,why:t.p.why,on:dow(n)!==t.p.off,promise:t.perks.has('off'),train:t.perks.has('train')?3:0,streak:0,idle:0,days:0});
+// stars earned by working: this many days of work at one star, then at two. Training is the quick way. Either way the usual pay for them goes up, so they ask for a raise
+const GROW=[12,28],toStar=c=>c.skill>2?0:Math.max(1,GROW[c.skill-1]-(c.xp||0)),star=c=>{c.skill++;c.xp=0;if(c.wage<usual(c.role,c.skill)*.98)c.raise=true};
 const payDay=crew=>crew.filter(c=>c.on).reduce((a,c)=>a+c.wage*HOURS,0);
 /* can the restaurant pay for this? sales: what a day brings in. Staff work about 5 days of 7 */
-function afford(crew,wage,sales,money){const share=Math.round((crew.reduce((a,c)=>a+c.wage,0)+wage)*HOURS*5/7/Math.max(1,sales)*100);
+function afford(crew,wage,sales,money,level='easy'){const SHARE=SHARES[level],share=Math.round((crew.reduce((a,c)=>a+c.wage,0)+wage)*HOURS*5/7/Math.max(1,sales)*100);
  return {share,ok:share<=SHARE&&money>=wage*HOURS*3,why:share>SHARE?`Pay would take ${cash(share)} of every $100 in sales. ${cash(SHARE)} is the most this restaurant can carry.`:money<wage*HOURS*3?`Keep ${cash(wage*HOURS*3)} in the bank for the first three days of pay.`:''}}
 /* ---- one thing a worker would tell you, shown on their card. Worst first ---- */
 function word(c,n){if(c.quit)return 'Is leaving tonight.';if(c.mood<30)return 'Is thinking about leaving.';if(c.raise)return 'Wants to talk about pay.';if(c.on&&c.off===dow(n))return `${c.why[0].toUpperCase()+c.why.slice(1)} today.`;if(c.on&&c.streak>=5)return `Has worked ${c.streak} days in a row.`;if(!c.on&&c.idle>=2)return 'Would like more days.';if(c.wage<usual(c.role,c.skill)*.95)return 'Knows other places pay more.';return c.mood>=75?'Likes working here.':'Doing fine.'}
 /* ---- the night after a day. Returns what changed, in words ---- */
-function overnight(crew,b,r,n,perks=[]){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
- for(const c0 of crew){const c={...c0},u=usual(c.role,c.skill),was=c.mood;let m=0;
-  if(c.on){c.days++;c.streak++;c.idle=0;m+=c.wage>=u*1.04?2:c.wage>=u*.96?0:-3-Math.round((u*.96-c.wage)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=3;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;if(perks.includes('radio'))m+=1;
-   if(c.train&&!--c.train&&c.skill<3){c.skill++;news.push(`${c.name} finished training and got better at the job.`)}}
+// pay: 1, or what a pay cut or a bonus makes of it. wear: how fast each machine wears out, if not the usual way (both from level.js)
+function overnight(crew,b,r,n,perks=[],{pay=1,wear=null}={}){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
+ for(const c0 of crew){const c={...c0},u=usual(c.role,c.skill),was=c.mood,got=c.wage*pay;let m=0;if(c.was!==undefined&&c.was!==c.on)m-=5; // told on the day itself
+  if(pay<1)m-=5;
+  if(c.on){c.days++;c.streak++;c.idle=0;m+=got>=u*1.04?2:got>=u*.96?0:-3-Math.round((u*.96-got)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=3;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;if(perks.includes('radio'))m+=1;
+   c.xp=(c.xp||0)+1;if(c.train&&!--c.train&&c.skill<3){star(c);news.push(`${c.name} finished training and earned a star. More skill, so a raise is fair.`)}else if(c.skill<3&&c.xp>=GROW[c.skill-1]){star(c);news.push(`${c.name} got better with practice and earned a star. More skill, so a raise is fair.`)}}
   else{c.streak=0;c.idle++;m+=c.idle<=2?5:-5}
   m+=(r.feel||{})[c.id]||0;if(c.kind){m+=6;c.kind=false}
   c.mood=clamp(Math.round(c.mood+m+(c.mood<60?1:c.mood>80?-1:0)),0,100);
@@ -62,7 +66,7 @@ function overnight(crew,b,r,n,perks=[]){const news=[],lead=crew.some(c=>c.on&&c.
   if(c.mood<18){c.quit=true;news.push(`${c.name} is very unhappy and will leave after tomorrow, unless things get better.`)}else if(c.mood<30&&was>=30)news.push(`${c.name} is thinking about leaving.`);
   if(!c.raise&&c.on&&(c.days===6||c.days>6&&c.days%9===0)&&c.wage<usual(c.role,c.skill)*1.05)c.raise=true;
   out.push(c)}
- const w=crew.filter(c=>c.on),wash=w.some(c=>c.role==='dish'),nb={...b,...(r.building||{})};for(const k in GEAR)nb[k]=clamp(nb[k]-(k==='stove'?9:k==='fridge'?7:11)*(perks.includes('parts')?.7:1),0,100);nb.clean=clamp(nb.clean-(wash?6:15),0,100);
+ const w=crew.filter(c=>c.on),wash=w.some(c=>c.role==='dish'),nb={...b,...(r.building||{})};for(const k in GEAR)nb[k]=clamp(nb[k]-(wear?wear(k):(k==='stove'?9:k==='fridge'?7:11)*(perks.includes('parts')?.7:1)),0,100);nb.clean=clamp(nb.clean-(wash?6:15),0,100);
  return {crew:out,building:nb,news}}
 // a kind word or a break: once a day each
 const thank=c=>{c.kind=true;c.mood=clamp(c.mood+3,0,100);if(c.quit&&c.mood>=18)c.quit=false};
@@ -85,6 +89,6 @@ function advice(crew,n,{last,sales,money}){const on=crew.filter(c=>c.on),have=k=
 function checkup(b,job){if(job)return {say:job==='clean'?'Spotless. People notice that.':`Good. The ${GEAR[job].name.toLowerCase()} works like new.`};const k=Object.keys(GEAR).sort((x,y)=>b[x]-b[y])[0],g=GEAR[k];
  if(b[k]<50&&!(b[k]>=25&&b.clean<40))return {say:b[k]<=0?`The ${g.name.toLowerCase()} is broken. Fix it first.`:b[k]<25?`The ${g.name.toLowerCase()} may stop today. Fixing it now is ${cash(g.fix)}. In a hurry it is ${cash(g.bust)}.`:`The ${g.name.toLowerCase()} is getting worn. A small fix now saves a big one later.`,act:'fix',k};
  if(b.clean<60)return {say:'The floor and the kitchen need a good clean.',act:'fix',k:'clean'};return {say:'Everything works. Save your money today.'}}
-const api={drawn,advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
+const api={GROW,toStar,LIMITS,SHARES,drawn,advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CREW=api;
 })(typeof window!=='undefined'?window:globalThis);

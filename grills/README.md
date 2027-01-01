@@ -1,8 +1,8 @@
 # Grills and Bills
 
-A restaurant game for HW-quest's Break tab, being built in six parts. **Built so far, all on Easy: a playable day in the diner, the team and the building, and weeks with goals and saving. It is for test copies only: HW-quest does not link to it, it saves on the device only, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
+A restaurant game for HW-quest's Break tab, being built in six parts. **Built so far: Easy and Medium, with a playable day in the diner, the team and the building, and weeks with goals and saving. It is for test copies only: HW-quest does not link to it, it saves on the device only, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
 
-Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, skip to the end of the week, open the Team and Building tabs at once, have someone ask for more pay, or start short of money.
+Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, skip to the end of the week, open the Team and Building tabs at once, have someone ask for more pay, start short of money, or jump to Medium with too little for Sunday's bills, rent five weeks late, or every choice open.
 
 The first visit opens with a guide of five short cards. "How to play" on the first screen shows it again.
 
@@ -18,7 +18,20 @@ A day has three steps, about 5 minutes in all:
 
 **Weeks.** Every seven days there is a goal, then a review: what each day kept, people fed, stars and food thrown out. A goal that is met gives one prize to keep (sign, bench, flowers, radio, better parts, freezer), each a small help in the rules. Then the kid picks one of three goals for the next week, and Gus points at the one that fits what went worst. Missing a goal costs nothing on Easy. Targets step up a little from last week, but stop at what steady, fair play reaches.
 
-**Saving.** The game is kept in `localStorage` under `grills1`, one per kid on this device, not synced. It is saved on the plan, after closing and at the review. A day that is closed halfway starts again from its morning. A damaged save is ignored. Starting a new diner replaces the old one, after a question.
+**Stars.** More stars help in every job: cooks, servers and prep cooks work faster, dishwashers clear tables sooner, hosts keep people patient longer, and shift leaders lift the whole team. People earn the second star after 12 days of work and the third after 28 more, then ask for more pay. Training gives one sooner.
+
+**Leftovers.** Most of what is not sold keeps for one day and is used first. What is left of that is thrown out.
+
+**Medium** (`level.js`). 12 tables, 6 dishes, a team of 6 that can grow to 12, and $300 to get someone new started.
+- *Three days at a time:* today and the next two days are planned. Changing today is short notice, and people mind it.
+- *Hard choices, one more each week:* the food you buy, what you pay, looking after the machines. A shortcut saves money at once, and its price builds up over days. The closing screen names the cause.
+- *Repairs:* a guess of how long each machine will last, and a checkup ($60), a cheap patch ($120) or a proper repair ($300 to $340).
+- *Bills:* the money on top is what is left after setting bills aside. On Sunday they are due. If there is too little, something waits: pay (two missed paydays in a row close it), rent (closes at 6 weeks late) or suppliers (cash up front after 1 week). One loan: $3,000, paid back as $3,300 over ten weeks.
+- *Closing:* it goes back to the last Monday when every bill was paid, or starts anew. There is no second try at a day.
+
+Payroll tax is 8% of pay: the employer's share of Social Security (6.2%) and Medicare (1.45%) is 7.65% ([IRS](https://www.irs.gov/taxtopics/tc751), [Paychex](https://www.paychex.com/articles/payroll-taxes/how-to-calculate-fica-rate)), rounded up. Real places also pay unemployment tax.
+
+**Saving.** The game is kept in `localStorage` under `grills1`, one per kid and level on this device, not synced. It is saved on the plan, after closing and at the review. A day that is closed halfway starts again from its morning. A damaged save is ignored. Starting a new diner replaces the old one, after a question.
 
 Each person drawn stands for a table of four, so real hourly pay fits the sales.
 
@@ -47,9 +60,9 @@ Dishes. Price is close to what US diners charged in 2026, and minutes are from o
 
 Menus: [Parkside](https://parksidediner.com/wp-content/uploads/2026/03/Parkside-Diner-2026.pdf), [Swan Street](https://www.toasttab.com/swan-street-diner), [The Diner DC](https://toast.app/r/the-diner-washington-dc/order), Perkins and Village Inn as listed by [menuxp](https://www.menuxp.com/perkins-restaurant-menu) and [menupricess](https://menupricess.us/village-inn-menu/).
 
-Food costs are estimates: 20% to 31% of the price, before waste. The usual total for a restaurant is [about 32%](https://pos.toasttab.com/blog/on-the-line/restaurant-food-cost-percentage). On the wall clock a dish takes longer than its real minutes, because nine hours pass in about three minutes, but slow dishes stay slower than quick ones. Rent, power, insurance and card fees are one made-up number.
+Food costs are estimates: 20% to 31% of the price, before waste. The usual total for a restaurant is [about 32%](https://pos.toasttab.com/blog/on-the-line/restaurant-food-cost-percentage). On the wall clock a dish takes longer than its real minutes, because nine hours pass in about three minutes, but slow dishes stay slower than quick ones. The bills (rent, power, insurance, card fees, supplies) are made-up numbers, lower than real ones.
 
-**Not realistic on purpose:** repairs. A real service call averages about [$600 to $750](https://www.86repairs.com/hubfs/86Repairs_TheStateOfRepairs2025-Report-PreventativeMaintenance.pdf); here it is $60 to $260, because machines wear out in weeks instead of years.
+**Not realistic on purpose:** repairs. A real service call averages about [$600 to $750](https://www.86repairs.com/hubfs/86Repairs_TheStateOfRepairs2025-Report-PreventativeMaintenance.pdf); here it is $60 to $260 on Easy and $300 to $500 on Medium, because machines wear out in weeks instead of years.
 
 Tips belong to the staff and never to the owner, and taking breakage out of pay is often illegal ([US Department of Labor](https://www.dol.gov/agencies/whd/fact-sheets/15-tipped-employees-flsa)), so the events say so.
 
@@ -57,9 +70,10 @@ New people earn 10% less and very experienced ones 14% more: that spread is a ga
 
 Files:
 
-- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $25 of every $100, which is kinder than real life (Easy).
+- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium, which is kinder than real life. `LEVELS` holds what differs between them.
 - `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
+- `level.js`: what Medium adds. Also without page access.
 - `week.js`: goals, prizes, and packing and checking a saved game. Also without page access.
 - `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
 - `view.js`: moves people and plates to match the rules. It never changes the day. The room is a picture of its own (`#back`), drawn once, so only what moves is redrawn.
@@ -67,6 +81,6 @@ Files:
 
 When a file here changes, raise its `?v=` where it is loaded.
 
-Later parts: homework limits and read-aloud (Easy goes live); Medium; Hard; the credit shop. The food truck and the pizza place come after the diner.
+Later parts: homework limits and read-aloud (Easy goes live); Hard; the credit shop. The food truck and the pizza place come after the diner.
 
-Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-ui-test.js`.
+Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-medium-test.js` (nine ways to run Medium for eight weeks, to see that shortcuts pay first and cost later), `node tests/grills-ui-test.js`.

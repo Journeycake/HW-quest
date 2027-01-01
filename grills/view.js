@@ -1,18 +1,18 @@
 // Draws the diner while it is open: moves people, plates and signs to match the rules in day.js. It never changes the day.
-import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,board,PLATES} from './art.js?v=6';
+import {DISH,INK,LAYOUT,person,setMood,mood,room,table,chair,pan,panAt,board,PLATES} from './art.js?v=7';
 const NS='http://www.w3.org/2000/svg',{cash,HOURS}=window.DAY,LOST={out:'Sold out',dear:'Too pricey',wait:'Too slow'};
 const g=(html,cls)=>{const e=document.createElementNS(NS,'g');if(cls)e.setAttribute('class',cls);e.innerHTML=html;return e},put=(e,x,y,s=1)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})${s!==1?` scale(${s})`:''}`);
 export class View{
  constructor(svg,bg,onTap,still){Object.assign(this,{svg,bg,still,L:null,day:null,who:new Map(),pops:[],t:0});
   svg.addEventListener('click',e=>{const x=e.target.closest('[data-id]');if(x)onTap(+x.dataset.id)});svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-id]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onTap(+x.dataset.id)}})}
- fit(){const b=this.svg.parentNode.getBoundingClientRect(),q=b.width/b.height,L=q>2.6?LAYOUT.strip:q>1.18?LAYOUT.wide:LAYOUT.tall;if(L!==this.L){this.L=L;if(this.day)this.build()}}
+ fit(){const b=this.svg.parentNode.getBoundingClientRect(),q=b.width/b.height,L=LAYOUT[(q>2.6?'strip':q>1.18?'wide':'tall')+(this.day&&this.day.seats.length>8?12:'')];if(L!==this.L){this.L=L;if(this.day)this.build()}}
  show(day){this.day=day;this.L=null;this.fit()}
  build(){const L=this.L,d=this.day;this.svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.who.clear();this.pops=[];this.bg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.bg.innerHTML=room(L,d.kind,d.building.clean<40,d.perks);const [bx,by]=L.board,kw=L.win?330:290;
   this.svg.innerHTML=`<clipPath id="kc"><rect x="28" y="20" width="${kw-38}" height="152"/></clipPath><g clip-path="url(#kc)"><g id="chef"></g></g><g id="pans"></g><g id="tags"></g><g id="spec" transform="translate(${bx+(L.win?80:66)} ${by+52})"></g><path id="hh" d="M0 4V-14" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/><path id="mh" d="M0 5V-22" stroke="#8f2f22" stroke-width="2" stroke-linecap="round"/>`;
-  const add=n=>{const e=g('',n);this.svg.append(e);return e};this.queue=add();const c1=add();this.back=add();const t1=add(),c2=add();this.front=add();const t2=add();this.walk=add();c1.innerHTML=L.seat.slice(0,4).map(s=>chair(...s)).join('');c2.innerHTML=L.seat.slice(4).map(s=>chair(...s)).join('');this.marks=add('marks');this.fly=add();
-  const fl=d.perks.includes('flowers');t1.innerHTML=L.seat.slice(0,4).map(s=>table(...s,fl)).join('');t2.innerHTML=L.seat.slice(4).map(s=>table(...s,fl)).join('');
-  this.food=L.seat.map((s,i)=>{const e=g('');put(e,s[0]-2,s[1]-69,.86);(i<4?t1:t2).append(e);return e});
-  this.pass=g('');this.walk.before(this.pass);this.kitchen=this.svg.querySelector('#chef');this.staff=new Map();this.back.before(this.crewBack=add());this.crewBack.style.pointerEvents='none';
+  const add=n=>{const e=g('',n);this.svg.append(e);return e};const fl=d.perks.includes('flowers');this.queue=add();this.rows=[];const tops=[]; // each row of tables: chairs, the people on them, then the tables
+  for(let i=0;i<L.seat.length;i+=L.row){const S=L.seat.slice(i,i+L.row),c=add();this.rows.push(add());const t=add();c.innerHTML=S.map(s=>chair(...s)).join('');t.innerHTML=S.map(s=>table(...s,fl)).join('');tops.push(t)}this.walk=add();this.marks=add('marks');this.fly=add();
+  this.food=L.seat.map((s,i)=>{const e=g('');put(e,s[0]-2,s[1]-69,.86);tops[Math.floor(i/L.row)].append(e);return e});
+  this.pass=g('');this.walk.before(this.pass);this.kitchen=this.svg.querySelector('#chef');this.staff=new Map();this.rows[0].before(this.crewBack=add());this.crewBack.style.pointerEvents='none';
   this.pans=this.svg.querySelector('#pans');this.board(d.special);this.draw(0)}
  board(i){const e=this.svg.querySelector('#spec'),d=this.day;if(!e)return;e.innerHTML=i<0?`<text text-anchor="middle" fill="#cfd8d2" font-size="18"><tspan x="0" y="-4">No special</tspan><tspan x="0" y="20">yet</tspan></text>`:`<text text-anchor="middle" fill="#f0d48a" font-size="19" font-weight="800" y="-24">Special</text><g transform="translate(-28 12) scale(.85)">${DISH[d.dishes[i].id]}</g><text x="34" y="20" text-anchor="middle" fill="#fff" font-size="23" font-weight="800">${cash(d.now(i))}</text>`}
  pop(x,y,text,cls){const e=g(`<text text-anchor="middle" class="${cls}">${text}</text>`);this.fly.append(e);this.pops.push({e,x,y,t:0});put(e,x,y)}
@@ -26,7 +26,7 @@ export class View{
   for(const c of d.people){live.add(c.id);let o=this.who.get(c.id);const [tx,ty]=this.target(c);
    if(!o){const e=g(`<rect x="-46" y="-215" width="92" height="215" fill="transparent"/>`+person(c.look));e.dataset.id=c.id;const b=g('');b.style.pointerEvents='none';this.marks.append(b);o={e,b,x:s?L.door[0]:tx,y:s?L.door[1]:ty,row:null,k:null};this.who.set(c.id,o)}
    const dx=tx-o.x,dy=ty-o.y,far=Math.hypot(dx,dy),go=520*s;let bob=0;if(far>go&&s){o.x+=dx/far*go;o.y+=dy/far*go;bob=this.still?0:Math.abs(Math.sin(this.t*13+c.id))*6}else{o.x=tx;o.y=ty}
-   const there=far<=go||!s,row=c.at==='line'?this.queue:c.seat>=0&&c.at!=='out'&&there?(c.seat<4?this.back:this.front):this.walk;if(o.row!==row||(c.at==='line'&&row.lastChild!==o.e&&o.q!==d.line.indexOf(c))){o.row=row;o.e.classList.toggle('seated',row===this.back||row===this.front);o.q=d.line.indexOf(c);row.append(o.e)}
+   const there=far<=go||!s,row=c.at==='line'?this.queue:c.seat>=0&&c.at!=='out'&&there?this.rows[Math.floor(c.seat/L.row)]:this.walk;if(o.row!==row||(c.at==='line'&&row.lastChild!==o.e&&o.q!==d.line.indexOf(c))){o.row=row;o.e.classList.toggle('seated',this.rows.includes(row));o.q=d.line.indexOf(c);row.append(o.e)}
    put(o.e,o.x,o.y-bob);o.there=there;const pat=d.patience(c);setMood(o.e,c.at==='out'?(c.why==='fed'?2:0):c.at==='eat'?(c.joy<3.2?1:2):mood(pat));
    this.bubble(o,c,d);put(o.b,o.x,o.y-(o.k==='l'||c.at==='out'?192:o.k&&/^[wu]/.test(o.k)?(o.k[0]==='u'&&!this.still?178+Math.sin(this.t*7)*4:176):170))}
   for(const [id,o] of this.who)if(!live.has(id)){o.e.remove();o.b.remove();this.who.delete(id)}
@@ -44,7 +44,7 @@ export class View{
  crew(s){const d=this.day,L=this.L,on=d.crew.filter(c=>!c.away),here=new Set(on.map(c=>c.id)),hands=on.filter(c=>c.role==='cook'||c.role==='prep'),kw=(L.win?292:252),nth={};
   for(const c of on){let o=this.staff.get(c.id);if(!o){const e=g(person(c.look||0,{role:c.role,as:window.CREW.drawn(c.name)})+'<g class="tray"></g>');o={e,x:null,y:null};this.staff.set(c.id,o);(hands.includes(c)?this.kitchen:c.role==='server'?this.walk:this.crewBack).append(e);e.style.pointerEvents='none'}
    if(hands.includes(c)){const i=hands.indexOf(c),busy=d.cook.length&&!this.still;put(o.e,28+kw*(i+.5)/hands.length+(busy?Math.sin(this.t*2.4+i*2)*Math.min(14,30/hands.length):0),276-(busy?Math.abs(Math.sin(this.t*9+i))*3:0));continue}
-   const i=nth[c.role]=(nth[c.role]??-1)+1,home=c.role==='server'?L.homes[i%L.homes.length]:[L[c.role][0]+i*42,L[c.role][1]+i*6];let to=home;
+   const i=nth[c.role]=(nth[c.role]??-1)+1,home=c.role==='server'?(([x,y])=>[x+Math.floor(i/L.homes.length)*30,y])(L.homes[i%L.homes.length]):[L[c.role][0]+i*42,L[c.role][1]+i*6];let to=home;
    if(c.role==='server'){const v=d.servers.find(v=>v.id===c.id),k=v&&v.c;if(k&&k.seat>=0){const [x,y]=L.seat[k.seat],f=Math.min(1,(d.t-v.t0)/(v.end-v.t0));to=f<.18?[L.homes[0][0],L.wall+75]:[x-57,y-2]}const y=o.e.querySelector('.tray'),q=k?d.dishes[v.i].id:'';if(y.dataset.k!==q){y.dataset.k=q;y.innerHTML=q?`<g transform="translate(27 -86) scale(.78)">${DISH[q]}</g>`:''}}
    else if(c.role==='dish'){const j=d.dirty.findIndex((x,j)=>!d.seats[j]&&x>d.t);if(j>=0)to=[L.seat[j][0]+50,L.seat[j][1]-12]}
    if(o.x===null){o.x=to[0];o.y=to[1]}const dx=to[0]-o.x,dy=to[1]-o.y,far=Math.hypot(dx,dy),go=(c.role==='server'?470:600)*s;let bob=0;if(far>go&&s){o.x+=dx/far*go;o.y+=dy/far*go;bob=this.still?0:Math.abs(Math.sin(this.t*14+i))*5}else{o.x=to[0];o.y=to[1]}put(o.e,o.x,o.y-bob)}
