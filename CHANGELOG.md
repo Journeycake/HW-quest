@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: Hard, test copy only)
+- New level, Hard: 20 tables, 10 dishes, up to 20 staff planned a week at a time, three suppliers, price jumps, short deliveries, insurance and accidents, bills with their own due dates and no loan, and machines that get old and can be replaced. Careful play keeps about $5 of every $100.
+- After eight good weeks a second restaurant can open. The player runs one of the two each day, and a shift leader runs the other.
+- Easy, Medium and Hard are saved side by side.
+- Tests: computer players run Hard 13 ways for twelve weeks each. Two screen tests that failed by chance now don't.
+
 ## 2027-01-01 (Grills and Bills: events with real consequences, test copy only)
 - Events scale by level. A power cut stops the kitchen, because the fans stop too. Guessing about an allergy can go badly. A fall costs $150 on Easy and $500 on Medium. A very dirty kitchen or a warm fridge can be closed for the day on Medium. A second inspection costs $75 or $150.
 - Returning a wallet or posing for a photo no longer brings customers in at once. It helps the diner's name over the next days.

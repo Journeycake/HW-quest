@@ -1,8 +1,8 @@
 # Grills and Bills
 
-A restaurant game for HW-quest's Break tab, being built in six parts. **Built so far: Easy and Medium, with a playable day in the diner, the team and the building, and weeks with goals and saving. It is for test copies only: HW-quest does not link to it, it saves on the device only, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
+A restaurant game for HW-quest's Break tab, being built in six parts. **Built so far: Easy, Medium and Hard, with a playable day in the diner, the team and the building, and weeks with goals and saving. It is for test copies only: HW-quest does not link to it, it saves on the device only, and the homework limits are not in it yet.** "Grills and Bills" is a working name.
 
-Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, skip to the end of the week, open the Team and Building tabs at once, have someone ask for more pay, start short of money, or jump to Medium with too little for Sunday's bills, rent five weeks late, or every choice open.
+Open `grills/` through any web server (`npx serve`), or on a test copy at `/grills/`. There a purple strip has a Test menu: try any kind of day, skip to closing, skip to the end of the week, open the Team and Building tabs at once, have someone ask for more pay, start short of money, or jump to Medium with too little for Sunday's bills, rent five weeks late, or every choice open, or to Hard with too little for the bills, an old stove, eight good weeks, or two restaurants.
 
 The first visit opens with a guide of five short cards. "How to play" on the first screen shows it again.
 
@@ -28,6 +28,27 @@ A day has three steps, about 5 minutes in all:
 - *Repairs:* a guess of how long each machine will last, and a checkup ($60), a cheap patch ($120) or a proper repair ($300 to $340).
 - *Bills:* the money on top is what is left after setting bills aside. On Sunday they are due. If there is too little, something waits: pay (two missed paydays in a row close it), rent (closes at 6 weeks late) or suppliers (cash up front after 1 week). One loan: $3,000, paid back as $3,300 over ten weeks.
 - *Closing:* it goes back to the last Monday when every bill was paid, or starts anew. There is no second try at a day.
+
+**Hard** (`level.js`, `places.js`). 20 tables, all ten dishes, a team of 14 that can grow to 20, a whole week of schedules at once, and $400 to get someone new started. Careful play keeps about $5 of every $100.
+- *The bank:* the money on top is the bank account, and part of it is owed. Pay and food are due every Sunday. Power and supplies, payroll tax and rent each come once in four weeks. The Choices tab lists them.
+- *Deadlines:* two missed paydays in a row, rent 4 weeks late, power bills 3 weeks late or tax 6 weeks late close it. Late tax grows by 5% a week. There is no loan.
+- *Suppliers:* a discount warehouse (15% cheaper, worse, part of an order missing on about 1 day in 5), a big food company, or local farms (7% more, better, missing on about 1 day in 8). What does not come is not paid for. In about half the weeks one food costs 20% to 60% more.
+- *Insurance:* none, basic ($25 a day, $1,000 of each accident is yours) or full ($45 a day, $250). Without it an accident costs $20,000. About once in ten weeks somebody falls however careful you are. Each claim makes insurance cost more.
+- *Aging machines:* they wear out faster as they get older and repairs bring back less, so a new one is the better deal at some point ($3,200 to $4,200).
+- *Inspections* come twice as often and are stricter about dirt.
+- *A second restaurant* opens after eight good weeks (every bill paid and money kept) and $20,000 that is not owed. You run one of the two each day, and the shift leader runs the other. On that person's day off nobody is in charge, and it shows. Both share the bank account, the choices and the bills.
+
+What Hard's numbers are based on:
+
+| What | In the game | Real life |
+|---|---|---|
+| Insurance | $25 or $45 a day | [Insureon](https://www.insureon.com/food-beverage-business-insurance/restaurants/cost): about $337 a month for a business owner's policy with a $1,000 deductible, plus $118 for workers' compensation, so about $15 a day |
+| An accident without insurance | $20,000 | [Insureon](https://www.insureon.com/small-business-insurance/general-liability/slip-and-fall-insurance): the average slip and fall claim |
+| Late payroll tax | 5% more each week | [IRS](https://www.irs.gov/payments/failure-to-deposit-penalty): 2%, 5% or 10% by how late it is, up to 15% |
+| New machines | $3,200 to $4,200 | [KaTom](https://www.katom.com/learning-center/restaurant-equipment-cost-comparison-supplier-prices-explained.html): ranges from $2,000, refrigerators from $2,500, dishwashers from $3,000. [7shifts](https://7shifts.com/blog/restaurant-kitchen-cost): a six-burner range can cost $1,500 |
+| Opening a second place | $20,000 | far more. This is a game choice, and the screen says a real one costs much more |
+
+How often orders are short, prices jump and people fall, how fast machines age, and when unpaid power or tax closes a place are game choices without a source.
 
 Payroll tax is 8% of pay: the employer's share of Social Security (6.2%) and Medicare (1.45%) is 7.65% ([IRS](https://www.irs.gov/taxtopics/tc751), [Paychex](https://www.paychex.com/articles/payroll-taxes/how-to-calculate-fica-rate)), rounded up. Real places also pay unemployment tax.
 
@@ -56,6 +77,7 @@ Dishes. Price is close to what US diners charged in 2026, and minutes are from o
 | Fruit cup | $5 | The Diner DC $5, Perkins $4.59 | 1 | estimate, cut ahead of time |
 | Grilled cheese | $10 | Swan Street $10, Village Inn $11.99, Parkside $5.99 | 7 | [Jessica Gavin](https://www.jessicagavin.com/how-to-make-grilled-cheese/) 6 to 10, [Natasha's Kitchen](https://natashaskitchen.com/grilled-cheese-sandwich/) 5 to 7 |
 | Tomato soup (bowl) | $6 | Swan Street $6, Parkside $5.29 | 2 | estimate, kept hot |
+| Big salad (Hard) | $11 | [Parkside](https://parksidediner.com/wp-content/uploads/2026/03/Parkside-Diner-2026.pdf) about $10 to $15, [Perkins](https://www.thirstybear.com/perkins-menu-with-prices/) $10.99 to $13.99 | 3 | estimate |
 | Apple pie (slice) | $5.50 | Perkins $5.19, Village Inn $5.49, The Diner DC $6.75 | 1 | estimate, baked ahead |
 
 Menus: [Parkside](https://parksidediner.com/wp-content/uploads/2026/03/Parkside-Diner-2026.pdf), [Swan Street](https://www.toasttab.com/swan-street-diner), [The Diner DC](https://toast.app/r/the-diner-washington-dc/order), Perkins and Village Inn as listed by [menuxp](https://www.menuxp.com/perkins-restaurant-menu) and [menupricess](https://menupricess.us/village-inn-menu/).
@@ -81,10 +103,11 @@ New people earn 10% less and very experienced ones 14% more: that spread is a ga
 
 Files:
 
-- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium, which is kinder than real life. `LEVELS` holds what differs between them.
+- `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium and $5 on Hard. The first two are kinder than real life. `LEVELS` holds what differs between them.
 - `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
-- `level.js`: what Medium adds. Also without page access.
+- `level.js`: what Medium and Hard add. Also without page access.
+- `places.js`: Hard's second restaurant, and how a shift leader runs a day there. Also without page access.
 - `week.js`: goals, prizes, and packing and checking a saved game. Also without page access.
 - `art.js`: every picture, drawn in code, and the three screen layouts (`LAYOUT`). Each shape is a plain color with a see-through gradient from `DEFS` over it, which gives the shading. A customer's look comes from one number.
 - `view.js`: moves people and plates to match the rules. It never changes the day. The room is a picture of its own (`#back`), drawn once, so only what moves is redrawn.
@@ -92,6 +115,6 @@ Files:
 
 When a file here changes, raise its `?v=` where it is loaded.
 
-Later parts: homework limits and read-aloud (Easy goes live); Hard; the credit shop. The food truck and the pizza place come after the diner.
+Later parts: homework limits and read-aloud (Easy goes live); the credit shop. The food truck and the pizza place come after the diner.
 
-Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-medium-test.js` (nine ways to run Medium for eight weeks, to see that shortcuts pay first and cost later), `node tests/grills-ui-test.js`.
+Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-medium-test.js` (nine ways to run Medium for eight weeks, to see that shortcuts pay first and cost later), `node tests/grills-hard-test.js` (13 ways to run Hard for twelve weeks), `node tests/grills-ui-test.js`.

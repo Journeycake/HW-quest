@@ -5,7 +5,7 @@ const g=(html,cls)=>{const e=document.createElementNS(NS,'g');if(cls)e.setAttrib
 export class View{
  constructor(svg,bg,onTap,still){Object.assign(this,{svg,bg,still,L:null,day:null,who:new Map(),pops:[],t:0});
   svg.addEventListener('click',e=>{const x=e.target.closest('[data-id]');if(x)onTap(+x.dataset.id)});svg.addEventListener('keydown',e=>{const x=e.target.closest('[data-id]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onTap(+x.dataset.id)}})}
- fit(){const b=this.svg.parentNode.getBoundingClientRect(),q=b.width/b.height,L=LAYOUT[(q>2.6?'strip':q>1.18?'wide':'tall')+(this.day&&this.day.seats.length>8?12:'')];if(L!==this.L){this.L=L;if(this.day)this.build()}}
+ fit(){const b=this.svg.parentNode.getBoundingClientRect(),q=b.width/b.height,L=LAYOUT[(q>2.6?'strip':q>1.18?'wide':'tall')+(!this.day||this.day.seats.length<9?'':this.day.seats.length>12?20:12)];if(L!==this.L){this.L=L;if(this.day)this.build()}}
  show(day){this.day=day;this.L=null;this.fit()}
  build(){const L=this.L,d=this.day;this.svg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.who.clear();this.pops=[];this.bg.setAttribute('viewBox',`0 0 ${L.w} ${L.h}`);this.bg.innerHTML=room(L,d.kind,d.building.clean<40,d.perks);const [bx,by]=L.board,kw=L.win?330:290;
   this.svg.innerHTML=`<clipPath id="kc"><rect x="28" y="20" width="${kw-38}" height="152"/></clipPath><g clip-path="url(#kc)"><g id="chef"></g></g><g id="pans"></g><g id="tags"></g><g id="spec" transform="translate(${bx+(L.win?80:66)} ${by+52})"></g><path id="hh" d="M0 4V-14" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/><path id="mh" d="M0 5V-22" stroke="#8f2f22" stroke-width="2" stroke-linecap="round"/>`;

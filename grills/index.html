@@ -76,9 +76,18 @@ table{width:100%;border-collapse:collapse;font-size:19px;font-variant-numeric:ta
 .rule{padding:12px 0;border-bottom:2px dashed var(--line)}.rule:last-child{border:0}.rule h3{font-size:22px;font-weight:800;margin-bottom:6px}.rule>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rule button{text-align:left;padding:8px 12px;border:2px solid #a9a698;background:#fff;line-height:1.2;align-content:start;display:grid}.rule button b{font-size:19px;font-weight:800}.rule button small{font-size:16px;color:var(--soft)}.rule [aria-pressed=true]{background:var(--must);border-color:var(--ink)}.rule [aria-pressed=true] small{color:var(--ink)}.rule p{margin-top:6px;color:var(--soft)}
 .owe{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:2px dashed var(--line);line-height:1.25}.owe b{display:block;font-weight:800;font-size:20px}.owe button{flex:none;font-weight:700;max-width:46%}#late .owe,.owe.red{background:#fbe3dc;border:0;border-radius:8px;padding:8px 14px;margin-bottom:10px}.why{border-left:8px solid var(--must)}.one-col{grid-template-columns:1fr!important}
 @media(max-width:760px){.levels{gap:6px}.levels b{font-size:19px}.levels button:not(:disabled) span{display:none}.three{grid-template-columns:1fr;gap:6px}.rule>div{grid-template-columns:1fr}.owe{flex-wrap:wrap}.owe p{flex:1 1 200px}.owe button{max-width:none;flex:1 1 auto}
-#open:has(#bar.six) #goal{display:none}#bar.six{gap:5px;padding-top:6px}#bar.six button{min-height:50px;padding:2px 4px;justify-content:center}#bar.six svg,#bar.six small{display:none}#bar.six b{font-size:16px}#bar.six .n{font-size:16px}}
+#open:has(#bar.six) #goal,#open:has(#bar.ten) #goal{display:none}#bar.six{gap:5px;padding-top:6px}#bar.six button{min-height:50px;padding:2px 4px;justify-content:center}#bar.six svg,#bar.six small{display:none}#bar.six b{font-size:16px}#bar.six .n{font-size:16px}}
 @media(max-height:460px){#bar.six{grid-template-columns:repeat(6,1fr);gap:5px}#bar.six button{padding:2px 4px;text-align:center;justify-content:center}#bar.six svg,#bar.six small{display:none}#bar.six b,#bar.six .n{font-size:16px}}
-.resume{margin:22px auto 0;width:auto;min-width:min(420px,100%);padding:10px 26px}#resume2{margin-top:10px}.resume small{display:block;font-size:17px;font-weight:500}
+.resume{margin:22px auto 0;width:auto;min-width:min(420px,100%);padding:10px 26px}#resume2,#resume3{margin-top:10px}.resume small{display:block;font-size:17px;font-weight:500}
+/* Hard: ten dishes, a week of days, two places */
+#bar.ten{grid-template-columns:repeat(5,1fr);gap:6px}#bar.ten button{min-height:52px;padding:3px 10px}#bar.ten svg{width:36px;height:36px}#bar.ten b{font-size:17px}#bar.ten .n{font-size:16px}#bar.ten small{display:none}
+.days.seven7{grid-template-columns:repeat(7,1fr);gap:4px}.seven7 button{min-width:0;padding:4px 0}.days .busy{color:var(--soft)}
+.week7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}.week7>div{background:var(--paper);border-radius:8px;padding:7px 4px;text-align:center;line-height:1.2;font-size:16px}.week7 b{display:block;font-weight:800}
+.place{display:flex;gap:12px;align-items:center;background:var(--teal);color:#fff;border-radius:8px;padding:9px 14px;margin-bottom:12px;line-height:1.25}.place p{flex:1}.place b{font-weight:800}.place button{color:var(--ink);font-weight:800;flex:none}.place .bad{color:#ffc9b8}
+.due{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:6px 0;border-bottom:1px solid var(--line)}.due:last-child{border:0}.due small{grid-column:1/-1;color:var(--soft);font-size:16px}
+@media(max-width:760px){#bar.ten{display:flex;overflow-x:auto;gap:5px}#bar.ten button{flex:0 0 auto;min-width:104px}.week7{grid-template-columns:repeat(4,1fr)}.place{flex-wrap:wrap}.place p{flex:1 1 200px}.place button{flex:1 1 auto}}
+@media(max-height:460px){#bar.ten{display:flex;overflow-x:auto}#bar.ten button{flex:0 0 auto;min-width:112px}#bar.ten svg{display:none}}
+.crew:has(.seven7){grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr))}@media(max-width:420px){.days.seven7{grid-template-columns:repeat(4,1fr)}}
 /* the opening guide */
 .guide{margin:auto;max-width:720px!important;background:var(--paper);border-radius:10px;border-top:14px solid #5d3a21;box-shadow:0 3px 10px #0003;padding:18px 24px;display:grid;gap:14px;text-align:center}.guide h1{font-size:clamp(26px,4.4vw,38px)}.guide p{font-size:21px;line-height:1.35}.guide .show{background:var(--mint);border-radius:8px;min-height:150px;display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap}.guide .show .mug{width:92px;height:100px;background:none}.guide .show b{font-size:26px;font-weight:800}.guide .plate{background:var(--must);border:3px solid #7a4a12;border-radius:10px;padding:4px}
 .dots{display:flex;gap:8px;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%;background:#cfccc0}.dots .now{background:var(--tom)}
@@ -135,11 +144,12 @@ button.hot{background:var(--must);font-weight:800}
 </main>
 <div id="strip" hidden><span>Test copy. Saved on this device only.</span><select id="test" aria-label="Test menu"></select></div>
 <div id="say" class="sr" aria-live="polite"></div>
-<script src="events.js?v=3"></script>
-<script src="day.js?v=7"></script>
-<script src="crew.js?v=5"></script>
-<script src="level.js?v=2"></script>
-<script src="week.js?v=4"></script>
-<script type="module" src="main.js?v=9"></script>
+<script src="events.js?v=4"></script>
+<script src="day.js?v=8"></script>
+<script src="crew.js?v=6"></script>
+<script src="level.js?v=3"></script>
+<script src="places.js?v=1"></script>
+<script src="week.js?v=5"></script>
+<script type="module" src="main.js?v=10"></script>
 </body>
 </html>

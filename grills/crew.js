@@ -1,7 +1,7 @@
 // Grills and Bills: the people who work there and the building. Hiring, talking about pay, who works, how they feel, cleaning and repairs. No page access, so it is tested in Node.
 (function(root){
 const D=typeof module!=='undefined'&&module.exports?require('./day.js'):root.DAY,{cash,rng}=D;
-const HOURS=8,LIMITS={easy:6,medium:12},LIMIT=LIMITS.easy,TALKS=3,FLOOR=7.25,SHARES={easy:45,medium:42},SHARE=SHARES.easy,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on each level, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
+const HOURS=8,LIMITS={easy:6,medium:12,hard:20},LIMIT=LIMITS.easy,TALKS=3,FLOOR=7.25,SHARES={easy:45,medium:42,hard:40},SHARE=SHARES.easy,DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; // hours in a shift, most staff on each level, offers in one talk, the lowest legal pay in the US, and the most of every $100 in sales that may go to pay
 // usual pay an hour, close to real US pay in 2025 (sources in README.md; the ones for shift leader disagree)
 const ROLES={
  cook:{name:'Cook',many:'cooks',pay:18,does:'Two more orders made at once'},
@@ -10,9 +10,9 @@ const ROLES={
  dish:{name:'Dishwasher',many:'dishwashers',pay:16.5,does:'Tables are ready again sooner, and the place stays clean'},
  host:{name:'Host',many:'hosts',pay:15,does:'People wait longer without getting upset'},
  lead:{name:'Shift leader',many:'shift leaders',pay:20,does:'Solves one problem a day for you. The team is faster and happier'}};
-const NAMES=['Emma','Mike','Ashley','Tyler','Sarah','Jake','Megan','Eric','Hannah','Josh','Grace','Marcus','Katie','Ryan','Olivia','Kevin','Maria','Carlos','Emily','Andre','Abby','Luke','Leila','Nick'];
+const NAMES=['Emma','Mike','Ashley','Tyler','Sarah','Jake','Megan','Eric','Hannah','Josh','Grace','Marcus','Katie','Ryan','Olivia','Kevin','Maria','Carlos','Emily','Andre','Abby','Luke','Leila','Nick','Lauren','Brian','Rachel','Justin','Amber','Sean','Nicole','Kyle','Julia','Derek','Paige','Cody','Molly','Greg','Sofia','Luis','Kayla','Trevor','Allison','Nate'];
 // the picture has to suit the name. w: drawn as a woman, m: as a man
-const WOMEN=['Emma','Ashley','Sarah','Megan','Hannah','Grace','Katie','Olivia','Maria','Emily','Abby','Leila','Rosa'],drawn=name=>WOMEN.includes(name)?'w':'m',SCARF=['Leila'];
+const WOMEN=['Emma','Ashley','Sarah','Megan','Hannah','Grace','Katie','Olivia','Maria','Emily','Abby','Leila','Rosa','Lauren','Rachel','Amber','Nicole','Julia','Paige','Molly','Sofia','Kayla','Allison'],drawn=name=>WOMEN.includes(name)?'w':'m',SCARF=['Leila'];
 const WHY=['has a class','coaches a team','looks after a grandparent','has band practice','volunteers','takes care of the kids'],PAST=[['New to this, and learns fast','Just finished school'],['Three years at a cafe','Two years in a hotel kitchen'],['Ten years of experience','Ran a busy place before']];
 const quarter=n=>Math.round(n*4)/4,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dow=n=>(n-1)%7;
 const usual=(role,skill)=>quarter(ROLES[role].pay*[.9,1,1.14][skill-1]);
@@ -89,6 +89,6 @@ function advice(crew,n,{last,sales,money}){const on=crew.filter(c=>c.on),have=k=
 function checkup(b,job){if(job)return {say:job==='clean'?'Spotless. People notice that.':`Good. The ${GEAR[job].name.toLowerCase()} works like new.`};const k=Object.keys(GEAR).sort((x,y)=>b[x]-b[y])[0],g=GEAR[k];
  if(b[k]<50&&!(b[k]>=25&&b.clean<40))return {say:b[k]<=0?`The ${g.name.toLowerCase()} is broken. Fix it first.`:b[k]<25?`The ${g.name.toLowerCase()} may stop today. Fixing it now is ${cash(g.fix)}. In a hurry it is ${cash(g.bust)}.`:`The ${g.name.toLowerCase()} is getting worn. A small fix now saves a big one later.`,act:'fix',k};
  if(b.clean<60)return {say:'The floor and the kitchen need a good clean.',act:'fix',k:'clean'};return {say:'Everything works. Save your money today.'}}
-const api={GROW,toStar,LIMITS,SHARES,drawn,advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
+const api={NAMES,GROW,toStar,LIMITS,SHARES,drawn,advice,checkup,HOURS,LIMIT,TALKS,FLOOR,SHARE,TRAIN,CLEAN,DOW,ROLES,GEAR,PERKS,Talk,usual,day1,building,light,applicants,startMood,join,payDay,afford,word,overnight,thank,raiseTalk,endRaise,fairWeek,dow,quarter};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CREW=api;
 })(typeof window!=='undefined'?window:globalThis);
