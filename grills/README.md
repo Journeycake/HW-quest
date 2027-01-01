@@ -84,7 +84,7 @@ Menus: [Parkside](https://parksidediner.com/wp-content/uploads/2026/03/Parkside-
 
 Food costs are estimates: 20% to 31% of the price, before waste. The usual total for a restaurant is [about 32%](https://pos.toasttab.com/blog/on-the-line/restaurant-food-cost-percentage). On the wall clock a dish takes longer than its real minutes, because nine hours pass in about three minutes, but slow dishes stay slower than quick ones. The bills (rent, power, insurance, card fees, supplies) are made-up numbers, lower than real ones.
 
-**Not realistic on purpose:** repairs. A real service call averages about [$600 to $750](https://www.86repairs.com/hubfs/86Repairs_TheStateOfRepairs2025-Report-PreventativeMaintenance.pdf); here it is $60 to $260 on Easy and $300 to $500 on Medium, because machines wear out in weeks instead of years.
+**Not realistic on purpose:** repairs. A real service call averages about [$600 to $750](https://www.86repairs.com/hubfs/86Repairs_TheStateOfRepairs2025-Report-PreventativeMaintenance.pdf); here a planned one is $60 to $80 on Easy, $300 to $340 on Medium and $600 to $700 on Hard, and one in a hurry about three times that on every level (the three times is a game choice), because machines wear out in weeks instead of years.
 
 Tips belong to the staff and never to the owner, and taking breakage out of pay is often illegal ([US Department of Labor](https://www.dol.gov/agencies/whd/fact-sheets/15-tipped-employees-flsa)), so the events say so.
 
@@ -106,7 +106,7 @@ Files:
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium and $5 on Hard. The first two are kinder than real life. `LEVELS` holds what differs between them.
 - `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
 - Gus's ideas: `tip` in `day.js`, `advice` and `checkup` in `crew.js` (Easy) and `level.js` (Medium, Hard). `node tests/grills-gus-bot.js <level> <games> <weeks>` measures what each kind is worth.
-- What ideas are worth (share of sales, simulated, Easy / Medium / Hard): food 8 / 6 / 4, a fair raise 2 / 1.5 / 3, cleaning 2 / 2 / 3, repairs 2.5 / 0.5 / 0.3, checkup - / 0.4 / 0.7. Day-off plans are worth 10 to 20 if everyone was planned for every day, and about 1 or less next to the plan the game fills in.
+- What ideas are worth (share of sales, simulated, Easy / Medium / Hard): food 8 / 6 / 4, a fair raise 2 / 1.5 / 3, cleaning 2 / 2 / 3, repairs 2.5 / 2.5 / 2 (5 on Medium and Hard with checkups skipped too), checkup - / 0.5 / 0.5. Day-off plans are worth 10 to 20 if everyone was planned for every day, and about 1 or less next to the plan the game fills in.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
 - `level.js`: what Medium and Hard add. Also without page access.
 - `places.js`: Hard's second restaurant, and how a shift leader runs a day there. Also without page access.

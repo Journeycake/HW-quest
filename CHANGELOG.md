@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: breakdowns cost more, test copy only)
+- On Medium and Hard a repair in a hurry now costs about three times a planned one, as on Easy (it was one and a half times). Medium: $790 to $900. Hard: $1,800 to $2,100.
+
 ## 2027-01-01 (Grills and Bills: every idea from Gus has a point, test copy only)
 - Pay talks: someone who gets no answer for more than two days, or hears no, gets less happy every work day until it is settled, and may leave.
 - A checkup now makes a machine wear out a third slower until its next repair. Gus suggests it early, not when the machine is nearly done.
