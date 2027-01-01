@@ -5,11 +5,13 @@ const avg=(a,f=x=>x)=>a.length?a.reduce((x,r)=>x+f(r),0)/a.length:0;
 // food: how much to make. price: lower or raise a price. plan: who works when. talk: answer a raise request. hire. fix: repairs. check. clean. new: replace an old machine
 const KINDS={easy:['food','price','hire','talk','fix','clean'],medium:['food','price','hire','talk','plan','fix','check','clean'],hard:['food','price','hire','talk','plan','fix','check','clean','new']};
 // skip: kinds of ideas that are ignored. prices: what the player first does to every price (1 = fair). Returns each day, and any idea that could not be followed
-function run({level,seed,weeks,skip=[],prices=1,style='burgers'}){const easy=level==='easy',hard=level==='hard',no=new Set(skip),L=D.LEVELS[level],cal=hard?7:3,M=V.fresh(easy?'medium':level),RL=V.rulesOf(easy?'medium':level);
+function run({level,seed,weeks,busy=false,skip=[],prices=1,style='burgers'}){const easy=level==='easy',hard=level==='hard',no=new Set(skip),L=D.LEVELS[level],cal=hard?7:3,M=V.fresh(easy?'medium':level),RL=V.rulesOf(easy?'medium':level);
  let rep=D.REP,money=L.start,plan=D.first(style,level),last=null,crew=easy?C.day1():V.fill(hard?V.bigTeam(seed):V.TEAM(),1,level),B=C.building(),recent=[],quits=0,dead='';plan.price=plan.price.map(p=>Math.max(1,Math.round(p*prices*2)/2));
  const o=[],used={},bad=[],use=k=>{used[k]=(used[k]||0)+1};
  for(let n=1;n<=weeks*7&&!dead;n++){const kind=D.WEEK[(n-1)%7],up=V.market(style,level,seed,n).up,q=easy?1:RL.food.q[1],owed=hard?V.owed(M):0,free=money-owed,sales=o.length?avg(o.slice(-5),r=>r.took):hard?6000:easy?1600:2600,can=easy?money:Math.max(0,money)+(V.upFront(M)?0:hard?6000:4000);let spent=easy?0:V.daily(M),start=0;
   if(easy)C.fairWeek(crew,n);
+  // busy: the player first plans everyone for every new day, as an eager kid might
+  if(busy)for(const c of crew){if(easy)c.on=true;else c.next=c.next.map((x,i,L)=>n===1||i===L.length-1||x)}
   // food, one idea after the other until there are no more
   for(let j=0;j<12;j++){const t=D.tip({style,level,kind,rep,plan,last,stock:easy?[]:M.stock,can,q,up});if(!t.plan)break;const k=JSON.stringify(t.plan.price)!==JSON.stringify(plan.price)?'price':'food';if(no.has(k)){if(k==='price'){const s=plan.price,d=D.tip({style,level,kind,rep,plan:{make:plan.make,price:D.menu(style,level).map(x=>x.fair)},last,stock:easy?[]:M.stock,can,q,up});if(d.plan&&!no.has('food')){plan={make:d.plan.make,price:s};use('food');continue}}break}use(k);plan=t.plan;if(j===11)bad.push('food ideas never end')}
   const cost=D.foodCost(style,plan.make,{level,stock:easy?[]:M.stock,q,up});if(cost>can+.01){bad.push(`food for ${Math.round(cost)} with ${Math.round(can)} to spend`);while(D.foodCost(style,plan.make,{level,stock:M.stock,q,up})>can&&plan.make.some(x=>x>=20))plan={...plan,make:plan.make.map(x=>Math.max(0,x-20))}}
@@ -28,7 +30,7 @@ function run({level,seed,weeks,skip=[],prices=1,style='burgers'}){const easy=lev
   while(!d.done&&g++<20000){d.step();d.look();if(d.problem)d.answer(0);if(g%70===0){const r=d.ready[0]?.c||d.people.find(c=>!c.hi&&(c.at==='line'||c.at==='wait'));if(r)d.tap(r.id)}}
   const r=d.result();rep=r.rep;r.kept-=spent+start;money+=r.kept;last=r;recent=[...r.log.map(x=>x[0]),...recent].slice(0,12);M.stock=r.stock;o.push(r);
   for(const x of r.log)if(x[0].startsWith('bust-')&&x[1]===0)M.patched=M.patched.filter(k=>k!==x[0].slice(5));
-  const x=C.overnight(crew,B,r,n,[],easy?{}:{wear:k=>V.wear(k,M)});quits+=crew.length-x.crew.length;if(!easy||n>2)B=x.building;
+  const x=C.overnight(crew,B,r,n,[],easy?{}:{wear:k=>V.wear(k,M),...V.feel(crew,r,level)});quits+=crew.length-x.crew.length;if(!easy||n>2)B=x.building;
   if(easy){if(money<D.LOW)money=Math.max(money,600);crew=x.crew;if(!crew.some(c=>c.role==='server'))crew.push(...C.day1().filter(c=>c.id===2).map(c=>({...c,id:n*1000})))}
   else{if(hard)M.claims+=r.claims;money+=V.addDay(M,r,cod);V.older(M);if(n%7===0){money-=V.billDay(M,n/7);for(const k of V.KINDS)if(M.late[k]&&money>=M.late[k].owed)money-=V.payOff(M,k);for(const k of ['food','loan','tax','bills','rent','pay']){if(money>=0)break;if(k==='loan'){if(!M.hadLoan&&!hard)money+=V.borrow(M)}else if(V.canWait(M,k))money+=V.wait(M,k)}dead=V.shut(M,money);V.settle(M,x.crew,1)}crew=V.turn(x.crew,n+1,level)}}
  return {o,used,bad,quits,dead,money,crew:crew.length}}

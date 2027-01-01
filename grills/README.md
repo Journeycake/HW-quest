@@ -25,7 +25,7 @@ A day has three steps, about 5 minutes in all:
 **Medium** (`level.js`). 12 tables, 6 dishes, a team of 6 that can grow to 12, and $300 to get someone new started.
 - *Three days at a time:* today and the next two days are planned. Changing today is short notice, and people mind it.
 - *Hard choices, one more each week:* the food you buy, what you pay, looking after the machines. A shortcut saves money at once, and its price builds up over days. The closing screen names the cause.
-- *Repairs:* a guess of how long each machine will last, and a checkup ($60), a cheap patch ($120) or a proper repair ($300 to $340).
+- *Repairs:* a guess of how long each machine will last, and a checkup ($60, and the machine wears a third slower until its next repair), a cheap patch ($120) or a proper repair ($300 to $340).
 - *Bills:* the money on top is what is left after setting bills aside. On Sunday they are due. If there is too little, something waits: pay (two missed paydays in a row close it), rent (closes at 6 weeks late) or suppliers (cash up front after 1 week). One loan: $3,000, paid back as $3,300 over ten weeks.
 - *Closing:* it goes back to the last Monday when every bill was paid, or starts anew. There is no second try at a day.
 
@@ -94,7 +94,7 @@ Serious events follow real life and scale by level (`LEVELS` in `day.js`):
 |---|---|---|---|
 | Power cut | the kitchen stops | the same, and cooking anyway goes worse | [Vermont](https://vem.vermont.gov/sites/demhs/files/documents/electrical-outage-guidance-for-food-establishments-english.pdf): stop cooking when the fans don't work; [King County](https://cd.kingcounty.gov/en/dept/dph/health-safety/food-safety/inspection-rating-system/closure-decision): no electricity means closing |
 | Allergy, guessed or ignored | a scare, and a lost customer | sometimes a reaction and a 911 call | [CDC](https://cdc.gov/restaurant-food-safety/php/practices/food-allergy-reactions.html): about 1 in 3 people with food allergies report a reaction in a restaurant |
-| Failed inspection | $75 for a second visit | $150, and a very dirty kitchen or warm fridge closes for the day | [Fort Bend County](https://www.fortbendcountytx.gov/government/departments/health-and-human-services/environmental-health/permitting/permit-fees) $150; [Madison](https://publichealthmdc.com/documents/reinspection_faqs.pdf) $37.50 to $1,125 by sales; [Virginia](https://www.vdh.virginia.gov/blue-ridge/what-to-expect-from-a-food-inspection/): closing at once for bad refrigeration or pests |
+| Failed inspection | $75 for a second visit | $150, a warm fridge closes for the day, and so does a very dirty kitchen unless you walk around with the inspector and clean up | [Fort Bend County](https://www.fortbendcountytx.gov/government/departments/health-and-human-services/environmental-health/permitting/permit-fees) $150; [Madison](https://publichealthmdc.com/documents/reinspection_faqs.pdf) $37.50 to $1,125 by sales; [Virginia](https://www.vdh.virginia.gov/blue-ridge/what-to-expect-from-a-food-inspection/): closing at once for bad refrigeration or pests |
 | A fall | $150 | $500 as the owner's part | [Insureon](https://www.insureon.com/small-business-insurance/general-liability/slip-and-fall-insurance): the average claim is $20,000. The owner's part is an estimate |
 
 How often these go wrong is a game choice, not a real rate. No answer to an event is ever a surprise: the risky ones say so.
@@ -106,6 +106,7 @@ Files:
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium and $5 on Hard. The first two are kinder than real life. `LEVELS` holds what differs between them.
 - `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
 - Gus's ideas: `tip` in `day.js`, `advice` and `checkup` in `crew.js` (Easy) and `level.js` (Medium, Hard). `node tests/grills-gus-bot.js <level> <games> <weeks>` measures what each kind is worth.
+- What ideas are worth (share of sales, simulated, Easy / Medium / Hard): food 8 / 6 / 4, a fair raise 2 / 1.5 / 3, cleaning 2 / 2 / 3, repairs 2.5 / 0.5 / 0.3, checkup - / 0.4 / 0.7. Day-off plans are worth 10 to 20 if everyone was planned for every day, and about 1 or less next to the plan the game fills in.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
 - `level.js`: what Medium and Hard add. Also without page access.
 - `places.js`: Hard's second restaurant, and how a shift leader runs a day there. Also without page access.

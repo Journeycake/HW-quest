@@ -26,7 +26,7 @@ function away(G){swap(G);const {M,n,level}=G,X=V.HARD,pay=X.pay.q[M.rules.pay],n
   // a shift leader gets most things right: two stars, one wrong answer in six
   if(d.problem){q=(q*16807+11)%2147483647;const L=d.problem.choices.length;d.answer(q%(lead.skill*3)===0?1%L:0)}if(g%110===0){const r=d.ready[0]&&d.ready[0].c;if(r)d.tap(r.id)}}
  const r=d.result(),kept=r.kept-G.spent,was=G.crew.length;G.last=r;G.rep=r.rep;G.took=[...G.took.slice(-9),r.took];G.recent=[...r.log.map(x=>x[0]),...G.recent].slice(0,12);M.stock=r.stock;M.taste=V.taste(M.taste,M.rules.food);M.claims+=r.claims;G.cash+=r.kept+V.addDay(M,r,cod);V.older(M);for(const x of r.log)if(x[0].startsWith('bust-')&&x[1]===0)M.patched=M.patched.filter(k=>k!==x[0].slice(5));
- const night=C.overnight(G.crew,G.build,r,n,G.perks,{pay,wear:k=>V.wear(k,M,G.perks)});G.crew=night.crew;G.build=night.building;
+ const night=C.overnight(G.crew,G.build,r,n,G.perks,{pay,wear:k=>V.wear(k,M,G.perks),...V.feel(G.crew,r,level)});G.crew=night.crew;G.build=night.building;
  const o={kept,took:r.took,fed:r.served*r.people,stars:r.stars,quits:was-G.crew.length,lead:lead?lead.name:'',name:NAMES[G.spot],waste:r.waste,claims:r.claims};swap(G);return o}
 // the next morning at the other place
 const turn=G=>{const o=G.other;if(o){o.crew=V.turn(o.crew,G.n,'hard');Object.assign(o,{spent:0,job:'',thanks:[],gone:[]});}};

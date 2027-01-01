@@ -51,13 +51,15 @@ const payDay=crew=>crew.filter(c=>c.on).reduce((a,c)=>a+c.wage*HOURS,0);
 function afford(crew,wage,sales,money,level='easy'){const SHARE=SHARES[level],share=Math.round((crew.reduce((a,c)=>a+c.wage,0)+wage)*HOURS*5/7/Math.max(1,sales)*100);
  return {share,ok:share<=SHARE&&money>=wage*HOURS*3,why:share>SHARE?`Pay would take ${cash(share)} of every $100 in sales. ${cash(SHARE)} is the most this restaurant can carry.`:money<wage*HOURS*3?`Keep ${cash(wage*HOURS*3)} in the bank for the first three days of pay.`:''}}
 /* ---- one thing a worker would tell you, shown on their card. Worst first ---- */
-function word(c,n){if(c.quit)return 'Is leaving tonight.';if(c.mood<30)return 'Is thinking about leaving.';if(c.raise)return 'Wants to talk about pay.';if(c.on&&c.off===dow(n))return `${c.why[0].toUpperCase()+c.why.slice(1)} today.`;if(c.on&&c.streak>=5)return `Has worked ${c.streak} days in a row.`;if(!c.on&&c.idle>=2)return 'Would like more days.';if(c.wage<usual(c.role,c.skill)*.95)return 'Knows other places pay more.';return c.mood>=75?'Likes working here.':'Doing fine.'}
+function word(c,n){if(c.quit)return 'Is leaving tonight.';if(c.raise&&c.wait>2)return `Asked about pay ${c.wait} days ago, and is upset.`;if(c.sore&&!c.raise)return 'Is upset that you said no to better pay.';if(c.mood<30)return 'Is thinking about leaving.';if(c.raise)return 'Wants to talk about pay.';if(c.on&&c.off===dow(n))return `${c.why[0].toUpperCase()+c.why.slice(1)} today.`;if(c.on&&c.streak>=5)return `Has worked ${c.streak} days in a row.`;if(!c.on&&c.idle>=2)return 'Would like more days.';if(c.wage<usual(c.role,c.skill)*.95)return 'Knows other places pay more.';return c.mood>=75?'Likes working here.':'Doing fine.'}
 /* ---- the night after a day. Returns what changed, in words ---- */
 // pay: 1, or what a pay cut or a bonus makes of it. wear: how fast each machine wears out, if not the usual way (both from level.js)
-function overnight(crew,b,r,n,perks=[],{pay=1,wear=null}={}){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
+function overnight(crew,b,r,n,perks=[],{pay=1,wear=null,many=null,dirt=3,sore=8}={}){const news=[],lead=crew.some(c=>c.on&&c.role==='lead'),out=[];
  for(const c0 of crew){const c={...c0},u=usual(c.role,c.skill),was=c.mood,got=c.wage*pay;let m=0;if(c.was!==undefined&&c.was!==c.on)m-=5; // told on the day itself
   if(pay<1)m-=5;
-  if(c.on){c.days++;c.streak++;c.idle=0;m+=got>=u*1.04?2:got>=u*.96?0:-3-Math.round((u*.96-got)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=3;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;if(perks.includes('radio'))m+=1;
+  if(c.on){c.days++;c.streak++;c.idle=0;m+=got>=u*1.04?2:got>=u*.96?0:-3-Math.round((u*.96-got)*2);if(c.off===dow(n))m-=c.promise?22:14;if(c.streak>5)m-=8;if(b.clean<40)m-=dirt;if(many&&many.includes(c.id))m-=3;
+   // a fair question about pay that gets no answer, or a no, does not go away
+   if(c.raise)c.wait=(c.wait||0)+1;if(c.sore||c.wait>2)m-=sore;if(r.gone.wait>6)m-=2;if(r.stars>=4.3)m+=1;if(lead)m+=2;if(perks.includes('radio'))m+=1;
    c.xp=(c.xp||0)+1;if(c.train&&!--c.train&&c.skill<3){star(c);news.push(`${c.name} finished training and earned a star. More skill, so a raise is fair.`)}else if(c.skill<3&&c.xp>=GROW[c.skill-1]){star(c);news.push(`${c.name} got better with practice and earned a star. More skill, so a raise is fair.`)}}
   else{c.streak=0;c.idle++;m+=c.idle<=2?5:-5}
   m+=(r.feel||{})[c.id]||0;if(c.kind){m+=6;c.kind=false}
@@ -66,12 +68,13 @@ function overnight(crew,b,r,n,perks=[],{pay=1,wear=null}={}){const news=[],lead=
   if(c.mood<18){c.quit=true;news.push(`${c.name} is very unhappy and will leave after tomorrow, unless things get better.`)}else if(c.mood<30&&was>=30)news.push(`${c.name} is thinking about leaving.`);
   if(!c.raise&&c.on&&(c.days===6||c.days>6&&c.days%9===0)&&c.wage<usual(c.role,c.skill)*1.05)c.raise=true;
   out.push(c)}
+ if(many&&many.length)news.push(`${many.length>1?many.length+' people':crew.find(c=>c.id===many[0]).name} had little to do today, so the tips were thin.`);
  const w=crew.filter(c=>c.on),wash=w.some(c=>c.role==='dish'),nb={...b,...(r.building||{})};for(const k in GEAR)nb[k]=clamp(nb[k]-(wear?wear(k):(k==='stove'?9:k==='fridge'?7:11)*(perks.includes('parts')?.7:1)),0,100);nb.clean=clamp(nb.clean-(wash?6:15),0,100);
  return {crew:out,building:nb,news}}
 // a kind word or a break: once a day each
 const thank=c=>{c.kind=true;c.mood=clamp(c.mood+3,0,100);if(c.quit&&c.mood>=18)c.quit=false};
 const raiseTalk=c=>{const u=usual(c.role,c.skill),ask=quarter(Math.max(c.wage+.75,u*1.06));return new Talk({...c,ask,low:Math.min(ask-.25,quarter(Math.max(c.wage+.25,u*.97)))},{raise:true})};
-function endRaise(c,t){c.raise=false;if(t.state==='yes'){const up=t.wage-c.wage;c.wage=t.wage;c.mood=clamp(c.mood+6+Math.round(up*5),0,100);if(t.perks.has('off'))c.promise=true;if(t.perks.has('train'))c.train=3;if(c.mood>=18)c.quit=false}else c.mood=clamp(c.mood-12,0,100)}
+function endRaise(c,t){c.raise=false;c.wait=0;c.sore=t.state!=='yes';if(t.state==='yes'){const up=t.wage-c.wage;c.wage=t.wage;c.mood=clamp(c.mood+6+Math.round(up*5),0,100);if(t.perks.has('off'))c.promise=true;if(t.perks.has('train'))c.train=3;if(c.mood>=18)c.quit=false}else c.mood=clamp(c.mood-12,0,100)}
 // swaps so that nobody works on their day off or a sixth day, as far as there is a cook left
 function fairWeek(crew,n){for(const c of crew)c.on=c.off!==dow(n)&&c.streak<5;if(!crew.some(c=>c.on&&c.role==='cook')){const k=crew.filter(c=>c.role==='cook').sort((a,b)=>b.mood-a.mood)[0];if(k)k.on=true}if(!crew.some(c=>c.on&&c.role==='server')){const k=crew.filter(c=>c.role==='server').sort((a,b)=>b.mood-a.mood)[0];if(k)k.on=true}return crew}
 /* ---- Gus on the team: the one thing that matters most this morning. act: what "Use his idea" does ---- */

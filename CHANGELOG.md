@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: every idea from Gus has a point, test copy only)
+- Pay talks: someone who gets no answer for more than two days, or hears no, gets less happy every work day until it is settled, and may leave.
+- A checkup now makes a machine wear out a third slower until its next repair. Gus suggests it early, not when the machine is nearly done.
+- On Medium and Hard, people with little to do share thin tips and get bored.
+- Skipped cleaning costs less on Medium and Hard. Walking around with the inspector gives one chance to clean up. A warm fridge, or ignoring the inspector in a very dirty kitchen, still closes the day.
+- Gus only suggests a hire that the pay limit allows. On Hard he only does so when a job is not filled.
+
 ## 2027-01-01 (Grills and Bills: Gus's ideas, test copy only)
 - Fixed: after "Use his idea", the next idea only came after switching tabs. Now it comes at once, and it also follows changes made by hand.
 - Gus no longer offers food or repairs that cost more than the money there is. Before, the repair button did nothing in that case.

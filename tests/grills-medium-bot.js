@@ -17,7 +17,7 @@ function run(b,seed,weeks,style='burgers'){const L='medium';let rep=D.REP,money=
   while(!d.done&&g++<20000){d.step();d.look();if(d.problem)d.answer(Math.min(b.ans||0,d.problem.choices.length-1));if(b.hands&&g%70===0){const r=d.ready[0]?.c||d.people.find(c=>!c.hi&&(c.at==='line'||c.at==='wait'));if(r)d.tap(r.id)}}
   const r=d.result();rep=r.rep;r.kept-=spent+spent0;r.fixes=spent+spent0;money+=r.kept+spent0;last=r;recent=[...r.log.map(x=>x[0]),...recent].slice(0,12);M.stock=r.stock;M.taste=V.taste(M.taste,M.rules.food);V.addDay(M,r,cod);o.push(r);
   for(const x of r.log)if(x[0].startsWith('bust-')&&x[1]===0)M.patched=M.patched.filter(k=>k!==x[0].slice(5));
-  const x=C.overnight(crew,B,r,n,[],{pay:payQ[M.rules.pay],wear:k=>V.wear(k,M)});quits+=crew.length-x.crew.length;B=x.building;
+  const x=C.overnight(crew,B,r,n,[],{pay:payQ[M.rules.pay],wear:k=>V.wear(k,M),...V.feel(crew,r,'medium')});quits+=crew.length-x.crew.length;B=x.building;
   if(n%7===0){money-=V.billDay(M);for(const k of V.KINDS)if(M.late[k]&&money>=M.late[k].owed)money-=V.payOff(M,k);
    for(const k of ['food','loan','rent','pay']){if(money>=0)break;if(k==='loan'){if(!M.hadLoan)money+=V.borrow(M)}else if(V.canWait(M,k))money+=V.wait(M,k)}
    dead=V.shut(M,money);V.settle(M,x.crew);W.push({money,late:Object.keys(M.late).length})}
