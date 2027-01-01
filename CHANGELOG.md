@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: Gus's ideas, test copy only)
+- Fixed: after "Use his idea", the next idea only came after switching tabs. Now it comes at once, and it also follows changes made by hand.
+- Gus no longer offers food or repairs that cost more than the money there is. Before, the repair button did nothing in that case.
+- Tests: a new bot follows or ignores each kind of idea, on all three levels, to measure what it is worth (`tests/grills-gus-bot.js`).
+
 ## 2027-01-01 (Grills and Bills: Hard, test copy only)
 - New level, Hard: 20 tables, 10 dishes, up to 20 staff planned a week at a time, three suppliers, price jumps, short deliveries, insurance and accidents, bills with their own due dates and no loan, and machines that get old and can be replaced. Careful play keeps about $5 of every $100.
 - After eight good weeks a second restaurant can open. The player runs one of the two each day, and a shift leader runs the other.

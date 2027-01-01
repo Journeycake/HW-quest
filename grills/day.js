@@ -209,13 +209,18 @@ class Day{
   const f=all.filter(c=>c.why==='fed').sort((a,b)=>b.joy-a.joy)[0];if(f)q.push({look:f.look,joy:f.joy,n:0,say:f.hand?'You brought my food yourself. Nice touch!':f.joy>=4.4?'Fast, friendly and a fair price. See you soon!':`The ${D[f.wish].name.toLowerCase()} was good.`});return q}
 }
 /* Gus's one tip for the next plan: the biggest gap between the plan and what the day needs, and only then a price */
-function tip({style,kind,rep,plan,last,perks,level='easy',stock=[]}){const D=menu(style,level),n=crowd(kind,rep,perks,style,level)*PARTY,w=wants(kind,level),seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.08);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
+// can: the money there is for food. An idea never asks for more than that
+function tip(o){const t=advise(o),{style,level='easy',stock=[],plan,can,q=1,up=[]}=o;if(can===undefined)return t;const p=t.plan||plan,make=[...p.make],cost=()=>foodCost(style,make,{level,stock,q,up});if(cost()<=can)return t;
+ while(cost()>can&&make.some((m,i)=>m>(stock[i]||0))){let b=-1;make.forEach((m,i)=>{if(m>(stock[i]||0)&&(b<0||m-(stock[i]||0)>make[b]-(stock[b]||0)))b=i});make[b]=Math.max(0,make[b]-PACK)}
+ const same=make.every((m,i)=>m===plan.make[i])&&p.price.every((x,i)=>x===plan.price[i]);if(same){const c=menu(style,level).findIndex((d,i)=>plan.price[i]<d.fair);if(c>=0)return cheapOne(menu(style,level)[c],c,plan)}return {say:same?`This is as much food as you can pay for today.`:`You have ${cash(Math.floor(can))} for food today. Here is an order you can pay for.`,plan:same?null:{make,price:[...p.price]}}}
+const cheapOne=(d,i,plan)=>({say:`${d.many[0].toUpperCase()+d.many.slice(1)} are a bargain. People expect to pay about ${cash(d.fair)}.`,plan:{make:[...plan.make],price:plan.price.map((x,j)=>j===i?d.fair:x)}});
+function advise({style,kind,rep,plan,last,perks,level='easy',stock=[]}){const D=menu(style,level),n=crowd(kind,rep,perks,style,level)*PARTY,w=wants(kind,level),seen=last&&last.gone,gaps=D.map((d,i)=>{const need=pack(n*w[i]*1.08);return {i,need,gap:need-plan.make[i]}}).sort((a,b)=>Math.abs(b.gap)*D[b.i].fair-Math.abs(a.gap)*D[a.i].fair),g=gaps[0];
  const set=(k,i,v)=>{const p={make:[...plan.make],price:[...plan.price]};p[k][i]=v;return p};
  const high=D.findIndex((d,i)=>feel(d,plan.price[i])>=2);
  if(seen&&seen.dear>=3&&high>=0)return {say:`${seen.dear*PARTY} people left because of a price. Try ${D[high].many} at ${cash(D[high].fair)}.`,plan:set('price',high,D[high].fair)};
  if(level!=='easy'&&gaps.filter(g=>g.gap).length>1)return {say:`${n} people or so may come. Here is an order that fits the day. Most of what is left keeps until tomorrow.`,plan:{make:D.map((_,i)=>gaps.find(g=>g.i===i).need),price:[...plan.price]}};
  if(g.gap)return {say:`About ${Math.round(n*w[g.i])} people may want ${D[g.i].many}. Try making ${g.need} instead of ${plan.make[g.i]}.`,plan:set('make',g.i,g.need)};
- const cheap=D.findIndex((d,i)=>plan.price[i]<d.fair);if(cheap>=0)return {say:`${D[cheap].many[0].toUpperCase()+D[cheap].many.slice(1)} are a bargain. People expect to pay about ${cash(D[cheap].fair)}.`,plan:set('price',cheap,D[cheap].fair)};
+ const cheap=D.findIndex((d,i)=>plan.price[i]<d.fair);if(cheap>=0)return cheapOne(D[cheap],cheap,plan);
  return {say:'This plan fits the day well. Open up, and help the people who wait longest.',plan:null}}
 const api={LEVELS,menu,wants,billsOf,OPEN,DT,SEATS,PARTY,PACK,STEP,START,SHIFT,PAIR,FINE,BILLS,REP,LOW,HOURS,STYLES,DAYS,WEEK,Day,tip,crowd,foodCost,feel,first,cash,rng};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DAY=api;

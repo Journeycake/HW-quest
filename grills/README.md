@@ -105,6 +105,7 @@ Files:
 
 - `day.js`: all the rules, with no page access, so it is tested in Node. The numbers to tune are at the top: costs, prices, kinds of day, cooking times. The same seed and choices always give the same day. Food and rent are set so that a well-run diner keeps about $15 to $21 of every $100 on Easy and about $8 on Medium and $5 on Hard. The first two are kinder than real life. `LEVELS` holds what differs between them.
 - `events.js`: 27 of the events. The other 15 are in `day.js`. To add one, copy an entry: when it fits, how likely it is, and its answers.
+- Gus's ideas: `tip` in `day.js`, `advice` and `checkup` in `crew.js` (Easy) and `level.js` (Medium, Hard). `node tests/grills-gus-bot.js <level> <games> <weeks>` measures what each kind is worth.
 - `crew.js`: the rules for staff, pay talks and the building, and Gus's tips about them. Also without page access.
 - `level.js`: what Medium and Hard add. Also without page access.
 - `places.js`: Hard's second restaurant, and how a shift leader runs a day there. Also without page access.
