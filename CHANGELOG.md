@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01 (Grills and Bills: events with real consequences, test copy only)
+- Events scale by level. A power cut stops the kitchen, because the fans stop too. Guessing about an allergy can go badly. A fall costs $150 on Easy and $500 on Medium. A very dirty kitchen or a warm fridge can be closed for the day on Medium. A second inspection costs $75 or $150.
+- Returning a wallet or posing for a photo no longer brings customers in at once. It helps the diner's name over the next days.
+- The closing screen on Medium says why when something serious happened.
+
 ## 2027-01-01 (Grills and Bills: Medium, test copy only)
 - New level, Medium: 12 tables, 6 dishes, up to 12 staff, work planned three days at a time, one new hard choice each week, three ways to repair a machine, and bills due every Sunday with their own deadlines, one loan, and a restaurant that can close. Easy and Medium are saved side by side.
 - Stars now count in every job, and people earn them by working.

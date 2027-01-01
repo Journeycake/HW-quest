@@ -2,17 +2,17 @@
 // Each entry: when it can come up (ok), how likely it is next to the others (w), and what it asks (make). Every answer says what it costs, and a gamble says so.
 (function(root){
 // every event waits behind a button for a while. How long it can wait (seconds), what the button says, and what happens if nobody comes
-const nth=i=>(d,p)=>p.choices[Math.min(i,p.choices.length-1)].go(),last=(d,p)=>p.choices[p.choices.length-1].go(),room=(d,n)=>{for(const c of d.people)if(c.at!=='out')c.joy+=n},hurt=(d,p,n)=>{if(p.crew)d.mind(p.crew,n)};
+const nth=i=>(d,p)=>p.choices[Math.min(i,p.choices.length-1)].go(),last=(d,p)=>p.choices[p.choices.length-1].go(),room=(d,n)=>d.room(n),hurt=(d,p,n)=>{if(p.crew)d.mind(p.crew,n)};
 const WAIT={
  low:[30,'Food is low',(d,p)=>last(d,p)],line:[20,'Long line',()=>'Nobody spoke to the people in line. They are still waiting.'],dear:[18,'Price question',()=>'The customer made up their own mind about the price.'],
  cold:[18,'Cold food',(d,p)=>{p.c.joy-=1.5;return 'They ate it cold. Nobody came to say sorry.'}],team:[20,'Big group',()=>'The team of 20 went somewhere else.'],phone:[15,'Phone',()=>'The phone stopped ringing.'],farmer:[25,'Supplier',()=>'The supplier drove on.'],
- nuts:[15,'Allergy',(d,p)=>{p.c.joy-=1;return 'Nobody answered, so they picked something they know is safe.'}],spill:[15,'Spill',d=>{room(d,-.15);return 'Someone else at the table wiped it up.'}],
+ nuts:[15,'Allergy',(d,p)=>{if(d.level!=='easy'&&d.R()<.4)return 'Nobody answered, and they took a bite. '+d.reaction(p.c);p.c.joy-=2;p.c.pay=0;return 'Nobody answered. They could not be sure the food was safe, so they did not eat it.'}],spill:[15,'Spill',d=>{if(d.R()<.25)return d.slip();room(d,-.15);return 'Someone else at the table wiped it up.'}],
  break:[30,'Needs a break',(d,p)=>{hurt(d,p,-6);return `${p.crew.name} got no answer, and kept going.`}],praise:[25,'Kind words',()=>'The customer left before you came over.'],
  sick:[30,'Someone is sick',(d,p)=>last(d,p)],'bust-stove':[25,'Stove is out',(d,p)=>last(d,p)],'bust-fridge':[25,'Fridge is warm',(d,p)=>last(d,p)],'bust-dish':[25,'Dish machine',(d,p)=>last(d,p)],
  birthday:[20,'Birthday',()=>'They had their own little party.'],critic:[25,'Food writer',nth(1)],wallet:[30,'Lost wallet',nth(1)],music:[20,'Music',()=>'The music stayed as it was.'],coupon:[15,'Coupon',(d,p)=>{p.c.joy-=.6;return 'They gave up and paid the full price.'}],
  forgot:[20,'No money',(d,p)=>{p.c.pay=0;return 'They waited, then left a note: "Sorry! I will pay next time."'}],laptop:[25,'Slow table',nth(2)],seats:[15,'Who is first?',d=>{const c=d.line[1];if(c)c.joy-=.8;return 'They sorted it out themselves. One family is upset.'}],
  dog:[18,'Barking',nth(2)],photo:[18,'Photo',()=>'They took a picture of the food instead.'],busker:[20,'Guitar player',()=>'The guitar player tried the bakery next door.'],bake:[25,'School',()=>'The school asked the next shop.'],flyers:[20,'Flyers',()=>'The student moved on.'],
- bill:[25,'Supplier bill',nth(1)],inspect:[20,'Inspector',nth(1)],lights:[15,'Lights are out',nth(1)],post:[30,'Online post',()=>'Nobody answered the post. By tonight it is forgotten.'],
+ bill:[25,'Supplier bill',nth(1)],inspect:[20,'Inspector',nth(1)],lights:[15,'Power is out',d=>{d.halt(10);room(d,-.4);return 'The cook stopped, because without fans the smoke stays inside. Nobody told the customers why.'}],post:[30,'Online post',()=>'Nobody answered the post. By tonight it is forgotten.'],
  heat:[25,'Too hot',d=>{room(d,-.2);return 'It stayed hot. People ate less happily.'}],wet:[25,'Wet floor',nth(2)],tv:[20,'The game',()=>'They followed the score on their phones.'],loud:[18,'Loud kids',nth(2)],
  sauce:[25,'New idea',(d,p)=>{hurt(d,p,-5);return `${p.crew.name} got no answer, and put the jar away.`}],argue:[15,'Argument',(d,p)=>{hurt(d,p,-6);return 'It got louder before it stopped.'}],texting:[25,'Slow work',nth(2)],
  early:[30,'A favor',(d,p)=>{hurt(d,p,-12);return `${p.crew.name} got no answer, and missed the play.`}],plates:[15,'Crash!',(d,p)=>{d.spend(18);hurt(d,p,-2);return `${p.crew.name} swept up alone. New plates cost $18.`}],bigtip:[25,'Big tip',nth(0)]};
@@ -20,7 +20,7 @@ const face=(hair,style,shirt,skin=1)=>skin|hair<<3|style<<6|shirt<<9|5<<12; // a
 function more(d,cash){
  const D=d.dishes,at=d.t/170,here=d.people.filter(c=>c.at==='eat'),tables=here.length?here:d.people.filter(c=>c.at==='wait'),guest=tables.length?tables[Math.floor(d.R()*tables.length)]:null,crew=d.crew.filter(c=>!c.away&&c.id>=0),any=crew.length?crew[Math.floor(d.R()*crew.length)]:null,cook=crew.find(c=>c.role==='cook'),server=crew.find(c=>c.role==='server'),hot=d.kind==='hot',wet=d.kind==='rainy',game=d.kind==='game',kids=d.kind==='school',queue=d.line.length,q2=d.line[1];
  const L=[],add=(id,ok,w,make)=>{if(ok)L.push([id,w,make])};
- const all=n=>{for(const c of d.people)if(c.at!=='out')c.joy+=n},calm=n=>{for(const c of d.people)if(c.at==='line'||c.at==='wait')c.wait+=n},stop=(c,s)=>{if(c)d.rest(c,s)},team=n=>{for(const c of crew)d.mind(c,n)},cooks=s=>{for(const k of d.cook)k.end+=s},tablesIn=n=>{for(let i=0;i<n;i++)d.arrive()};
+ const all=n=>d.room(n),calm=n=>{for(const c of d.people)if(c.at==='line'||c.at==='wait')c.wait+=n},stop=(c,s)=>{if(c)d.rest(c,s)},team=n=>{for(const c of crew)d.mind(c,n)},cooks=s=>{for(const k of d.cook)k.end+=s},tablesIn=n=>{for(let i=0;i<n;i++)d.arrive()};
  const small=D[2];
  /* ---- customers ---- */
  add('birthday',!!guest,1,()=>({who:'guest',c:guest,glad:1,title:'"It is my birthday today!"',text:'The whole table is dressed up.',choices:[
@@ -31,7 +31,7 @@ function more(d,cash){
   {t:'Put their food first',sub:'A better write-up. Everyone else waits longer.',go(){calm(-4);d.bonus+=.12;return 'They write "quick and kind" in their notebook.'}},
   {t:'Treat them like everyone else',sub:'Free. They write what they see today.',go(){const j=here.reduce((a,c)=>a+c.joy,0)/here.length,good=j>=3.8;d.bonus+=good?.12:-.06;return good?'They like what they see at the other tables.':'They write that some people looked unhappy.'}}]}));
  add('wallet',at>.2,1,()=>({who:'server',title:'Somebody left a wallet',text:'There is a phone number inside.',choices:[
-  {t:'Call the number right away',sub:'A server stops for a moment.',go(){stop(server,6);tablesIn(1);d.bonus+=.05;return 'The owner runs back, says thank you, and brings friends to eat.'}},
+  {t:'Call the number right away',sub:'A server stops for a moment.',go(){stop(server,6);d.bonus+=.05;return 'The owner runs back and thanks you. They will tell people about this place.'}},
   {t:'Lock it up and call tonight',sub:'Free. The owner has to worry until then.',go:()=>'It is safe in the drawer.'}]}));
  add('music',here.length>1,1,()=>({who:'guest',c:guest,glad:1,title:'"Can you turn the music up?"',text:'Another table would like it softer.',choices:[
   {t:'Turn it up',sub:'People eat faster, so tables free up. Some find it loud.',go(){d.stay=.75;all(-.1);return 'Feet are tapping under the tables.'}},
@@ -57,7 +57,7 @@ function more(d,cash){
   {t:'Ask the owner to check on it',sub:'Free. Their food gets cold.',go(){guest.joy-=.4;return 'The owner goes out, and the barking stops.'}},
   {t:'Wait for it to stop',sub:'Free. The barking bothers people.',go(){all(-.2);return 'It takes a while.'}}]}));
  add('photo',!!cook&&here.length>1,.8,()=>({who:'crew',crew:cook,glad:1,title:`"Can we take a picture with ${cook.name}?"`,text:'A table loves the food.',choices:[
-  {t:'Sure, right now',sub:'The kitchen stops for a few seconds.',go(){cooks(4);d.mind(cook,4);tablesIn(1);return 'Their friends see the picture and come by.'}},
+  {t:'Sure, right now',sub:'The kitchen stops for a few seconds.',go(){cooks(4);d.mind(cook,4);d.bonus+=.05;return 'The picture goes online. Some of their friends may come another day.'}},
   {t:'After closing time',sub:'Free. The cook keeps going.',go:()=>'They promise to come back for it.'}]}));
  /* ---- the neighborhood ---- */
  add('busker',queue>0||here.length>2,1,()=>({who:'face',look:face(1,4,6,4),title:'A guitar player stops by',text:'"May I play next to your door?"',choices:[
@@ -74,12 +74,13 @@ function more(d,cash){
  add('bill',true,1,()=>({who:'face',look:face(1,1,5,4),title:'The supplier wants $30 more',text:'You are not sure you got what is on the bill.',choices:[
   {t:'Check it line by line',sub:'A server stops to help you count.',go(){stop(server,7);if(d.R()<.75)return 'You were right! Those boxes never came, so you pay nothing.';d.spend(30);return 'The bill was right. You pay the $30.'}},
   {t:'Just pay it',sub:'$30, and nobody has to stop.',go(){d.spend(30);return 'Paid. You will never know.'}}]}));
- add('inspect',at<.8,.8,()=>{const ok=d.building.clean>=55;return {who:'face',look:face(4,1,7,0),title:'A health inspector walks in',text:'They want to see the kitchen.',choices:[
-  {t:'Walk around with them',sub:'The kitchen slows down. You can fix small things on the spot.',go(){cooks(6);if(ok){d.bonus+=.08;return 'Top marks! The card goes in your window.'}d.spend(20);return 'They find dirt behind the stove. You clean it right there, for $20.'}},
-  {t:'Keep working and let them look',sub:'Fine if the place is clean. If not, they come back, and that costs $60.',go(){if(ok){d.bonus+=.05;return 'They nod, sign the paper and leave.'}d.spend(60);return 'They find dirt behind the stove. The second visit costs $60.'}}]}});
- add('lights',at>.15,.8,()=>({who:'cook',title:'The lights go out',text:'The whole street is dark.',choices:[
-  {t:'Put candles on the tables',sub:'$15. People like it.',go(){d.spend(15);cooks(3);all(.35);return 'It looks so nice that nobody wants the lights back.'}},
-  {t:'Wait for the power',sub:'Free. The kitchen stands still for a while.',go(){cooks(8);return 'Click. The lights are back.'}}]}));
+ add('inspect',at<.8,.8,()=>{const ok=d.building.clean>=55&&!d.broken.fridge,bad=d.level!=='easy'&&(d.building.clean<25||!!d.broken.fridge),fee=d.L.again,shut=()=>{d.spend(fee);d.bonus-=.15;d.shut('inspect');return d.broken.fridge?`The fridge is too warm for food. They close you for the rest of the day, and coming back costs ${cash(fee)}.`:`The kitchen is too dirty to be safe. They close you for the rest of the day, and coming back costs ${cash(fee)}.`};return {who:'face',look:face(4,1,7,0),title:'A health inspector walks in',text:d.level==='easy'?'They want to see the kitchen.':'They want to see the kitchen. A very dirty one, or a warm fridge, can close you today.',choices:[
+  {t:'Walk around with them',sub:'The kitchen slows down. You can fix small things on the spot.',go(){cooks(6);if(ok){d.bonus+=.08;return 'Top marks! The card goes in your window.'}if(bad)return shut();d.spend(20);d.halt(6);d.building.clean=Math.max(60,d.building.clean);return 'They find dirt behind the stove. Everybody stops and cleans it right there, for $20.'}},
+  {t:'Keep working and let them look',sub:`Fine if the place is clean. If not, they come back, and that costs ${cash(fee)}.`,go(){if(ok){d.bonus+=.05;return 'They nod, sign the paper and leave.'}if(bad)return shut();d.spend(fee);d.bonus-=.05*d.L.hurt;return `They find dirt behind the stove. The second visit costs ${cash(fee)}, and everyone can read about it online.`}}]}});
+ add('lights',at>.15,.8,()=>({who:'cook',title:'The power goes out',text:'The whole street is dark. The fans over the stove stop too.',choices:[
+  {t:'Stop cooking, and hand out cold drinks',sub:'$15. Nobody gets food for a while, but they wait more happily.',go(){d.spend(15);d.halt(8);calm(12);all(.15);return 'You keep the fridge shut, so the food stays cold. Then, click! The power is back.'}},
+  {t:'Stop cooking and wait',sub:'Free. Nobody gets food for a while.',go(){d.halt(8);calm(4);return 'You keep the fridge shut, so the food stays cold. Then, click! The power is back.'}},
+  {t:'Keep cooking in the dark',sub:'Faster, but the smoke can not get out. It is not safe, and not allowed.',go(){d.halt(d.level==='easy'?12:18);all(-.5);d.bonus-=.05*d.L.hurt;return 'The room fills with smoke and everyone has to step outside. It takes longer than waiting would have.'}}]}));
  add('post',at>.35,1,()=>({who:'phone',title:'Someone posted about you online',text:'"Nice food, but they forgot my napkins."',choices:[
   {t:'Answer and say thank you',sub:'A server stops for a moment.',go(){stop(server,5);d.bonus+=.06;return 'People like how you answered.'}},
   {t:'Say they are wrong',sub:'It feels good. It may look bad.',go(){d.bonus-=.08;return 'Now more people are reading it.'}},
@@ -91,8 +92,8 @@ function more(d,cash){
   {t:'Open the door',sub:'Free. It helps a little.',go(){all(.05);return 'A small breeze comes in.'}}]}));
  add('wet',wet,4,()=>({who:'server',title:'The floor is wet from the rain',text:'Everybody brings some in on their shoes.',choices:[
   {t:'Buy a big mat for the door',sub:'$30. The floor stays dry.',go(){d.spend(30);all(.1);return 'Dry feet, dry floor.'}},
-  {t:'Mop it now',sub:'A server stops for a while.',go(){stop(server,8);return 'Dry again, for now.'}},
-  {t:'Leave it',sub:'Free, but somebody could slip.',go(){if(d.R()<.65)return 'Everyone steps around the puddle. Lucky.';d.spend(45);all(-.3);return 'Somebody slips. You pay $45 for the ruined coat.'}}]}));
+  {t:'Mop it and put up a sign',sub:'A server stops for a while.',go(){stop(server,8);return 'Dry again, and people see the yellow sign.'}},
+  {t:'Leave it',sub:`Free, but somebody could get hurt. That can cost ${cash(d.L.slip)}.`,go(){if(d.R()<.65)return 'Everyone steps around the puddle. Lucky.';return d.slip()}}]}));
  add('tv',game,4,()=>({who:'guest',c:guest,glad:1,title:'"Can you put the game on?"',text:'Half the room is wearing team colors.',choices:[
   {t:'Turn on the TV',sub:'They love it, and they stay longer.',go(){d.stay=1.4;all(.4);return 'The whole room cheers.'}},
   {t:'Just call out the score',sub:'Free. A little fun, and tables free up.',go(){all(.1);return '"Two to one!" Everybody claps.'}}]}));

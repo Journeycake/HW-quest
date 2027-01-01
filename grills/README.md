@@ -66,6 +66,17 @@ Food costs are estimates: 20% to 31% of the price, before waste. The usual total
 
 Tips belong to the staff and never to the owner, and taking breakage out of pay is often illegal ([US Department of Labor](https://www.dol.gov/agencies/whd/fact-sheets/15-tipped-employees-flsa)), so the events say so.
 
+Serious events follow real life and scale by level (`LEVELS` in `day.js`):
+
+| Event | Easy | Medium | What it is based on |
+|---|---|---|---|
+| Power cut | the kitchen stops | the same, and cooking anyway goes worse | [Vermont](https://vem.vermont.gov/sites/demhs/files/documents/electrical-outage-guidance-for-food-establishments-english.pdf): stop cooking when the fans don't work; [King County](https://cd.kingcounty.gov/en/dept/dph/health-safety/food-safety/inspection-rating-system/closure-decision): no electricity means closing |
+| Allergy, guessed or ignored | a scare, and a lost customer | sometimes a reaction and a 911 call | [CDC](https://cdc.gov/restaurant-food-safety/php/practices/food-allergy-reactions.html): about 1 in 3 people with food allergies report a reaction in a restaurant |
+| Failed inspection | $75 for a second visit | $150, and a very dirty kitchen or warm fridge closes for the day | [Fort Bend County](https://www.fortbendcountytx.gov/government/departments/health-and-human-services/environmental-health/permitting/permit-fees) $150; [Madison](https://publichealthmdc.com/documents/reinspection_faqs.pdf) $37.50 to $1,125 by sales; [Virginia](https://www.vdh.virginia.gov/blue-ridge/what-to-expect-from-a-food-inspection/): closing at once for bad refrigeration or pests |
+| A fall | $150 | $500 as the owner's part | [Insureon](https://www.insureon.com/small-business-insurance/general-liability/slip-and-fall-insurance): the average claim is $20,000. The owner's part is an estimate |
+
+How often these go wrong is a game choice, not a real rate. No answer to an event is ever a surprise: the risky ones say so.
+
 New people earn 10% less and very experienced ones 14% more: that spread is a game choice. So are the repair prices.
 
 Files:
