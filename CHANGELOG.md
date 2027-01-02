@@ -1,5 +1,69 @@
 # Changelog
 
+## 2027-01-02 (Grills and Bills: a 3D sample, test copy only)
+- The diner in 3D: people with moving arms and legs who walk, read the menu, eat, cook, carry plates and wipe tables, in a room with real light and shadows. Same rules, money and saves.
+- Open it with `?look=3d` or from the Test menu. The drawn view stays the normal one for now.
+- Bodies, clothes and hair are from MakeHuman (CC0). Details in grills/README.md.
+
+## 2027-01-01 (Grills and Bills: breakdowns cost more, test copy only)
+- On Medium and Hard a repair in a hurry now costs about three times a planned one, as on Easy (it was one and a half times). Medium: $790 to $900. Hard: $1,800 to $2,100.
+
+## 2027-01-01 (Grills and Bills: every idea from Gus has a point, test copy only)
+- Pay talks: someone who gets no answer for more than two days, or hears no, gets less happy every work day until it is settled, and may leave.
+- A checkup now makes a machine wear out a third slower until its next repair. Gus suggests it early, not when the machine is nearly done.
+- On Medium and Hard, people with little to do share thin tips and get bored.
+- Skipped cleaning costs less on Medium and Hard. Walking around with the inspector gives one chance to clean up. A warm fridge, or ignoring the inspector in a very dirty kitchen, still closes the day.
+- Gus only suggests a hire that the pay limit allows. On Hard he only does so when a job is not filled.
+
+## 2027-01-01 (Grills and Bills: Gus's ideas, test copy only)
+- Fixed: after "Use his idea", the next idea only came after switching tabs. Now it comes at once, and it also follows changes made by hand.
+- Gus no longer offers food or repairs that cost more than the money there is. Before, the repair button did nothing in that case.
+- Tests: a new bot follows or ignores each kind of idea, on all three levels, to measure what it is worth (`tests/grills-gus-bot.js`).
+
+## 2027-01-01 (Grills and Bills: Hard, test copy only)
+- New level, Hard: 20 tables, 10 dishes, up to 20 staff planned a week at a time, three suppliers, price jumps, short deliveries, insurance and accidents, bills with their own due dates and no loan, and machines that get old and can be replaced. Careful play keeps about $5 of every $100.
+- After eight good weeks a second restaurant can open. The player runs one of the two each day, and a shift leader runs the other.
+- Easy, Medium and Hard are saved side by side.
+- Tests: computer players run Hard 13 ways for twelve weeks each. Two screen tests that failed by chance now don't.
+
+## 2027-01-01 (Grills and Bills: events with real consequences, test copy only)
+- Events scale by level. A power cut stops the kitchen, because the fans stop too. Guessing about an allergy can go badly. A fall costs $150 on Easy and $500 on Medium. A very dirty kitchen or a warm fridge can be closed for the day on Medium. A second inspection costs $75 or $150.
+- Returning a wallet or posing for a photo no longer brings customers in at once. It helps the diner's name over the next days.
+- The closing screen on Medium says why when something serious happened.
+
+## 2027-01-01 (Grills and Bills: Medium, test copy only)
+- New level, Medium: 12 tables, 6 dishes, up to 12 staff, work planned three days at a time, one new hard choice each week, three ways to repair a machine, and bills due every Sunday with their own deadlines, one loan, and a restaurant that can close. Easy and Medium are saved side by side.
+- Stars now count in every job, and people earn them by working.
+- Easy is a bit more real: most leftovers keep a day, bills are shown by name, and the diner opens with two servers.
+- On phones the buttons at the top fit in one row, so the diner is bigger.
+- Tests: computer players run Medium nine ways for eight weeks each.
+
+## 2026-12-31 (Grills and Bills: event button, names and accuracy, test copy only)
+- Events no longer pop up over the diner. A yellow button shows at the top right while the day goes on, with 15 to 30 seconds to respond. The clock stops once it is opened. A double tap can't pick an answer.
+- Every employee's picture suits their name, also under a cook's hat.
+- Prices, food costs and cooking times are checked against real menus and recipes (sources in grills/README.md). Slow dishes take longer. Only hot food can get cold, and cold dishes are made on a board, not in a pan. Several events are corrected: tips, broken plates, the health inspector, allergies, fans and mats.
+- Money is rebalanced for the new prices. A saved diner keeps going, with its prices set to the new fair ones once.
+
+## 2026-12-31 (Grills and Bills: 27 more events, test copy only)
+- 42 events in all, up from 15. Which ones come up, and when, is random each day, and recent ones are held back. Before, about 3 of 4 events had also come up the day before.
+- Tests: every event and every answer is tried, repeats are measured, and each new card is checked at three screen sizes.
+
+## 2026-12-31 (Grills and Bills: saving and weekly goals, test copy only)
+- The restaurant is kept on the device, one per kid, and "Keep going" on the first screen opens it. A day closed halfway starts again from its morning. Starting over asks first.
+- Every seven days ends in a review with a chart of the week. A goal that is met gives a prize that stays in the diner, then the kid picks one of three goals for the next week.
+- Tests: tests/grills-week-test.js is new; the screen test also closes and reopens the game.
+
+## 2026-12-31 (Grills and Bills part 2: team and building, test copy only)
+- Day 2 adds the team: hire up to 6 people for six jobs, talk about hourly pay in up to three offers, pick who works, and see how each person feels. Day 3 adds the building: fix one machine or clean each morning. Staff show up at work in the diner.
+- Money now follows real hourly pay: each person drawn stands for a table of four. If nobody brings a plate, people fetch it, so a day without a server still ends.
+- A short opening guide on the first visit, and under "How to play". Crew names are ones common in the US, and head coverings are occasional among customers.
+- Tests: tests/grills-crew-test.js is new; the other two are updated.
+
+## 2026-12-30 (Grills and Bills, a restaurant game: part 1, test copy only)
+- New folder `grills/`: one playable day in a diner, in three steps. Plan how much food to make and what to charge, open for about 3 minutes, then see where the money went. HW-quest does not link to it yet, and it saves nothing.
+- Three food styles, six kinds of day, nine problems with two or three answers each. Pictures and sounds are all made in code: a flat view from inside the diner, with natural proportions, shaded food and materials, and soft light.
+- Tests: tests/grills-sim-test.js, tests/grills-ui-test.js.
+
 ## 2026-12-30 (Math scratch pad)
 - "Try one" in every math guide has a scratch pad: write or draw with a finger or Apple Pencil, with pen, eraser, undo, clear and grid lines. Once a pencil is used, touches on the pad are ignored so a resting hand doesn't draw.
 - Nothing on the pad is saved or synced; a new problem or another guide starts a clean pad. Open or hidden is remembered on the device.
