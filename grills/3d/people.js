@@ -79,6 +79,8 @@ export const DO={
  sit:(t,p)=>{const h=p.h;return {...SAT(h),lean:.08+sin(t*1.3+p.seed)*.01,yaw:sin(t*.35+p.seed)*.5+sin(t*.17)*.25,nod:.06+sin(t*.5+p.seed)*.04,L:[.15,.81/h,.36/h,.8,-.5,-.2],R:[.16+sin(t*.6+p.seed)*.02,.81/h,.34/h,.8,-.5,-.2]}},
  read:(t,p)=>{const h=p.h;return {...SAT(h),lean:.05,nod:.34,yaw:sin(t*.9+p.seed)*.16,L:[.14,.95/h,.33/h,.9,-.6,-.2],R:[.14,.95/h,.33/h,.9,-.6,-.2],turnL:[1.2,-.3],turnR:[1.2,-.3],gripL:.9,gripR:.9}},
  eat:(t,p)=>{const h=p.h,u=(t/2.7+p.seed)%1,up=u<.28?ease(u/.28):u<.42?1:u<.66?1-ease((u-.42)/.24):0,cut=up?0:sin(t*16)*.012;return {...SAT(h),lean:.16+up*.03,nod:.28-up*.16,yaw:sin(t*.3+p.seed)*.12*(1-up),L:[.15,.83/h,.36/h,.8,-.5,-.2],R:[mix(.11,.075,up)+cut,mix(.86/h,(.56+.49*h)/h,up),mix(.4/h,.25,up),.9,-.45,-.2],turnR:[.9,-.35-up*.5],gripR:1.1}},
+ // a milkshake stays lower than a burger, so the straw meets the mouth
+ sip:(t,p)=>{const o=DO.bite(t,p),top=.99/p.h,low=w=>{const q=w.slice();q[1]=Math.min(q[1],top);q[2]+=.03;return q};return {...o,nod:.3,L:low(o.L),R:low(o.R)}},
  bite:(t,p)=>{const h=p.h,u=(t/3.1+p.seed)%1,up=u<.25?ease(u/.25):u<.45?1:u<.65?1-ease((u-.45)/.2):0,w=[mix(.1,.075,up),mix(.87/h,(.56+.49*h)/h,up),mix(.36/h,.25,up),.9,-.5,-.2];return {...SAT(h),lean:.15,nod:.2-up*.1,yaw:sin(t*.3+p.seed)*.15*(1-up),L:w,R:w,turnL:[1.1,-.3],turnR:[1.1,-.3],gripL:.95,gripR:.95}},
  fedup:(t,p)=>{const h=p.h,tap=Math.max(0,sin(t*9))*.03,look=sin(t*.5+p.seed)>.2;return {...SAT(h),lean:-.03,tilt:look?0:.12,yaw:look?.75:-.5+sin(t*.8)*.2,nod:look?-.05:.12,L:[.02,.86/h,.27/h,.9,-.5,-.1],R:[.13,(.8+tap)/h,.4/h,.8,-.5,-.2],fR:[.12,.085,.44,-Math.max(0,sin(t*10))*.3]}},
  // waiting in line too long: a look at the watch, then arms folded
