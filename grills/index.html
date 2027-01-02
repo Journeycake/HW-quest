@@ -88,6 +88,8 @@ table{width:100%;border-collapse:collapse;font-size:19px;font-variant-numeric:ta
 @media(max-width:760px){#bar.ten{display:flex;overflow-x:auto;gap:5px}#bar.ten button{flex:0 0 auto;min-width:104px}.week7{grid-template-columns:repeat(4,1fr)}.place{flex-wrap:wrap}.place p{flex:1 1 200px}.place button{flex:1 1 auto}}
 @media(max-height:460px){#bar.ten{display:flex;overflow-x:auto}#bar.ten button{flex:0 0 auto;min-width:112px}#bar.ten svg{display:none}}
 .crew:has(.seven7){grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr))}@media(max-width:420px){.days.seven7{grid-template-columns:repeat(4,1fr)}}
+/* the switch for Gus's help */
+.extras{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin:14px auto 0}.extras #how{margin:0}.gusonoff{display:flex;gap:12px;align-items:center;text-align:left;width:auto;max-width:100%;padding:6px 14px 6px 8px;font-weight:500;line-height:1.2}#plan .gusonoff{margin:14px 0 0 auto;flex:none;min-height:60px}.gusonoff .mug{flex:none;width:44px;height:46px}.gusonoff b{font-weight:800;display:block}.gusonoff small{color:var(--soft);font-size:16px}.gusonoff i{flex:none;width:52px;height:30px;border-radius:15px;background:#6f7b76;position:relative;margin-left:auto}.gusonoff i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.gusonoff[aria-checked=true] i{background:#22613f}.gusonoff[aria-checked=true] i::after{left:25px}@media(prefers-reduced-motion:reduce){.gusonoff i::after{transition:none}}.gus[hidden]+#panel{border-top:0}
 /* the opening guide */
 .guide{margin:auto;max-width:720px!important;background:var(--paper);border-radius:10px;border-top:14px solid #5d3a21;box-shadow:0 3px 10px #0003;padding:18px 24px;display:grid;gap:14px;text-align:center}.guide h1{font-size:clamp(26px,4.4vw,38px)}.guide p{font-size:21px;line-height:1.35}.guide .show{background:var(--mint);border-radius:8px;min-height:150px;display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap}.guide .show .mug{width:92px;height:100px;background:none}.guide .show b{font-size:26px;font-weight:800}.guide .plate{background:var(--must);border:3px solid #7a4a12;border-radius:10px;padding:4px}
 .dots{display:flex;gap:8px;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%;background:#cfccc0}.dots .now{background:var(--tom)}
@@ -150,6 +152,6 @@ button.hot{background:var(--must);font-weight:800}
 <script src="level.js?v=5"></script>
 <script src="places.js?v=2"></script>
 <script src="week.js?v=6"></script>
-<script type="module" src="main.js?v=14"></script>
+<script type="module" src="main.js?v=16"></script>
 </body>
 </html>

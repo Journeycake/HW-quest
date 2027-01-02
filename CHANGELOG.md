@@ -4,6 +4,9 @@
 - The diner in 3D: people with moving arms and legs who walk, read the menu, eat, cook, carry plates and wipe tables, in a room with real light and shadows. Same rules, money and saves.
 - Open it with `?look=3d` or from the Test menu. The drawn view stays the normal one for now.
 - Bodies, clothes and hair are from MakeHuman (CC0). Details in grills/README.md.
+- Fixed: speech bubbles and waiting bars showed on top of the event window in 3D. Hosts and waiting servers now stand along the wall and the counter, clear of the door and the aisle.
+- New: a switch for Gus on the start screen and under the plan, on by default and remembered for each kid. Off hides his tips, "Use his idea" and his pick of a goal. Late bills and warnings about staff still show.
+- Fixed: after a very bad day on Easy, the amount you get back showed as $NaN.
 
 ## 2027-01-01 (Grills and Bills: breakdowns cost more, test copy only)
 - On Medium and Hard a repair in a hurry now costs about three times a planned one, as on Easy (it was one and a half times). Medium: $790 to $900. Hard: $1,800 to $2,100.

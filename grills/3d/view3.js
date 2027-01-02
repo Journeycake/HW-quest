@@ -1,12 +1,12 @@
 // The 3D diner while it is open. It does the same job as ../view.js, from the same day, and never changes the day.
 // Each customer also has a see-through button on top, so tapping, keys and screen readers work as they do in the drawn view.
 import * as T from '../../game/lib/three.min.js';
-import {View} from '../view.js?v=8';
+import {View} from '../view.js?v=9';
 import {load,Person,DO} from './people.js?v=2';
 import {dish,Kit} from './food.js?v=1';
-import {materials,plan,room,lights} from './room.js?v=1';
+import {materials,plan,room,lights} from './room.js?v=2';
 const {cash,HOURS}=window.DAY,v=new T.Vector3,FORE=new T.Vector3(0,0,1),NS='http://www.w3.org/2000/svg',HANDS=new Set(['burger','sandwich','shake']),svg=(cls)=>{const e=document.createElementNS(NS,'svg');e.setAttribute('class',cls);return e};
-const CSS=`#room3{position:absolute;inset:0;overflow:hidden}#room3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#room3 button{position:absolute;left:0;top:0;min-width:0;min-height:0;padding:0;background:none;border-radius:14px}#room3 svg{position:absolute;left:0;top:0;overflow:visible;width:1px;height:1px;pointer-events:none;font:800 18px "Figtree",system-ui,sans-serif}#room3 .pop{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff;color:#3b4e46;font-size:22px}#room3 .pop.money{color:#1d5a38;font-size:25px}#room3 .tag{position:absolute;left:0;top:0;background:#a5311f;color:#fff;font-size:16px;font-weight:700;border-radius:4px;padding:1px 7px;white-space:nowrap;pointer-events:none}`;
+const CSS=`#room3{position:absolute;inset:0;overflow:hidden;isolation:isolate}#room3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#room3 button{position:absolute;left:0;top:0;min-width:0;min-height:0;padding:0;background:none;border-radius:14px}#room3 svg{position:absolute;left:0;top:0;overflow:visible;width:1px;height:1px;pointer-events:none;font:800 18px "Figtree",system-ui,sans-serif}#room3 .pop{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font-weight:800;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 6px #fff;color:#3b4e46;font-size:22px}#room3 .pop.money{color:#1d5a38;font-size:25px}#room3 .tag{position:absolute;left:0;top:0;background:#a5311f;color:#fff;font-size:16px;font-weight:700;border-radius:4px;padding:1px 7px;white-space:nowrap;pointer-events:none}`;
 export class View3 extends View{
  static async make(scene,onTap,still){await load();return new View3(scene,onTap,still)}
  constructor(box,onTap,still){super({addEventListener(){},parentNode:box},null,onTap,still);this.box=box;const el=this.el=document.createElement('div');el.id='room3';el.setAttribute('role','group');el.setAttribute('aria-label','The diner');if(!document.querySelector('#css3')){const s=document.createElement('style');s.id='css3';s.textContent=CSS;document.head.append(s)}
@@ -35,7 +35,7 @@ export class View3 extends View{
  pop(x,y,text,cls){const e=document.createElement('div');e.className='pop '+cls;e.textContent=text;this.el.append(e);this.pops.push({e,x,y,t:0})}
  at(c){const o=this.acts.get(c.id);if(!o)return [this.w/2,this.h/2];const [x,y]=this.px(o.x,o.p.h*(o.sit>.5?1.35:1.85),o.z);return [x,Math.max(y,40)+190]}
  // ---- getting around: along the aisles and through the gaps between tables, never over one
- route(o,x,z,row){const L=this.P,from=o.row??this.rowOf(o.z),path=[],lane=((o.n*7)%3-1)*.15;if(from!==row){let gap=L.W-1.62,best=1e9;for(let c=0;c<=L.cols;c++){const g=c===L.cols?L.W-1.62:c?1.15+(c-.5)*L.px:.42,q=Math.abs(g-o.x)+Math.abs(g-x);if(q<best){best=q;gap=g}}path.push([o.x+(gap-o.x)*.25,L.aisle(from)+lane],[gap+lane,L.aisle(from)+lane],[gap+lane,L.aisle(row)+lane])}else if(Math.abs(x-o.x)>1.2&&z>1.2)path.push([o.x+(x-o.x)*.15,L.aisle(row)+lane],[x-(x-o.x)*.1,L.aisle(row)+lane]);path.push([x,z]);o.row=row;o.path=path}
+ route(o,x,z,row){const L=this.P,from=o.row??this.rowOf(o.z),path=[],lane=((o.n*7)%3-1)*.15;if(from!==row){let gap=L.W-1.62,best=1e9;for(let c=0;c<=L.cols;c++){const g=c===L.cols?L.W-1.62:c?1.15+(c-.5)*L.px:.42,q=Math.abs(g-o.x)+Math.abs(g-x);if(q<best){best=q;gap=g}}path.push([o.x+(gap-o.x)*.25,L.aisle(from)+lane],[gap+lane,L.aisle(from)+lane],[gap+lane,L.aisle(row)+lane])}else if(Math.abs(x-o.x)>1.2)path.push([o.x+(x-o.x)*.15,L.aisle(row)+lane],[x-(x-o.x)*.1,L.aisle(row)+lane]);path.push([x,z]);o.row=row;o.path=path}
  rowOf(z){let b=0;for(let r=0;r<=this.P.rows;r++)if(Math.abs(this.P.aisle(r)-z)<Math.abs(this.P.aisle(b)-z))b=r;return b}
  go(o,key,x,z,row,face){if(o.key!==key){o.key=key;o.face=face;if(o.x==null||!this.on){o.x=x;o.z=z;o.row=row;o.path=[];o.ry=face??0}else this.route(o,x,z,row)}}
  left(o){let n=0,x=o.x,z=o.z;for(const [a,b] of o.path){n+=Math.hypot(a-x,b-z);x=a;z=b}return n}
@@ -76,7 +76,7 @@ export class View3 extends View{
    const i=nth[c.role]=(nth[c.role]??-1)+1;let speed=1.7,act=null,hold='';
    if(c.role==='server'){const v2=d.servers.find(v=>v.id===c.id),k=v2&&v2.c;if(k&&k.seat>=0){const f=(d.t-v2.t0)/(v2.end-v2.t0),[x,z]=L.seat[k.seat];if(f<.18){const [a,b]=L.passAt(i);this.go(o,'p'+v2.t0,a,b,0,Math.PI);speed=Math.min(5,Math.max(1.8,this.left(o)/Math.max(.1,v2.t0+.18*(v2.end-v2.t0)-d.t)))}else{this.go(o,'t'+v2.t0,x-.78,z-.5,Math.floor(k.seat/L.cols),1.1);speed=Math.min(5,Math.max(1.6,this.left(o)/Math.max(.1,v2.end-d.t)));hold=d.dishes[v2.i].id}}else{const [a,b]=L.homes(i);this.go(o,'h',a,b,0,.1);speed=2.4}}
    else if(c.role==='dish'){const j=d.dirty.findIndex((x,j)=>!d.seats[j]&&x>d.t);if(j>=0){const [x,z]=L.seat[j];this.go(o,'w'+j,x+.68,z-.12,Math.floor(j/L.cols),-Math.PI/2);speed=3.4;act='wipe'}else{const [a,b]=L.dish;this.go(o,'h',a+i*.6,b,0,.2)}}
-   else{const [a,b]=L[c.role];this.go(o,'h',a+i*.6,b,0,c.role==='host'?.1:.15)}
+   else{const [a,b]=L[c.role];this.go(o,'h',c.role==='host'?a-i*.6:a-i*.5,b,0,c.role==='host'?.1:.15)}
    const walk=this.step(o,s,speed);let a=walk?DO.walk(t,p,Math.min(speed,3.2)):act?DO[act](t,p):c.role==='host'?DO.greet(t,p):c.role==='lead'?DO.check(t,p):DO.stand(t,p);if(hold)a=DO.carry(a);this.hold(o,hold||(!walk&&act?'cloth':c.role==='lead'&&!walk?'pad':''),1);this.place(o,s,a,walk?16:9);this.carry(o)}
   for(const [id,o] of this.staff)if(!here.has(id)){this.drop(o);this.staff.delete(id)}}
  close(){this.clear();this.r.dispose();this.el.remove()}

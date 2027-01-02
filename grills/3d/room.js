@@ -15,7 +15,9 @@ export function materials(){seed=7;const std=(o)=>new T.MeshStandardMaterial({ve
   glow:new T.MeshBasicMaterial({vertexColors:true}),glass:new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.18,roughness:.05,metalness:.2,depthWrite:false})}}
 // how the room is laid out for a number of tables and a shape of screen
 export function plan(n,cols){const px=1.72,pz=2.25,rows=Math.ceil(n/cols),K=cols<5?4.2:5,W=1.15+(cols-1)*px+2.7,D=2.3+(rows-1)*pz+1.25,seat=Array.from({length:n},(_,i)=>[1.15+(i%cols)*px,2.3+Math.floor(i/cols)*pz]);
- return {n,cols,rows,px,pz,K,W,D:Math.max(D,5.6),seat,door:[W-1,.1],line:i=>[W-1+(i%2)*.16,1.75+i*.78],host:[W-1.95,1.05],pass:i=>[K-.7-i*.42,-.14],passAt:i=>[K-1+.5*(i%3)-.5,.62],homes:i=>[K+.35+(i%4)*.62,.62+Math.floor(i/4)*.5],lead:[K+.1,.95],dish:[.55,.7],stove:(i,n)=>[.95+(K-2.1)*(n>1?i/(n-1):.5),-.98],aisle:r=>r<=0?1.15:2.3+(r-1)*pz+1.14}}
+ // staff with nothing to do stand in one row against the wall, then along the counter: never by the door or in the aisle
+ const spots=[];for(let x=K+.55;x<=Math.max(K+.55,W-3.25);x+=.58)spots.push([x,.42]);for(let x=K-2.05;x>=1.75;x-=.58)spots.push([x,.55]);
+ return {n,cols,rows,px,pz,K,W,D:Math.max(D,5.6),seat,door:[W-1,.1],line:i=>[W-1+(i%2)*.16,1.75+i*.78],host:[W-2.1,.42],pass:i=>[K-.7-i*.42,-.14],passAt:i=>[K-1+.5*(i%3)-.5,.62],homes:i=>{const [x,z]=spots[i%spots.length],k=Math.floor(i/spots.length);return [x+k%2*.29,z+k*.15]},lead:[K-.05,.5],dish:[.55,.55],stove:(i,n)=>[.95+(K-2.1)*(n>1?i/(n-1):.5),-.98],aisle:r=>r<=0?1.22:2.3+(r-1)*pz+1.14}}
 const SKY={sunny:'#bfe0f2',rainy:'#98a5ad',game:'#bcd9ee',hot:'#ffdf9e',school:'#c9e2ef',quiet:'#c3d0d6'};
 export function room(L,d,mats){const k=new Kit,g=new T.Group,{W,D,K}=L,kb=-2.75,H=2.9,wall='#c9cfbf',trim='#4a3121';
  // floor and walls. The lower wall is tiled, with a wood rail
