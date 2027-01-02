@@ -120,3 +120,14 @@ When a file here changes, raise its `?v=` where it is loaded.
 Later parts: homework limits and read-aloud (Easy goes live); the credit shop. The food truck and the pizza place come after the diner.
 
 Tests: `node tests/grills-sim-test.js` (also runs 1,440 days with computer players), `node tests/grills-crew-test.js` (seven ways to run the place, 14 times three weeks each), `node tests/grills-week-test.js` (eight weeks each, to see that goals are fair), `node tests/grills-medium-test.js` (nine ways to run Medium for eight weeks, to see that shortcuts pay first and cost later), `node tests/grills-hard-test.js` (13 ways to run Hard for twelve weeks), `node tests/grills-ui-test.js`.
+
+## The 3D diner (a sample, test copies only)
+Open the game with `?look=3d`, or pick "Switch between 3D and drawn" in the purple Test menu. The rules, money and saves are the same: `3d/view3.js` shows the same day as `view.js`. If 3D can't start, the drawn view stays.
+- `3d/people.js`: loads the bodies, dresses each person from the same look number as the drawn pictures, and works out every movement (walking, reading the menu, eating, cooking, chopping, carrying, wiping, waiting).
+- `3d/room.js`: the room, its materials and the light. `plan()` places the tables for 8, 12 or 20 and for the shape of the screen.
+- `3d/food.js`: every dish, built from simple shapes.
+- `3d/people.bin` and the `.webp` pictures are made by `tools/build-3d-people.py`. Every part is stored twice, the second time with about half the triangles for a room with many people.
+- When a device can't keep up, the picture gets a little less sharp by itself.
+- Test: `node tests/grills-3d-test.js`.
+
+Where the bodies, clothes, hair and skins come from: the MakeHuman project. Its makers released all core assets as CC0 in 2020, for any use, with no credit needed: [license](https://static.makehumancommunity.org/about/license.html), [what changed in 2020](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), and [the list of assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) (every item used here is on it). The files were read from an older npm package, `makehuman-data` 0.0.2, whose labels still show the license from before 2020. Its other items, which have other licenses, are not used. The movements, room and food are our own. three.js is MIT (`game/lib/THREE-LICENSE.txt`).

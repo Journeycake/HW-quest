@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 (Grills and Bills: a 3D sample, test copy only)
+- The diner in 3D: people with moving arms and legs who walk, read the menu, eat, cook, carry plates and wipe tables, in a room with real light and shadows. Same rules, money and saves.
+- Open it with `?look=3d` or from the Test menu. The drawn view stays the normal one for now.
+- Bodies, clothes and hair are from MakeHuman (CC0). Details in grills/README.md.
+
 ## 2027-01-01 (Grills and Bills: breakdowns cost more, test copy only)
 - On Medium and Hard a repair in a hurry now costs about three times a planned one, as on Easy (it was one and a half times). Medium: $790 to $900. Hard: $1,800 to $2,100.
 
